@@ -446,6 +446,15 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 - 每篇開頭先以約 40–60 個中文字直接回答，交代母校、梯次或目的地等必要範圍。第一個相關章節放一張精簡比較表，列出讀者需要比較的條件、下一步與來源，無資料時標明待確認。文章摘要與表格引用同一批已查證資料。
 - 原有 AI、英文及考試候選保留，排在有可核對交換資料的題目之後。先查逢甲、淡江、海大、中正、政大、成大與中央等已有曝光而未帶來點擊的母校詞是否有落地頁缺口，再依可查證內容補強母校頁或交換指南。海外校詞側重學費、語言與心得原文的適用範圍，並定期用 Search Console 核對頁面及查詢搭配。
 
+## 2026-11-30 每日批次：政大交換棄權／法國 CAF 住房補助
+
+| 讀者要解決的問題 | slug | 狀態 |
+| --- | --- | --- |
+| 政大校級國際交換分發後想退出，如何處理棄權、撤回提名與保證金 | `nccu-exchange-withdrawal-deposit` | 已選，本批待審分支 `codex/seo-daily-20261130` |
+| 台灣交換生怎麼核對法國 CAF 住房補助的新門檻與備租金 | `france-exchange-caf-housing-aid` | 已選，同批待審 |
+
+政大母校方向參考行銷主管先前提供的 Search Console 摘要。兩個具體問句以編輯判斷選出，無對應查詢量或排名。比對主分支與待審 #414–#418。前篇處理當事人已分發後如何放棄及收回保證金，後篇處理赴法簽約前的住房補助資格與現金流。兩篇素材與驗收見[本批紀錄](seo-editorial-validation-2026-11-30.md)。
+
 ## Candidate intentions for later batches
 
 Prioritize two distinct questions after checking existing/open PR content and current official sources. These are candidates, not prewritten or scheduled-to-publish pages. Update an existing guide if a topic is too close to it.
