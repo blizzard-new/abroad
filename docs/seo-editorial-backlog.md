@@ -450,8 +450,8 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 
 | 讀者要解決的問題 | slug | 狀態 |
 | --- | --- | --- |
-| 政大校級國際交換分發後想退出，如何處理棄權、撤回提名與保證金 | `nccu-exchange-withdrawal-deposit` | 已選，本批待審分支 `codex/seo-daily-20261130` |
-| 台灣交換生怎麼核對法國 CAF 住房補助的新門檻與備租金 | `france-exchange-caf-housing-aid` | 已選，同批待審 |
+| 政大校級國際交換分發後想退出，如何處理棄權、撤回提名與保證金 | `nccu-exchange-withdrawal-deposit` | 已選，[PR #419](https://github.com/blizzard-new/abroad/pull/419) 待審 |
+| 台灣交換生怎麼核對法國 CAF 住房補助的新門檻與備租金 | `france-exchange-caf-housing-aid` | 已選，同一 PR #419 待審 |
 
 政大母校方向參考行銷主管先前提供的 Search Console 摘要。兩個具體問句以編輯判斷選出，無對應查詢量或排名。比對主分支與待審 #414–#418。前篇處理當事人已分發後如何放棄及收回保證金，後篇處理赴法簽約前的住房補助資格與現金流。兩篇素材與驗收見[本批紀錄](seo-editorial-validation-2026-11-30.md)。
 
