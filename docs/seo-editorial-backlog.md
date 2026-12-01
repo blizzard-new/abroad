@@ -1,5 +1,14 @@
 # Editorial intentions and next topics
 
+## 2026-12-01 每日批次：逢甲交換成績登錄／龍谷大學 JSP 選課
+
+| 讀者要解決的問題 | slug | 狀態 |
+| --- | --- | --- |
+| 逢甲交換生怎麼在海外先建檔、回國後辦成績登錄並核對畢業學分 | `fcu-exchange-course-records` | 已選，[PR #420](https://github.com/blizzard-new/abroad/pull/420) 待審 |
+| 龍谷大學交換生怎麼依 JSP 分班試排課程並核對結業學分 | `ryukoku-jsp-exchange-courses` | 已選，同一 PR #420 待審 |
+
+兩個方向參考 2026-11-30 Search Console 週報的「逢甲 交換」與「龍谷大學交換」查詢。具體問題由編輯判斷，週報沒有這兩個完整問句的表現資料。已比對主分支 79 篇指南、站內母校及跨校合作頁和待審 #414–#419。詳見[本批驗收](seo-editorial-validation-2026-12-01.md)。
+
 ## 2026-11-20 每日批次：交換成績單／多益連接結構兩篇（PR #401 待審）
 
 Asia/Taipei 11/20，開始為 UTC 11/20 00:00:04（台北 08:00:04）。隔離分支 `codex/seo-daily-20261120`，base main `21c9dde902506e79ac2da99b3d33d0838ae3cd0b`。讀最新 workflow／backlog、63 篇庫存與相關全文；open PR 為空，無同日分支／PR。提交前 main 未變、open 仍空，最近 100 全狀態 PR 無本日 SEO 批次。
