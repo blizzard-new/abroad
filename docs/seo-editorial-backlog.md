@@ -4,8 +4,8 @@
 
 | 讀者要解決的問題 | slug | 狀態 |
 | --- | --- | --- |
-| 逢甲交換生怎麼在海外先建檔、回國後辦成績登錄並核對畢業學分 | `fcu-exchange-course-records` | 已選，待審 PR 待建立 |
-| 龍谷大學交換生怎麼依 JSP 分班試排課程並核對結業學分 | `ryukoku-jsp-exchange-courses` | 已選，同批待審 PR 待建立 |
+| 逢甲交換生怎麼在海外先建檔、回國後辦成績登錄並核對畢業學分 | `fcu-exchange-course-records` | 已選，[PR #420](https://github.com/blizzard-new/abroad/pull/420) 待審 |
+| 龍谷大學交換生怎麼依 JSP 分班試排課程並核對結業學分 | `ryukoku-jsp-exchange-courses` | 已選，同一 PR #420 待審 |
 
 兩個方向參考 2026-11-30 Search Console 週報的「逢甲 交換」與「龍谷大學交換」查詢。具體問題由編輯判斷，週報沒有這兩個完整問句的表現資料。已比對主分支 79 篇指南、站內母校及跨校合作頁和待審 #414–#419。詳見[本批驗收](seo-editorial-validation-2026-12-01.md)。
 
