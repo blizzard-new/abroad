@@ -549,7 +549,7 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 
 | 題目 | Slug | 狀態／PR |
 | --- | --- | --- |
-| 海大大四可以交換嗎？用學籍、海外期末與畢業日排時程 | `ntou-senior-exchange-graduation` | 已選，與梨花篇同批，[12/2 批次 PR](https://github.com/blizzard-new/abroad/pulls?q=is%3Apr+head%3Acodex%2Fseo-daily-20261202) |
-| 男生能去梨花女子大學交換嗎？母校提名與成績文件核對表 | `ewha-exchange-eligibility-nomination` | 已選，與海大篇同批，[12/2 批次 PR](https://github.com/blizzard-new/abroad/pulls?q=is%3Apr+head%3Acodex%2Fseo-daily-20261202) |
+| 海大大四可以交換嗎？用學籍、海外期末與畢業日排時程 | `ntou-senior-exchange-graduation` | 已選，與梨花篇同批，[PR #421 待審](https://github.com/blizzard-new/abroad/pull/421) |
+| 男生能去梨花女子大學交換嗎？母校提名與成績文件核對表 | `ewha-exchange-eligibility-nomination` | 已選，與海大篇同批，[PR #421 待審](https://github.com/blizzard-new/abroad/pull/421) |
 
 兩題參考 11/30 Search Console 週報的「海大交換」及「梨花女子大學交換」，具體問句採編輯判斷。海大篇解決學籍與畢業排程，梨花篇解決性別適用、提名與成績文件。來源、配圖、試算與測試見[本批驗收](seo-editorial-validation-2026-12-02.md)。
