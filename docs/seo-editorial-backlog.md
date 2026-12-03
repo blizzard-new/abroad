@@ -544,3 +544,12 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 | 歐洲交換 ECTS 如何估每週工作量及排備用課 | `ects-exchange-course-load` | 已選，同一 PR #411 待審 |
 
 臺大篇依編輯判斷，ECTS 篇參考行銷主管提供的 Search Console 查詢摘要。原有申請總覽與抵免指南繼續承接各自意圖。兩篇全文、來源、攝影、原創步驟圖與測試見[本批驗收](seo-editorial-validation-2026-11-27.md)。
+
+## 2026-12-03 每日批次：淡江赴日改期／韓南宿舍
+
+| 題目 | Slug | 狀態／PR |
+| --- | --- | --- |
+| 淡江日本交換報名改期怎麼辦？核對系辦收件與更正版名單 | `tku-japan-exchange-application-revision` | 已選，與韓南篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
+| 韓南大學交換宿舍怎麼申請？房費、押金與首晚住宿核對表 | `hannam-exchange-dormitory-costs` | 已選，與淡江篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
+
+參考 11/30 Search Console 的淡江與韓南校名查詢，兩個具體問句採編輯判斷。淡江篇處理公告改版與兩個收件時點，韓南篇處理配房、房費和第一晚報到。見[本批查證與驗收紀錄](seo-editorial-validation-2026-12-03.md)。
