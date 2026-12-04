@@ -549,7 +549,7 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 中央大學出國交換還要繳學費嗎？中大註冊與延修繳費核對表 | `ncu-exchange-tuition-registration` | 已選，與京都大學篇同批送審 |
-| 京都大學交換選 KUINEP 還是 GEA？大學生志願與修課核對表 | `kyoto-university-exchange-tracks` | 已選，與中央大學篇同批送審 |
+| 中央大學出國交換還要繳學費嗎？中大註冊與延修繳費核對表 | `ncu-exchange-tuition-registration` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+| 京都大學交換選 KUINEP 還是 GEA？大學生志願與修課核對表 | `kyoto-university-exchange-tracks` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
 
 兩題沿用 Search Console 的母校與合作校方向，具體問句採編輯判斷。[官方來源、攝影與驗收](seo-editorial-validation-2026-12-04.md)
