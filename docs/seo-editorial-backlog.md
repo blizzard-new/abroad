@@ -544,3 +544,12 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 | 歐洲交換 ECTS 如何估每週工作量及排備用課 | `ects-exchange-course-load` | 已選，同一 PR #411 待審 |
 
 臺大篇依編輯判斷，ECTS 篇參考行銷主管提供的 Search Console 查詢摘要。原有申請總覽與抵免指南繼續承接各自意圖。兩篇全文、來源、攝影、原創步驟圖與測試見[本批驗收](seo-editorial-validation-2026-11-27.md)。
+
+## 2026-12-04 每日批次：中大交換繳費／京都大學交換途徑
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 中央大學出國交換還要繳學費嗎？中大註冊與延修繳費核對表 | `ncu-exchange-tuition-registration` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+| 京都大學交換選 KUINEP 還是 GEA？大學生志願與修課核對表 | `kyoto-university-exchange-tracks` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+
+兩題沿用 Search Console 的母校與合作校方向，具體問句採編輯判斷。[官方來源、攝影與驗收](seo-editorial-validation-2026-12-04.md)
