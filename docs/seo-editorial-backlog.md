@@ -435,8 +435,8 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 中正大學可以交換第二次嗎？重申請資格與剩餘名額核對表 | `ccu-exchange-second-application` | 已選，[同日 PR](https://github.com/blizzard-new/abroad/pulls?q=is%3Apr+head%3Acodex%2Fseo-daily-20261205) |
-| 維也納大學交換怎麼選課？u:space 配點、候補與第一堂課 | `vienna-exchange-course-waitlist` | 已選，同一 PR |
+| 中正大學可以交換第二次嗎？重申請資格與剩餘名額核對表 | `ccu-exchange-second-application` | 已選，[PR #424](https://github.com/blizzard-new/abroad/pull/424) 待審 |
+| 維也納大學交換怎麼選課？u:space 配點、候補與第一堂課 | `vienna-exchange-course-waitlist` | 已選，同一 PR #424 待審 |
 
 兩題按既有 Search Console 摘要的交換優先方向選擇，具體問句採編輯判斷。[官方來源、照片授權與驗收](seo-editorial-validation-2026-12-05.md)
 
