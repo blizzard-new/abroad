@@ -431,6 +431,16 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 
 本日唯一PR #404已建立（OPEN、非draft、mergeable，未合併）；遠端image CI仍執行、Supabase Preview skipped。任務附件工具40秒／清單10秒未回傳，附件未確認。PR實體與30檔已核對；此回填僅改文件，產品雜湊不變。
 
+## 2026-12-05 每日批次：中正大學再次申請／維也納大學選課候補
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 中正大學可以交換第二次嗎？重申請資格與剩餘名額核對表 | `ccu-exchange-second-application` | 已選，[同日 PR](https://github.com/blizzard-new/abroad/pulls?q=is%3Apr+head%3Acodex%2Fseo-daily-20261205) |
+| 維也納大學交換怎麼選課？u:space 配點、候補與第一堂課 | `vienna-exchange-course-waitlist` | 已選，同一 PR |
+
+兩題按既有 Search Console 摘要的交換優先方向選擇，具體問句採編輯判斷。[官方來源、照片授權與驗收](seo-editorial-validation-2026-12-05.md)
+
+
 ## 後續每日選題優先序（2026-11-26）
 
 每批優先找出可由 UniWay 母校及合作校資料回答的獨立決策。先核對主分支、待審 PR 與官方來源，再從下列方向挑選。Leo 提供的 Search Console 摘要含 65 個查詢、135 次點擊與 1,870 次曝光。該樣本的非品牌需求集中在母校及海外合作校交換，多益、托福與 AI 英文學習查詢沒有曝光紀錄。排序以這份樣本及實際可查證的資料為依據。
