@@ -450,8 +450,8 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 臺大出國交換能保留宿舍嗎？出國退宿與返臺申請檢查表 | `ntu-exchange-dorm-retention` | 本批待審，後續排除 |
-| 慕尼黑工大交換怎麼買交通月票？學生優惠、首月與退訂 | `tum-exchange-deutschlandticket` | 本批待審，後續排除 |
+| 臺大出國交換能保留宿舍嗎？出國退宿與返臺申請檢查表 | `ntu-exchange-dorm-retention` | [PR #425](https://github.com/blizzard-new/abroad/pull/425) 待審，後續排除 |
+| 慕尼黑工大交換怎麼買交通月票？學生優惠、首月與退訂 | `tum-exchange-deutschlandticket` | [PR #425](https://github.com/blizzard-new/abroad/pull/425) 待審，後續排除 |
 
 兩個具體問句採編輯判斷。臺大篇處理母校床位權益、出國退宿及返臺重新申請。慕尼黑工大篇處理學生優惠交通票驗證、按月試算及契約終止。來源、授權、步驟圖與實測見[本批驗收](seo-editorial-validation-2026-12-06.md)。
 
