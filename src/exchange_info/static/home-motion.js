@@ -208,6 +208,7 @@
   }
   // The map is rendered again when a visitor changes schools.
   function prepareArcs() {
+    if (!map) return;
     map.querySelectorAll(".arcs path").forEach(path => path.setAttribute("pathLength", "1"));
     if (reduce.matches) {
       finishMapRevealImmediately();
@@ -220,7 +221,8 @@
     schedule();
   }
   const mapObserver = new MutationObserver(prepareArcs);
-  mapObserver.observe(map.querySelector("[data-home-map]"), { childList: true });
+  const mapHost = map?.querySelector("[data-home-map]");
+  if (mapHost) mapObserver.observe(mapHost, { childList: true });
   prepareArcs();
   const visibility = new MutationObserver(sync);
   for (let node = root; node; node = node.parentElement) {
@@ -249,9 +251,6 @@
     if (!target) return;
     target.scrollIntoView({ behavior: reduce.matches ? "instant" : "smooth", block: "center" });
   }
-  function onReplayMap() {
-    playMapExpand(true);
-  }
   function onBreatherPointer(event) {
     if (!breather || reduce.matches || !desktop.matches) return;
     const rect = breather.getBoundingClientRect();
@@ -270,7 +269,6 @@
   root.addEventListener("click", onStageJump);
   root.querySelector("[data-home-discover]")?.addEventListener("click", discover);
   root.querySelector("[data-home-discover]")?.removeAttribute("hidden");
-  root.querySelector("[data-home-map-replay]")?.addEventListener("click", onReplayMap);
   breather?.addEventListener("pointermove", onBreatherPointer, { passive: true });
   reduce.addEventListener("change", sync);
   desktop.addEventListener("change", sync);
@@ -288,7 +286,6 @@
       root.removeEventListener("click", onStageJump);
       root.querySelector("[data-home-discover]")?.removeEventListener("click", discover);
       root.querySelector("[data-home-discover]")?.setAttribute("hidden", "");
-      root.querySelector("[data-home-map-replay]")?.removeEventListener("click", onReplayMap);
       breather?.removeEventListener("pointermove", onBreatherPointer);
       reduce.removeEventListener("change", sync); desktop.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
