@@ -104,6 +104,101 @@ window.UniWayHome = (() => {
     });
   }
 
+  // ── The network band ─────────────────────────────────────────────────────────
+  // The middle is the Taiwanese schools UniWay supports; each partner sits at its real bearing and great-circle
+  // distance from Taipei, so Europe lands north-west and Japan north-east instead of wherever looks pretty.
+  const NETWORK_ORIGIN = { lat: 25.03, lon: 121.56 };
+  let network = null, networkKey = "";
+
+  function networkDistance(item) {
+    const rad = Math.PI / 180;
+    const dLat = (item.lat - NETWORK_ORIGIN.lat) * rad;
+    const dLon = (item.lon - NETWORK_ORIGIN.lon) * rad;
+    const a = Math.sin(dLat / 2) ** 2
+      + Math.cos(NETWORK_ORIGIN.lat * rad) * Math.cos(item.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function networkPartners() {
+    const rows = state.dashboard?.partner_universities || [];
+    const regions = window.UniWayRegions;
+    const seen = new Set();
+    const list = [];
+    for (const item of rows) {
+      const name = String(item.school_name || "").trim();
+      const place = item.location;
+      if (!name || seen.has(name)) continue;
+      if (place?.geocode_status !== "verified" || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) continue;
+      seen.add(name);
+      list.push({
+        name,
+        country: item.country || "",
+        region: regions?.regionOf ? regions.regionOf(item.country) : "other",
+        lat: place.latitude,
+        lon: place.longitude,
+      });
+    }
+    // Every region keeps a share of the field, nearest first, so the band reads as a world map and not a pile of neighbours.
+    const buckets = new Map();
+    for (const item of list) {
+      if (!buckets.has(item.region)) buckets.set(item.region, []);
+      buckets.get(item.region).push(item);
+    }
+    const queues = [...buckets.values()].map((bucket) => bucket.sort((a, b) => networkDistance(a) - networkDistance(b)));
+    const limit = window.innerWidth < 720 ? 28 : 78;
+    const picked = [];
+    for (let i = 0; picked.length < limit; i += 1) {
+      let moved = false;
+      for (const queue of queues) {
+        if (i >= queue.length) continue;
+        picked.push(queue[i]);
+        moved = true;
+        if (picked.length >= limit) break;
+      }
+      if (!moved) break;
+    }
+    return picked;
+  }
+
+  function openNetworkSchool(partner) {
+    const name = partner?.name;
+    if (!name) return;
+    const url = new URL(window.location.href);
+    url.hash = `#school=${encodeURIComponent(name)}`;
+    window.UniWayNavigation?.pushState({}, "", url);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+
+  function renderNetworkLegend(host, partners) {
+    const list = host.querySelector("[data-home-network-legend]");
+    if (!list) return;
+    const labels = window.UniWayUniversityNetwork?.REGION_LABEL || {};
+    const order = ["east-asia", "southeast-asia", "south-asia", "west-asia", "western-europe", "northern-europe",
+      "eastern-europe", "southern-europe", "north-america", "latin-america", "oceania", "africa"];
+    const present = new Set(partners.map((item) => item.region));
+    const markup = order.filter((id) => present.has(id))
+      .map((id) => `<li><i data-region="${id}"></i>${html(labels[id] || "其他")}</li>`).join("");
+    if (list.innerHTML !== markup) list.innerHTML = markup;
+  }
+
+  function renderNetwork(host) {
+    const stage = host.querySelector("[data-home-network]");
+    if (!stage || !window.UniWayUniversityNetwork) return;
+    const partners = networkPartners();
+    const schools = (state.supportedUniversities || []).slice(0, 8)
+      .map((item) => ({ name: item.school_name, short: item.short_name }));
+    const key = JSON.stringify([schools.map((item) => item.name), partners.map((item) => item.name)]);
+    if (key === networkKey) return;
+    networkKey = key;
+    // The band sits on the page itself, so the field follows the page theme like every other section.
+    if (!network) network = window.UniWayUniversityNetwork.mount(stage, { onSelect: openNetworkSchool });
+    network.setData({ hub: "臺灣", schools, partners });
+    stage.setAttribute("aria-label", partners.length
+      ? `從臺灣出發的合作校網絡：${schools.length} 所臺灣學校，連到 ${partners.length} 間合作校`
+      : "從臺灣出發的合作校網絡");
+    renderNetworkLegend(host, partners);
+  }
+
   function renderSchools(host) {
     const schools = state.supportedUniversities || [];
     const total = schools.reduce((sum, item) => sum + (item.partner_count || 0), 0);
@@ -525,6 +620,7 @@ window.UniWayHome = (() => {
     renderSchools(host);
     renderTiles(host);
     renderMaps(host);
+    renderNetwork(host);
     const schoolCard = host.querySelector("#home-board-school-description");
     if (schoolCard) schoolCard.textContent = `${activeUniversityProfile().short_name || "校內"}學生的交換申請資訊與討論。`;
     initIcons();

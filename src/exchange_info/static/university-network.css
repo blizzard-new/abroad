@@ -1,0 +1,193 @@
+/* UniWay home network band. Colours come from brand-tokens.css where available, with the same fallbacks
+   used by platform-redesign.css so the band also works on the standalone demo page. */
+.unw-host {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  border-radius: var(--uw-radius-lg, 28px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 52%, color-mix(in srgb, var(--uw-surface, #fbfcfe) 55%, transparent) 0, transparent 64%);
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="dark"] .unw-host {
+  background: radial-gradient(ellipse at 50% 52%, #1a2c4199 0, transparent 64%);
+}
+.unw-host.is-hovering { cursor: pointer; }
+.unw-canvas { display: block; width: 100%; height: 100%; }
+
+.unw-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--uw-navy, #23324a);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: 0 12px 30px #23324a2e;
+  will-change: transform;
+}
+.unw-tooltip[hidden] { display: none; }
+.unw-tooltip b { font-weight: 600; font-size: 13px; }
+.unw-tooltip span { color: #ffffffc7; font-size: 11.5px; }
+html[data-theme="dark"] .unw-tooltip {
+  background: #eef0f4;
+  color: #11151c;
+  box-shadow: 0 12px 30px #00000059;
+}
+html[data-theme="dark"] .unw-tooltip span { color: #11151cb3; }
+
+/* Section shell used on the home page and on the demo page. */
+.unw-band {
+  position: relative;
+  padding: 72px 0 56px;
+}
+.unw-band-head {
+  max-width: 760px;
+  margin: 0 auto 8px;
+  text-align: center;
+}
+.unw-band-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--uw-line, #d8dde5);
+  background: var(--uw-surface, #fbfcfe);
+  color: var(--uw-muted, #586579);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.unw-band-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--glass-coral, #be4c48);
+}
+.unw-band h2 {
+  margin: 0;
+  color: var(--uw-navy, #23324a);
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.unw-band p {
+  margin: 12px auto 0;
+  max-width: 620px;
+  color: var(--uw-muted, #586579);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.unw-band-stage { height: clamp(420px, 46vw, 560px); }
+.unw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 4px auto 0;
+  padding: 0;
+  list-style: none;
+  color: var(--uw-muted, #586579);
+  font-size: 12.5px;
+}
+.unw-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.unw-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+@media (max-width: 720px) {
+  .unw-band { padding: 48px 0 36px; }
+  .unw-band-stage { height: 430px; }
+  .unw-band p { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unw-tooltip { transition: none; }
+}
+
+/* The band sits straight on the page, the way the reference does: no dark card, no border, no shadow.
+   The night theme paints .pr-map-band as a navy block, so these rules have to outrank it. */
+html body.unified-shell #home-landing .pr-map-band,
+html[data-theme="dark"] body.unified-shell #home-landing .pr-map-band,
+#home-landing .pr-map-band {
+  background: none;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  color: var(--uw-text, #23324a);
+}
+/* The night theme forced white type for the navy card; on paper the type takes the page's own colours. */
+html body.unified-shell #home-landing .pr-map-band .pr-kicker,
+html[data-theme="dark"] body.unified-shell #home-landing .pr-map-band .pr-kicker {
+  color: var(--uw-blue-strong, #165cb4);
+}
+html body.unified-shell #home-landing .pr-map-band :is(h2, dt),
+html[data-theme="dark"] body.unified-shell #home-landing .pr-map-band :is(h2, dt) {
+  color: var(--uw-navy, #23324a);
+}
+html body.unified-shell #home-landing .pr-map-band :is(p, dd),
+html[data-theme="dark"] body.unified-shell #home-landing .pr-map-band :is(p, dd) {
+  color: var(--uw-muted, #586579);
+}
+#home-landing .pr-map-band .pr-stats { border-top-color: var(--uw-line, #d8dde5); }
+
+/* The band button was white-on-navy; on paper it takes the page's own button language. */
+#home-landing .pr-map-band .pr-band-button,
+html body.unified-shell #home-landing .pr-map-band .pr-band-button {
+  background: var(--uw-blue-strong, #23324a);
+  color: var(--uw-page, #fff);
+}
+#home-landing .pr-map-band .pr-band-button:hover,
+html body.unified-shell #home-landing .pr-map-band .pr-band-button:hover {
+  /* A translucent inset rather than a second colour, so the label keeps its contrast in both themes. */
+  background: var(--uw-blue-strong, #23324a);
+  color: var(--uw-page, #fff);
+  box-shadow: inset 0 0 0 99px #00000012;
+}
+
+#home-landing .pr-map-band-visual { min-height: clamp(400px, 34vw, 540px); margin-top: 12px; }
+#home-landing .pr-map-band-visual > .unw-host { position: absolute; inset: 0; height: auto; }
+#home-landing .unw-host { background: none; }
+#home-landing .unw-legend { margin-top: 18px; }
+
+/* The legend dots use the same tones as the canvas, so the key and the field cannot drift apart. */
+.unw-legend i[data-region="east-asia"] { background: #3f6ea8; }
+.unw-legend i[data-region="southeast-asia"] { background: #2f8f7a; }
+.unw-legend i[data-region="south-asia"] { background: #b7791f; }
+.unw-legend i[data-region="middle-east"], .unw-legend i[data-region="west-asia"] { background: #a2572d; }
+.unw-legend i[data-region="western-europe"] { background: #7051a2; }
+.unw-legend i[data-region="northern-europe"] { background: #4b6bb5; }
+.unw-legend i[data-region="eastern-europe"] { background: #8a6f3c; }
+.unw-legend i[data-region="southern-europe"] { background: #be4c48; }
+.unw-legend i[data-region="north-america"] { background: #2c6e8f; }
+.unw-legend i[data-region="latin-america"] { background: #a6557d; }
+.unw-legend i[data-region="oceania"] { background: #5b7f2c; }
+.unw-legend i[data-region="africa"] { background: #9a5b2c; }
+.unw-legend i[data-region="other"] { background: #6b7789; }
+html[data-theme="dark"] .unw-legend i[data-region="east-asia"] { background: #9cc4ff; }
+html[data-theme="dark"] .unw-legend i[data-region="southeast-asia"] { background: #7fdcc4; }
+html[data-theme="dark"] .unw-legend i[data-region="south-asia"] { background: #f2c56b; }
+html[data-theme="dark"] .unw-legend i[data-region="middle-east"], html[data-theme="dark"] .unw-legend i[data-region="west-asia"] { background: #f0b08a; }
+html[data-theme="dark"] .unw-legend i[data-region="western-europe"] { background: #c9b0f5; }
+html[data-theme="dark"] .unw-legend i[data-region="northern-europe"] { background: #a9c1ff; }
+html[data-theme="dark"] .unw-legend i[data-region="eastern-europe"] { background: #e3cd9a; }
+html[data-theme="dark"] .unw-legend i[data-region="southern-europe"] { background: #ffb5a6; }
+html[data-theme="dark"] .unw-legend i[data-region="north-america"] { background: #96d6f0; }
+html[data-theme="dark"] .unw-legend i[data-region="latin-america"] { background: #f0aec9; }
+html[data-theme="dark"] .unw-legend i[data-region="oceania"] { background: #c3e08a; }
+html[data-theme="dark"] .unw-legend i[data-region="africa"] { background: #f0b98a; }
+html[data-theme="dark"] .unw-legend i[data-region="other"] { background: #aeb9c9; }
+
+@media (max-width: 720px) {
+  #home-landing .pr-map-band-visual { min-height: 430px; }
+  #home-landing .unw-legend { gap: 6px 12px; font-size: 11.5px; }
+}
