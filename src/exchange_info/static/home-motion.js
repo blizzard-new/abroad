@@ -8,7 +8,6 @@
   const desktop = matchMedia("(min-width: 701px)");
   const hero = root.querySelector(".pr-hero");
   const collage = root.querySelector(".pr-collage");
-  const map = root.querySelector(".pr-map-band");
   const journey = root.querySelector(".pr-journey");
   const stages = [...root.querySelectorAll(".pr-stages > li")];
   const route = root.querySelector(".hm-route-trace");
@@ -16,13 +15,13 @@
   const index = root.querySelector(".hm-route-index");
   const title = root.querySelector(".hm-route-title");
   const revealTargets = [...root.querySelectorAll(
-    ".pr-hero-copy, .pr-collage-mascot, .pr-stage-window, .pr-editorial .pr-section-head, .pr-guide-card, .pr-seo-card, .pr-features .pr-section-head, .pr-tile, .pr-map-band-copy, .pr-faq-aside, .pr-faq-list, .pr-forum-preview .pr-section-head, .pr-board, .pr-social-banner"
+    ".pr-hero-copy, .pr-collage-mascot, .pr-stage-window, .pr-editorial .pr-section-head, .pr-guide-card, .pr-seo-card, .pr-features .pr-section-head, .pr-tile, .pr-faq-aside, .pr-faq-list, .pr-forum-preview .pr-section-head, .pr-board, .pr-social-banner"
   )];
   const stageSteps = [...root.querySelectorAll(".hm-stage-step[data-stage-jump]")];
   const breather = root.querySelector(".pr-breather");
   const seen = new WeakSet();
   const animations = new Map();
-  let active = false, frame = 0, reading = -1, destroyed = false, mapPlayed = false, mapRevealFrame = 0;
+  let active = false, frame = 0, reading = -1, destroyed = false;
   const clamp = value => Math.min(1, Math.max(0, value));
   const visible = () => !document.hidden && !root.closest("[hidden]") && root.getClientRects().length > 0;
   const ready = () => visible() && !document.getElementById("boot-splash");
@@ -59,66 +58,15 @@
     });
   }, { threshold: .08, rootMargin: "0px 0px -24px 0px" });
 
-  function finishMapRevealImmediately() {
-    cancelAnimationFrame(mapRevealFrame);
-    mapRevealFrame = 0;
-    if (!map) return;
-    const circle = map.querySelector(".tw-reveal-circle");
-    circle?.setAttribute("r", "1200");
-    map.classList.add("is-map-revealed");
-    map.classList.remove("is-map-animating");
-  }
-
-  function playMapExpand(force = false) {
-    if (!map) return;
-    const circle = map.querySelector(".tw-reveal-circle");
-    if (!circle) return;
-    if (reduce.matches || !ready()) {
-      finishMapRevealImmediately();
-      return;
-    }
-    if (mapPlayed && !force) return;
-    mapPlayed = true;
-    cancelAnimationFrame(mapRevealFrame);
-    map.classList.remove("is-map-revealed");
-    map.classList.add("is-map-animating");
-    circle.setAttribute("r", "0");
-    void map.offsetWidth;
-    map.classList.add("is-map-revealed");
-    const started = performance.now();
-    const duration = 1650;
-    const step = (now) => {
-      if (destroyed || reduce.matches) { finishMapRevealImmediately(); return; }
-      const t = clamp((now - started) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      circle.setAttribute("r", (eased * 1200).toFixed(1));
-      if (t < 1) {
-        mapRevealFrame = requestAnimationFrame(step);
-      } else {
-        mapRevealFrame = 0;
-        map.classList.remove("is-map-animating");
-      }
-    };
-    mapRevealFrame = requestAnimationFrame(step);
-  }
-
   function update() {
     frame = 0;
     if (!active || !ready()) return;
     // Read geometry together, then write only compositor/SVG properties.
     const heroBox = hero.getBoundingClientRect();
-    const mapBox = map.getBoundingClientRect();
     const stageBoxes = stages.map(stage => stage.getBoundingClientRect());
     const focus = innerHeight * .52;
     const heroProgress = clamp(-heroBox.top / Math.max(heroBox.height, 1));
     set(collage, "--hm-hero-offset", `${desktop.matches ? -heroProgress * 56 : 0}px`);
-    if (mapBox.bottom > 0 && mapBox.top < innerHeight) {
-      const progress = clamp((innerHeight - mapBox.top) / (innerHeight + mapBox.height));
-      set(map, "--hm-map-offset", `${desktop.matches ? (progress - .5) * -32 : 0}px`);
-      set(map, "--hm-map-scale", `${desktop.matches ? 1.01 + progress * .025 : 1}`);
-      set(map, "--hm-arc-offset", `${1 - clamp((innerHeight * .9 - mapBox.top) / Math.min(mapBox.height, innerHeight * .65))}`);
-      if (!mapPlayed && mapBox.top < innerHeight * 0.82) playMapExpand(false);
-    }
     if (!stages.length) return;
     const first = stageBoxes[0], last = stageBoxes.at(-1);
     const progress = clamp((focus - (first.top + first.height / 2)) /
@@ -176,11 +124,10 @@
     if (active && !frame) frame = requestAnimationFrame(update);
   }
   function reset() {
-    [root, collage, map, journey, ...stages].forEach(element => {
-      ["--hm-hero-offset", "--hm-map-offset", "--hm-map-scale", "--hm-arc-offset", "--hm-route-progress", "--hm-stack-y", "--hm-covered"]
+    [root, collage, journey, ...stages].forEach(element => {
+      ["--hm-hero-offset", "--hm-route-progress", "--hm-stack-y", "--hm-covered"]
         .forEach(key => element?.style.removeProperty(key));
     });
-    finishMapRevealImmediately();
     stages.forEach(stage => stage.removeAttribute("data-reading"));
     stageSteps.forEach((stepBtn, i) => stepBtn.classList.toggle("is-active", i === 0));
     reading = -1;
@@ -206,24 +153,6 @@
     if (reduce.matches) reset();
     schedule();
   }
-  // The map is rendered again when a visitor changes schools.
-  function prepareArcs() {
-    if (!map) return;
-    map.querySelectorAll(".arcs path").forEach(path => path.setAttribute("pathLength", "1"));
-    if (reduce.matches) {
-      finishMapRevealImmediately();
-    } else if (mapPlayed) {
-      playMapExpand(true);
-    } else {
-      const box = map.getBoundingClientRect();
-      if (box.top < innerHeight * 0.85 && box.bottom > 0) playMapExpand(false);
-    }
-    schedule();
-  }
-  const mapObserver = new MutationObserver(prepareArcs);
-  const mapHost = map?.querySelector("[data-home-map]");
-  if (mapHost) mapObserver.observe(mapHost, { childList: true });
-  prepareArcs();
   const visibility = new MutationObserver(sync);
   for (let node = root; node; node = node.parentElement) {
     visibility.observe(node, { attributes: true, attributeFilter: ["hidden"] });
@@ -261,7 +190,6 @@
     window.removeEventListener("scroll", schedule);
     active = false;
     cancelAnimationFrame(frame); frame = 0;
-    cancelAnimationFrame(mapRevealFrame); mapRevealFrame = 0;
     cancelAnimations();
     entrances.disconnect();
   }
@@ -281,7 +209,7 @@
     destroy() {
       destroyed = true;
       suspend(); reset();
-      visibility.disconnect(); bootObserver.disconnect(); mapObserver.disconnect(); sizeObserver?.disconnect();
+      visibility.disconnect(); bootObserver.disconnect(); sizeObserver?.disconnect();
       root.removeEventListener("focusin", focusChanged);
       root.removeEventListener("click", onStageJump);
       root.querySelector("[data-home-discover]")?.removeEventListener("click", discover);

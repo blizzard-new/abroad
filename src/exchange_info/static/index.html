@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/static/community-reader.css?v=20260930-discussion-2b" />
     <link rel="stylesheet" href="/static/community-feed.css?v=20260930-forum-1" />
     <link rel="stylesheet" href="/static/glass-theme.css?v=20261029-midnight-1-headings" />
-    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261206-home-openbot-1" />
+    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261207-home-clean-2" />
     <link rel="stylesheet" href="/static/planning-ux.css?v=20261008-regions-1" />
     <link rel="stylesheet" href="/static/application-journey.css?v=20261002-flow-1" />
     <link rel="stylesheet" href="/static/application-workspace.css?v=20261102-1" />
@@ -42,11 +42,10 @@
     <link rel="stylesheet" href="/static/feedback.css?v=20261008-4-headings" />
     <link rel="stylesheet" href="/static/mobile-reading.css?v=20261027-search-first-1" media="(max-width: 700px)" />
     <link rel="stylesheet" href="/static/editorial-entry.css?v=20261020-2" />
-    <link rel="stylesheet" href="/static/home-motion.css?v=20261206-home-openbot-1" />
+    <link rel="stylesheet" href="/static/home-motion.css?v=20261207-home-clean-2" />
     <noscript><style>.boot-splash { display: none !important; }</style></noscript>
     <link rel="stylesheet" href="/static/application-path.css?v=20261117-workflow-mobile-1-headings" />
     <link rel="stylesheet" href="/static/midnight-theme.css?v=20261116-home-clean-1-headings" />
-    <link rel="stylesheet" href="/static/university-network.css?v=20261207-network-1" />
     <link rel="stylesheet" href="/static/glide-select.css?v=20261029-level-tools-3" />
     <link rel="stylesheet" href="/static/application-level-tools.css?v=20261029-level-tools-3" />
     <link rel="stylesheet" href="/static/partner-space.css?v=20261111-globe-layout-1-headings" />
@@ -476,6 +475,7 @@
                           </div>
                           <div class="pr-stage-head-actions">
                             <button type="button" class="pr-stage-chip-btn" data-home-pick-school><i data-lucide="graduation-cap" aria-hidden="true"></i><span>切換母校</span></button>
+                            <a class="pr-stage-chip-btn pr-stage-map-btn" href="#partners?view=map" data-home-open-map><i data-lucide="map" aria-hidden="true"></i><span>合作校地圖</span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
                             <a class="pr-link" href="#partners">打開完整搜尋<i data-lucide="arrow-right" aria-hidden="true"></i></a>
                           </div>
                         </div>
@@ -517,25 +517,6 @@
                 </div>
               </section>
 
-              <!-- 02. Full-Width Dynamic Flat World Map Expanding Outward from Taiwan -->
-              <section class="pr-section pr-map-band" aria-labelledby="home-band-title">
-                <div class="pr-map-band-header">
-                  <div class="pr-map-band-copy">
-                    <h2 id="home-band-title">從臺灣出發，<br><span id="home-band-total-line">看見 1,746 個選擇。</span></h2>
-                  </div>
-                  <div class="pr-map-band-actions">
-                    <a class="pr-band-button" href="#partners" data-home-open-map>打開合作校地圖<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-                  </div>
-                </div>
-                <div class="pr-map-band-visual"><div class="unw-host unw-band-stage" data-home-network role="img" aria-label="從臺灣出發的合作校網絡"></div></div>
-                <ul class="unw-legend" data-home-network-legend aria-label="地區顏色"></ul>
-                <dl class="pr-stats">
-                  <div><dt id="home-stat-schools">9</dt><dd>所臺灣大學</dd></div>
-                  <div><dt id="home-stat-partners">1,746</dt><dd>間合作校資料</dd></div>
-                  <div><dt>逐筆</dt><dd>附官方來源</dd></div>
-                </dl>
-              </section>
-
               <!-- 03. Asymmetric Double-Mirror 6-Card Bento Grid (58:42 -> 66:34) -->
               <section class="pr-section pr-features" aria-labelledby="home-features-title">
                 <div class="pr-section-head pr-section-head-split">
@@ -551,9 +532,30 @@
                       <div id="home-tile-fit" class="pr-tile-body"></div>
                     </article>
                     <div class="pr-bento-stack">
-                      <article class="pr-tile" data-home-tile="schools">
-                        <div><span class="pr-chip pr-chip-blue"><i data-lucide="building-2" aria-hidden="true"></i></span><h3>支援全臺多所大學</h3><p>切換你就讀的母校，即時帶入該校合作校名錄與校內簡章。</p></div>
-                        <div id="home-tile-schools" class="pr-tile-body"></div>
+                      <article class="pr-tile pr-tile-schools" data-home-tile="schools">
+                        <div class="pr-uni-top">
+                          <span class="pr-chip pr-chip-blue"><i data-lucide="building-2" aria-hidden="true"></i></span>
+                          <span id="home-uni-active-badge" class="pr-uni-active-badge" hidden></span>
+                        </div>
+                        <div id="home-tile-schools" class="pr-tile-body pr-uni-showcase">
+                          <div class="pr-uni-headline">
+                            <h3>支援 <strong id="home-stat-schools">—</strong> 所臺灣大學</h3>
+                          </div>
+                          <div class="pr-uni-stats-row">
+                            <div class="pr-uni-stat-box">
+                              <strong id="home-stat-partners">—</strong>
+                              <span>間海外合作校名錄</span>
+                            </div>
+                            <div class="pr-uni-stat-box">
+                              <strong id="home-uni-current-title">國立・私立・科大</strong>
+                              <span id="home-uni-current-sub">切換即帶入該校簡章</span>
+                            </div>
+                          </div>
+                          <div class="pr-uni-foot">
+                            <a class="pr-link" href="/schools">查看完整校單<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                            <button type="button" class="pr-link" data-home-pick-school><span id="home-uni-pick-label">選擇我的母校</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+                          </div>
+                        </div>
                       </article>
                       <article class="pr-tile pr-tile-accent" data-home-tile="trust">
                         <div class="pr-trust-split">
@@ -2050,9 +2052,8 @@
     <script src="/static/app.js?v=20261127-dept-gpa-2" defer></script>
     <script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>
     <script src="/static/platform-globe.js?v=20261029-midnight-1" defer></script>
-    <script src="/static/university-network.js?v=20261207-network-1" defer></script>
-    <script src="/static/platform-home.js?v=20261207-home-network-1" defer></script>
-    <script src="/static/home-motion.js?v=20261207-home-network-1" defer></script>
+    <script src="/static/platform-home.js?v=20261207-home-clean-2" defer></script>
+    <script src="/static/home-motion.js?v=20261207-home-clean-2" defer></script>
     <script src="/static/platform-explore.js?v=20261117-workflow-mobile-2" defer></script>
     <script src="/static/platform-detail.js?v=20261117-workflow-mobile-1" defer></script>
     <script src="/static/platform-guide.js?v=20261111-search-copy-1-headings" defer></script>

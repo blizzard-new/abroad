@@ -96,107 +96,11 @@ window.UniWayHome = (() => {
     const cities = partnerCities();
     const total = cities.reduce((sum, city) => sum + city.weight, 0);
     host.querySelectorAll("[data-home-map]").forEach((node) => {
-      const isBand = node.dataset.homeMap === "band";
-      node.innerHTML = mapSvg(cities, { expand: isBand });
+      node.innerHTML = mapSvg(cities);
       node.setAttribute("aria-label", total
         ? `${state.dashboard.school_name || activeHomeSchool()}的合作校分布：${total} 間合作校，分布在 ${cities.length} 個城市`
         : "合作校分布地圖");
     });
-  }
-
-  // ── The network band ─────────────────────────────────────────────────────────
-  // The middle is the Taiwanese schools UniWay supports; each partner sits at its real bearing and great-circle
-  // distance from Taipei, so Europe lands north-west and Japan north-east instead of wherever looks pretty.
-  const NETWORK_ORIGIN = { lat: 25.03, lon: 121.56 };
-  let network = null, networkKey = "";
-
-  function networkDistance(item) {
-    const rad = Math.PI / 180;
-    const dLat = (item.lat - NETWORK_ORIGIN.lat) * rad;
-    const dLon = (item.lon - NETWORK_ORIGIN.lon) * rad;
-    const a = Math.sin(dLat / 2) ** 2
-      + Math.cos(NETWORK_ORIGIN.lat * rad) * Math.cos(item.lat * rad) * Math.sin(dLon / 2) ** 2;
-    return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
-
-  function networkPartners() {
-    const rows = state.dashboard?.partner_universities || [];
-    const regions = window.UniWayRegions;
-    const seen = new Set();
-    const list = [];
-    for (const item of rows) {
-      const name = String(item.school_name || "").trim();
-      const place = item.location;
-      if (!name || seen.has(name)) continue;
-      if (place?.geocode_status !== "verified" || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) continue;
-      seen.add(name);
-      list.push({
-        name,
-        country: item.country || "",
-        region: regions?.regionOf ? regions.regionOf(item.country) : "other",
-        lat: place.latitude,
-        lon: place.longitude,
-      });
-    }
-    // Every region keeps a share of the field, nearest first, so the band reads as a world map and not a pile of neighbours.
-    const buckets = new Map();
-    for (const item of list) {
-      if (!buckets.has(item.region)) buckets.set(item.region, []);
-      buckets.get(item.region).push(item);
-    }
-    const queues = [...buckets.values()].map((bucket) => bucket.sort((a, b) => networkDistance(a) - networkDistance(b)));
-    const limit = window.innerWidth < 720 ? 28 : 78;
-    const picked = [];
-    for (let i = 0; picked.length < limit; i += 1) {
-      let moved = false;
-      for (const queue of queues) {
-        if (i >= queue.length) continue;
-        picked.push(queue[i]);
-        moved = true;
-        if (picked.length >= limit) break;
-      }
-      if (!moved) break;
-    }
-    return picked;
-  }
-
-  function openNetworkSchool(partner) {
-    const name = partner?.name;
-    if (!name) return;
-    const url = new URL(window.location.href);
-    url.hash = `#school=${encodeURIComponent(name)}`;
-    window.UniWayNavigation?.pushState({}, "", url);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  }
-
-  function renderNetworkLegend(host, partners) {
-    const list = host.querySelector("[data-home-network-legend]");
-    if (!list) return;
-    const labels = window.UniWayUniversityNetwork?.REGION_LABEL || {};
-    const order = ["east-asia", "southeast-asia", "south-asia", "west-asia", "western-europe", "northern-europe",
-      "eastern-europe", "southern-europe", "north-america", "latin-america", "oceania", "africa"];
-    const present = new Set(partners.map((item) => item.region));
-    const markup = order.filter((id) => present.has(id))
-      .map((id) => `<li><i data-region="${id}"></i>${html(labels[id] || "其他")}</li>`).join("");
-    if (list.innerHTML !== markup) list.innerHTML = markup;
-  }
-
-  function renderNetwork(host) {
-    const stage = host.querySelector("[data-home-network]");
-    if (!stage || !window.UniWayUniversityNetwork) return;
-    const partners = networkPartners();
-    const schools = (state.supportedUniversities || []).slice(0, 8)
-      .map((item) => ({ name: item.school_name, short: item.short_name }));
-    const key = JSON.stringify([schools.map((item) => item.name), partners.map((item) => item.name)]);
-    if (key === networkKey) return;
-    networkKey = key;
-    // The band sits on the page itself, so the field follows the page theme like every other section.
-    if (!network) network = window.UniWayUniversityNetwork.mount(stage, { onSelect: openNetworkSchool });
-    network.setData({ hub: "臺灣", schools, partners });
-    stage.setAttribute("aria-label", partners.length
-      ? `從臺灣出發的合作校網絡：${schools.length} 所臺灣學校，連到 ${partners.length} 間合作校`
-      : "從臺灣出發的合作校網絡");
-    renderNetworkLegend(host, partners);
   }
 
   function renderSchools(host) {
@@ -206,7 +110,28 @@ window.UniWayHome = (() => {
     const set = (selector, text) => { const node = host.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; };
     set("#home-stat-schools", count);
     set("#home-stat-partners", total ? formatNumber(total) : "—");
-    set("#home-band-total-line", total ? `看見 ${formatNumber(total)} 個選擇。` : "看見更多選擇。");
+    const activeSchool = state.homeSchool || "";
+    const activeEntry = activeSchool ? schools.find((item) => item.school_name === activeSchool) : null;
+    const badge = host.querySelector("#home-uni-active-badge");
+    if (badge) {
+      if (activeSchool) {
+        badge.hidden = false;
+        badge.textContent = `已選：${activeEntry?.short_name || activeSchool}`;
+      } else {
+        badge.hidden = true;
+        badge.textContent = "";
+      }
+    }
+    if (activeSchool) {
+      const loadedCount = currentPartners().length || activeEntry?.partner_count || 0;
+      set("#home-uni-current-title", activeEntry?.short_name || activeSchool);
+      set("#home-uni-current-sub", loadedCount ? `已收錄 ${formatNumber(loadedCount)} 間合作校` : "已帶入該校簡章與名錄");
+      set("#home-uni-pick-label", "切換就讀母校");
+    } else {
+      set("#home-uni-current-title", "國立・私立・科大");
+      set("#home-uni-current-sub", "切換即帶入該校簡章");
+      set("#home-uni-pick-label", "選擇我的母校");
+    }
   }
 
   const html = (value) => escapeHtml(String(value ?? ""));
@@ -488,13 +413,18 @@ window.UniWayHome = (() => {
 
   function renderStage(host, list) {
     const schoolName = state.dashboard?.school_name || state.homeSchool || "";
+    const schools = state.supportedUniversities || [];
+    const totalPartners = schools.reduce((sum, item) => sum + (item.partner_count || 0), 0);
+    const catalogueSummary = schools.length && totalPartners
+      ? `全臺 ${formatNumber(schools.length)} 校 · ${formatNumber(totalPartners)} 間合作校`
+      : "官方核對合作校名錄";
     const heading = host.querySelector("#home-stage-school-heading");
     const meta = host.querySelector("#home-stage-school-meta");
     if (heading) heading.textContent = schoolName ? `${schoolName}・找交換學校` : "找交換學校";
     if (meta) {
       meta.textContent = list.length
-        ? `已載入 ${formatNumber(list.length)} 間合作校・逐筆附官方來源與開放狀態`
-        : "依就讀母校查詢官方核對合作校與本期開放狀態";
+        ? `本母校 ${formatNumber(list.length)} 間 · ${catalogueSummary} · 逐筆附官方來源`
+        : `${catalogueSummary} · 逐筆附官方來源`;
     }
     syncStageUrl(host);
     renderStageDetail(host, list);
@@ -542,30 +472,6 @@ window.UniWayHome = (() => {
     }
   }
 
-  function renderUniMarquee(host) {
-    const body = host.querySelector("#home-tile-schools");
-    if (!body) return;
-    const schools = [...(state.supportedUniversities || [])]
-      .filter((item) => item.school_name)
-      .sort((a, b) => (b.partner_count || 0) - (a.partner_count || 0));
-    if (!schools.length) {
-      body.innerHTML = emptyTile("各校合作名單資料載入中…", false);
-      return;
-    }
-    const rowA = schools.slice(0, 10);
-    const rowB = schools.slice(10, 20).length ? schools.slice(10, 20) : rowA;
-    const chipHtml = (item) => `<button type="button" class="pr-uni-chip" data-home-pick-school><span>${html(item.short_name || item.school_name)}</span><b>${formatNumber(item.partner_count || 0)}</b></button>`;
-    body.innerHTML = `
-      <div class="pr-uni-marquee" aria-label="已收錄之臺灣大學與合作校數量">
-        <div class="pr-uni-track">${rowA.map(chipHtml).join("")}${rowA.map(chipHtml).join("")}</div>
-        <div class="pr-uni-track is-rev">${rowB.map(chipHtml).join("")}${rowB.map(chipHtml).join("")}</div>
-      </div>
-      <div class="pr-uni-foot">
-        <small class="pr-tile-note">共收錄 ${formatNumber(schools.length)} 所臺灣大專院校</small>
-        <button type="button" class="pr-link" data-home-pick-school>選擇我的母校${icon("arrow-right")}</button>
-      </div>`;
-  }
-
   function syncStageUrl(host) {
     const urlEl = host.querySelector("#home-stage-url");
     if (!urlEl) return;
@@ -597,7 +503,6 @@ window.UniWayHome = (() => {
     const list = currentPartners();
     renderSearch(host, list);
     renderStage(host, list);
-    renderUniMarquee(host);
     renderFit(host, list);
     renderCalendar(host);
     renderDocuments(host, list);
@@ -620,7 +525,6 @@ window.UniWayHome = (() => {
     renderSchools(host);
     renderTiles(host);
     renderMaps(host);
-    renderNetwork(host);
     const schoolCard = host.querySelector("#home-board-school-description");
     if (schoolCard) schoolCard.textContent = `${activeUniversityProfile().short_name || "校內"}學生的交換申請資訊與討論。`;
     initIcons();

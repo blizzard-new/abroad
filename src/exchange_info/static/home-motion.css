@@ -188,39 +188,6 @@ html[data-theme="dark"] #home-landing .pr-stage-card {
 
 @media (prefers-reduced-motion: no-preference) {
   #home-landing .pr-collage { translate: 0 var(--hm-hero-offset, 0px); }
-  #home-landing .pr-map-band-visual { translate: 0 var(--hm-map-offset, 0px); scale: var(--hm-map-scale, 1); }
-  #home-landing .pr-map-band .arcs path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  #home-landing .pr-map-band.is-map-revealed .arcs path {
-    animation: hm-arc-draw var(--arc-dur, 1.1s) var(--hm-ease) var(--arc-delay, .2s) forwards;
-  }
-  #home-landing .pr-map-band .cities .city-node { opacity: 0; }
-  #home-landing .pr-map-band.is-map-revealed .cities .city-node {
-    animation: hm-city-pop .45s ease var(--dot-delay, .7s) forwards;
-  }
-  #home-landing .pr-map-band .tw-expand-wave {
-    fill: none;
-    stroke: var(--map-tw);
-    stroke-width: 1.8;
-    opacity: 0;
-  }
-  #home-landing .pr-map-band.is-map-revealed .tw-expand-wave {
-    animation: hm-tw-wave 1.8s cubic-bezier(.16, 1, .3, 1) .08s forwards;
-  }
-  @keyframes hm-arc-draw {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-  }
-  @keyframes hm-city-pop {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes hm-tw-wave {
-    0% { r: 8; opacity: .85; stroke-width: 2.4; }
-    100% { r: 960; opacity: 0; stroke-width: .6; }
-  }
   #home-landing :is(.pr-guide-card, .pr-seo-card, .pr-tile, .pr-stage-card) {
     transition: translate .45s var(--hm-ease), box-shadow .45s var(--hm-ease), border-color .4s ease, background-color .4s ease;
   }
@@ -262,9 +229,6 @@ html[data-theme="dark"] #home-landing .pr-stage-card {
   #home-landing .hm-journey-intro { position: static; }
   #home-landing .pr-stages { gap: 20px; }
   #home-landing .pr-stage-card { transform: none !important; filter: none !important; }
-  #home-landing .pr-map-band .arcs path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
-  #home-landing .pr-map-band .cities .city-node { opacity: 1; animation: none; }
-  #home-landing .pr-map-band .tw-expand-wave { display: none; }
 }
 @media print {
   #home-landing .hm-scroll-cue, #home-landing .hm-route-card, #home-landing .hm-stage-nav { display: none; }
