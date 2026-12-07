@@ -536,6 +536,15 @@ Asia/Taipei 11/21，開始 UTC 00:02:04＝台北 08:02:04。隔離分支 `codex/
 
 PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba381ad96186b646761721e45`，GitHub 顯示 MERGEABLE。此 head 兩個 TLS trust regression image 檢查進行中，Supabase Preview skipped，請以目前 PR 狀態為準。任務附加工具 40 秒與附件查詢 10 秒皆無回覆，附件狀態未確認；PR 建立與 URL 已另行驗證，未宣稱附加成功。未合併或部署。
 
+## 2026-11-29 每日批次：JASSO 兼領與柏林宿舍退宿
+
+| 題目 | slug | 狀態 |
+| --- | --- | --- |
+| 日本交換 JASSO 獎學金可以兼領嗎？月額換算與申報表 | `japan-exchange-jasso-scholarship-stacking` | 已選，[PR #418](https://github.com/blizzard-new/abroad/pull/418) 待審 |
+| 柏林交換生宿舍怎麼退宿？解約、交鑰匙與押金退還 | `berlin-exchange-dorm-move-out` | 已選，同一 [PR #418](https://github.com/blizzard-new/abroad/pull/418) 待審 |
+
+依編輯判斷選題。JASSO 篇的核心是已找到不同資助後的兼領判斷。柏林篇的核心是簽約後離宿時的日期、交屋證據與退款。選題比對、原始來源、試算及圖片證據見[本批驗收](seo-editorial-validation-2026-11-29.md)。
+
 ## 2026-11-27 每日批次：臺大校級志願／ECTS 選課量
 
 | 題目 | slug | 狀態 |
