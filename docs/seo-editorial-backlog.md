@@ -598,3 +598,12 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 | 韓南大學交換宿舍怎麼申請？房費、押金與首晚住宿核對表 | `hannam-exchange-dormitory-costs` | 已選，與淡江篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
 
 參考 11/30 Search Console 的淡江與韓南校名查詢，兩個具體問句採編輯判斷。淡江篇處理公告改版與兩個收件時點，韓南篇處理配房、房費和第一晚報到。見[本批查證與驗收紀錄](seo-editorial-validation-2026-12-03.md)。
+
+## 2026-12-04 每日批次：中大交換繳費／京都大學交換途徑
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 中央大學出國交換還要繳學費嗎？中大註冊與延修繳費核對表 | `ncu-exchange-tuition-registration` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+| 京都大學交換選 KUINEP 還是 GEA？大學生志願與修課核對表 | `kyoto-university-exchange-tracks` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+
+兩題沿用 Search Console 的母校與合作校方向，具體問句採編輯判斷。[官方來源、攝影與驗收](seo-editorial-validation-2026-12-04.md)
