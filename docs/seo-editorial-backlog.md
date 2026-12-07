@@ -474,6 +474,15 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 
 政大母校方向參考行銷主管先前提供的 Search Console 摘要。兩個具體問句以編輯判斷選出，無對應查詢量或排名。比對主分支與待審 #414–#418。前篇處理當事人已分發後如何放棄及收回保證金，後篇處理赴法簽約前的住房補助資格與現金流。兩篇素材與驗收見[本批紀錄](seo-editorial-validation-2026-11-30.md)。
 
+## 2026-12-06 每日批次：臺大返臺住宿與慕尼黑工大交通月票
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 臺大出國交換能保留宿舍嗎？出國退宿與返臺申請檢查表 | `ntu-exchange-dorm-retention` | [PR #425](https://github.com/blizzard-new/abroad/pull/425) 待審，後續排除 |
+| 慕尼黑工大交換怎麼買交通月票？學生優惠、首月與退訂 | `tum-exchange-deutschlandticket` | [PR #425](https://github.com/blizzard-new/abroad/pull/425) 待審，後續排除 |
+
+兩個具體問句採編輯判斷。臺大篇處理母校床位權益、出國退宿及返臺重新申請。慕尼黑工大篇處理學生優惠交通票驗證、按月試算及契約終止。來源、授權、步驟圖與實測見[本批驗收](seo-editorial-validation-2026-12-06.md)。
+
 ## Candidate intentions for later batches
 
 Prioritize two distinct questions after checking existing/open PR content and current official sources. These are candidates, not prewritten or scheduled-to-publish pages. Update an existing guide if a topic is too close to it.
