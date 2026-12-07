@@ -1,5 +1,14 @@
 # Editorial intentions and next topics
 
+## 2026-12-01 每日批次：逢甲交換成績登錄／龍谷大學 JSP 選課
+
+| 讀者要解決的問題 | slug | 狀態 |
+| --- | --- | --- |
+| 逢甲交換生怎麼在海外先建檔、回國後辦成績登錄並核對畢業學分 | `fcu-exchange-course-records` | 已選，[PR #420](https://github.com/blizzard-new/abroad/pull/420) 待審 |
+| 龍谷大學交換生怎麼依 JSP 分班試排課程並核對結業學分 | `ryukoku-jsp-exchange-courses` | 已選，同一 PR #420 待審 |
+
+兩個方向參考 2026-11-30 Search Console 週報的「逢甲 交換」與「龍谷大學交換」查詢。具體問題由編輯判斷，週報沒有這兩個完整問句的表現資料。已比對主分支 79 篇指南、站內母校及跨校合作頁和待審 #414–#419。詳見[本批驗收](seo-editorial-validation-2026-12-01.md)。
+
 ## 2026-11-20 每日批次：交換成績單／多益連接結構兩篇（PR #401 待審）
 
 Asia/Taipei 11/20，開始為 UTC 11/20 00:00:04（台北 08:00:04）。隔離分支 `codex/seo-daily-20261120`，base main `21c9dde902506e79ac2da99b3d33d0838ae3cd0b`。讀最新 workflow／backlog、63 篇庫存與相關全文；open PR 為空，無同日分支／PR。提交前 main 未變、open 仍空，最近 100 全狀態 PR 無本日 SEO 批次。
@@ -431,6 +440,16 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 
 本日唯一PR #404已建立（OPEN、非draft、mergeable，未合併）；遠端image CI仍執行、Supabase Preview skipped。任務附件工具40秒／清單10秒未回傳，附件未確認。PR實體與30檔已核對；此回填僅改文件，產品雜湊不變。
 
+## 2026-12-05 每日批次：中正大學再次申請／維也納大學選課候補
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 中正大學可以交換第二次嗎？重申請資格與剩餘名額核對表 | `ccu-exchange-second-application` | 已選，[PR #424](https://github.com/blizzard-new/abroad/pull/424) 待審 |
+| 維也納大學交換怎麼選課？u:space 配點、候補與第一堂課 | `vienna-exchange-course-waitlist` | 已選，同一 PR #424 待審 |
+
+兩題按既有 Search Console 摘要的交換優先方向選擇，具體問句採編輯判斷。[官方來源、照片授權與驗收](seo-editorial-validation-2026-12-05.md)
+
+
 ## 後續每日選題優先序（2026-11-26）
 
 每批優先找出可由 UniWay 母校及合作校資料回答的獨立決策。先核對主分支、待審 PR 與官方來源，再從下列方向挑選。Leo 提供的 Search Console 摘要含 65 個查詢、135 次點擊與 1,870 次曝光。該樣本的非品牌需求集中在母校及海外合作校交換，多益、托福與 AI 英文學習查詢沒有曝光紀錄。排序以這份樣本及實際可查證的資料為依據。
@@ -445,6 +464,24 @@ Asia/Taipei11/23，開始UTC00:05:06＝台北08:05:06；環境ready後於隔離�
 - 優先把能補足既有文章的同意圖資料更新到原頁。跨母校或目的地的比較要有可查證的適用差異，保留零名額、待確認、未開放與歷史參考的區別。
 - 每篇開頭先以約 40–60 個中文字直接回答，交代母校、梯次或目的地等必要範圍。第一個相關章節放一張精簡比較表，列出讀者需要比較的條件、下一步與來源，無資料時標明待確認。文章摘要與表格引用同一批已查證資料。
 - 原有 AI、英文及考試候選保留，排在有可核對交換資料的題目之後。先查逢甲、淡江、海大、中正、政大、成大與中央等已有曝光而未帶來點擊的母校詞是否有落地頁缺口，再依可查證內容補強母校頁或交換指南。海外校詞側重學費、語言與心得原文的適用範圍，並定期用 Search Console 核對頁面及查詢搭配。
+
+## 2026-11-30 每日批次：政大交換棄權／法國 CAF 住房補助
+
+| 讀者要解決的問題 | slug | 狀態 |
+| --- | --- | --- |
+| 政大校級國際交換分發後想退出，如何處理棄權、撤回提名與保證金 | `nccu-exchange-withdrawal-deposit` | 已選，[PR #419](https://github.com/blizzard-new/abroad/pull/419) 待審 |
+| 台灣交換生怎麼核對法國 CAF 住房補助的新門檻與備租金 | `france-exchange-caf-housing-aid` | 已選，同一 PR #419 待審 |
+
+政大母校方向參考行銷主管先前提供的 Search Console 摘要。兩個具體問句以編輯判斷選出，無對應查詢量或排名。比對主分支與待審 #414–#418。前篇處理當事人已分發後如何放棄及收回保證金，後篇處理赴法簽約前的住房補助資格與現金流。兩篇素材與驗收見[本批紀錄](seo-editorial-validation-2026-11-30.md)。
+
+## 2026-12-06 每日批次：臺大返臺住宿與慕尼黑工大交通月票
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 臺大出國交換能保留宿舍嗎？出國退宿與返臺申請檢查表 | `ntu-exchange-dorm-retention` | [PR #425](https://github.com/blizzard-new/abroad/pull/425) 待審，後續排除 |
+| 慕尼黑工大交換怎麼買交通月票？學生優惠、首月與退訂 | `tum-exchange-deutschlandticket` | [PR #425](https://github.com/blizzard-new/abroad/pull/425) 待審，後續排除 |
+
+兩個具體問句採編輯判斷。臺大篇處理母校床位權益、出國退宿及返臺重新申請。慕尼黑工大篇處理學生優惠交通票驗證、按月試算及契約終止。來源、授權、步驟圖與實測見[本批驗收](seo-editorial-validation-2026-12-06.md)。
 
 ## Candidate intentions for later batches
 
@@ -536,6 +573,15 @@ Asia/Taipei 11/21，開始 UTC 00:02:04＝台北 08:02:04。隔離分支 `codex/
 
 PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba381ad96186b646761721e45`，GitHub 顯示 MERGEABLE。此 head 兩個 TLS trust regression image 檢查進行中，Supabase Preview skipped，請以目前 PR 狀態為準。任務附加工具 40 秒與附件查詢 10 秒皆無回覆，附件狀態未確認；PR 建立與 URL 已另行驗證，未宣稱附加成功。未合併或部署。
 
+## 2026-11-29 每日批次：JASSO 兼領與柏林宿舍退宿
+
+| 題目 | slug | 狀態 |
+| --- | --- | --- |
+| 日本交換 JASSO 獎學金可以兼領嗎？月額換算與申報表 | `japan-exchange-jasso-scholarship-stacking` | 已選，[PR #418](https://github.com/blizzard-new/abroad/pull/418) 待審 |
+| 柏林交換生宿舍怎麼退宿？解約、交鑰匙與押金退還 | `berlin-exchange-dorm-move-out` | 已選，同一 [PR #418](https://github.com/blizzard-new/abroad/pull/418) 待審 |
+
+依編輯判斷選題。JASSO 篇的核心是已找到不同資助後的兼領判斷。柏林篇的核心是簽約後離宿時的日期、交屋證據與退款。選題比對、原始來源、試算及圖片證據見[本批驗收](seo-editorial-validation-2026-11-29.md)。
+
 ## 2026-11-27 每日批次：臺大校級志願／ECTS 選課量
 
 | 題目 | slug | 狀態 |
@@ -544,3 +590,39 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 | 歐洲交換 ECTS 如何估每週工作量及排備用課 | `ects-exchange-course-load` | 已選，同一 PR #411 待審 |
 
 臺大篇依編輯判斷，ECTS 篇參考行銷主管提供的 Search Console 查詢摘要。原有申請總覽與抵免指南繼續承接各自意圖。兩篇全文、來源、攝影、原創步驟圖與測試見[本批驗收](seo-editorial-validation-2026-11-27.md)。
+
+## 2026-11-28 每日批次：成大交換管道與日本國保
+
+| 題目 | slug | 狀態 |
+| --- | --- | --- |
+| 成大交換學校怎麼找？校級、院級與系級申請管道比較 | `ncku-exchange-program-routes` | 已選，[PR #417](https://github.com/blizzard-new/abroad/pull/417) 待審 |
+| 日本交換學生國民健康保險怎麼辦？加保、看診證明與費用 | `japan-exchange-national-health-insurance` | 已選，同一 [PR #417](https://github.com/blizzard-new/abroad/pull/417) 待審 |
+
+成大篇依 Leo 提供的 Search Console 查詢摘要選題。日本國保篇採編輯判斷。流程、來源、假設試算、攝影與測試見[本批驗收](seo-editorial-validation-2026-11-28.md)。
+
+## 2026-12-02 每日批次：海大大四學籍／梨花交換提名
+
+| 題目 | Slug | 狀態／PR |
+| --- | --- | --- |
+| 海大大四可以交換嗎？用學籍、海外期末與畢業日排時程 | `ntou-senior-exchange-graduation` | 已選，與梨花篇同批，[PR #421 待審](https://github.com/blizzard-new/abroad/pull/421) |
+| 男生能去梨花女子大學交換嗎？母校提名與成績文件核對表 | `ewha-exchange-eligibility-nomination` | 已選，與海大篇同批，[PR #421 待審](https://github.com/blizzard-new/abroad/pull/421) |
+
+兩題參考 11/30 Search Console 週報的「海大交換」及「梨花女子大學交換」，具體問句採編輯判斷。海大篇解決學籍與畢業排程，梨花篇解決性別適用、提名與成績文件。來源、配圖、試算與測試見[本批驗收](seo-editorial-validation-2026-12-02.md)。
+
+## 2026-12-03 每日批次：淡江赴日改期／韓南宿舍
+
+| 題目 | Slug | 狀態／PR |
+| --- | --- | --- |
+| 淡江日本交換報名改期怎麼辦？核對系辦收件與更正版名單 | `tku-japan-exchange-application-revision` | 已選，與韓南篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
+| 韓南大學交換宿舍怎麼申請？房費、押金與首晚住宿核對表 | `hannam-exchange-dormitory-costs` | 已選，與淡江篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
+
+參考 11/30 Search Console 的淡江與韓南校名查詢，兩個具體問句採編輯判斷。淡江篇處理公告改版與兩個收件時點，韓南篇處理配房、房費和第一晚報到。見[本批查證與驗收紀錄](seo-editorial-validation-2026-12-03.md)。
+
+## 2026-12-04 每日批次：中大交換繳費／京都大學交換途徑
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 中央大學出國交換還要繳學費嗎？中大註冊與延修繳費核對表 | `ncu-exchange-tuition-registration` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+| 京都大學交換選 KUINEP 還是 GEA？大學生志願與修課核對表 | `kyoto-university-exchange-tracks` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
+
+兩題沿用 Search Console 的母校與合作校方向，具體問句採編輯判斷。[官方來源、攝影與驗收](seo-editorial-validation-2026-12-04.md)

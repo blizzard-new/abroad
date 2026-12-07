@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/static/community-reader.css?v=20260930-discussion-2b" />
     <link rel="stylesheet" href="/static/community-feed.css?v=20260930-forum-1" />
     <link rel="stylesheet" href="/static/glass-theme.css?v=20261029-midnight-1-headings" />
-    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261127-home-tools-entry-2" />
+    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261206-home-openbot-1" />
     <link rel="stylesheet" href="/static/planning-ux.css?v=20261008-regions-1" />
     <link rel="stylesheet" href="/static/application-journey.css?v=20261002-flow-1" />
     <link rel="stylesheet" href="/static/application-workspace.css?v=20261102-1" />
@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="/static/feedback.css?v=20261008-4-headings" />
     <link rel="stylesheet" href="/static/mobile-reading.css?v=20261027-search-first-1" media="(max-width: 700px)" />
     <link rel="stylesheet" href="/static/editorial-entry.css?v=20261020-2" />
-    <link rel="stylesheet" href="/static/home-motion.css?v=20261110-home-center-1" />
+    <link rel="stylesheet" href="/static/home-motion.css?v=20261206-home-openbot-1" />
     <noscript><style>.boot-splash { display: none !important; }</style></noscript>
     <link rel="stylesheet" href="/static/application-path.css?v=20261117-workflow-mobile-1-headings" />
     <link rel="stylesheet" href="/static/midnight-theme.css?v=20261116-home-clean-1-headings" />
@@ -398,6 +398,7 @@
           <section id="home-landing" class="page-section pr-home" data-university-page="home" aria-labelledby="home-landing-title" hidden>
             <div class="pr-home-inner">
 
+              <!-- 01A. Hero with Original Rotating Half-Globe + Copy + Mascot -->
               <section class="pr-hero" aria-labelledby="home-landing-title">
                 <div class="pr-globe" data-home-globe data-state="idle" aria-hidden="true">
                   <canvas class="pr-globe-canvas" tabindex="-1"></canvas>
@@ -405,6 +406,7 @@
                 </div>
                 <div class="pr-hero-copy">
                   <h1 id="home-landing-title">你能去哪些交換學校，<br><span>一次看清楚。</span></h1>
+                  <p class="pr-hero-lead">依你就讀的臺灣大學篩選官方核對合作校、確認開放狀態與資格初判，並追蹤校內外期限與文件清單。</p>
                   <div class="pr-hero-tools" aria-label="免登入工具與公開數據">
                     <a class="pr-hero-tool-btn pr-hero-tool-primary" href="/tools">
                       <i data-lucide="calculator" aria-hidden="true"></i>
@@ -443,9 +445,275 @@
                 <button class="hm-scroll-cue" type="button" data-home-discover hidden><span>往下探索你的交換旅程</span><i data-lucide="arrow-down" aria-hidden="true"></i></button>
               </section>
 
+              <!-- 01B. Live Interactive Product Stage (Real UniWay Workspace Preview) -->
+              <section class="pr-stage-band" aria-label="UniWay 實機工作台預覽">
+                <div class="pr-stage-window">
+                  <div class="pr-stage-chrome">
+                    <div class="pr-stage-dots" aria-hidden="true"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+                    <div class="pr-stage-url" id="home-stage-url">uniway.tw/#partners</div>
+                    <div class="pr-stage-tabs" role="tablist" aria-label="切換首頁預覽畫面">
+                      <button type="button" class="pr-stage-tab" data-stage-tab="search" role="tab" aria-selected="true">找交換學校</button>
+                      <button type="button" class="pr-stage-tab" data-stage-tab="plan" role="tab" aria-selected="false">我的申請總覽</button>
+                      <button type="button" class="pr-stage-tab" data-stage-tab="tools" role="tab" aria-selected="false">文件與換算工具</button>
+                    </div>
+                  </div>
+                  <div class="pr-stage-body">
+                    <div class="pr-workspace-rail" aria-hidden="true">
+                      <span class="pr-workspace-rail-item is-active" data-stage-rail="search"><i data-lucide="search"></i></span>
+                      <span class="pr-workspace-rail-item" data-stage-rail="plan"><i data-lucide="route"></i></span>
+                      <span class="pr-workspace-rail-item" data-stage-rail="tools"><i data-lucide="file-check-2"></i></span>
+                      <span class="pr-workspace-rail-item"><i data-lucide="calendar-range"></i></span>
+                      <span class="pr-workspace-rail-item"><i data-lucide="messages-square"></i></span>
+                    </div>
+                    <div class="pr-stage-canvas">
+                      <!-- Panel 1: Real Live School Search (#partners preview) -->
+                      <div class="pr-stage-panel" data-stage-panel="search">
+                        <div class="pr-stage-head">
+                          <div>
+                            <strong id="home-stage-school-heading">找交換學校</strong>
+                            <small id="home-stage-school-meta">依就讀母校查詢官方核對合作校與本期開放狀態</small>
+                          </div>
+                          <div class="pr-stage-head-actions">
+                            <button type="button" class="pr-stage-chip-btn" data-home-pick-school><i data-lucide="graduation-cap" aria-hidden="true"></i><span>切換母校</span></button>
+                            <a class="pr-link" href="#partners">打開完整搜尋<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                          </div>
+                        </div>
+                        <div class="pr-stage-search-grid">
+                          <form id="home-search-form" class="pr-mini-search" role="search" aria-label="搜尋合作校">
+                            <div class="pr-mini-bar"><label class="pr-mini-input"><i data-lucide="search" aria-hidden="true"></i><input id="home-search-input" type="text" inputmode="search" enterkeyhint="search" name="q" maxlength="80" placeholder="搜尋國家、城市或學校" aria-label="搜尋國家、城市或學校" autocomplete="off" /></label><button type="submit" class="pr-mini-go">搜尋</button></div>
+                            <div id="home-search-rows" class="pr-mini-rows"></div>
+                            <div id="home-search-foot" class="pr-mini-foot"></div>
+                          </form>
+                          <aside id="home-stage-detail" class="pr-stage-detail" aria-live="polite"></aside>
+                        </div>
+                      </div>
+
+                      <!-- Panel 2: Real Live Application Overview (#my-application preview) -->
+                      <div class="pr-stage-panel" data-stage-panel="plan" hidden>
+                        <div class="pr-stage-head">
+                          <div>
+                            <strong>我的申請總覽</strong>
+                            <small>集中顯示單一下一步、最近官方期限與志願進度；個人進度不等於校方錄取。</small>
+                          </div>
+                          <a class="pr-link" href="#my-application" data-requires-home-school>前往我的申請<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                        <div id="home-stage-plan" class="pr-stage-plan-grid"></div>
+                      </div>
+
+                      <!-- Panel 3: Real Documents & No-Login Tools Preview -->
+                      <div class="pr-stage-panel" data-stage-panel="tools" hidden>
+                        <div class="pr-stage-head">
+                          <div>
+                            <strong>文件整備與免登入換算工具</strong>
+                            <small>核對母校文件重點，或免登入先換算 ECTS 學分、GPA、語檢門檻與預算。</small>
+                          </div>
+                          <a class="pr-link" href="/tools">全部免費工具<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                        <div id="home-stage-tools" class="pr-stage-tools-grid"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 02. Full-Width Dynamic Flat World Map Expanding Outward from Taiwan -->
+              <section class="pr-section pr-map-band" aria-labelledby="home-band-title">
+                <div class="pr-map-band-header">
+                  <div class="pr-map-band-copy">
+                    <h2 id="home-band-title">從臺灣出發，<br><span id="home-band-total-line">看見 1,746 個選擇。</span></h2>
+                    <p>彙整全臺大專院校官方公開姊妹校名錄與簡章，每一條航線都對應真實可查的官方出處。</p>
+                  </div>
+                  <div class="pr-map-band-actions">
+                    <button type="button" class="pr-map-replay" data-home-map-replay><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>重播展開動畫</span></button>
+                    <a class="pr-band-button" href="#partners" data-home-open-map>打開合作校地圖<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+                <div class="pr-map-band-visual"><div class="pr-map-host" data-home-map="band" role="img" aria-label="從臺灣出發的合作校分布地圖"></div></div>
+                <dl class="pr-stats">
+                  <div><dt id="home-stat-schools">9</dt><dd>所臺灣大學</dd></div>
+                  <div><dt id="home-stat-partners">1,746</dt><dd>間合作校資料</dd></div>
+                  <div><dt>逐筆</dt><dd>附官方來源</dd></div>
+                </dl>
+              </section>
+
+              <!-- 03. Asymmetric Double-Mirror 6-Card Bento Grid (58:42 -> 66:34) -->
+              <section class="pr-section pr-features" aria-labelledby="home-features-title">
+                <div class="pr-section-head pr-section-head-split">
+                  <div>
+                    <h2 id="home-features-title">從找學校到出發，<br>每一步都有對應的工具。</h2>
+                    <p>把分散在各校國際處網站、PDF 簡章與試算表裡的資料，收斂成一套誠實標註來源的申請工作台。</p>
+                  </div>
+                </div>
+                <div class="pr-bento">
+                  <div class="pr-bento-top">
+                    <article class="pr-tile pr-tile-tall" data-home-tile="fit">
+                      <div><span class="pr-chip pr-chip-lilac"><i data-lucide="list-checks" aria-hidden="true"></i></span><h3>資格與志願</h3><p>資格初判供參考，正式結果以校方認定為準。</p></div>
+                      <div id="home-tile-fit" class="pr-tile-body"></div>
+                    </article>
+                    <div class="pr-bento-stack">
+                      <article class="pr-tile" data-home-tile="schools">
+                        <div><span class="pr-chip pr-chip-blue"><i data-lucide="building-2" aria-hidden="true"></i></span><h3>支援全臺多所大學</h3><p>切換你就讀的母校，即時帶入該校合作校名錄與校內簡章。</p></div>
+                        <div id="home-tile-schools" class="pr-tile-body"></div>
+                      </article>
+                      <article class="pr-tile pr-tile-accent" data-home-tile="trust">
+                        <div class="pr-trust-split">
+                          <div>
+                            <span class="pr-chip pr-chip-lilac"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+                            <h3>只呈現官方查核資訊</h3>
+                            <p>未確認就不硬填，清楚區分本期開放與合作備查。</p>
+                          </div>
+                          <ul class="pr-trust-list" aria-label="資料誠實分級原則">
+                            <li><span>本期開放</span><strong>當期名額已查</strong></li>
+                            <li><span>合作備查</span><strong>不混充可申請</strong></li>
+                            <li><span>資格待確認</span><strong>缺項明確標出</strong></li>
+                            <li><span>官方來源</span><strong>逐筆保留網址</strong></li>
+                          </ul>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <div class="pr-bento-bottom">
+                    <div class="pr-bento-stack">
+                      <article class="pr-tile" data-home-tile="calendar">
+                        <div><span class="pr-chip pr-chip-peach"><i data-lucide="calendar-range" aria-hidden="true"></i></span><h3>申請日曆</h3><p>把母校主截止日與獲提名後的合作校時程排進同一張時間表。</p></div>
+                        <div class="pr-tile-body"><div class="pr-mini-week" id="home-week" aria-hidden="true"></div><div id="home-tile-calendar"></div></div>
+                      </article>
+                      <article class="pr-tile" data-home-tile="budget">
+                        <div><span class="pr-chip pr-chip-amber"><i data-lucide="calculator" aria-hidden="true"></i></span><h3>交換預算</h3><p>依當地幣別與官方生活費參考估算開銷，再扣除補助評估自籌金額。</p></div>
+                        <div id="home-tile-budget" class="pr-tile-body"></div>
+                      </article>
+                    </div>
+                    <article class="pr-tile pr-tile-tall" data-home-tile="documents">
+                      <div><span class="pr-chip pr-chip-cyan"><i data-lucide="scan-search" aria-hidden="true"></i></span><h3>文件檢查與申請流程</h3><p>依階段逐份核對必備文件，產出個人檢查清單與 PDF（正式報名仍於校方系統送件）。</p></div>
+                      <ol class="pr-mini-dag" aria-label="申請準備流程">
+                        <li><strong>1. 選定母校與學期</strong><span>對齊當期校內簡章</span></li>
+                        <li class="pr-mini-dag-pair"><span><b>2A.</b> 資格條件初判</span><span><b>2B.</b> 收藏志願比較</span></li>
+                        <li><strong>3. 核對文件與截止日</strong><span>成績單・語檢・讀書計畫</span></li>
+                      </ol>
+                      <div id="home-tile-documents" class="pr-tile-body"></div>
+                    </article>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 04. Monumental Visual Breather (NT$0) -->
+              <section class="pr-section pr-breather" aria-labelledby="home-breather-title">
+                <div class="pr-breather-lens" aria-hidden="true"></div>
+                <div class="pr-breather-inner">
+                  <p class="pr-breather-amount" id="home-breather-title">NT$0</p>
+                  <p class="pr-breather-copy">公開交換名錄、5 款免登入換算工具與全臺 71 校公開數據皆免費開放；不收代辦費，也不編造錄取機率。</p>
+                  <div class="pr-breather-actions">
+                    <a class="pr-breather-primary" href="#partners">免費開始找學校<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                    <a class="pr-breather-secondary" href="/tools">試用免登入換算工具</a>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 05. Sticky-Left + Physically Stacking 4-Stage Journey Cards Right -->
+              <section class="pr-section pr-journey" aria-labelledby="home-journey-title">
+                <div class="hm-journey-intro">
+                  <div class="pr-section-head">
+                    <div><h2 id="home-journey-title">你的交換旅程，<br>一步一步來。</h2></div>
+                    <a class="pr-link pr-link-lg" href="#guide">閱讀完整指南<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                  </div>
+                  <div class="hm-route-card" aria-hidden="true">
+                    <div class="hm-route-card-top"><span>YOUR NEXT CHAPTER</span><span class="hm-route-index">01 / 04</span></div>
+                    <svg class="hm-route-art" viewBox="0 0 480 230" focusable="false">
+                      <circle class="hm-orbit" cx="310" cy="110" r="88"/><circle class="hm-orbit" cx="310" cy="110" r="60"/>
+                      <path class="hm-route-track" d="M50 185 C140 185 125 50 235 95 S350 185 426 48"/>
+                      <path class="hm-route-trace" pathLength="1" d="M50 185 C140 185 125 50 235 95 S350 185 426 48"/>
+                      <circle class="hm-route-origin" cx="50" cy="185" r="5"/><circle class="hm-route-destination" cx="426" cy="48" r="7"/>
+                      <g class="hm-route-plane" transform="translate(50 185)"><circle r="21"/><path d="M-10 0 10-7 3 10 0 3Z"/></g>
+                      <text x="48" y="216">從這裡開始</text><text x="375" y="24">世界等著你</text>
+                    </svg>
+                    <div class="hm-route-card-bottom"><span>交換路線</span><strong class="hm-route-title">找到想去的學校</strong></div>
+                    <div class="hm-route-meter"><span></span></div>
+                  </div>
+                  <ol class="hm-stage-nav" aria-label="交換申請四個階段">
+                    <li><button type="button" class="hm-stage-step is-active" data-stage-jump="0"><span>01</span>找到想去的學校</button></li>
+                    <li><button type="button" class="hm-stage-step" data-stage-jump="1"><span>02</span>準備校內甄選</button></li>
+                    <li><button type="button" class="hm-stage-step" data-stage-jump="2"><span>03</span>完成合作校申請</button></li>
+                    <li><button type="button" class="hm-stage-step" data-stage-jump="3"><span>04</span>安排出發與生活</button></li>
+                  </ol>
+                </div>
+                <ol class="pr-stages">
+                  <li data-stage-tone="blue">
+                    <div class="pr-stage-card">
+                      <div class="pr-stage-rail"><span class="pr-stage-no">01 / 04</span><span class="pr-stage-line"></span></div>
+                      <span class="pr-chip pr-chip-blue"><i data-lucide="compass" aria-hidden="true"></i></span>
+                      <h3>找到想去的學校</h3>
+                      <p>先依你的母校、目標地區、學期與語檢條件篩選出本期確認開放的合作校，避免把心力花在無名額的備查名單。</p>
+                      <a class="pr-link" href="#partners">探索學校<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                  </li>
+                  <li data-stage-tone="lilac">
+                    <div class="pr-stage-card">
+                      <div class="pr-stage-rail"><span class="pr-stage-no">02 / 04</span><span class="pr-stage-line"></span></div>
+                      <span class="pr-chip pr-chip-lilac"><i data-lucide="notebook-pen" aria-hidden="true"></i></span>
+                      <h3>準備校內甄選</h3>
+                      <p>集中核對校內歷年成績、語言證書與讀書計畫規則，所有缺漏條件誠實標記待確認，方便逐項補齊。</p>
+                      <a class="pr-link" href="#eligibility" data-requires-home-school>查看資格與志願<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                  </li>
+                  <li data-stage-tone="peach">
+                    <div class="pr-stage-card">
+                      <div class="pr-stage-rail"><span class="pr-stage-no">03 / 04</span><span class="pr-stage-line"></span></div>
+                      <span class="pr-chip pr-chip-peach"><i data-lucide="send" aria-hidden="true"></i></span>
+                      <h3>完成合作校申請</h3>
+                      <p>獲校內提名後，逐一確認姊妹校的線上申請截止日、修課學分規定與宿舍申請窗口，每一步皆附官方連結。</p>
+                      <a class="pr-link" href="#application-center" data-requires-home-school>準備申請文件<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                  </li>
+                  <li data-stage-tone="cyan">
+                    <div class="pr-stage-card">
+                      <div class="pr-stage-rail"><span class="pr-stage-no">04 / 04</span><span class="pr-stage-line last"></span></div>
+                      <span class="pr-chip pr-chip-cyan"><i data-lucide="luggage" aria-hidden="true"></i></span>
+                      <h3>安排出發與生活</h3>
+                      <p>參考官方生活費筆記估算整學期預算，並搭配各國入籍登錄、住宿檢查與抵達第一週實戰指南安心落地。</p>
+                      <a class="pr-link" href="#budget" data-requires-home-school>估算生活預算<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                  </li>
+                </ol>
+              </section>
+
+              <!-- 06A. Reused Sticky-Left FAQ Band -->
+              <section class="pr-section pr-faq-band" aria-labelledby="home-faq-title">
+                <div class="pr-faq-aside">
+                  <h2 id="home-faq-title">常見問題</h2>
+                  <p>關於資料來源查核、資格初判界線、免登入範圍與個人申請進度保存的直接說明。</p>
+                  <a class="pr-link" href="#feedback">發現簡章更新或有建議？前往回報<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="pr-faq-list">
+                  <details class="pr-faq-item" open>
+                    <summary><span>UniWay 的合作校與截止日資料從哪裡來？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>所有資料整理自各校國際事務處公開網站、正式簡章與合作校 Fact Sheet，並逐筆附原始來源連結；官方未公開的欄位會明確標註「待確認」或「依官方公告」。</p>
+                  </details>
+                  <details class="pr-faq-item">
+                    <summary><span>看到「已知條件初步相符」代表一定能申請或錄取嗎？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>不代表。資格初判僅依你填寫的條件與已公開規則協助篩選，正式申請資格、院系名額與錄取結果一律以母校及外國合作校官方認定為準。</p>
+                  </details>
+                  <details class="pr-faq-item">
+                    <summary><span>「本期開放」與「合作備查」有什麼差別？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>簽有姊妹校協議不代表每學期皆有開放名額。「本期開放」為當期名額表確認可申請之學校；「合作備查」則為合作在案但無當期確認名額，兩者分開標示以避免誤判。</p>
+                  </details>
+                  <details class="pr-faq-item">
+                    <summary><span>一定要登入帳號才能使用 UniWay 嗎？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>不需要。查詢學校、閱讀交換指南、使用免費換算工具與瀏覽 71 校公開數據皆免登入；僅跨裝置保存收藏、個人申請進度與論壇發文需登入帳號。</p>
+                  </details>
+                  <details class="pr-faq-item">
+                    <summary><span>我的申請工作台會代我向學校送件嗎？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+                    <p>不會。工作台只處理你輸入的資料並協助整理檢查表與 PDF，不會代為提交校方申請，正式報名仍須由學生自行於校方系統完成。</p>
+                  </details>
+                </div>
+              </section>
+
+              <!-- 06B. Original Homepage Editorial Photo Guides + SEO Articles Hub (Below FAQ) -->
               <section class="pr-section pr-editorial" aria-labelledby="home-guides-title">
                 <div class="pr-section-head pr-section-head-row">
-                  <div><h2 id="home-guides-title">有方向，準備就不慌。</h2></div>
+                  <div>
+                    <h2 id="home-guides-title">有方向，準備就不慌。</h2>
+                    <p>從零基礎申請流程、預算與住宿到各國落地實戰，精選 UniWay 全站公開交換指南與 SEO 專文。</p>
+                  </div>
                   <a class="pr-link pr-link-lg" href="/guides">查看全部指南<i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </div>
                 <div class="pr-guide-cards">
@@ -453,8 +721,19 @@
                   <a class="pr-guide-card" href="/guides/exchange-budget"><img src="/static/assets/editorial/budget-photo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" /><div><h3>一學期交換，要準備多少錢？</h3><span class="pr-link">閱讀預算指南 <span aria-hidden="true">↗</span></span></div></a>
                   <a class="pr-guide-card" href="/guides/exchange-housing-checklist"><img src="/static/assets/editorial/housing-photo.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" /><div><h3>宿舍或租屋，怎麼選更安心？</h3><span class="pr-link">閱讀住宿清單 <span aria-hidden="true">↗</span></span></div></a>
                 </div>
+                <div class="pr-seo-grid" aria-label="精選交換攻略文章">
+                  <a class="pr-seo-card" href="/guides/exchange-credit-transfer"><span class="pr-seo-cat">修課與住宿</span><strong>交換學生學分抵免怎麼準備？ECTS 與返校清單</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/exchange-scholarships"><span class="pr-seo-cat">費用與補助</span><strong>交換獎學金怎麼找？學海飛颺、惜珠與 JASSO</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/english-taught-exchange-courses"><span class="pr-seo-cat">修課與住宿</span><strong>英語授課課程怎麼挑？當地語言不熟選課表</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/germany-residence-registration"><span class="pr-seo-cat">目的地生活</span><strong>德國交換生住址登記：柏林 Anmeldung 清單</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/exchange-arrival-week"><span class="pr-seo-cat">目的地生活</span><strong>交換生抵達第一週：報到、住宿與通訊清單</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/exchange-limited-budget"><span class="pr-seo-cat">費用與補助</span><strong>預算有限怎麼規劃交換？資金上限三方案取捨</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/japan-earthquake-preparedness"><span class="pr-seo-cat">目的地生活</span><strong>日本交換生防災怎麼準備？避難與宿舍檢查表</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                  <a class="pr-seo-card" href="/guides/exchange-exam-registration"><span class="pr-seo-cat">修課與住宿</span><strong>交換考試要另外報名嗎？以 TUM 為例核對紀錄</strong><span class="pr-link">閱讀指南 <span aria-hidden="true">→</span></span></a>
+                </div>
               </section>
 
+              <!-- 07A. Free Tools & Open Data 2-Tier Matrix -->
               <section class="pr-section pr-free-tools" id="home-free-tools" aria-labelledby="home-free-tools-title">
                 <div class="pr-section-head pr-section-head-row">
                   <div>
@@ -580,100 +859,20 @@
                 </div>
               </section>
 
-              <section class="pr-section pr-features" aria-labelledby="home-features-title">
-                <div class="pr-section-head pr-section-head-split">
-                  <div><h2 id="home-features-title">從找學校到出發，<br>每一步都有對應的工具。</h2></div>
-
-                </div>
-                <div class="pr-bento">
-                  <article class="pr-tile pr-tile-wide" data-home-tile="search">
-                    <div class="pr-tile-head">
-                      <div><span class="pr-chip pr-chip-blue"><i data-lucide="search" aria-hidden="true"></i></span><h3>學校搜尋</h3></div>
-                      <a class="pr-link" href="#partners">開始搜尋<i data-lucide="arrow-right" aria-hidden="true"></i></a>
-                    </div>
-                    <form id="home-search-form" class="pr-mini-search" role="search" aria-label="搜尋合作校">
-                      <div class="pr-mini-bar"><label class="pr-mini-input"><i data-lucide="search" aria-hidden="true"></i><input id="home-search-input" type="text" inputmode="search" enterkeyhint="search" name="q" maxlength="80" placeholder="搜尋國家、城市或學校" aria-label="搜尋國家、城市或學校" autocomplete="off" /></label><button type="submit" class="pr-mini-go">搜尋</button></div>
-                      <div id="home-search-rows" class="pr-mini-rows"></div>
-                      <div id="home-search-foot" class="pr-mini-foot"></div>
-                    </form>
-                  </article>
-                  <article class="pr-tile" data-home-tile="fit">
-                    <div><span class="pr-chip pr-chip-lilac"><i data-lucide="list-checks" aria-hidden="true"></i></span><h3>資格與志願</h3><p>資格初判供參考，正式結果以校方認定為準。</p></div>
-                    <div id="home-tile-fit" class="pr-tile-body"></div>
-                  </article>
-                  <article class="pr-tile" data-home-tile="calendar">
-                    <div><span class="pr-chip pr-chip-peach"><i data-lucide="calendar-range" aria-hidden="true"></i></span><h3>申請日曆</h3></div>
-                    <div class="pr-tile-body"><div class="pr-mini-week" id="home-week" aria-hidden="true"></div><div id="home-tile-calendar"></div></div>
-                  </article>
-                  <article class="pr-tile" data-home-tile="documents">
-                    <div><span class="pr-chip pr-chip-cyan"><i data-lucide="scan-search" aria-hidden="true"></i></span><h3>文件檢查</h3></div>
-                    <div id="home-tile-documents" class="pr-tile-body"></div>
-                  </article>
-                  <article class="pr-tile" data-home-tile="budget">
-                    <div><span class="pr-chip pr-chip-amber"><i data-lucide="calculator" aria-hidden="true"></i></span><h3>交換預算</h3></div>
-                    <div id="home-tile-budget" class="pr-tile-body"></div>
-                  </article>
-                </div>
-              </section>
-
-              <section class="pr-section pr-map-band" aria-labelledby="home-band-title">
-                <div class="pr-map-band-copy">
-
-                  <h2 id="home-band-title">從臺灣出發，<br><span id="home-band-total-line">看見 1,746 個選擇。</span></h2>
-
-                  <dl class="pr-stats">
-                    <div><dt id="home-stat-schools">9</dt><dd>所臺灣大學</dd></div>
-                    <div><dt id="home-stat-partners">1,746</dt><dd>間合作校資料</dd></div>
-                    <div><dt>逐筆</dt><dd>附官方來源</dd></div>
-                  </dl>
-                  <a class="pr-band-button" href="#partners" data-home-open-map>打開合作校地圖<i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-                </div>
-                <div class="pr-map-band-visual"><div class="pr-map-host" data-home-map="band" role="img" aria-label="從臺灣出發的合作校分布地圖"></div></div>
-              </section>
-
-              <section class="pr-section pr-journey" aria-labelledby="home-journey-title">
-                <div class="hm-journey-intro">
-                <div class="pr-section-head">
-                  <div><h2 id="home-journey-title">你的交換旅程，<br>一步一步來。</h2></div>
-                  <a class="pr-link pr-link-lg" href="#guide">閱讀完整指南<i data-lucide="arrow-right" aria-hidden="true"></i></a>
-                </div>
-                <div class="hm-route-card" aria-hidden="true">
-                  <div class="hm-route-card-top"><span>YOUR NEXT CHAPTER</span><span class="hm-route-index">01 / 04</span></div>
-                  <svg class="hm-route-art" viewBox="0 0 480 230" focusable="false">
-                    <circle class="hm-orbit" cx="310" cy="110" r="88"/><circle class="hm-orbit" cx="310" cy="110" r="60"/>
-                    <path class="hm-route-track" d="M50 185 C140 185 125 50 235 95 S350 185 426 48"/>
-                    <path class="hm-route-trace" pathLength="1" d="M50 185 C140 185 125 50 235 95 S350 185 426 48"/>
-                    <circle class="hm-route-origin" cx="50" cy="185" r="5"/><circle class="hm-route-destination" cx="426" cy="48" r="7"/>
-                    <g class="hm-route-plane" transform="translate(50 185)"><circle r="21"/><path d="M-10 0 10-7 3 10 0 3Z"/></g>
-                    <text x="48" y="216">從這裡開始</text><text x="375" y="24">世界等著你</text>
-                  </svg>
-                  <div class="hm-route-card-bottom"><span>交換路線</span><strong class="hm-route-title">找到想去的學校</strong></div>
-                  <div class="hm-route-meter"><span></span></div>
-                </div>
-                </div>
-                <ol class="pr-stages">
-                  <li><div class="pr-stage-rail"><span class="pr-stage-no">01</span><span class="pr-stage-line"></span></div><span class="pr-chip pr-chip-blue"><i data-lucide="compass" aria-hidden="true"></i></span><h3>找到想去的學校</h3><a class="pr-link" href="#partners">探索學校<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
-                  <li><div class="pr-stage-rail"><span class="pr-stage-no">02</span><span class="pr-stage-line"></span></div><span class="pr-chip pr-chip-lilac"><i data-lucide="notebook-pen" aria-hidden="true"></i></span><h3>準備校內甄選</h3><a class="pr-link" href="#eligibility" data-requires-home-school>查看資格與志願<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
-                  <li><div class="pr-stage-rail"><span class="pr-stage-no">03</span><span class="pr-stage-line"></span></div><span class="pr-chip pr-chip-peach"><i data-lucide="send" aria-hidden="true"></i></span><h3>完成合作校申請</h3><a class="pr-link" href="#application-center" data-requires-home-school>準備申請文件<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
-                  <li><div class="pr-stage-rail"><span class="pr-stage-no">04</span><span class="pr-stage-line last"></span></div><span class="pr-chip pr-chip-cyan"><i data-lucide="luggage" aria-hidden="true"></i></span><h3>安排出發與生活</h3><a class="pr-link" href="#budget" data-requires-home-school>估算生活預算<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
-                </ol>
-              </section>
-
+              <!-- 07B. Community Boards & Official Social Channels -->
               <section class="pr-section pr-forum-preview" aria-labelledby="home-forum-title">
                 <div class="pr-section-head pr-section-head-row">
                   <div><h2 id="home-forum-title">每一段旅程，都有人同行</h2></div>
                   <a class="pr-link pr-link-lg" href="#forum">前往論壇<i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </div>
                 <div class="pr-boards">
-                  <a class="pr-board" href="#public-board"><span class="pr-board-icon pr-chip-blue"><i data-lucide="messages-square" aria-hidden="true"></i></span><span><small>公共看板</small><strong>公共留學板</strong></span></a>
-                  <a class="pr-board" href="#university-feed" data-home-school-feed><span class="pr-board-icon pr-chip-lilac"><i data-lucide="graduation-cap" aria-hidden="true"></i></span><span><small>校級看板</small><strong data-home-school-board>長庚大學板</strong></span></a>
+                  <a class="pr-board" href="#public-board"><span class="pr-board-icon pr-chip-blue"><i data-lucide="messages-square" aria-hidden="true"></i></span><span><small>公共看板</small><strong>公共留學板</strong><span>不限母校，跨校交流選校心得、簽證與海外生活經驗。</span></span></a>
+                  <a class="pr-board" href="#university-feed" data-home-school-feed><span class="pr-board-icon pr-chip-lilac"><i data-lucide="graduation-cap" aria-hidden="true"></i></span><span><small>校級看板</small><strong data-home-school-board>長庚大學板</strong><span id="home-board-school-description">校內學生的交換申請資訊與討論。</span></span></a>
                   <a class="pr-board" href="#language-school-board"><span class="pr-board-icon pr-chip-peach"><i data-lucide="languages" aria-hidden="true"></i></span><span><small>公共主題板</small><strong>語言學校板</strong><span>課程與海外生活交流；不提供申請代辦。</span></span></a>
                 </div>
                 <div class="pr-social-banner" role="region" aria-labelledby="home-social-banner-title">
                   <div class="pr-social-banner-copy">
-
                     <h3 id="home-social-banner-title">加入 UniWay 官方 IG 與 Threads（@uniway.tw）</h3>
-
                   </div>
                   <div class="pr-social-banner-actions">
                     <a class="pr-social-card pr-social-card-ig" href="https://www.instagram.com/uniway.tw/" target="_blank" rel="noopener noreferrer">
@@ -702,21 +901,61 @@
                 </div>
               </section>
 
-              <footer class="pr-footer">
-                <div class="pr-footer-top">
-                  <span class="pr-footer-brand"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="28" height="28" loading="lazy" decoding="async" /><strong>UniWay</strong></span>
-                  <div class="pr-footer-socials" aria-label="官方社群連結">
-                    <a class="pr-footer-social" href="https://www.instagram.com/uniway.tw/" target="_blank" rel="noopener noreferrer" aria-label="UniWay 官方 Instagram (@uniway.tw)">
-                      <svg class="pr-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                      <span>IG @uniway.tw</span>
-                    </a>
-                    <a class="pr-footer-social" href="https://www.threads.com/@uniway.tw" target="_blank" rel="noopener noreferrer" aria-label="UniWay 官方 Threads (@uniway.tw)">
-                      <svg class="pr-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 0-2.05 4.95"/><path d="M15.5 12c0 1.93-1.34 3.5-3 3.5s-3-1.57-3-3.5 1.34-3.5 3-3.5c1.5 0 2.75 1.1 2.96 2.6.25 1.75.04 3.9-1.96 3.9-1.1 0-1.9-.9-1.9-2.1V9"/></svg>
-                      <span>Threads @uniway.tw</span>
-                    </a>
+              <!-- 08. Final Conversion Banner -->
+              <section class="pr-section pr-final-cta" aria-labelledby="home-final-cta-title">
+                <div class="pr-final-cta-inner">
+                  <h2 id="home-final-cta-title">選好你的母校，<br>開始看清楚每一個選擇。</h2>
+                  <p>從全臺 71 所大學官方名錄出發，整理你的合作校清單、資格初判與申請截止時程。</p>
+                  <div class="pr-final-cta-actions">
+                    <button type="button" class="pr-final-primary" data-home-pick-school>選擇就讀學校<i data-lucide="arrow-right" aria-hidden="true"></i></button>
+                    <a class="pr-final-secondary" href="#partners">直接探索合作校</a>
                   </div>
                 </div>
-                <span class="pr-footer-links"><a href="/schools">交換學校指南</a><a href="/partners">跨校外國大學頁</a><a href="/destinations">國家專區</a><a href="/tools">交換免費工具</a><a href="/data">年度公開數據</a><a href="/guides">申請指南</a><a href="/editorial-policy">資料編輯政策</a><a href="#feedback">用戶評價</a><a href="/privacy">隱私權政策</a><a href="/terms">使用條款</a></span>
+              </section>
+
+              <!-- 09. 2-Tier Sitemap Footer -->
+              <footer class="pr-footer">
+                <div class="pr-footer-grid">
+                  <div class="pr-footer-top">
+                    <span class="pr-footer-brand"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="28" height="28" loading="lazy" decoding="async" /><strong>UniWay</strong></span>
+                    <p class="pr-footer-tagline">為臺灣大專院校學生整理的交換申請資訊平台，每筆資料皆標註官方來源與開放狀態。</p>
+                    <div class="pr-footer-socials" aria-label="官方社群連結">
+                      <a class="pr-footer-social" href="https://www.instagram.com/uniway.tw/" target="_blank" rel="noopener noreferrer" aria-label="UniWay 官方 Instagram (@uniway.tw)">
+                        <svg class="pr-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        <span>IG @uniway.tw</span>
+                      </a>
+                      <a class="pr-footer-social" href="https://www.threads.com/@uniway.tw" target="_blank" rel="noopener noreferrer" aria-label="UniWay 官方 Threads (@uniway.tw)">
+                        <svg class="pr-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 0-2.05 4.95"/><path d="M15.5 12c0 1.93-1.34 3.5-3 3.5s-3-1.57-3-3.5 1.34-3.5 3-3.5c1.5 0 2.75 1.1 2.96 2.6.25 1.75.04 3.9-1.96 3.9-1.1 0-1.9-.9-1.9-2.1V9"/></svg>
+                        <span>Threads @uniway.tw</span>
+                      </a>
+                    </div>
+                  </div>
+                  <div class="pr-footer-sitemap pr-footer-links">
+                    <div class="pr-footer-col">
+                      <strong>探索學校</strong>
+                      <a href="/schools">交換學校指南</a>
+                      <a href="/partners">跨校外國大學頁</a>
+                      <a href="/destinations">國家專區</a>
+                    </div>
+                    <div class="pr-footer-col">
+                      <strong>工具與數據</strong>
+                      <a href="/tools">交換免費工具</a>
+                      <a href="/data">年度公開數據</a>
+                      <a href="/data/deadlines">71 校截止日總表</a>
+                    </div>
+                    <div class="pr-footer-col">
+                      <strong>指南與原則</strong>
+                      <a href="/guides">申請指南</a>
+                      <a href="/editorial-policy">資料編輯政策</a>
+                      <a href="#feedback">用戶評價</a>
+                    </div>
+                    <div class="pr-footer-col">
+                      <strong>法律與條款</strong>
+                      <a href="/privacy">隱私權政策</a>
+                      <a href="/terms">使用條款</a>
+                    </div>
+                  </div>
+                </div>
               </footer>
             </div>
           </section>
@@ -1811,8 +2050,8 @@
     <script src="/static/app.js?v=20261127-dept-gpa-2" defer></script>
     <script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>
     <script src="/static/platform-globe.js?v=20261029-midnight-1" defer></script>
-    <script src="/static/platform-home.js?v=20261116-home-clean-1" defer></script>
-    <script src="/static/home-motion.js?v=20261116-home-clean-1" defer></script>
+    <script src="/static/platform-home.js?v=20261206-home-openbot-1" defer></script>
+    <script src="/static/home-motion.js?v=20261206-home-openbot-1" defer></script>
     <script src="/static/platform-explore.js?v=20261117-workflow-mobile-2" defer></script>
     <script src="/static/platform-detail.js?v=20261117-workflow-mobile-1" defer></script>
     <script src="/static/platform-guide.js?v=20261111-search-copy-1-headings" defer></script>
