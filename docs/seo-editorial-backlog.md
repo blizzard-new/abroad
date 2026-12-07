@@ -589,3 +589,12 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 | 男生能去梨花女子大學交換嗎？母校提名與成績文件核對表 | `ewha-exchange-eligibility-nomination` | 已選，與海大篇同批，[PR #421 待審](https://github.com/blizzard-new/abroad/pull/421) |
 
 兩題參考 11/30 Search Console 週報的「海大交換」及「梨花女子大學交換」，具體問句採編輯判斷。海大篇解決學籍與畢業排程，梨花篇解決性別適用、提名與成績文件。來源、配圖、試算與測試見[本批驗收](seo-editorial-validation-2026-12-02.md)。
+
+## 2026-12-03 每日批次：淡江赴日改期／韓南宿舍
+
+| 題目 | Slug | 狀態／PR |
+| --- | --- | --- |
+| 淡江日本交換報名改期怎麼辦？核對系辦收件與更正版名單 | `tku-japan-exchange-application-revision` | 已選，與韓南篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
+| 韓南大學交換宿舍怎麼申請？房費、押金與首晚住宿核對表 | `hannam-exchange-dormitory-costs` | 已選，與淡江篇同批，[PR #422 待審](https://github.com/blizzard-new/abroad/pull/422) |
+
+參考 11/30 Search Console 的淡江與韓南校名查詢，兩個具體問句採編輯判斷。淡江篇處理公告改版與兩個收件時點，韓南篇處理配房、房費和第一晚報到。見[本批查證與驗收紀錄](seo-editorial-validation-2026-12-03.md)。
