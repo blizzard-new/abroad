@@ -1445,6 +1445,7 @@ body:has(#home-landing:not([hidden])) {
   align-items: center;
   gap: 6px;
   min-height: 36px;
+  box-sizing: border-box;
   padding: 0 13px;
   border: 1px solid var(--uw-line);
   border-radius: 999px;
@@ -1453,11 +1454,15 @@ body:has(#home-landing:not([hidden])) {
   font: inherit;
   font-size: 13px;
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
   box-shadow: none;
   cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
 #home-landing .pr-stage-chip-btn .lucide { width: 15px; height: 15px; color: var(--uw-blue-strong); }
-#home-landing .pr-stage-chip-btn:hover { border-color: var(--uw-blue); background: var(--uw-blue-soft); }
+#home-landing .pr-stage-chip-btn:hover { border-color: var(--uw-blue); background: var(--uw-blue-soft); color: var(--uw-navy); }
+#home-landing .pr-stage-map-btn .lucide:last-child { width: 13px; height: 13px; opacity: .75; }
 #home-landing .pr-stage-search-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
@@ -1567,37 +1572,6 @@ body:has(#home-landing:not([hidden])) {
 #home-landing .pr-stage-tool-item small { display: block; color: var(--uw-muted); font-size: 12px; margin-top: 2px; }
 #home-landing .pr-stage-tool-item > .lucide { width: 17px; height: 17px; color: var(--uw-blue-strong); flex-shrink: 0; }
 
-/* 02. Full-Width Dynamic Expanding Flat World Map Band */
-#home-landing .pr-map-band {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: clamp(28px, 3.8cqi, 52px);
-}
-#home-landing .pr-map-band-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 32px;
-}
-#home-landing .pr-map-band-copy { padding: 0; max-width: 680px; }
-#home-landing .pr-map-band-copy h2 { margin-top: 0; }
-#home-landing .pr-map-band-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-#home-landing .pr-map-band-visual {
-  min-height: clamp(240px, 34cqi, 460px);
-  margin: 24px 0 8px;
-}
-#home-landing .pr-map-band .pr-stats {
-  margin: 12px 0 0;
-  padding-top: 22px;
-}
-
 /* 03. Asymmetric Double-Mirror 6-Card Bento Grid (58:42 -> 66:34) */
 #home-landing .pr-bento {
   display: flex;
@@ -1655,54 +1629,91 @@ body:has(#home-landing:not([hidden])) {
 #home-landing .pr-trust-list span { color: var(--uw-navy); font-weight: 700; }
 #home-landing .pr-trust-list strong { color: var(--uw-blue-strong); font-size: 12px; }
 
-#home-landing .pr-uni-marquee {
-  display: grid;
-  gap: 8px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  padding: 4px 0;
+#home-landing .pr-tile-schools {
+  gap: 14px;
 }
-#home-landing .pr-uni-track {
+#home-landing .pr-uni-top {
   display: flex;
-  gap: 8px;
-  width: max-content;
-  animation: pr-uni-scroll 30s linear infinite;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-#home-landing .pr-uni-track.is-rev {
-  animation-direction: reverse;
-  animation-duration: 34s;
-}
-#home-landing .pr-uni-marquee:hover .pr-uni-track { animation-play-state: paused; }
-@keyframes pr-uni-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-#home-landing .pr-uni-chip {
+#home-landing .pr-uni-active-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 0;
-  padding: 6px 12px;
-  border: 1px solid var(--uw-line);
+  padding: 4px 10px;
   border-radius: 999px;
-  background: var(--uw-surface);
-  color: var(--uw-navy);
-  font: inherit;
-  font-size: 13px;
+  background: var(--uw-blue-soft);
+  border: 1px solid color-mix(in srgb, var(--uw-blue) 35%, transparent);
+  color: var(--uw-blue-strong);
+  font-size: 12px;
   font-weight: 700;
-  box-shadow: none;
   white-space: nowrap;
-  cursor: pointer;
 }
-#home-landing .pr-uni-chip b { color: var(--uw-blue-strong); font-weight: 800; }
+#home-landing .pr-uni-showcase {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+#home-landing .pr-uni-headline h3 {
+  margin: 0;
+  color: var(--uw-navy);
+  font-size: clamp(24px, 2.35cqi, 31px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -.03em;
+}
+#home-landing .pr-uni-headline h3 strong {
+  display: inline-block;
+  margin: 0 2px;
+  color: var(--uw-blue-strong);
+  font-size: clamp(36px, 3.6cqi, 48px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+#home-landing .pr-uni-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#home-landing .pr-uni-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--uw-surface-soft);
+  border: 1px solid var(--uw-hairline);
+}
+#home-landing .pr-uni-stat-box strong {
+  color: var(--uw-navy);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#home-landing .pr-uni-stat-box span {
+  color: var(--uw-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
 #home-landing .pr-uni-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 8px 14px;
   margin-top: auto;
+  padding-top: 2px;
 }
 #home-landing .pr-uni-foot button.pr-link {
   padding: 0;
@@ -2003,10 +2014,9 @@ html[data-theme="dark"] #home-landing .pr-final-cta { border-color: #ffffff1a; }
 @media (max-width: 600px) {
   #home-landing .pr-trust-split { grid-template-columns: minmax(0, 1fr); }
   #home-landing .pr-seo-grid { grid-template-columns: minmax(0, 1fr); }
-  #home-landing .pr-map-band { padding: 22px 18px; }
+  #home-landing .pr-uni-stats-row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #home-landing .pr-uni-track { animation: none; flex-wrap: wrap; width: auto; }
   #home-landing .pr-breather-lens { transition: none; }
   #home-landing .pr-faq-aside { position: static; }
 }

@@ -146,10 +146,10 @@ def test_home_hero_is_a_half_globe_that_fades_away_while_scrolling(browser, live
             assert 1.7 < box["width"] / box["height"] < 2.2
         else:
             expect(globe.locator('[data-home-map="hero"] svg')).to_be_visible()
-        # The backdrop never takes clicks and is not read out; the map section below has the accessible link.
+        # The backdrop never takes clicks and is not read out; the search stage header has the accessible map link.
         assert globe.evaluate("el => getComputedStyle(el).pointerEvents") == "none"
         assert globe.get_attribute("aria-hidden") == "true"
-        expect(page.locator(".pr-band-button[data-home-open-map]")).to_contain_text("合作校地圖")
+        expect(page.locator("[data-home-open-map]")).to_contain_text("合作校地圖")
         assert float(globe.evaluate("el => el.style.getPropertyValue('--globe-progress') || '0'")) == 0
 
         page.evaluate("window.scrollTo({ top: 700, behavior: 'instant' })")
@@ -258,8 +258,17 @@ def test_home_omits_supported_schools_strip_and_keeps_stats_band(browser, live_s
         expect(page.locator("#home-supported-marquee")).to_have_count(0)
         expect(page.locator("#home-supported-list")).to_have_count(0)
         expect(page.locator("#home-supported-toggle")).to_have_count(0)
+        expect(page.locator(".pr-map-band")).to_have_count(0)
+        expect(page.locator(".pr-uni-marquee")).to_have_count(0)
         expected_count = str(page.evaluate("state.supportedUniversities.length"))
-        expect(page.locator("#home-stat-schools")).to_have_text(expected_count)
+        expect(page.locator("#home-tile-schools #home-stat-schools")).to_have_text(expected_count)
+        expected_partners = page.evaluate(
+            "state.supportedUniversities.reduce((s, x) => s + (x.partner_count || 0), 0).toLocaleString('en-US')"
+        )
+        expect(page.locator("#home-tile-schools #home-stat-partners")).to_have_text(expected_partners)
+        page.locator('[data-stage-panel="search"] [data-home-open-map]').click()
+        expect(page.locator("#partners")).to_be_visible()
+        assert page.evaluate("new URLSearchParams(location.search).get('view')") == "map"
     finally:
         context.close()
 
