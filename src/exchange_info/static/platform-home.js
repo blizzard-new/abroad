@@ -45,23 +45,42 @@ window.UniWayHome = (() => {
     return [...cities.values()].sort((a, b) => b.weight - a.weight);
   }
 
-  function mapSvg(cities) {
+  let activeStageTab = "search", selectedStageSchool = "";
+
+  function mapSvg(cities, { expand = false } = {}) {
     const [tx, ty] = project(...TAIWAN);
     const arcs = cities.filter((city) => city.weight >= 2).slice(0, MAX_ARCS);
-    for (const city of cities) if (arcs.length < 8 && !arcs.includes(city)) arcs.push(city);
-    const arcPaths = arcs.map((city) => {
+    for (const city of cities) if (arcs.length < 10 && !arcs.includes(city)) arcs.push(city);
+    const projectedArcs = arcs.map((city) => {
       const [x, y] = project(city.lon, city.lat);
-      const mx = (tx + x) / 2, my = (ty + y) / 2 - Math.hypot(x - tx, y - ty) * 0.28;
-      return `<path d="M${tx.toFixed(1)} ${ty.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}"/>`;
+      const dist = Math.hypot(x - tx, y - ty);
+      return { city, x, y, dist };
+    }).sort((a, b) => a.dist - b.dist);
+    const maxDist = Math.max(1, projectedArcs.at(-1)?.dist || 1);
+    const arcPaths = projectedArcs.map(({ x, y, dist }) => {
+      const mx = (tx + x) / 2, my = (ty + y) / 2 - Math.min(130, dist * 0.28);
+      const norm = dist / maxDist;
+      const styleAttr = expand
+        ? ` pathLength="1" style="--arc-delay:${(0.18 + norm * 1.15).toFixed(2)}s;--arc-dur:${(0.75 + norm * 0.55).toFixed(2)}s"`
+        : "";
+      return `<path d="M${tx.toFixed(1)} ${ty.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}"${styleAttr}/>`;
     }).join("");
     const dots = cities.map((city) => {
       const [x, y] = project(city.lon, city.lat);
+      const dist = Math.hypot(x - tx, y - ty);
       const r = (1.6 + Math.min(city.weight, 6) * 0.9) * 1.5;
-      return `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 2.4).toFixed(1)}"/><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
+      const delayAttr = expand ? ` style="--dot-delay:${(0.45 + Math.min(1, dist / 760) * 1.25).toFixed(2)}s"` : "";
+      return `<g class="city-node"${delayAttr}><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 2.4).toFixed(1)}"/><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/></g>`;
     }).join("");
+    const defs = expand
+      ? `<defs><radialGradient id="pr-tw-reveal-grad"><stop offset="0%" stop-color="#fff"/><stop offset="78%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient><mask id="pr-tw-expand-mask"><rect x="0" y="0" width="${land.width}" height="${land.height}" fill="#000"/><circle class="tw-reveal-circle" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="1200" fill="url(#pr-tw-reveal-grad)"/></mask></defs>`
+      : "";
+    const landMarkup = expand
+      ? `<g mask="url(#pr-tw-expand-mask)"><use href="#pr-world-land"/></g><circle class="tw-expand-wave" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8"/>`
+      : `<use href="#pr-world-land"/>`;
     return `<svg viewBox="0 0 ${land.width} ${land.height}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">
-      <use href="#pr-world-land"/><use href="#pr-world-taiwan"/>
-      <g class="arcs">${arcPaths}</g><g>${dots}</g>
+      ${defs}${landMarkup}<use href="#pr-world-taiwan"/>
+      <g class="arcs">${arcPaths}</g><g class="cities">${dots}</g>
       <circle class="tw-ring" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="13"/><circle class="tw-dot" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5.5"/>
     </svg>`;
   }
@@ -77,7 +96,8 @@ window.UniWayHome = (() => {
     const cities = partnerCities();
     const total = cities.reduce((sum, city) => sum + city.weight, 0);
     host.querySelectorAll("[data-home-map]").forEach((node) => {
-      node.innerHTML = mapSvg(cities);
+      const isBand = node.dataset.homeMap === "band";
+      node.innerHTML = mapSvg(cities, { expand: isBand });
       node.setAttribute("aria-label", total
         ? `${state.dashboard.school_name || activeHomeSchool()}的合作校分布：${total} 間合作校，分布在 ${cities.length} 個城市`
         : "合作校分布地圖");
@@ -336,9 +356,153 @@ window.UniWayHome = (() => {
       <a class="pr-link" href="#budget" data-requires-home-school>開始估算我的預算${icon("arrow-right")}</a>`;
   }
 
+  function renderStageDetail(host, list) {
+    const panel = host.querySelector("#home-stage-detail");
+    if (!panel) return;
+    if (!list.length) {
+      panel.innerHTML = `<div class="pr-stage-detail-empty"><strong>尚無已載入合作校</strong><p>${html(state.homeSchool ? "合作校資料載入中…" : "請先選擇就讀母校，這裡會顯示即時資格初判與官方來源。")}</p><button type="button" class="pr-link" data-home-pick-school>選擇就讀學校${icon("arrow-right")}</button></div>`;
+      return;
+    }
+    const pool = featured(list, 6);
+    const item = pool.find((entry) => entry.school_name === selectedStageSchool) || pool[0];
+    selectedStageSchool = item.school_name;
+    const meta = partnerAvailabilityMeta(item);
+    const profile = state.eligibilityProfile;
+    const match = profile ? partnerMatch(item) : null;
+    const ok = match ? match.tone !== "blocked" : !meta.blocked;
+    const statusLabel = match ? match.label : meta.shortLabel;
+    const deadline = partnerNextDeadline(item);
+    const quota = partnerQuotaNumber(item);
+    const place = [item.country, item.location?.city].filter(Boolean).join("・");
+    panel.innerHTML = `
+      <div class="pr-stage-detail-top">
+        <span class="pr-tile-note">合作校即時摘要</span>
+        <span class="pr-tag ${ok ? "pr-tag-ok" : "pr-tag-warn"}">${html(statusLabel)}</span>
+      </div>
+      <h4>${html(shortName(item.school_name))}</h4>
+      <p class="pr-stage-detail-sub">${html(place || "海外合作學校")}</p>
+      <dl class="pr-stage-detail-facts">
+        <div><dt>開放名額</dt><dd>${html(quota ? `${quota} 名` : (item.quota || "依官方公告"))}</dd></div>
+        <div><dt>申請期限</dt><dd>${html(deadline ? monthDay(deadline) : (truncate(item.application_deadline || "", 18) || "依官方公告"))}</dd></div>
+        <div><dt>初判界線</dt><dd>資格初判供參考，以校方認定為準</dd></div>
+      </dl>
+      <div class="pr-stage-detail-actions">
+        <a class="pr-link" href="#school=${encodeURIComponent(item.school_name)}">查看學校詳情與官方來源${icon("arrow-up-right")}</a>
+      </div>`;
+  }
+
+  function renderStage(host, list) {
+    const schoolName = state.dashboard?.school_name || state.homeSchool || "";
+    const heading = host.querySelector("#home-stage-school-heading");
+    const meta = host.querySelector("#home-stage-school-meta");
+    if (heading) heading.textContent = schoolName ? `${schoolName}・找交換學校` : "找交換學校";
+    if (meta) {
+      meta.textContent = list.length
+        ? `已載入 ${formatNumber(list.length)} 間合作校・逐筆附官方來源與開放狀態`
+        : "依就讀母校查詢官方核對合作校與本期開放狀態";
+    }
+    syncStageUrl(host);
+    renderStageDetail(host, list);
+
+    const planBox = host.querySelector("#home-stage-plan");
+    if (planBox) {
+      const picks = [...(state.applications || [])].map((name) => partnerByName(name)).filter(Boolean);
+      const events = upcomingEvents();
+      const nextEvent = events[0];
+      const docs = list.length ? documentChecklistItems() : [];
+      const readyDocs = docs.filter((item) => readinessStatus(item.id) === "ready").length;
+      planBox.innerHTML = `
+        <div class="pr-stage-kpis">
+          <div><small>目前母校</small><strong>${html(schoolName || "尚未選擇")}</strong></div>
+          <div><small>已加入志願</small><strong>${picks.length} 間</strong></div>
+          <div><small>最近官方期限</small><strong>${html(nextEvent ? `${nextEvent.date.getMonth() + 1}/${String(nextEvent.date.getDate()).padStart(2, "0")}` : "依官方公告")}</strong></div>
+          <div><small>已備妥文件</small><strong>${docs.length ? `${readyDocs} / ${docs.length}` : "0"}</strong></div>
+        </div>
+        <div class="pr-stage-plan-rows">
+          <div class="pr-stage-plan-row">
+            <div><strong>${html(picks.length ? `第一志願：${shortName(picks[0].school_name)}` : "尚未加入交換志願")}</strong><small>${html(picks.length ? "前往我的申請查看完整清單與下一步。" : "先選擇就讀母校並瀏覽合作校，即可把目標加入個人申請清單。")}</small></div>
+            <a class="pr-link" href="${picks.length ? "#my-application" : "#partners"}"${picks.length ? " data-requires-home-school" : ""}>${picks.length ? "開啟我的申請" : "探索合作校"}${icon("arrow-right")}</a>
+          </div>
+          <div class="pr-stage-plan-row">
+            <div><strong>${html(nextEvent ? truncate(nextEvent.title, 38) : "尚無已確認官方截止日")}</strong><small>${html(nextEvent ? nextEvent.scope : "不自動推算未公開日期，公告更新後會顯示於申請日曆。")}</small></div>
+            <a class="pr-link" href="#calendar" data-requires-home-school>申請日曆${icon("arrow-right")}</a>
+          </div>
+        </div>`;
+    }
+
+    const toolsBox = host.querySelector("#home-stage-tools");
+    if (toolsBox) {
+      const quickTools = [
+        { href: "/tools/ects-credit-converter", icon: "calculator", title: "ECTS 學分換算", note: "歐洲・美加・日韓學分" },
+        { href: "/tools/gpa-converter", icon: "graduation-cap", title: "GPA 成績換算", note: "4.3・4.0・德國巴伐利亞公式" },
+        { href: "/tools/language-score-converter", icon: "languages", title: "語言檢定選校", note: "托福・雅思・日檢直接對照" },
+        { href: "/tools/exchange-budget-calculator", icon: "badge-dollar-sign", title: "交換預算試算", note: "12 國模板・匯率情境" },
+      ];
+      toolsBox.innerHTML = quickTools.map((tool) => `
+        <a class="pr-stage-tool-item" href="${tool.href}">
+          <span class="pr-chip pr-chip-blue">${icon(tool.icon)}</span>
+          <span><strong>${html(tool.title)}</strong><small>${html(tool.note)}</small></span>
+          ${icon("arrow-up-right")}
+        </a>`).join("");
+    }
+  }
+
+  function renderUniMarquee(host) {
+    const body = host.querySelector("#home-tile-schools");
+    if (!body) return;
+    const schools = [...(state.supportedUniversities || [])]
+      .filter((item) => item.school_name)
+      .sort((a, b) => (b.partner_count || 0) - (a.partner_count || 0));
+    if (!schools.length) {
+      body.innerHTML = emptyTile("各校合作名單資料載入中…", false);
+      return;
+    }
+    const rowA = schools.slice(0, 10);
+    const rowB = schools.slice(10, 20).length ? schools.slice(10, 20) : rowA;
+    const chipHtml = (item) => `<button type="button" class="pr-uni-chip" data-home-pick-school><span>${html(item.short_name || item.school_name)}</span><b>${formatNumber(item.partner_count || 0)}</b></button>`;
+    body.innerHTML = `
+      <div class="pr-uni-marquee" aria-label="已收錄之臺灣大學與合作校數量">
+        <div class="pr-uni-track">${rowA.map(chipHtml).join("")}${rowA.map(chipHtml).join("")}</div>
+        <div class="pr-uni-track is-rev">${rowB.map(chipHtml).join("")}${rowB.map(chipHtml).join("")}</div>
+      </div>
+      <div class="pr-uni-foot">
+        <small class="pr-tile-note">共收錄 ${formatNumber(schools.length)} 所臺灣大專院校</small>
+        <button type="button" class="pr-link" data-home-pick-school>選擇我的母校${icon("arrow-right")}</button>
+      </div>`;
+  }
+
+  function syncStageUrl(host) {
+    const urlEl = host.querySelector("#home-stage-url");
+    if (!urlEl) return;
+    const school = state.dashboard?.school_name || state.homeSchool || "全臺 71 校";
+    const labels = {
+      search: `uniway.tw/#partners · ${school}`,
+      plan: `uniway.tw/#my-application · ${school}`,
+      tools: "uniway.tw/tools · 免登入換算工具",
+    };
+    urlEl.textContent = labels[activeStageTab] || labels.search;
+  }
+
+  function switchStageTab(host, tab) {
+    if (!tab || !["search", "plan", "tools"].includes(tab)) return;
+    activeStageTab = tab;
+    host.querySelectorAll("[data-stage-tab]").forEach((btn) => {
+      btn.setAttribute("aria-selected", String(btn.dataset.stageTab === tab));
+    });
+    host.querySelectorAll("[data-stage-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.stagePanel !== tab;
+    });
+    host.querySelectorAll("[data-stage-rail]").forEach((item) => {
+      item.classList.toggle("is-active", item.dataset.stageRail === tab);
+    });
+    syncStageUrl(host);
+  }
+
   function renderTiles(host) {
     const list = currentPartners();
     renderSearch(host, list);
+    renderStage(host, list);
+    renderUniMarquee(host);
     renderFit(host, list);
     renderCalendar(host);
     renderDocuments(host, list);
@@ -399,12 +563,28 @@ window.UniWayHome = (() => {
   document.addEventListener("click", (event) => {
     const host = root();
     if (!host || !host.contains(event.target)) return;
+    const stageTab = event.target.closest("[data-stage-tab]");
+    if (stageTab) { switchStageTab(host, stageTab.dataset.stageTab); return; }
     const map = event.target.closest("[data-home-open-map]");
     if (map) { openMap(event); return; }
     if (event.target.closest("[data-home-pick-school]")) { openSchoolOnboarding(); return; }
     const country = event.target.closest("[data-home-country]");
     if (country) goPartners({ country: country.dataset.homeCountry });
   });
+  document.addEventListener("pointerover", (event) => {
+    const host = root();
+    if (!host || !host.contains(event.target)) return;
+    const row = event.target.closest("#home-search-rows a.pr-mini-row");
+    if (!row) return;
+    const match = (row.getAttribute("href") || "").match(/^#school=(.+)$/);
+    if (!match) return;
+    const name = decodeURIComponent(match[1]);
+    if (name && name !== selectedStageSchool) {
+      selectedStageSchool = name;
+      renderStageDetail(host, currentPartners());
+      initIcons();
+    }
+  }, { passive: true });
   document.addEventListener("submit", (event) => {
     if (event.target.id !== "home-search-form") return;
     event.preventDefault();
