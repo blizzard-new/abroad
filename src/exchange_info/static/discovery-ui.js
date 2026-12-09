@@ -488,4 +488,5 @@ window.UniWayDiscoveryUI = {
   criteria: () => ({ ...discoveryCriteria }),
   prefillCriteriaFormFromProfile,
   applySavedCriteria,
+  renderCriteria: renderDiscoveryCriteria,
 };

@@ -12,7 +12,7 @@
       if(select.uniwayGlide)return select.uniwayGlide;
       select.uniwayGlide=this; instances.add(this); this.select=select;
       if(!select.id)select.id='uw-select-'+(++serial);
-      this.id='uw-glide-'+(++serial);this.opened=false;this.active=0;this.typeBuffer='';
+      this.id='uw-glide-'+(++serial);this.opened=false;this.openedAt=0;this._suppressNextClick=false;this.active=0;this.typeBuffer='';
       this.root=document.createElement('span');this.root.className='glide-select';
       select.before(this.root);this.root.append(select);
       // Keep the real control in the form for validation, FormData and existing event handlers.
@@ -27,7 +27,24 @@
       this.menu.append(this.list);
       this.feedback=document.createElement('span');this.feedback.className='glide-select__feedback';this.feedback.id=this.id+'-error';this.feedback.setAttribute('role','alert');
       this.root.append(this.trigger,this.menu,this.feedback);
-      this.trigger.addEventListener('click',()=>this.opened?this.close():this.open());
+      // Popover="auto" light-dismisses on pointerdown outside the menu (including on the trigger itself)
+      // BEFORE click fires, which would otherwise immediately re-open a menu the user tried to close.
+      this.trigger.addEventListener('pointerdown',()=>{this._suppressNextClick=this.opened;});
+      this.trigger.addEventListener('click',()=>{
+        const wasClosing=this._suppressNextClick;this._suppressNextClick=false;
+        if(wasClosing){this.close();return;}
+        this.opened?this.close():this.open();
+      });
+      for(const lbl of [...(select.labels||[])]){
+        lbl.addEventListener('pointerdown',e=>{if(!this.root.contains(e.target))this._suppressNextClick=this.opened;});
+        lbl.addEventListener('click',e=>{
+          if(this.root.contains(e.target))return;
+          e.preventDefault();
+          const wasClosing=this._suppressNextClick;this._suppressNextClick=false;
+          if(wasClosing){this.close(true);return;}
+          this.opened?this.close(true):this.open();
+        });
+      }
       this.trigger.addEventListener('keydown',e=>this.onKey(e));
       this.menu.addEventListener('toggle',e=>{if(e.newState==='closed')this.closed();});
       this.list.addEventListener('pointerover',e=>{const row=e.target.closest('[data-index]');if(e.pointerType!=='touch'&&row)this.activate(+row.dataset.index);});
@@ -91,7 +108,7 @@
       const r=this.trigger.getBoundingClientRect(),width=Math.min(Math.max(280,r.width),innerWidth-24);
       const below=innerHeight-r.bottom-16,above=r.top-16,top=below<240&&above>below;
       Object.assign(this.menu.style,{width:width+'px',maxHeight:Math.min(360,Math.max(80,top?above:below))+'px',left:Math.min(Math.max(12,r.left),innerWidth-width-12)+'px',top:top?'auto':r.bottom+7+'px',bottom:top?innerHeight-r.top+7+'px':'auto','--gs-origin':top?'bottom left':'top left'});
-      this.menu.showPopover();this.opened=true;this.trigger.setAttribute('aria-expanded','true');this.trigger.focus({preventScroll:true});
+      this.menu.showPopover();this.opened=true;this.openedAt=performance.now();this.trigger.setAttribute('aria-expanded','true');this.trigger.focus({preventScroll:true});
       this.activate(this.active,true);
     }
     closed(){this.opened=false;this.trigger.setAttribute('aria-expanded','false');this.trigger.removeAttribute('aria-activedescendant');if(opened===this)opened=null;}
@@ -138,7 +155,7 @@
     }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','hidden','required','multiple','selected','label','aria-label','aria-labelledby']});
     document.addEventListener('reset',e=>setTimeout(()=>e.target.querySelectorAll('select').forEach(s=>s.uniwayGlide?.sync()),0));
     addEventListener('resize',()=>opened?.close());
-    addEventListener('scroll',e=>{if(opened&&!opened.menu.contains(e.target))opened.close();},true);
+    addEventListener('scroll',e=>{if(opened&&!opened.menu.contains(e.target)&&performance.now()-opened.openedAt>140)opened.close();},true);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

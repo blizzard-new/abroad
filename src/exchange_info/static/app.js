@@ -9135,7 +9135,7 @@ function syncPartnerView() {
   if (partnerMapLoadPromise || partnerMapLoadFailed) return;
   showPartnerMapStatus("正在準備你的世界地圖", "首次載入需要一點時間。", { loading: true });
   const generation = partnerMapGeneration;
-  partnerMapLoadPromise = import(`/static/partner-map.js?v=20261111-globe-layout-1&attempt=${generation}`)
+  partnerMapLoadPromise = import(`/static/partner-map.js?v=20261209-search-ux-1&attempt=${generation}`)
     .then((module) => module.createPartnerMap({ renderPreview: renderMapPreview, onSchoolSelect: loadDiscoveryPreview, onList: () => setPartnerView("list"), onRetry: retryPartnerMap, onIcons: initIcons, freshEngine: generation > 0 }))
     .then((controller) => {
       if (generation !== partnerMapGeneration) { controller.destroy(); return; }
@@ -9154,7 +9154,9 @@ function syncPartnerView() {
 function renderPartnerFilters() {
   const partners = state.dashboard.partner_universities;
   const regions = window.UniWayRegions;
-  const allCountries = unique(partners.map((item) => item.country));
+  const canonCountry = (c) => (regions.canonicalCountry ? regions.canonicalCountry(c) : String(c || "").trim());
+  const allCountries = unique(partners.map((item) => canonCountry(item.country)).filter(Boolean));
+  if (state.country) state.country = canonCountry(state.country);
   // A region that does not exist (a made-up address) is dropped, so it cannot hide every school.
   if (state.region && !regions.isRegion(state.region)) state.region = "";
   const countries = state.region ? allCountries.filter((country) => regions.inRegion(country, state.region)) : allCountries;
@@ -9263,16 +9265,140 @@ function partnerFitBucket(item) {
   return tone === "strong" ? "fit" : tone === "review" ? "review" : "";
 }
 
+const ZHUYIN_ONLY_RE = /^[\u3105-\u3129\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9\s]+$/;
+const SEARCH_PHRASE_CORRECTIONS = [
+  ["太萊", "泰萊"],
+  ["泰來", "泰萊"],
+  ["早稻佃", "早稻田"],
+  ["慕尼黒", "慕尼黑"],
+  ["愛丁保", "愛丁堡"],
+  ["曼徹斯持", "曼徹斯特"],
+  ["格拉斯歌", "格拉斯哥"],
+  ["墨爾鉢", "墨爾本"],
+  ["蘇黎士", "蘇黎世"],
+  ["烏得勒支", "烏特勒支"],
+];
+const SEARCH_TOKEN_ALIASES = {
+  "東北": ["東北", "tohoku", "northeastern", "dongbei"],
+  "東北大": ["東北大學", "tohoku"],
+  "太萊": ["泰萊", "taylors", "taylor"],
+  "泰來": ["泰萊", "taylors", "taylor"],
+  "泰萊": ["泰萊", "taylors", "taylor"],
+  "早大": ["早稻田", "waseda"],
+  "慶應": ["慶應", "keio"],
+  "東大": ["東京大學", "university of tokyo", "utokyo"],
+  "京大": ["京都大學", "kyoto university"],
+  "阪大": ["大阪大學", "osaka university"],
+  "名大": ["名古屋大學", "nagoya university"],
+  "九大": ["九州大學", "kyushu university"],
+  "北大": ["北京大學", "北海道大學", "peking university", "hokkaido university"],
+  "清華": ["清華大學", "tsinghua"],
+  "復旦": ["復旦大學", "fudan"],
+  "港大": ["香港大學", "university of hong kong", "hku"],
+  "港中大": ["香港中文大學", "chinese university of hong kong", "cuhk"],
+  "港科大": ["香港科技大學", "hkust"],
+  "新大": ["新加坡國立大學", "national university of singapore", "nus"],
+  "國大": ["新加坡國立大學", "national university of singapore", "nus"],
+  "南大": ["南洋理工", "南京大學", "nanyang technological", "nanjing university"],
+  "首爾大": ["首爾大學", "韓國首爾", "seoul national", "snu"],
+  "延世": ["延世大學", "yonsei"],
+  "高麗": ["高麗大學", "korea university"],
+  "成均館": ["成均館", "sungkyunkwan", "skku"],
+  "慕工大": ["慕尼黑工業", "technical university of munich", "tum"],
+  "曼大": ["曼徹斯特", "manchester"],
+  "雪梨": ["雪梨", "悉尼", "sydney"],
+  "悉尼": ["雪梨", "悉尼", "sydney"],
+  "柏克萊": ["柏克萊", "伯克利", "berkeley"],
+  "伯克利": ["柏克萊", "伯克利", "berkeley"],
+  "魯汶": ["魯汶", "leuven", "louvain"],
+};
+
+function isPureZhuyinQuery(raw) {
+  const trimmed = String(raw ?? "").trim();
+  return Boolean(trimmed) && ZHUYIN_ONLY_RE.test(trimmed);
+}
+
+function foldSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/臺/g, "台")
+    .replace(/[’'‘`´]/g, "")
+    .replace(/[·・•]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function correctedSearchQuery(raw) {
+  let out = String(raw ?? "").trim();
+  for (const [wrong, right] of SEARCH_PHRASE_CORRECTIONS) {
+    if (out.includes(wrong)) out = out.split(wrong).join(right);
+  }
+  return out;
+}
+
+function expandSearchTokens(rawQuery) {
+  const folded = foldSearchText(rawQuery);
+  if (!folded) return [];
+  return folded.split(" ").filter(Boolean).map((tok) => {
+    const variants = new Set([tok]);
+    const corrected = foldSearchText(correctedSearchQuery(tok));
+    if (corrected && corrected !== tok) variants.add(corrected);
+    for (const [key, list] of Object.entries(SEARCH_TOKEN_ALIASES)) {
+      const foldedKey = foldSearchText(key);
+      if (tok === foldedKey || corrected === foldedKey) {
+        list.forEach((v) => variants.add(foldSearchText(v)));
+      }
+    }
+    const canonCountry = window.UniWayRegions?.canonicalCountry?.(tok);
+    if (canonCountry) variants.add(foldSearchText(canonCountry));
+    return [...variants].filter(Boolean);
+  });
+}
+
+function withinOneEditWindow(haystackName, needle) {
+  if (!haystackName || !needle) return false;
+  const isCjk = /[\u4e00-\u9fff]/.test(needle);
+  if (isCjk ? needle.length < 3 : needle.length < 5) return false;
+  const wLen = needle.length;
+  if (haystackName.length < wLen) return false;
+  for (let i = 0; i <= haystackName.length - wLen; i += 1) {
+    let diffs = 0;
+    for (let j = 0; j < wLen; j += 1) {
+      if (haystackName[i + j] !== needle[j]) {
+        diffs += 1;
+        if (diffs > 1) break;
+      }
+    }
+    if (diffs <= 1) return true;
+  }
+  return false;
+}
+
 const partnerSearchTextCache = new WeakMap();
 function partnerSearchHaystack(item) {
   const destination = destinationProfileForSchool(item.school_name) || null;
   const cached = partnerSearchTextCache.get(item);
   if (cached && cached.destination === destination) return cached.text;
-  const text = normalize(
+  const text = foldSearchText(
     `${Object.values(item).join(" ")} ${item.location?.city || ""} ${JSON.stringify(item.student_summary_zh || {})} ${Object.values(destination || {}).join(" ")} ${window.UniWayRegions.searchText(item.country)}`
   );
   partnerSearchTextCache.set(item, { destination, text });
   return text;
+}
+
+function partnerMatchesQuery(item, rawQuery, { allowFuzzyTypo = false } = {}) {
+  const trimmed = String(rawQuery ?? "").trim();
+  if (!trimmed) return true;
+  if (isPureZhuyinQuery(trimmed)) return false;
+  const tokenGroups = expandSearchTokens(trimmed);
+  if (!tokenGroups.length) return true;
+  const hay = partnerSearchHaystack(item);
+  const direct = tokenGroups.every((variants) => variants.some((v) => hay.includes(v)));
+  if (direct) return true;
+  if (!allowFuzzyTypo) return false;
+  const foldedSchool = foldSearchText(item.school_name);
+  return tokenGroups.every((variants) => variants.some((v) => hay.includes(v) || withinOneEditWindow(foldedSchool, v)));
 }
 
 function programTypeMatchesKind(programType, availabilityStatus, tab, isCgu) {
@@ -9479,14 +9605,19 @@ function cguPartnerToeicStatus(item, programTab = state.cguProgramTab) {
 
 function filteredPartners({ ignore = "", sort = true } = {}) {
   if (!state.dashboard) return [];
-  const query = normalize(state.partnerQuery);
-  const partners = state.dashboard.partner_universities.filter((item) => {
+  const rawQuery = String(state.partnerQuery ?? "").trim();
+  const basePredicate = (item, allowFuzzyTypo) => {
     const quota = partnerQuotaNumber(item);
+    const countryMatch = ignore === "country" || !state.country || (
+      window.UniWayRegions.matchesCountry
+        ? window.UniWayRegions.matchesCountry(item.country, state.country)
+        : item.country === state.country
+    );
     return (
-      (!query || partnerSearchHaystack(item).includes(query)) &&
+      (!rawQuery || partnerMatchesQuery(item, rawQuery, { allowFuzzyTypo })) &&
       (!state.availability || (item.availability_status || "open") === state.availability) &&
       window.UniWayRegions.inRegion(item.country, state.region) &&
-      (ignore === "country" || !state.country || item.country === state.country) &&
+      countryMatch &&
       (ignore === "program" || cguProgramKindMatches(item, state.cguProgramTab)) &&
       (ignore === "college" || cguOptionScopeMatches(item, state.college, state.cguDepartment, ignore === "program" ? "" : state.cguProgramTab)) &&
       (!state.degree || academicScopeNeedsConfirmation(item, "degree_levels") || degreeMatches(item.degree_levels, state.degree) !== false) &&
@@ -9494,7 +9625,11 @@ function filteredPartners({ ignore = "", sort = true } = {}) {
       (ignore === "fit" || !state.partnerFit || partnerFitBucket(item) === state.partnerFit) &&
       coupledAcademicScopeMatches(item, state.college, state.degree) !== false && (ignore === "criteria" || discoveryCriteriaMatch(item))
     );
-  });
+  };
+  let partners = state.dashboard.partner_universities.filter((item) => basePredicate(item, false));
+  if (!partners.length && rawQuery && !isPureZhuyinQuery(rawQuery)) {
+    partners = state.dashboard.partner_universities.filter((item) => basePredicate(item, true));
+  }
   if (!sort) return partners;
   if (state.partnerSort === "deadline") {
     partners.sort((left, right) => Number(partnerAvailabilityMeta(left).blocked) - Number(partnerAvailabilityMeta(right).blocked)
@@ -9692,9 +9827,75 @@ function renderPartnerTable() {
   renderPartnerCount(partners.length, visible.length);
 
   if (!partners.length) {
-    renderEmpty("#partner-table", catalogueSourceUnavailable() ? "合作校來源暫不可用" : "沒有符合的學校", catalogueSourceUnavailable() ? "尚無可用的歷次資料，請稍後重新讀取或前往官方來源確認。" : "調整國家、學院、學制或關鍵字後再試一次。");
-    // An empty list should say how to get schools back, not only that there are none.
-    if (!catalogueSourceUnavailable()) $("#partner-table .product-state")?.insertAdjacentHTML("beforeend", '<button type="button" class="secondary-button pr-empty-clear" data-partner-clear-all>清除所有條件</button>');
+    if (catalogueSourceUnavailable()) {
+      renderEmpty("#partner-table", "合作校來源暫不可用", "尚無可用的歷次資料，請稍後重新讀取或前往官方來源確認。");
+    } else {
+      const rawQuery = String(state.partnerQuery ?? "").trim();
+      const homeName = activeHomeSchool();
+      const isSingleDemo = Boolean(window.cguDemoStorageIsolated);
+      if (isPureZhuyinQuery(rawQuery)) {
+        renderEmpty(
+          "#partner-table",
+          `偵測到注音符號輸入「${rawQuery}」`,
+          "請切換為中文或英文輸入法後再搜尋（例如：日本、英國、東北大學）。",
+        );
+        $("#partner-table .product-state")?.insertAdjacentHTML(
+          "beforeend",
+          '<div class="pr-empty-actions"><button type="button" class="primary-button pr-empty-clear" data-partner-clear-query>清除搜尋重新輸入</button></div>',
+        );
+      } else if (rawQuery) {
+        const allForHome = state.dashboard?.partner_universities || [];
+        const unfilteredMatches = allForHome.filter((it) => partnerMatchesQuery(it, rawQuery, { allowFuzzyTypo: true })).length;
+        const suggested = correctedSearchQuery(rawQuery);
+        const cSlug = window.UniWayRegions?.countrySlug?.(suggested) || window.UniWayRegions?.countrySlug?.(rawQuery) || "";
+        const cCanon = cSlug ? (window.UniWayRegions?.canonicalCountry?.(suggested) || suggested) : "";
+        if (unfilteredMatches > 0) {
+          renderEmpty(
+            "#partner-table",
+            `目前篩選條件下，${homeName}沒有符合「${rawQuery}」的合作校`,
+            `${homeName}共有 ${unfilteredMatches} 所符合「${rawQuery}」的合作校，放寬其他篩選條件即可查看。`,
+          );
+          $("#partner-table .product-state")?.insertAdjacentHTML(
+            "beforeend",
+            `<div class="pr-empty-actions"><button type="button" class="primary-button pr-empty-clear" data-partner-relax-filters>放寬篩選查看 ${unfilteredMatches} 所合作校</button><button type="button" class="secondary-button pr-empty-clear" data-partner-clear-all>清除所有條件</button></div>`,
+          );
+        } else {
+          const crossHref = cSlug
+            ? `/partners/${encodeURIComponent(cSlug)}`
+            : `/tools/reverse-partner-search?q=${encodeURIComponent(suggested)}`;
+          const crossLabel = cSlug
+            ? `查看全臺各大學「${escapeHtml(cCanon)}」合作校 ↗`
+            : `跨校反查全臺 71 校「${escapeHtml(suggested)}」合作校 ↗`;
+          const switchHtml = isSingleDemo
+            ? ""
+            : '<button type="button" class="secondary-button pr-empty-clear" data-open-school-switcher>切換我的母校</button>';
+          renderEmpty(
+            "#partner-table",
+            `目前所選母校（${homeName}）未收錄符合「${rawQuery}」的合作校`,
+            isSingleDemo
+              ? "可改查全臺 71 所大學跨校合作名單，或清除搜尋條件瀏覽其他國家與學校。"
+              : "可一鍵改查全臺 71 所大學的跨校合作名單，或切換至你的就讀母校。",
+          );
+          $("#partner-table .product-state")?.insertAdjacentHTML(
+            "beforeend",
+            `<div class="pr-empty-actions"><a class="primary-button pr-empty-clear" href="${crossHref}">${crossLabel}</a>${switchHtml}<button type="button" class="secondary-button pr-empty-clear" data-partner-clear-all>清除所有條件</button></div>`,
+          );
+        }
+      } else {
+        const switchHtml = isSingleDemo
+          ? ""
+          : '<button type="button" class="secondary-button pr-empty-clear" data-open-school-switcher>切換我的母校</button>';
+        renderEmpty(
+          "#partner-table",
+          `目前所選母校（${homeName}）沒有符合此篩選組合的合作校`,
+          "調整國家、學院、學制或清除篩選條件後再試一次。",
+        );
+        $("#partner-table .product-state")?.insertAdjacentHTML(
+          "beforeend",
+          `<div class="pr-empty-actions"><button type="button" class="primary-button pr-empty-clear" data-partner-clear-all>清除所有條件</button>${switchHtml}</div>`,
+        );
+      }
+    }
     $("#show-more-partners").hidden = true;
     if (window.location.hash === "#partners") writePartnerUrl();
     syncPartnerView();
@@ -9779,10 +9980,11 @@ function partnerCardFoot(item) {
       : `<span>截止依公告</span>`;
   }
   const meta = [quotaPart, deadlinePart].filter(Boolean).join(" · ");
+  const openBtn = `<button type="button" class="pr-card-open-link school-detail-trigger" data-school-name="${escapeHtml(item.school_name)}">查看詳情</button>`;
   const cta = availability.blocked
     ? ""
     : `<a class="pr-card-prepare-link" href="#my-application?target=${encodeURIComponent(item.school_name)}">開始準備</a>`;
-  return `<span class="pr-card-foot-meta">${meta}</span>${cta}`;
+  return `<span class="pr-card-foot-meta">${meta}</span><span class="pr-card-foot-actions">${openBtn}${cta}</span>`;
 }
 
 // The language requirement the detail page shows, on the card, so comparing schools does not mean opening each one.
@@ -9826,15 +10028,34 @@ function renderPartnerCard(item) {
   const badge = partnerCardBadge(availability, match);
   const name = escapeHtml(item.school_name);
   const comparing = discoveryCompare.has(item.school_name);
-  const place = [item.country, item.location?.city].filter(Boolean).join("・");
+  const displayCountry = window.UniWayRegions?.canonicalCountry?.(item.country) || item.country;
+  const place = [displayCountry, item.location?.city].filter(Boolean).join("・");
   const rating = state.schoolRatings?.[item.school_name];
   return `
     <article class="pr-school-card" data-school-card="${name}">
       <div class="pr-card-media">
+        <button type="button" class="pr-card-photo-trigger school-detail-trigger" data-school-name="${name}" aria-label="查看 ${name} 交換詳情">
+          ${renderSchoolPhoto(item, "card")}
+          <span class="pr-badge pr-badge-${badge.tone}">${escapeHtml(badge.label)}</span>
+        </button>
+        ${renderFavoriteButton(item, true, { heart: true })}
+        <label class="pr-compare${comparing ? " on" : ""}"><input type="checkbox" data-compare-pick="${name}"${comparing ? " checked" : ""} /><span class="pr-compare-box" aria-hidden="true"><i data-lucide="check"></i></span><span>加入比較</span></label>
+      </div>
+      <div class="pr-card-body">
+        <div class="pr-card-title">
+          <button type="button" class="partner-name school-detail-trigger" data-school-name="${name}">${name}</button>
+          ${rating ? `<span class="pr-rating"><i data-lucide="star" aria-hidden="true"></i>${escapeHtml(String(rating.average))}<small>（${escapeHtml(String(rating.count))}）</small></span>` : ""}
+        </div>
+        <span class="pr-card-place">${escapeHtml(place || "未標示國家")}</span>
+        ${availability.hint ? `<small class="availability-hint">${escapeHtml(availability.hint)}</small>` : ""}
+        ${renderPartnerMatchExplanation(match)}
+        ${discoveryMatchBadge(item)}
+        <div class="pr-tags">${partnerCardTags(item).map((tag) => `<span${/雙聯|雙學位|雙學士|雙碩士/.test(tag) ? ' class="is-dual-degree"' : tag.startsWith("限") ? ' class="is-dept-limit"' : ""}>${escapeHtml(tag)}</span>`).join("")}</div>
+        ${partnerCardLanguage(item)}
         <details class="partner-card">
-          <summary aria-label="${name}：展開重點條件">
-            ${renderSchoolPhoto(item, "card")}
-            <span class="pr-badge pr-badge-${badge.tone}">${escapeHtml(badge.label)}</span>
+          <summary class="partner-card-toggle" aria-label="${name}：展開重點條件">
+            <span>重點條件速覽</span>
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
           </summary>
           <div class="partner-card-content">
             <div class="coverage-chips">${renderCoverageBadges(item)}</div>
@@ -9851,20 +10072,6 @@ function renderPartnerCard(item) {
             <div class="partner-links">${renderPartnerLinks(item)}</div>
           </div>
         </details>
-        ${renderFavoriteButton(item, true, { heart: true })}
-        <label class="pr-compare${comparing ? " on" : ""}"><input type="checkbox" data-compare-pick="${name}"${comparing ? " checked" : ""} /><span class="pr-compare-box" aria-hidden="true"><i data-lucide="check"></i></span><span>加入比較</span></label>
-      </div>
-      <div class="pr-card-body">
-        <div class="pr-card-title">
-          <button type="button" class="partner-name school-detail-trigger" data-school-name="${name}">${name}</button>
-          ${rating ? `<span class="pr-rating"><i data-lucide="star" aria-hidden="true"></i>${escapeHtml(String(rating.average))}<small>（${escapeHtml(String(rating.count))}）</small></span>` : ""}
-        </div>
-        <span class="pr-card-place">${escapeHtml(place || "未標示國家")}</span>
-        ${availability.hint ? `<small class="availability-hint">${escapeHtml(availability.hint)}</small>` : ""}
-        ${renderPartnerMatchExplanation(match)}
-        ${discoveryMatchBadge(item)}
-        <div class="pr-tags">${partnerCardTags(item).map((tag) => `<span${/雙聯|雙學位|雙學士|雙碩士/.test(tag) ? ' class="is-dual-degree"' : tag.startsWith("限") ? ' class="is-dept-limit"' : ""}>${escapeHtml(tag)}</span>`).join("")}</div>
-        ${partnerCardLanguage(item)}
         <span class="pr-card-foot">${partnerCardFoot(item)}</span>
       </div>
     </article>`;

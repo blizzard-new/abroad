@@ -462,10 +462,17 @@ window.UniWayExplore = (() => {
     const focus = document.activeElement?.matches?.("[data-pr-facet]") ? [document.activeElement.dataset.prFacet, document.activeElement.value] : null;
     const groups = [];
     const byCountry = new Map();
-    filteredPartners({ ignore: "country", sort: false }).forEach((item) => byCountry.set(item.country || "未標示國家", (byCountry.get(item.country || "未標示國家") || 0) + 1));
+    const canon = (c) => window.UniWayRegions?.canonicalCountry?.(c) || String(c || "").trim();
+    const selectedCountry = canon(state.country);
+    filteredPartners({ ignore: "country", sort: false }).forEach((item) => {
+      const name = canon(item.country) || "未標示國家";
+      byCountry.set(name, (byCountry.get(name) || 0) + 1);
+    });
     let countries = [...byCountry].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant")).slice(0, COUNTRY_FACETS);
-    if (state.country && !countries.some(([name]) => name === state.country)) countries = [[state.country, byCountry.get(state.country) || 0], ...countries];
-    if (countries.length) groups.push(`<fieldset class="pr-facet"><legend>國家</legend>${countries.map(([name, count]) => checkRow("country", name, name, count, state.country === name)).join("")}</fieldset>`);
+    if (selectedCountry && !countries.some(([name]) => name === selectedCountry)) {
+      countries = [[selectedCountry, byCountry.get(selectedCountry) || 0], ...countries];
+    }
+    if (countries.length) groups.push(`<fieldset class="pr-facet"><legend>國家</legend>${countries.map(([name, count]) => checkRow("country", name, name, count, selectedCountry === name)).join("")}</fieldset>`);
 
     const quotaList = filteredPartners({ ignore: "quota", sort: false });
     const twoPlus = quotaList.filter((item) => (partnerQuotaNumber(item) ?? 0) >= 2).length;
@@ -489,7 +496,7 @@ window.UniWayExplore = (() => {
       labels.push(activeTab ? activeTab.label : (state.cguProgramTab === "dual_degree" ? "雙學位" : "交換學生"));
     }
     if (state.region) labels.push(state.region);
-    if (state.country) labels.push(state.country);
+    if (state.country) labels.push(window.UniWayRegions?.canonicalCountry?.(state.country) || state.country);
     if (state.college) labels.push(state.college);
     if (state.cguDepartment) labels.push(state.cguDepartment);
     if (state.degree) labels.push(state.degree);
@@ -515,7 +522,16 @@ window.UniWayExplore = (() => {
     count.textContent = labels.length ? `· ${labels.length}` : "";
     const context = host.querySelector("#partners-context");
     const total = state.dashboard?.partner_universities?.length;
-    context.textContent = `${activeHomeSchool()}${total ? ` · ${total} 間合作校` : ""}`;
+    const isSingleDemo = Boolean(window.cguDemoStorageIsolated);
+    const isUnselectedDefault = !isSingleDemo && !state.homeSchool && !state.account?.catalog_home_university;
+    context.textContent = `${activeHomeSchool()}${total ? ` · ${total} 間合作校` : ""}${isUnselectedDefault ? "（預設）" : ""}`;
+    const switchBtn = host.querySelector("#partners-switch-school");
+    const switchLabel = host.querySelector("#partners-switch-school-label");
+    if (switchBtn) {
+      switchBtn.hidden = isSingleDemo;
+      switchBtn.classList.toggle("is-unselected-default", isUnselectedDefault);
+      if (switchLabel) switchLabel.textContent = isUnselectedDefault ? "選擇我的母校" : "切換母校";
+    }
   }
 
   function syncTiles(host) {
@@ -620,6 +636,37 @@ window.UniWayExplore = (() => {
     const host = root();
     if (!host || !host.contains(event.target)) return;
     if (event.target.closest("[data-partner-clear-all]")) { document.querySelector("#clear-partner-filters")?.click(); return; }
+    if (event.target.closest("[data-partner-relax-filters]")) {
+      discoveryCriteria = {};
+      document.querySelector("#discovery-criteria-form")?.reset();
+      window.UniWayDiscoveryUI?.renderCriteria?.();
+      state.availability = "";
+      state.region = "";
+      state.country = "";
+      state.college = "";
+      state.degree = "";
+      state.cguProgramTab = "";
+      state.cguDepartment = "";
+      state.partnerQuota = "";
+      state.partnerFit = "";
+      state.partnerLimit = partnerPageSize();
+      renderPartnerFilters();
+      renderPartnerTable();
+      return;
+    }
+    if (event.target.closest("[data-partner-clear-query]")) {
+      state.partnerQuery = "";
+      const input = host.querySelector("#partner-search");
+      if (input) { input.value = ""; input.focus(); }
+      state.partnerLimit = partnerPageSize();
+      renderPartnerTable();
+      return;
+    }
+    if (event.target.closest("[data-open-school-switcher]")) {
+      if (typeof openSchoolOnboarding === "function") openSchoolOnboarding();
+      else document.querySelector("#school-switcher")?.click();
+      return;
+    }
     if (event.target.closest("#discovery-clear-criteria, #clear-partner-filters")) {
       window.requestAnimationFrame(() => {
         syncCriteriaGradeScale(false);

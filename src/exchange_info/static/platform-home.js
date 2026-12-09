@@ -85,9 +85,17 @@ window.UniWayHome = (() => {
     </svg>`;
   }
 
+  function activeMapNodes(host) {
+    return [...host.querySelectorAll("[data-home-map]")].filter(
+      (node) => !node.classList.contains("pr-globe-fallback") || node.closest('.pr-globe[data-state="fallback"]')
+    );
+  }
+
   function renderMaps(host) {
     // The globe behind the hero needs only the cities; the flat maps also wait for the land outline.
     window.UniWayGlobeBackdrop?.setMarkers(partnerCities());
+    const mapNodes = activeMapNodes(host);
+    if (!mapNodes.length) return;
     if (!land) { loadLand(); return; }
     let sprite = host.querySelector("#pr-world-sprite");
     if (!sprite) {
@@ -95,7 +103,7 @@ window.UniWayHome = (() => {
     }
     const cities = partnerCities();
     const total = cities.reduce((sum, city) => sum + city.weight, 0);
-    host.querySelectorAll("[data-home-map]").forEach((node) => {
+    mapNodes.forEach((node) => {
       node.innerHTML = mapSvg(cities);
       node.setAttribute("aria-label", total
         ? `${state.dashboard.school_name || activeHomeSchool()}的合作校分布：${total} 間合作校，分布在 ${cities.length} 個城市`
@@ -186,7 +194,10 @@ window.UniWayHome = (() => {
         <span class="pr-tag ${ok ? "pr-tag-ok" : "pr-tag-warn"}">${html(label)}</span></a>`;
     }).join("");
     const countries = new Map();
-    list.forEach((item) => { if (item.country) countries.set(item.country, (countries.get(item.country) || 0) + 1); });
+    list.forEach((item) => {
+      const country = window.UniWayRegions?.canonicalCountry ? window.UniWayRegions.canonicalCountry(item.country) : item.country;
+      if (country) countries.set(country, (countries.get(country) || 0) + 1);
+    });
     const top = [...countries].sort((a, b) => b[1] - a[1]).slice(0, 5);
     foot.innerHTML = `<span class="pr-mini-label">熱門國家</span>${top.map(([country, count]) => `<button type="button" class="pr-mini-chip" data-home-country="${html(country)}">${html(country)} <b>${count}</b></button>`).join("")}`;
   }
@@ -513,9 +524,10 @@ window.UniWayHome = (() => {
     scheduled = 0;
     const host = root();
     if (!host || !state.supportedUniversities) return;
+    const globeState = host.querySelector("[data-home-globe]")?.dataset.state || "";
     const key = JSON.stringify([
       state.supportedUniversities.map((item) => [item.school_name, item.partner_count]), state.homeSchool,
-      state.dashboard?.school_name, state.dashboard?.partner_universities?.length, Boolean(land),
+      state.dashboard?.school_name, state.dashboard?.partner_universities?.length, Boolean(land), globeState,
       state.account?.id || "", state.account?.application_stage || "", [...(state.applications || [])], Boolean(state.eligibilityProfile),
       localDateKey(), state.calendarEvents?.length || 0, state.destinationProfiles?.length || 0, state.workflowCache?.size || 0,
       state.documentReadiness, state.budgetPlans, state.budgetSchool || "",
@@ -591,7 +603,11 @@ window.UniWayHome = (() => {
     goPartners({ q: event.target.elements.q.value.trim() });
   });
 
-  loadLand();
+  const globeHost = document.querySelector("[data-home-globe]");
+  if (globeHost) {
+    new MutationObserver(() => schedule()).observe(globeHost, { attributes: true, attributeFilter: ["data-state"] });
+  }
+  if (root() && activeMapNodes(root()).length) loadLand();
   // Schools, destination notes and a signed-in student's saved data arrive at different times; the render key makes this cheap.
   window.setInterval(() => { const host = root(); if (host && !host.hidden && !document.hidden) schedule(); }, 1500);
   return { render: schedule };

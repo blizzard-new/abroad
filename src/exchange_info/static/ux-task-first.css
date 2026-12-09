@@ -31,7 +31,11 @@ body.unified-shell #application-path {font-size:18px;line-height:1.65}
 #application-path .overview-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 #application-path #overview-stages{display:block}
 #application-path .task-stage{border-top:1px solid var(--uw-line);padding:8px 0}
-#application-path .task-stage>summary{display:flex;justify-content:space-between;gap:16px;min-height:60px;padding:8px 0;list-style:none}
+#application-path .task-stage>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:8px 10px;margin:0 -10px;border-radius:12px;list-style:none;cursor:pointer;user-select:none;touch-action:manipulation;transition:background-color .15s}
+#application-path .task-stage>summary:hover{background:color-mix(in srgb,var(--uw-blue) 7%,transparent)}
+#application-path .task-stage>summary:active{background:color-mix(in srgb,var(--uw-blue) 13%,transparent)}
+#application-path .task-stage>summary::-webkit-details-marker{display:none}
+#application-path .task-stage>summary>*{pointer-events:none}
 #application-path .task-stage>summary::before{content:'›';font-size:24px;transform:rotate(0);transition:transform .15s}
 #application-path .task-stage[open]>summary::before{transform:rotate(90deg)}
 #application-path .task-stage>summary h3{flex:1;margin:0}
