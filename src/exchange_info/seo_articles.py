@@ -139,7 +139,7 @@ def paragraphs(items: list[str]) -> str:
 
 def article_card(article: Article) -> str:
     return f'''<li class="editorial-card"><a href="/guides/{article.slug}">
-<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" alt="{escape(article.image_alt)}">
 <span class="editorial-card-copy"><span class="eyebrow">{escape(article.category)} · 約 {article.minutes} 分鐘</span>
 <strong>{escape(article.title)}</strong><span>{escape(article.description)}</span>
 <span class="card-action">閱讀指南 <span aria-hidden="true">↗</span></span></span></a></li>'''

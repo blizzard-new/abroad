@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.routing import APIRoute
 
 from .cross_school_partners import (
     build_cross_school_partner_directory,
@@ -28,6 +29,7 @@ from .cross_school_partners import (
     resolve_country_slug_and_zh,
     resolve_partner_cross_school_path,
 )
+from .staged_network_effects import persisted_state_signature
 from .indexnow import valid_indexnow_key
 from .models import CatalogueSourceStatus, PartnerUniversity
 from .school_identity import school_identity_key
@@ -427,6 +429,44 @@ def partner_details(partner: PartnerUniversity, section_id: str = "programme", *
 {('<h3>歷史／參考資料（非本期已確認條件）</h3><dl>' + references + '</dl>') if references else ''}{options}{additional}</section>'''
 
 
+def _weak_etag(payload: bytes) -> str:
+    return f'W/"{hashlib.sha256(payload).hexdigest()[:24]}"'
+
+
+def _etag_matches(if_none_match: str, etag: str) -> bool:
+    stripped = if_none_match.strip()
+    if stripped == "*":
+        return True
+    bare = etag.removeprefix("W/")
+    return any(tok.strip() in {etag, bare} for tok in stripped.split(",") if tok.strip())
+
+
+class _ConditionalCacheRoute(APIRoute):
+    def get_route_handler(self) -> Callable:
+        original = super().get_route_handler()
+
+        async def handler(request: Request) -> Response:
+            response = await original(request)
+            if request.method in {"GET", "HEAD"} and response.status_code == 200:
+                cc = response.headers.get("cache-control", "")
+                if "public" in cc:
+                    etag = response.headers.get("etag")
+                    body = getattr(response, "body", None)
+                    if not etag and isinstance(body, (bytes, bytearray)) and body:
+                        etag = _weak_etag(bytes(body))
+                        response.headers["ETag"] = etag
+                    inm = request.headers.get("if-none-match", "")
+                    if etag and inm and _etag_matches(inm, etag):
+                        keep = {
+                            k: v for k, v in response.headers.items()
+                            if k.lower() in {"etag", "cache-control", "vary", "expires", "x-robots-tag"}
+                        }
+                        return Response(status_code=304, headers=keep)
+            return response
+
+        return handler
+
+
 def xml_response(root_name: str, entries: Sequence[str], lastmods: Mapping[str, str] | None = None) -> Response:
     root = Element(root_name, xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for location in entries:
@@ -434,17 +474,22 @@ def xml_response(root_name: str, entries: Sequence[str], lastmods: Mapping[str, 
         SubElement(item, "loc").text = location
         if lastmods and location in lastmods:
             SubElement(item, "lastmod").text = lastmods[location]
-    return Response(tostring(root, encoding="utf-8", xml_declaration=True), media_type="application/xml",
-                    headers={"Cache-Control": "public, max-age=300"})
+    payload = tostring(root, encoding="utf-8", xml_declaration=True)
+    return Response(payload, media_type="application/xml",
+                    headers={"Cache-Control": "public, max-age=300", "ETag": _weak_etag(payload)})
 
 
 def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
                       changes: ContentChanges | None = None) -> APIRouter:
-    router = APIRouter(include_in_schema=False)
+    router = APIRouter(include_in_schema=False, route_class=_ConditionalCacheRoute)
     universities = {item.id: item for item in SUPPORTED_UNIVERSITIES}
-    snapshots: dict[str, tuple[float, datetime | None, list[PartnerUniversity], CatalogueSourceStatus | None, dict[str, list[PartnerUniversity]]]] = {}
+    snapshots: dict[str, tuple[float, datetime | None, tuple[int, ...], list[PartnerUniversity], CatalogueSourceStatus | None, dict[str, list[PartnerUniversity]], dict[str, str], int]] = {}
     snapshot_locks = {home_id: threading.Lock() for home_id in universities}
     lastmods: dict[str, str] = {}
+    render_cache_lock = threading.Lock()
+    sitemap_cache: dict[str, Any] = {"sig": None, "payload": b"", "etag": ""}
+    directory_html_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
+    partner_html_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
 
     def record_changes(hashes: dict[str, str]) -> dict[str, str]:
         if changes is None:
@@ -464,22 +509,48 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             cached = snapshots.get(u.id)
             boundary = ncu_window_cache_boundary()[0] if u.id == "ncu" else None
             if cached and cached[1] == boundary and monotonic() - cached[0] < 60:
-                return cached[2], cached[3], cached[4]
+                return cached[3], cached[4], cached[5]
             partners, source = catalogue(u)
             if not partners:
                 raise HTTPException(503, "合作校資料暫不可用，請稍後重試。", headers={"Retry-After": "60"})
+            obj_ids = tuple(id(p) for p in partners)
+            if cached is not None and obj_ids == cached[2]:
+                snapshots[u.id] = (monotonic(), boundary, obj_ids, partners, source, cached[5], cached[6], cached[7])
+                return partners, source, cached[5]
             groups = group_partners(partners)
             hashes = {settings.origin + partner_path(u, rows[0]): digest({"layout": 3, "content": material_content(rows)})
                       for rows in groups.values()}
-            for url in hashes:
-                lastmods.pop(url, None)
-            lastmods.update(record_changes(hashes))
-            snapshots[u.id] = monotonic(), boundary, partners, source, groups
+            if cached is not None and hashes == cached[6]:
+                version = cached[7]
+            else:
+                for url in hashes:
+                    lastmods.pop(url, None)
+                lastmods.update(record_changes(hashes))
+                version = (cached[7] + 1) if cached is not None else 1
+            snapshots[u.id] = (monotonic(), boundary, obj_ids, partners, source, groups, hashes, version)
             return partners, source, groups
+
+    def catalogue_signature(*, require_complete: bool = False) -> tuple[tuple[str, int], ...]:
+        parts: list[tuple[str, int]] = []
+        for u in universities.values():
+            if u.id == "ncu":
+                catalogue_for(u)
+            else:
+                try:
+                    catalogue_for(u)
+                except Exception:
+                    if require_complete:
+                        raise
+                    continue
+            snap = snapshots.get(u.id)
+            parts.append((u.id, snap[7] if snap is not None else 0))
+        return tuple(parts)
 
     def cached_pair_loader(u: UniversityProfile) -> tuple[list[PartnerUniversity], CatalogueSourceStatus | None]:
         partners, source, _ = catalogue_for(u)
         return partners, source
+
+    cached_pair_loader.signature = catalogue_signature  # type: ignore[attr-defined]
 
     def university(home_id: str) -> UniversityProfile:
         if home_id not in universities:
@@ -507,11 +578,22 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             headers={"Cache-Control": "public, max-age=300"},
         )
 
+    def _cached_html_response(body_bytes: bytes, etag: str) -> HTMLResponse:
+        return HTMLResponse(
+            content=body_bytes,
+            headers={"Cache-Control": "public, max-age=60", "ETag": etag},
+        )
+
     @router.api_route("/partners", methods=["GET", "HEAD"])
     def partners_directory():
+        sig = (settings.origin, settings.indexable, catalogue_signature(require_complete=True), "__all__")
+        with render_cache_lock:
+            hit = directory_html_cache.get(sig)
+        if hit is not None:
+            return _cached_html_response(hit[0], hit[1])
         directory_data = build_cross_school_partner_directory(catalogue_loader=cached_pair_loader, limit=120, require_complete=True)
         body = render_cross_school_partner_directory_body(directory_data)
-        return page(
+        resp = page(
             settings,
             f"跨校外國合作大學總覽｜整合全台 {len(universities)} 所大學門檻與經驗摘要｜UniWay",
             "以國家與外國機構 ID 整合全台各大學海外交換名額、語檢門檻、校內截止日、生活費、住宿與修課方向結構化摘要。",
@@ -519,10 +601,24 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners")],
         )
+        etag = _weak_etag(resp.body)
+        resp.headers["ETag"] = etag
+        with render_cache_lock:
+            if len(directory_html_cache) >= 128:
+                directory_html_cache.pop(next(iter(directory_html_cache)))
+            directory_html_cache[sig] = (resp.body, etag)
+        return resp
 
     @router.api_route("/partners/{country}", methods=["GET", "HEAD"])
     def partners_by_country(country: str):
         c_slug, _c_zh = resolve_country_slug_and_zh(country)
+        is_legacy_country = bool(re.fullmatch(r"inst-[0-9a-f]{12}", country))
+        sig = (settings.origin, settings.indexable, catalogue_signature(require_complete=True), c_slug)
+        if not is_legacy_country:
+            with render_cache_lock:
+                hit = directory_html_cache.get(sig)
+            if hit is not None:
+                return _cached_html_response(hit[0], hit[1])
         directory_data = build_cross_school_partner_directory(
             catalogue_loader=cached_pair_loader,
             country=c_slug,
@@ -533,10 +629,10 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             raise HTTPException(404, "找不到這個國家的跨校合作大學")
         c_name = directory_data.selected_country_name_zh or country
         canonical_country_path = f"/partners/{directory_data.selected_country_slug or c_slug}"
-        if re.fullmatch(r"inst-[0-9a-f]{12}", country) and f"/partners/{country}" != canonical_country_path:
+        if is_legacy_country and f"/partners/{country}" != canonical_country_path:
             return RedirectResponse(canonical_country_path, status_code=301)
         body = render_cross_school_partner_directory_body(directory_data)
-        return page(
+        resp = page(
             settings,
             f"{c_name}交換大學跨校門檻與經驗總覽｜UniWay",
             f"聚合全台各大學赴{c_name}交換之合作大學清單、語檢門檻、名額與跨校生活費、住宿、課程方向結構化整理。",
@@ -544,6 +640,14 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners"), (c_name, canonical_country_path)],
         )
+        etag = _weak_etag(resp.body)
+        resp.headers["ETag"] = etag
+        if not is_legacy_country:
+            with render_cache_lock:
+                if len(directory_html_cache) >= 128:
+                    directory_html_cache.pop(next(iter(directory_html_cache)))
+                directory_html_cache[sig] = (resp.body, etag)
+        return resp
 
     @router.get("/partners/{country}/{institution}/home-selection")
     def cross_school_home_selection(country: str, institution: str, home: str):
@@ -574,6 +678,24 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         institution: str,
         home: str | None = Query(default=None),
     ):
+        is_legacy = bool(
+            re.fullmatch(r"inst-[0-9a-f]{12}", country)
+            or re.fullmatch(r"inst-[0-9a-f]{12}|[0-9a-f]{20}", institution)
+        )
+        page_sig = (
+            settings.origin,
+            settings.indexable,
+            catalogue_signature(require_complete=True),
+            persisted_state_signature(None),
+            country,
+            institution,
+            home or "",
+        )
+        if not is_legacy:
+            with render_cache_lock:
+                hit = partner_html_cache.get(page_sig)
+            if hit is not None:
+                return _cached_html_response(hit[0], hit[1])
         data = build_cross_school_partner_page_data(
             country=country,
             institution=institution,
@@ -583,10 +705,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         if data is None:
             raise HTTPException(404, "找不到這所外國合作大學")
-        if (
-            re.fullmatch(r"inst-[0-9a-f]{12}", country)
-            or re.fullmatch(r"inst-[0-9a-f]{12}|[0-9a-f]{20}", institution)
-        ) and f"/partners/{country}/{institution}" != data.canonical_path:
+        if is_legacy and f"/partners/{country}/{institution}" != data.canonical_path:
             # Keep the selected home school when a proven legacy ID moves.
             query = "?" + urlencode({"home": home}) if home else ""
             return RedirectResponse(data.canonical_path + query, status_code=301)
@@ -600,7 +719,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         body = render_cross_school_partner_page_body(data)
         extra_script = '<script src="/static/partner-page.js?v=20261126-home-selection-2" defer></script>'
-        return page(
+        resp = page(
             settings,
             title,
             description,
@@ -618,6 +737,14 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 modified=data.source_record_date.isoformat() if data.source_record_date else None,
             ),
         )
+        etag = _weak_etag(resp.body)
+        resp.headers["ETag"] = etag
+        if not is_legacy:
+            with render_cache_lock:
+                if len(partner_html_cache) >= 512:
+                    partner_html_cache.pop(next(iter(partner_html_cache)))
+                partner_html_cache[page_sig] = (resp.body, etag)
+        return resp
 
     @router.api_route("/schools", methods=["GET", "HEAD"])
     def directory():
@@ -790,8 +917,21 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
 
     @router.api_route("/sitemaps/partners.xml", methods=["GET", "HEAD"])
     def partners_sitemap():
+        sig = (settings.origin, catalogue_signature(require_complete=True))
+        with render_cache_lock:
+            if sitemap_cache["sig"] == sig and sitemap_cache["payload"]:
+                return Response(
+                    sitemap_cache["payload"],
+                    media_type="application/xml",
+                    headers={"Cache-Control": "public, max-age=300", "ETag": sitemap_cache["etag"]},
+                )
         directory_data = build_cross_school_partner_directory(catalogue_loader=cached_pair_loader, limit=5000, require_complete=True)
-        return xml_response("urlset", [settings.origin + item.canonical_path for item in directory_data.items])
+        resp = xml_response("urlset", [settings.origin + item.canonical_path for item in directory_data.items])
+        with render_cache_lock:
+            sitemap_cache["sig"] = sig
+            sitemap_cache["payload"] = resp.body
+            sitemap_cache["etag"] = resp.headers["ETag"]
+        return resp
 
     @router.api_route("/sitemaps/{home_id}.xml", methods=["GET", "HEAD"])
     def school_sitemap(home_id: str):

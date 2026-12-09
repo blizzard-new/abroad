@@ -62,6 +62,14 @@ def tku_partner_summary(record) -> PartnerStudentSummary:
         ],tuition_points=costs,translated_from_english=False)
 
 
+def tku_window_cache_key(reference_time: datetime | None = None) -> tuple[bool, bool]:
+    now = reference_time or datetime.now(timezone.utc)
+    current = load_tku_rounds()[0]
+    opens = datetime.fromisoformat(current["opens_at"])
+    deadline = datetime.fromisoformat(current["deadline_at"])
+    return (now >= opens, now > deadline)
+
+
 def fetch_tku_partner_universities(*, reference_time: datetime | None = None, include_agreements: bool = True) -> list[PartnerUniversity]:
     now = reference_time or datetime.now(timezone.utc)
     if now.utcoffset() is None: raise ValueError("reference_time needs timezone")

@@ -1020,28 +1020,39 @@ def register_wave2_routes(
     availability_labels: Mapping[str, str],
 ) -> None:
     survey_lock = threading.Lock()
-    survey_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+    survey_cache: dict[str, tuple[float, Any, dict[str, Any]]] = {}
     top_lock = threading.Lock()
-    top_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+    top_cache: dict[str, tuple[float, Any, dict[str, Any]]] = {}
+    sig_fn = getattr(catalogue_loader, "signature", None)
 
     def get_cached_lang_survey(home_key: str) -> dict[str, Any]:
         norm_key = home_key if (home_key == "all" or resolve_university(home_key)) else "all"
+        sig = sig_fn(require_complete=False) if callable(sig_fn) else None
         with survey_lock:
             hit = survey_cache.get(norm_key)
-            if hit is not None and monotonic() - hit[0] < 60.0:
-                return hit[1]
+            if hit is not None:
+                if sig is not None and hit[1] == sig:
+                    return hit[2]
+                if sig is None and monotonic() - hit[0] < 60.0:
+                    return hit[2]
             computed = summarize_language_requirements_survey(catalogue_loader, home_filter=norm_key)
-            survey_cache[norm_key] = (monotonic(), computed)
+            survey_cache[norm_key] = (monotonic(), sig, computed)
             return computed
 
     def get_cached_top_partners(country_key: str, q_str: str) -> dict[str, Any]:
         cache_k = f"{country_key}|{q_str.strip().casefold()}"
+        sig = sig_fn(require_complete=False) if callable(sig_fn) else None
         with top_lock:
             hit = top_cache.get(cache_k)
-            if hit is not None and monotonic() - hit[0] < 60.0:
-                return hit[1]
+            if hit is not None:
+                if sig is not None and hit[1] == sig:
+                    return hit[2]
+                if sig is None and monotonic() - hit[0] < 60.0:
+                    return hit[2]
             computed = summarize_top_partner_universities(catalogue_loader, country_filter=country_key, q=q_str, limit=50)
-            top_cache[cache_k] = (monotonic(), computed)
+            if len(top_cache) >= 128:
+                top_cache.pop(next(iter(top_cache)))
+            top_cache[cache_k] = (monotonic(), sig, computed)
             return computed
 
     # -----------------------------------------------------------------------

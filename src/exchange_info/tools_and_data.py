@@ -366,15 +366,34 @@ def register_tools_and_data_routes(
     assets_head: str,
 ) -> None:
     overview_lock = threading.Lock()
-    overview_cache: dict[str, Any] = {"at": 0.0, "data": None}
+    overview_cache: dict[str, Any] = {"at": 0.0, "sig": None, "data": None}
+    deadlines_cache: dict[str, Any] = {"day": "", "data": None}
+    sig_fn = getattr(catalogue_loader, "signature", None)
 
     def get_cached_71_overview() -> dict[str, Any]:
+        sig = sig_fn(require_complete=False) if callable(sig_fn) else None
         with overview_lock:
-            if overview_cache["data"] is not None and monotonic() - overview_cache["at"] < 60.0:
-                return overview_cache["data"]
+            if overview_cache["data"] is not None:
+                if sig is not None and overview_cache["sig"] == sig:
+                    return overview_cache["data"]
+                if sig is None and monotonic() - overview_cache["at"] < 60.0:
+                    return overview_cache["data"]
             computed = summarize_71_schools_overview(catalogue_loader)
             overview_cache["at"] = monotonic()
+            overview_cache["sig"] = sig
             overview_cache["data"] = computed
+            return computed
+
+    def get_cached_71_deadlines() -> list[dict[str, Any]]:
+        from datetime import datetime
+        from .tools_and_data_core import TAIPEI_TZ
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        with overview_lock:
+            if deadlines_cache["data"] is not None and deadlines_cache["day"] == today_key:
+                return deadlines_cache["data"]
+            computed = build_all_71_school_deadlines()
+            deadlines_cache["day"] = today_key
+            deadlines_cache["data"] = computed
             return computed
 
     def render_tool_page(
@@ -1430,7 +1449,7 @@ def register_tools_and_data_routes(
     def data_hub() -> HTMLResponse:
         spec = WAVE1_SPECS["/data"]
         overview = get_cached_71_overview()
-        deadlines = build_all_71_school_deadlines()
+        deadlines = get_cached_71_deadlines()
 
         top5_schools = sorted(overview["schools"], key=lambda r: (-r["partner_page_count"], r["school_id"]))[:5]
         top5_rows = "".join(
@@ -1737,7 +1756,7 @@ def register_tools_and_data_routes(
         q: str = Query(default=""),
     ) -> HTMLResponse:
         spec = WAVE1_SPECS["/data/deadlines"]
-        all_rows = build_all_71_school_deadlines()
+        all_rows = get_cached_71_deadlines()
 
         month_counts: dict[int, int] = {m: 0 for m in range(1, 13)}
         pending_count = 0

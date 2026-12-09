@@ -14,6 +14,8 @@ from typing import Any, Iterable, Mapping, Sequence
 from zoneinfo import ZoneInfo
 
 from .analytics import AnalyticsEvent, ApiMetricRow
+from .destination_tips import canonical_country
+from .school_identity import school_identity_key
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 BOUNCE_ENGAGED_MS = 10_000
@@ -353,10 +355,24 @@ def audience(sessions: Sequence[Session]) -> dict[str, Any]:
 
 def schools(events: Sequence[AnalyticsEvent], countries: Mapping[str, str]) -> dict[str, Any]:
     rows: dict[str, dict[str, Any]] = {}
+    identity_countries: dict[str, str] = {}
+    for school_name, raw_country in countries.items():
+        canon = canonical_country(raw_country)
+        if canon:
+            ident = school_identity_key(school_name)
+            if ident:
+                identity_countries.setdefault(ident, canon)
+
+    def resolve_country(name: str) -> str:
+        direct = countries.get(name, "")
+        if direct:
+            return canonical_country(direct)
+        ident = school_identity_key(name)
+        return identity_countries.get(ident, "") if ident else ""
 
     def row(name: str) -> dict[str, Any]:
         return rows.setdefault(name, {
-            "school": name, "country": countries.get(name, ""), "opens": 0, "visitors": set(),
+            "school": name, "country": resolve_country(name), "opens": 0, "visitors": set(),
             "favorites_added": 0, "favorites_removed": 0, "outbound_clicks": 0, "downloads": 0,
             "from_home_school": Counter(),
         })

@@ -823,10 +823,13 @@ def upsert_collection_audit(
 
 
 _DEFAULT_READ_JSONL = read_jsonl
+_DESTINATION_PROFILES_CACHE_LIMIT = 256
+_PARTNER_RESEARCH_CACHE_LIMIT = 256
 _destination_profiles_cache_lock = threading.Lock()
 _destination_profiles_cache: dict[tuple, list[DestinationProfile]] = {}
 _partner_research_cache_lock = threading.Lock()
 _partner_research_cache: dict[tuple, list[PartnerResearchRecord]] = {}
+_partner_research_local_cache: dict[tuple, list[PartnerResearchRecord]] = {}
 
 
 def _bundled_destination_entries(home_key: str | None) -> tuple[tuple[Path, str], ...]:
@@ -953,7 +956,7 @@ def load_destination_profiles(
     if not include_bundled:
         if cache_key is not None:
             with _destination_profiles_cache_lock:
-                if len(_destination_profiles_cache) >= 32:
+                if len(_destination_profiles_cache) >= _DESTINATION_PROFILES_CACHE_LIMIT:
                     _destination_profiles_cache.pop(next(iter(_destination_profiles_cache)))
                 _destination_profiles_cache[cache_key] = local
         return [row.model_copy(deep=True) for row in local] if cache_key is not None else local
@@ -975,7 +978,7 @@ def load_destination_profiles(
     ]
     if cache_key is not None:
         with _destination_profiles_cache_lock:
-            if len(_destination_profiles_cache) >= 32:
+            if len(_destination_profiles_cache) >= _DESTINATION_PROFILES_CACHE_LIMIT:
                 _destination_profiles_cache.pop(next(iter(_destination_profiles_cache)))
             _destination_profiles_cache[cache_key] = result
         return [row.model_copy(deep=True) for row in result]
@@ -1010,9 +1013,10 @@ def load_partner_research(
         if not home_key or (university is not None and directory.name == university.id)
     ) if include_bundled else ()
     use_cache = read_jsonl is _DEFAULT_READ_JSONL
+    local_sig = _file_signature(local_path) if use_cache else None
     cache_key = (
         str(local_path),
-        _file_signature(local_path),
+        local_sig,
         include_bundled,
         home_key,
         tuple((str(p), _file_signature(p)) for p in bundled_paths),
@@ -1023,13 +1027,25 @@ def load_partner_research(
         if cached is not None:
             return list(cached)
 
-    local = read_jsonl(local_path, PartnerResearchRecord)
+    if use_cache:
+        local_key = (str(local_path), local_sig)
+        with _partner_research_cache_lock:
+            raw_local = _partner_research_local_cache.get(local_key)
+        if raw_local is None:
+            raw_local = read_jsonl(local_path, PartnerResearchRecord)
+            with _partner_research_cache_lock:
+                if len(_partner_research_local_cache) >= 16:
+                    _partner_research_local_cache.pop(next(iter(_partner_research_local_cache)))
+                _partner_research_local_cache[local_key] = raw_local
+        local = list(raw_local)
+    else:
+        local = read_jsonl(local_path, PartnerResearchRecord)
     if home_key:
         local = [row for row in local if school_identity_key(row.home_university) == home_key]
     if not include_bundled:
         if cache_key is not None:
             with _partner_research_cache_lock:
-                if len(_partner_research_cache) >= 16:
+                if len(_partner_research_cache) >= _PARTNER_RESEARCH_CACHE_LIMIT:
                     _partner_research_cache.pop(next(iter(_partner_research_cache)))
                 _partner_research_cache[cache_key] = local
         return list(local)
@@ -1041,7 +1057,7 @@ def load_partner_research(
     result = _merge_rows(bundled, local, key=_partner_research_key)
     if cache_key is not None:
         with _partner_research_cache_lock:
-            if len(_partner_research_cache) >= 16:
+            if len(_partner_research_cache) >= _PARTNER_RESEARCH_CACHE_LIMIT:
                 _partner_research_cache.pop(next(iter(_partner_research_cache)))
             _partner_research_cache[cache_key] = result
     return list(result)

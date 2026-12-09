@@ -20,7 +20,6 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Query
 from fastapi.responses import HTMLResponse
 
-from . import api as _api_mod
 from .cross_school_partners import COUNTRY_SLUGS, build_cross_school_entity_index
 from .destination_tips import canonical_country
 from .models import CatalogueSourceStatus, PartnerUniversity
@@ -400,6 +399,7 @@ EXTRA_SCHOLARSHIP_ENTRIES: tuple[dict[str, str], ...] = (
 
 
 def _extract_school_scholarship_summary(u: UniversityProfile) -> tuple[str, str | None, bool]:
+    from . import api as _api_mod
     builder = getattr(_api_mod, f"build_{u.id}_student_dashboard", None)
     if builder is None:
         return "請至該校國際處官網查閱當年度出國交換獎助學金辦法與學海飛颺校內甄選公告。", None, False
@@ -558,48 +558,79 @@ def register_wave3_data_routes(
     official_link: Callable[[str | None, str], str],
 ) -> None:
     cache_lock = threading.Lock()
+    sig_fn = getattr(catalogue_loader, "signature", None)
     state: dict[str, Any] = {
         "toeic_at": 0.0,
+        "toeic_sig": None,
         "toeic": None,
         "ent_at": 0.0,
+        "ent_sig": None,
         "entities": None,
         "eng_at": 0.0,
+        "eng_sig": None,
         "eng": None,
+        "costs_at": 0.0,
+        "costs_sig": None,
+        "costs": None,
         "schol_at": 0.0,
         "schol": None,
     }
 
     def get_entities() -> Mapping[Any, Any]:
+        sig = sig_fn(require_complete=True) if callable(sig_fn) else None
         with cache_lock:
-            if state["entities"] is not None and monotonic() - state["ent_at"] < 60.0:
-                return state["entities"]
+            if state["entities"] is not None:
+                if sig is not None and state["ent_sig"] == sig:
+                    return state["entities"]
+                if sig is None and monotonic() - state["ent_at"] < 60.0:
+                    return state["entities"]
             entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
             state["entities"] = entities
+            state["ent_sig"] = sig
             state["ent_at"] = monotonic()
             return entities
 
     def get_toeic_data() -> dict[str, Any]:
+        sig = sig_fn(require_complete=True) if callable(sig_fn) else None
         with cache_lock:
-            if state["toeic"] is not None and monotonic() - state["toeic_at"] < 60.0:
-                return state["toeic"]
+            if state["toeic"] is not None:
+                if sig is not None and state["toeic_sig"] == sig:
+                    return state["toeic"]
+                if sig is None and monotonic() - state["toeic_at"] < 60.0:
+                    return state["toeic"]
             d = build_toeic_friendly_dataset(catalogue_loader)
             state["toeic"] = d
+            state["toeic_sig"] = sig
             state["toeic_at"] = monotonic()
+            return d
+
+    def get_dest_costs_data() -> dict[str, Any]:
+        ents = get_entities()
+        sig = id(ents)
+        with cache_lock:
+            if state["costs"] is not None and state["costs_sig"] == sig:
+                return state["costs"]
+            d = build_destination_costs_dataset(ents)
+            state["costs"] = d
+            state["costs_sig"] = sig
+            state["costs_at"] = monotonic()
             return d
 
     def get_eng_taught_data() -> dict[str, Any]:
         ents = get_entities()
+        sig = id(ents)
         with cache_lock:
-            if state["eng"] is not None and monotonic() - state["eng_at"] < 60.0:
+            if state["eng"] is not None and state["eng_sig"] == sig:
                 return state["eng"]
             d = build_english_taught_dataset(ents)
             state["eng"] = d
+            state["eng_sig"] = sig
             state["eng_at"] = monotonic()
             return d
 
     def get_schol_data() -> dict[str, Any]:
         with cache_lock:
-            if state["schol"] is not None and monotonic() - state["schol_at"] < 60.0:
+            if state["schol"] is not None and monotonic() - state["schol_at"] < 3600.0:
                 return state["schol"]
             d = build_scholarships_taiwan_dataset()
             state["schol"] = d
@@ -749,7 +780,7 @@ def register_wave3_data_routes(
         sort: str = Query(default="cost_asc"),
     ) -> HTMLResponse:
         spec = WAVE3_DATA_SPECS["/data/destination-costs"]
-        ds = build_destination_costs_dataset(get_entities())
+        ds = get_dest_costs_data()
         rows = list(ds["rows"])
 
         if region in ("asia", "europe", "americas", "oceania"):

@@ -854,7 +854,7 @@ from .ccu_student_view import (
 )
 from .tku_student_view import (
     build_tku_student_dashboard, fetch_tku_partner_universities,
-    tku_exchange_info, tku_processed_pages,
+    tku_exchange_info, tku_processed_pages, tku_window_cache_key,
 )
 from .rag import rag_index_status, search_document_chunks, supabase_configured
 from .legal_pages import TERMS_VERSION, register_legal_pages
@@ -1662,12 +1662,15 @@ def create_app(
         """partner school -> country, for the analytics report only; refreshed at most hourly."""
         if analytics_countries["value"] and time.monotonic() - analytics_countries["at"] < 3600:
             return analytics_countries["value"]
+        from .destination_tips import canonical_country
         mapping: dict[str, str] = {}
         for university in SUPPORTED_UNIVERSITIES:
             try:
                 for partner in partners_for_university(university):
                     if partner.country:
-                        mapping.setdefault(partner.school_name, partner.country)
+                        canon = canonical_country(partner.country)
+                        if canon:
+                            mapping.setdefault(partner.school_name, canon)
             except Exception:
                 continue
         analytics_countries.update(at=time.monotonic(), value=mapping)
@@ -1825,6 +1828,33 @@ def create_app(
             resolved_data_dir, include_bundled_baseline=True, home_university=university.school_name,
         )
 
+    merged_partner_cache: dict[str, tuple[tuple[Any, ...], tuple[Any, ...]]] = {}
+    window_partner_cache: dict[str, tuple[tuple[Any, ...], list]] = {}
+
+    def merged_public_partners(university: UniversityProfile, base_partners: Sequence) -> list:
+        research = public_partner_research(university)
+        base_sig = (
+            len(base_partners),
+            id(base_partners[0]) if base_partners else 0,
+            id(base_partners[-1]) if base_partners else 0,
+        )
+        sig = (base_sig, tuple(id(r) for r in research))
+        with partner_cache_lock:
+            hit = merged_partner_cache.get(university.id)
+            if hit is not None and hit[0] == sig:
+                return list(hit[1])
+        merged = tuple(
+            apply_partner_research(
+                base_partners,
+                research,
+                home_university=university.school_name,
+                copy_nested=False,
+            )
+        )
+        with partner_cache_lock:
+            merged_partner_cache[university.id] = (sig, merged)
+        return list(merged)
+
     def partners_for_university(school: str | UniversityProfile | None) -> list:
         university = university_for(
             school.school_name if isinstance(school, UniversityProfile) else school
@@ -1833,16 +1863,30 @@ def create_app(
             view = cgu_catalogue_view()
             if view.source.status == "unavailable":
                 raise HTTPException(status_code=503, detail="長庚合作校來源暫不可用，尚無可用的歷次資料；請稍後重試。", headers={"Retry-After": "60"})
-            return apply_partner_research(view.partners, public_partner_research(university), home_university=university.school_name, copy_nested=False)
+            return merged_public_partners(university, view.partners)
         if university.id in {NCU.id, "tku"}:
             # A long-running service must re-evaluate the home intake window.
-            partners = fetch_ncu_partner_universities() if university.id == NCU.id else fetch_tku_partner_universities()
-            return apply_partner_research(
-                partners,
-                public_partner_research(university),
-                home_university=university.school_name,
-                copy_nested=False,
-            )
+            if university.id == NCU.id:
+                win_key = (fetch_ncu_partner_universities, ncu_window_cache_boundary()[0])
+                with partner_cache_lock:
+                    win_hit = window_partner_cache.get(university.id)
+                if win_hit is not None and win_hit[0] == win_key:
+                    partners = win_hit[1]
+                else:
+                    partners = fetch_ncu_partner_universities()
+                    with partner_cache_lock:
+                        window_partner_cache[university.id] = (win_key, partners)
+            else:
+                win_key = (fetch_tku_partner_universities, tku_window_cache_key())
+                with partner_cache_lock:
+                    win_hit = window_partner_cache.get(university.id)
+                if win_hit is not None and win_hit[0] == win_key:
+                    partners = win_hit[1]
+                else:
+                    partners = fetch_tku_partner_universities()
+                    with partner_cache_lock:
+                        window_partner_cache[university.id] = (win_key, partners)
+            return merged_public_partners(university, partners)
         if university.id not in partner_cache:
             with partner_cache_lock:
                 if university.id not in partner_cache:
@@ -1985,12 +2029,7 @@ def create_app(
                         if university.id == CYUT.id
                         else []
                     )
-        return apply_partner_research(
-            partner_cache[university.id],
-            public_partner_research(university),
-            home_university=university.school_name,
-            copy_nested=False,
-        )
+        return merged_public_partners(university, partner_cache[university.id])
 
     def workflows_for_university(
         school: str | UniversityProfile | None,
@@ -2969,11 +3008,7 @@ def create_app(
                 view = cgu_catalogue_view()
                 if view.source.status == "unavailable":
                     raise HTTPException(503, "合作校資料暫不可用，請稍後重試。", headers={"Retry-After": "60"})
-                partners = apply_partner_research(
-                    view.partners, public_partner_research(university),
-                    home_university=university.school_name, copy_nested=False,
-                )
-                return partners, view.source
+                return merged_public_partners(university, view.partners), view.source
             partners = partners_for_university(university)
             return partners, None
         finally:
