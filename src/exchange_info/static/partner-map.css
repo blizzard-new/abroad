@@ -26,6 +26,8 @@ html[data-theme="dark"] .partner-map-stage { background:radial-gradient(ellipse 
 #partner-globe .maplibregl-canvas { outline-offset:-4px; }
 #partner-globe[data-ready="true"] .maplibregl-canvas { animation:map-canvas-reveal .7s ease-out; }
 #partner-globe .maplibregl-ctrl-group { border:1px solid #cfdee6; border-radius:12px; box-shadow:0 5px 20px #2b536d12; overflow:hidden; }
+#partner-globe .maplibregl-ctrl-group button { width:44px; height:44px; touch-action:manipulation; }
+#partner-globe .maplibregl-ctrl-group button:disabled, #partner-globe .maplibregl-ctrl-group button[aria-disabled="true"] { opacity:.38; cursor:not-allowed; }
 .partner-map-status { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; padding:30px; background:var(--uw-surface-soft); z-index:4; }
 .partner-map-status strong { font-size:18px; color:var(--uw-navy); }
 .partner-map-status p { margin:0; max-width:380px; color:var(--uw-muted); }

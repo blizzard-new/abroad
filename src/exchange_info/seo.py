@@ -313,7 +313,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
         article_head += extra_head
     select_assets = (
         '<link rel="stylesheet" href="/static/glide-select.css?v=20261029-level-tools-3">'
-        '<script src="/static/application-path-select.js?v=20261029-level-tools-3" defer></script>'
+        '<script src="/static/application-path-select.js?v=20261209-search-ux-1" defer></script>'
         if '<select' in body else ''
     )
     html = f'''<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8">

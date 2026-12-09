@@ -412,6 +412,10 @@
     var reason = event.reason;
     track("unhandled_rejection", { message: String((reason && reason.message) || reason || "").slice(0, 200) });
   });
+  var pageUnloading = false;
+  window.addEventListener("beforeunload", function () { pageUnloading = true; });
+  window.addEventListener("pagehide", function () { pageUnloading = true; });
+  window.addEventListener("pageshow", function () { pageUnloading = false; });
   (function watchFetch() {
     var native = window.fetch;
     if (typeof native !== "function") return;
@@ -424,6 +428,7 @@
           promise.then(function (response) {
             if (response.status >= 500) track("api_error", { path: url.pathname.slice(0, 100), status: response.status });
           }, function (error) {
+            if (pageUnloading) return;
             if (!error || error.name !== "AbortError") track("api_error", { path: url.pathname.slice(0, 100), status: 0 });
           });
         }

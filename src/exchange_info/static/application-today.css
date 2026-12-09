@@ -65,7 +65,10 @@
 #application-path .gate-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; }
 #application-path .gate-later { font-size: 12.5px; line-height: 1.5; color: var(--uw-muted, #586579); }
 #application-path .gate-details { margin: 0 0 16px; }
-#application-path .gate-details > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+#application-path .gate-details > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; margin: 0 -10px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; user-select: none; touch-action: manipulation; list-style: none; }
+#application-path .gate-details > summary::-webkit-details-marker { display: none; }
+#application-path .gate-details > summary > * { pointer-events: none; }
+#application-path .gate-details[open] > summary svg { transform: rotate(180deg); }
 @media (max-width: 640px) {
   #application-path .gate-grid { grid-template-columns: minmax(0, 1fr); }
   #application-path .gate-inputs { padding: 14px; }

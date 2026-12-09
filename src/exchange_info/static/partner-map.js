@@ -174,6 +174,31 @@ export async function createPartnerMap({ renderPreview, onSchoolSelect = () => {
   map.getCanvas().setAttribute("aria-label", "互動 3D 地球。拖曳或方向鍵旋轉，滾輪或加減鍵縮放；也可用下方定位選單選校。");
   const controlLabels = { ".maplibregl-ctrl-zoom-in": "放大地圖", ".maplibregl-ctrl-zoom-out": "縮小地圖", ".maplibregl-ctrl-compass": "重設北方" };
   Object.entries(controlLabels).forEach(([selector, label]) => { canvasHost.querySelector(selector)?.setAttribute("aria-label", label); });
+  const zoomInBtn = canvasHost.querySelector(".maplibregl-ctrl-zoom-in");
+  const zoomOutBtn = canvasHost.querySelector(".maplibregl-ctrl-zoom-out");
+  function syncZoomControls() {
+    if (!map || disposed) return;
+    const z = map.getZoom();
+    const atMax = z >= map.getMaxZoom() - 0.05;
+    const atMin = z <= map.getMinZoom() + 0.05;
+    if (zoomInBtn) {
+      zoomInBtn.disabled = atMax;
+      zoomInBtn.setAttribute("aria-disabled", String(atMax));
+      const inLabel = atMax ? "已達最大放大倍率" : "放大地圖";
+      zoomInBtn.setAttribute("aria-label", inLabel);
+      zoomInBtn.title = inLabel;
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.disabled = atMin;
+      zoomOutBtn.setAttribute("aria-disabled", String(atMin));
+      const outLabel = atMin ? "已達最小縮小倍率" : "縮小地圖";
+      zoomOutBtn.setAttribute("aria-label", outLabel);
+      zoomOutBtn.title = outLabel;
+    }
+  }
+  map.on("zoom", syncZoomControls);
+  map.on("zoomend", syncZoomControls);
+  syncZoomControls();
 
   function stopMotion() {
     cancelAnimationFrame(animationFrame); animationFrame = 0;
@@ -376,6 +401,7 @@ export async function createPartnerMap({ renderPreview, onSchoolSelect = () => {
     map.addLayer({ id: "selected-halo", type: "circle", source: "schools", filter: ["==", ["get", "name"], ""], paint: { "circle-color": "#ffb703", "circle-radius": 17, "circle-opacity": .35, "circle-stroke-width": 1, "circle-stroke-color": "#fff3cc", "circle-stroke-opacity": .9, "circle-radius-transition": { duration: 0 } } });
     map.addLayer({ id: "selected-school", type: "circle", source: "schools", filter: ["==", ["get", "name"], ""], paint: { "circle-color": "#ff4f7b", "circle-radius": 10, "circle-stroke-width": 3, "circle-stroke-color": "#ffffff" } });
     applyData();
+    syncZoomControls();
     canvasHost.dataset.ready = "true";
   });
   map.on("click", async (event) => {
