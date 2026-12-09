@@ -36,6 +36,8 @@
     overflow: hidden;
     color: #fff;
     font-family: "Poppins", "GenJyuuGothic", "Noto Sans TC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
     background:
       radial-gradient(700px 700px at 88% 8%, rgba(47, 125, 225, 0.5), transparent 70%),
       radial-gradient(640px 640px at 0% 100%, rgba(23, 181, 216, 0.3), transparent 70%),
@@ -51,8 +53,8 @@
 
   .kicker { right: var(--m); top: 78px; padding: 12px 26px; border: 3px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: #cfe6ff; font-size: 30px; font-weight: 700; letter-spacing: 0.06em; }
 
-  /* headlines: heavy, tight, and stroked a little so the strokes read as bold from across a phone */
-  h1, h2 { margin: 0; font-weight: 700; line-height: 1.14; letter-spacing: 0; -webkit-text-stroke: 0.023em currentColor; paint-order: stroke fill; }
+  /* headlines: heavy, tight native bold with crisp anti-aliasing (no synthetic stroke artifacts) */
+  h1, h2 { margin: 0; font-weight: 700; line-height: 1.14; letter-spacing: 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   h1 { font-size: var(--title); }
   h2 { font-size: var(--h2); }
   .seg { display: block; white-space: nowrap; }
@@ -100,11 +102,11 @@
 
   /* the one way this set emphasises a word (design.spec.emphasis): a coral block (the default), the bright cyan, or bigger.
      In a headline the block is big and tilted; in the text under it, a plain highlight. */
-  mark.em { background: none; color: inherit; font-weight: 700; }
+  mark.em { background: none; color: inherit; font-weight: 700; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   .em-chip mark.em { background: var(--coral); color: #fff; border-radius: 0.3em; padding: 0 0.28em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .em-color mark.em { color: var(--t2); }
   .em-size mark.em { font-size: 1.18em; color: var(--t2); }
-  h1 mark.em, h2 mark.em { display: inline-block; -webkit-text-stroke: 0.023em currentColor; }
+  h1 mark.em, h2 mark.em { display: inline-block; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   .em-chip h1 mark.em, .em-chip h2 mark.em { padding: 0 0.15em 0.03em; margin: 0 -0.06em; border-radius: 0.16em; transform: rotate(-2.5deg); }
   .em-size h1 mark.em, .em-size h2 mark.em { font-size: 1.1em; }
 
