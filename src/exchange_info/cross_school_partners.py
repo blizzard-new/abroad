@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import threading
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -47,6 +48,7 @@ from .school_identity import school_identity_key
 from .staged_network_effects import (
     build_admitted_student_connect_hub,
     build_partner_specific_preference_heat,
+    persisted_state_signature,
     render_admitted_student_connect_lower_html,
     render_partner_network_effects_upper_html,
 )
@@ -666,9 +668,19 @@ class AggregatedPartnerEntity:
 
 
 _ENTITY_INDEX_CACHE: dict[
-    tuple[tuple[str, int, str, str, str, str], ...],
+    Any,
     tuple[dict[tuple[str, str], AggregatedPartnerEntity], dict[tuple[str, str], tuple[str, str]]],
 ] = {}
+_ENTITY_GENERATION_BY_ID: dict[int, int] = {}
+_ENTITY_GENERATION_SEQ = 0
+_DIRECTORY_CACHE_LOCK = threading.Lock()
+_DIRECTORY_CACHE: dict[tuple[Any, ...], CrossSchoolPartnerDirectory] = {}
+_PAGE_DATA_CACHE_LOCK = threading.Lock()
+_PAGE_DATA_CACHE: dict[tuple[Any, ...], CrossSchoolPartnerPageData | None] = {}
+
+
+def _entity_generation(entities: dict[tuple[str, str], AggregatedPartnerEntity]) -> int:
+    return _ENTITY_GENERATION_BY_ID.get(id(entities), id(entities))
 
 
 def build_cross_school_entity_index(
@@ -677,8 +689,17 @@ def build_cross_school_entity_index(
     require_complete: bool = False,
 ) -> tuple[dict[tuple[str, str], AggregatedPartnerEntity], dict[tuple[str, str], tuple[str, str]]]:
     """Unify partner records across all supported Taiwanese universities into shared (country_slug, institution_slug) entities."""
+    global _ENTITY_GENERATION_SEQ
+    sig_fn = getattr(catalogue_loader, "signature", None)
+    fast_key: tuple[Any, ...] | None = None
+    if callable(sig_fn) and require_complete:
+        fast_key = ("fast", tuple(u.id for u in SUPPORTED_UNIVERSITIES), sig_fn(require_complete=True))
+        cached = _ENTITY_INDEX_CACHE.get(fast_key)
+        if cached is not None:
+            return cached
+
     loaded_by_uni: list[tuple[UniversityProfile, list[PartnerUniversity]]] = []
-    signature_parts: list[tuple[str, int, str, str, str, str]] = []
+    signature_parts: list[tuple[str, int, str, str, str, str, str]] = []
     for uni in SUPPORTED_UNIVERSITIES:
         try:
             partners, _ = catalogue_loader(uni)
@@ -691,14 +712,15 @@ def build_cross_school_entity_index(
         first_name = partner_list[0].school_name if partner_list else ""
         last_name = partner_list[-1].school_name if partner_list else ""
         first_status = partner_list[0].availability_status if partner_list else ""
+        first_quota = (partner_list[0].quota or "") if partner_list else ""
         # Retained NCU roster entries keep their quota status after online intake closes.
         window = None
         if uni.id == "ncu":
             window = next((p.application_window_status for p in partner_list
                            if p.quota_status in {"published", "fee_paying"}), None)
-        signature_parts.append((uni.id, len(partner_list), first_name, last_name, first_status, window or ""))
+        signature_parts.append((uni.id, len(partner_list), first_name, last_name, first_status, first_quota, window or ""))
 
-    cache_key = tuple(signature_parts)
+    cache_key: Any = fast_key if fast_key is not None else tuple(signature_parts)
     cached = _ENTITY_INDEX_CACHE.get(cache_key)
     if cached is not None:
         return cached
@@ -836,6 +858,9 @@ def build_cross_school_entity_index(
 
     if len(_ENTITY_INDEX_CACHE) >= 8:
         _ENTITY_INDEX_CACHE.clear()
+        _ENTITY_GENERATION_BY_ID.clear()
+    _ENTITY_GENERATION_SEQ += 1
+    _ENTITY_GENERATION_BY_ID[id(entities)] = _ENTITY_GENERATION_SEQ
     _ENTITY_INDEX_CACHE[cache_key] = (entities, alias_lookup)
     return entities, alias_lookup
 
@@ -939,41 +964,39 @@ def _build_home_agreement(
     )
 
 
-def _match_bundled_digests_for_entity(entity: AggregatedPartnerEntity) -> list[CrossSchoolStructuredPoint]:
+_BUNDLED_DIGEST_INDEX_LOCK = threading.Lock()
+_BUNDLED_DIGEST_INDEX: tuple[int, dict[str, list[tuple[str, str, CrossSchoolStructuredPoint]]]] | None = None
+
+
+def _get_bundled_digest_index() -> dict[str, list[tuple[str, str, CrossSchoolStructuredPoint]]]:
+    global _BUNDLED_DIGEST_INDEX
     digests, sources = load_bundled_experience_digests()
-    results: list[CrossSchoolStructuredPoint] = []
-    entity_zh_norm = _norm_zh_key(entity.school_name_zh, entity.country_name_zh)
-    entity_en_norm = _norm_en_key(entity.school_name_en, entity.country_name_zh)
-
-    for url, meta in sources.items():
-        digest = digests.get(url)
-        if digest is None:
-            continue
-        meta_country = canonical_country(meta.get("country", ""))
-        if meta_country != entity.country_name_zh:
-            continue
-        meta_school = meta.get("school_name", "")
-        m_zh = _norm_zh_key(meta_school, entity.country_name_zh)
-        m_en = _norm_en_key(meta_school, entity.country_name_zh)
-        matched = False
-        if entity_zh_norm and m_zh and (entity_zh_norm == m_zh or entity_zh_norm in m_zh or m_zh in entity_zh_norm):
-            matched = True
-        elif entity_en_norm and m_en and (entity_en_norm == m_en or entity_en_norm in m_en or m_en in entity_en_norm):
-            matched = True
-        if not matched:
-            continue
-
-        bullets: list[str] = []
-        for sec in digest.sections[:3]:
-            if sec.points:
-                bullets.append(f"【{sec.heading}】{sec.points[0][:120]}")
-        for tip in digest.tips[:2]:
-            bullets.append(f"【學長姐提醒】{tip[:120]}")
-        if not bullets:
-            bullets.append(digest.overview[:120])
-
-        results.append(
-            CrossSchoolStructuredPoint(
+    src_id = id(sources)
+    if _BUNDLED_DIGEST_INDEX is not None and _BUNDLED_DIGEST_INDEX[0] == src_id:
+        return _BUNDLED_DIGEST_INDEX[1]
+    with _BUNDLED_DIGEST_INDEX_LOCK:
+        if _BUNDLED_DIGEST_INDEX is not None and _BUNDLED_DIGEST_INDEX[0] == src_id:
+            return _BUNDLED_DIGEST_INDEX[1]
+        by_country: dict[str, list[tuple[str, str, CrossSchoolStructuredPoint]]] = {}
+        for url, meta in sources.items():
+            digest = digests.get(url)
+            if digest is None:
+                continue
+            meta_country = canonical_country(meta.get("country", ""))
+            if not meta_country:
+                continue
+            meta_school = meta.get("school_name", "")
+            m_zh = _norm_zh_key(meta_school, meta_country)
+            m_en = _norm_en_key(meta_school, meta_country)
+            bullets: list[str] = []
+            for sec in digest.sections[:3]:
+                if sec.points:
+                    bullets.append(f"【{sec.heading}】{sec.points[0][:120]}")
+            for tip in digest.tips[:2]:
+                bullets.append(f"【學長姐提醒】{tip[:120]}")
+            if not bullets:
+                bullets.append(digest.overview[:120])
+            point = CrossSchoolStructuredPoint(
                 category="experience_digest",
                 title=digest.title_zh[:150],
                 summary_zh=digest.overview[:420],
@@ -983,7 +1006,23 @@ def _match_bundled_digests_for_entity(entity: AggregatedPartnerEntity) -> list[C
                 source_url=url,
                 source_published_at=digest.written_at,
             )
-        )
+            by_country.setdefault(meta_country, []).append((m_zh, m_en, point))
+        _BUNDLED_DIGEST_INDEX = (src_id, by_country)
+        return by_country
+
+
+def _match_bundled_digests_for_entity(entity: AggregatedPartnerEntity) -> list[CrossSchoolStructuredPoint]:
+    candidates = _get_bundled_digest_index().get(entity.country_name_zh)
+    if not candidates:
+        return []
+    results: list[CrossSchoolStructuredPoint] = []
+    entity_zh_norm = _norm_zh_key(entity.school_name_zh, entity.country_name_zh)
+    entity_en_norm = _norm_en_key(entity.school_name_en, entity.country_name_zh)
+    for m_zh, m_en, point in candidates:
+        if entity_zh_norm and m_zh and (entity_zh_norm == m_zh or entity_zh_norm in m_zh or m_zh in entity_zh_norm):
+            results.append(point)
+        elif entity_en_norm and m_en and (entity_en_norm == m_en or entity_en_norm in m_en or m_en in entity_en_norm):
+            results.append(point)
     return results
 
 
@@ -1168,6 +1207,18 @@ def build_cross_school_partner_page_data(
 ) -> CrossSchoolPartnerPageData | None:
     """Resolve (country, institution) across all supported universities and return the 2-layer page payload."""
     entities, alias_lookup = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    page_cache_key = (
+        _entity_generation(entities),
+        tuple(u.id for u in SUPPORTED_UNIVERSITIES),
+        country,
+        institution,
+        selected_home or "",
+        persisted_state_signature(data_dir),
+        override_plan_count,
+    )
+    with _PAGE_DATA_CACHE_LOCK:
+        if page_cache_key in _PAGE_DATA_CACHE:
+            return _PAGE_DATA_CACHE[page_cache_key]
     c_slug, _c_zh = resolve_country_slug_and_zh(country)
     inst_raw = unquote(institution or "").strip()
     inst_lower = inst_raw.lower()
@@ -1276,7 +1327,7 @@ def build_cross_school_partner_page_data(
         data_dir=data_dir,
     )
 
-    return CrossSchoolPartnerPageData(
+    page_data = CrossSchoolPartnerPageData(
         country_slug=entity.country_slug,
         country_name_zh=entity.country_name_zh,
         institution_slug=entity.institution_slug,
@@ -1305,6 +1356,11 @@ def build_cross_school_partner_page_data(
         selected_home_partner_heat=partner_heat,
         admitted_student_connect=admitted_connect,
     )
+    with _PAGE_DATA_CACHE_LOCK:
+        if len(_PAGE_DATA_CACHE) >= 512:
+            _PAGE_DATA_CACHE.pop(next(iter(_PAGE_DATA_CACHE)))
+        _PAGE_DATA_CACHE[page_cache_key] = page_data
+    return page_data
 
 
 def build_cross_school_partner_directory(
@@ -1317,6 +1373,18 @@ def build_cross_school_partner_directory(
     require_complete: bool = False,
 ) -> CrossSchoolPartnerDirectory:
     entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    dir_cache_key = (
+        _entity_generation(entities),
+        tuple(u.id for u in SUPPORTED_UNIVERSITIES),
+        (country or "").strip(),
+        (q or "").strip().lower(),
+        (home or "").strip(),
+        limit,
+    )
+    with _DIRECTORY_CACHE_LOCK:
+        cached_dir = _DIRECTORY_CACHE.get(dir_cache_key)
+    if cached_dir is not None:
+        return cached_dir
     target_country_slug = None
     target_country_zh = None
     if country and country.strip():
@@ -1414,7 +1482,7 @@ def build_cross_school_partner_directory(
             )
         )
 
-    return CrossSchoolPartnerDirectory(
+    directory_result = CrossSchoolPartnerDirectory(
         total_partner_count=total_count,
         multi_school_partner_count=multi_count,
         total_supported_home_count=len(SUPPORTED_UNIVERSITIES),
@@ -1423,6 +1491,11 @@ def build_cross_school_partner_directory(
         countries=countries_sorted,
         items=items,
     )
+    with _DIRECTORY_CACHE_LOCK:
+        if len(_DIRECTORY_CACHE) >= 128:
+            _DIRECTORY_CACHE.pop(next(iter(_DIRECTORY_CACHE)))
+        _DIRECTORY_CACHE[dir_cache_key] = directory_result
+    return directory_result
 
 
 def validate_cross_school_partner_compliance(data: CrossSchoolPartnerPageData) -> list[str]:

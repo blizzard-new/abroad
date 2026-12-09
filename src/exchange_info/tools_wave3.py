@@ -28,7 +28,6 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from . import api as _api_mod
 from .cost_estimates import fx_reference
 from .cross_school_partners import (
     COUNTRY_SLUGS,
@@ -381,6 +380,7 @@ def match_eligibility_radar(
 
     # Check home university's own documented GPA floor if available
     home_gpa_min: float | None = None
+    from . import api as _api_mod
     builder = getattr(_api_mod, f"build_{home.id}_student_dashboard", None)
     if builder is not None:
         dash = builder(partner_universities=[])
@@ -633,6 +633,7 @@ def evaluate_preference_portfolio(
 ) -> dict[str, Any]:
     home = resolve_university(home_id) or SUPPORTED_UNIVERSITIES[0]
     max_prefs: int | None = None
+    from . import api as _api_mod
     builder = getattr(_api_mod, f"build_{home.id}_student_dashboard", None)
     if builder is not None:
         dash = builder(partner_universities=[])
@@ -1477,16 +1478,38 @@ def register_wave3_tool_routes(
     availability_labels: Mapping[str, str],
 ) -> None:
     entity_lock = threading.Lock()
-    entity_cache: dict[str, Any] = {"at": 0.0, "entities": None}
+    entity_cache: dict[str, Any] = {"at": 0.0, "sig": None, "entities": None}
+    reverse_search_cache: dict[tuple[int, str, str, int], dict[str, Any]] = {}
+    sig_fn = getattr(catalogue_loader, "signature", None)
 
     def get_cached_entities() -> Mapping[Any, Any]:
+        sig = sig_fn(require_complete=True) if callable(sig_fn) else None
         with entity_lock:
-            if entity_cache["entities"] is not None and monotonic() - entity_cache["at"] < 60.0:
-                return entity_cache["entities"]
+            if entity_cache["entities"] is not None:
+                if sig is not None and entity_cache["sig"] == sig:
+                    return entity_cache["entities"]
+                if sig is None and monotonic() - entity_cache["at"] < 60.0:
+                    return entity_cache["entities"]
             entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
             entity_cache["at"] = monotonic()
+            entity_cache["sig"] = sig
             entity_cache["entities"] = entities
+            reverse_search_cache.clear()
             return entities
+
+    def get_cached_reverse_search(q: str, country: str, limit: int = 12) -> dict[str, Any]:
+        ents = get_cached_entities()
+        key = (id(ents), (q or "").strip().casefold(), (country or "all").strip().casefold(), limit)
+        with entity_lock:
+            hit = reverse_search_cache.get(key)
+        if hit is not None:
+            return hit
+        res = search_reverse_partners(ents, availability_labels, q=q, country=country, limit=limit)
+        with entity_lock:
+            if len(reverse_search_cache) >= 256:
+                reverse_search_cache.pop(next(iter(reverse_search_cache)))
+            reverse_search_cache[key] = res
+        return res
 
     # 1. /tools/test-validity-checker
     @router.api_route("/tools/test-validity-checker", methods=["GET", "HEAD"])
@@ -1808,7 +1831,7 @@ def register_wave3_tool_routes(
         q: str = Query(default="早稻田"),
         country: str = Query(default="all"),
     ) -> JSONResponse:
-        data = search_reverse_partners(get_cached_entities(), availability_labels, q=q, country=country, limit=12)
+        data = get_cached_reverse_search(q=q, country=country, limit=12)
         return JSONResponse(
             data,
             headers={"Cache-Control": "public, max-age=120", "X-Robots-Tag": "noindex, nofollow"},
@@ -1820,7 +1843,7 @@ def register_wave3_tool_routes(
         country: str = Query(default="all"),
     ) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/reverse-partner-search"]
-        res = search_reverse_partners(get_cached_entities(), availability_labels, q=q, country=country, limit=12)
+        res = get_cached_reverse_search(q=q, country=country, limit=12)
         country_opts = f'<option value="all"{" selected" if res["country"] == "all" else ""}>全部國家／地區</option>'
         for c in res["country_options"]:
             sel = " selected" if res["country"] == c["slug"] else ""

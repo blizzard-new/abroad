@@ -294,18 +294,43 @@ def _state_file(data_dir: Path | None) -> Path | None:
     return data_dir / "network_effects_state.json"
 
 
+_PERSISTED_STATE_CACHE_LOCK = threading.Lock()
+_PERSISTED_STATE_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+
+def persisted_state_signature(data_dir: Path | None) -> tuple[str, int, int]:
+    path = _state_file(data_dir)
+    if path is None:
+        return ("", 0, 0)
+    try:
+        st = path.stat()
+        return (str(path), st.st_mtime_ns, st.st_size)
+    except OSError:
+        return (str(path), -1, -1)
+
+
 def _load_persisted_state(data_dir: Path | None) -> dict[str, Any]:
     path = _state_file(data_dir)
     if path is None or not path.exists():
         return {"school_extra_plans": {}, "partner_signals": {}, "admitted_connections": {}}
+    sig = persisted_state_signature(data_dir)
+    with _PERSISTED_STATE_CACHE_LOCK:
+        cached = _PERSISTED_STATE_CACHE.get(sig)
+    if cached is not None:
+        return json.loads(json.dumps(cached, ensure_ascii=False))
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(raw, dict):
-            return {
+            parsed = {
                 "school_extra_plans": dict(raw.get("school_extra_plans") or {}),
                 "partner_signals": dict(raw.get("partner_signals") or {}),
                 "admitted_connections": dict(raw.get("admitted_connections") or {}),
             }
+            with _PERSISTED_STATE_CACHE_LOCK:
+                if len(_PERSISTED_STATE_CACHE) >= 16:
+                    _PERSISTED_STATE_CACHE.clear()
+                _PERSISTED_STATE_CACHE[sig] = parsed
+            return json.loads(json.dumps(parsed, ensure_ascii=False))
     except Exception:
         pass
     return {"school_extra_plans": {}, "partner_signals": {}, "admitted_connections": {}}

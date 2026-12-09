@@ -16,7 +16,6 @@ from typing import Any, Literal
 from urllib.parse import quote, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
-from . import api as _api_mod
 from .cost_estimates import fx_reference
 from .destination_tips import canonical_country
 from .models import (
@@ -1391,6 +1390,7 @@ def _load_home_application_periods(u: UniversityProfile) -> list[ApplicationPeri
                 checked_at=datetime.strptime(card.online_deadline.last_checked_at, "%Y-%m-%d").replace(tzinfo=TAIPEI_TZ),
             )
         ]
+    from . import api as _api_mod
     builder = getattr(_api_mod, f"build_{u.id}_student_dashboard", None)
     if builder is None:
         return []
