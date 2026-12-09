@@ -134,7 +134,8 @@ def test_hd_font_styles_2x_scale_and_lossless_png_video_pipe(settings, tmp_path,
     real_popen = subprocess.Popen
 
     def spy_popen(cmd, *args, **kwargs):
-        ffmpeg_cmds.append(list(cmd))
+        if isinstance(cmd, (list, tuple)) and cmd and "ffmpeg" in str(cmd[0]).lower():
+            ffmpeg_cmds.append(list(cmd))
         return real_popen(cmd, *args, **kwargs)
 
     monkeypatch.setattr(subprocess, "Popen", spy_popen)
