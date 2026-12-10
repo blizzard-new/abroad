@@ -8,6 +8,7 @@ import os
 import re
 import sqlite3
 import threading
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -22,7 +23,9 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.routing import APIRoute
 
 from .cross_school_partners import (
+    build_cross_school_directory_faqs,
     build_cross_school_partner_directory,
+    build_cross_school_partner_faqs,
     build_cross_school_partner_page_data,
     render_cross_school_partner_directory_body,
     render_cross_school_partner_page_body,
@@ -30,6 +33,7 @@ from .cross_school_partners import (
     resolve_partner_cross_school_path,
 )
 from .staged_network_effects import persisted_state_signature
+from .verified_window_deadlines import get_verified_school_window_card
 from .indexnow import valid_indexnow_key
 from .models import CatalogueSourceStatus, PartnerUniversity
 from .school_identity import school_identity_key
@@ -78,7 +82,32 @@ AI_TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Exte
 AI_CRAWLER_POLICIES = ("allow", "search-only")
 PRIVATE_PATHS = ("/account/", "/auth/", "/admin/", "/calendar/")
 ORGANIZATION_DESCRIPTION = "UniWay 是獨立的交換學生資訊整理平台，並非大學或政府單位，不保證名額、錄取或補助。"
-SOCIAL_PROFILES = ("https://www.instagram.com/uniway.tw/", "https://www.threads.com/@uniway.tw")
+SOCIAL_PROFILES = (
+    "https://www.instagram.com/uniway.tw/",
+    "https://www.threads.com/@uniway.tw",
+    "https://www.youtube.com/@Uniway-k7k",
+)
+STATIC_PAGE_LASTMOD = "2026-12-10"
+TOOLS_DATA_LASTMOD = "2026-12-09"
+CORE_EXCHANGE_PRIORITY_SLUGS = (
+    "exchange-application",
+    "exchange-eligibility",
+    "exchange-budget",
+    "exchange-scholarships",
+    "exchange-credit-transfer",
+    "exchange-housing-checklist",
+    "exchange-study-plan",
+    "exchange-fact-sheet",
+    "japan-exchange-cost",
+    "korea-exchange-cost",
+    "germany-exchange-cost",
+    "france-exchange-caf-housing-aid",
+    "english-taught-exchange-courses",
+    "ects-exchange-course-load",
+    "exchange-recommendation-letter",
+    "exchange-semester-or-year",
+)
+_SECONDARY_GUIDE_PREFIXES = ("ai-", "toefl-", "toeic-", "ielts-")
 
 
 @dataclass(frozen=True)
@@ -175,9 +204,38 @@ def one_line(value: str) -> str:
     return " ".join(value.split())
 
 
+def _partition_guide_slugs() -> tuple[list[str], list[str]]:
+    """Order core exchange guides ahead of exam and AI language practice guides."""
+    core_priority = [slug for slug in CORE_EXCHANGE_PRIORITY_SLUGS if slug in ARTICLES]
+    seen = set(core_priority)
+    core_rest = [
+        slug for slug in ARTICLES
+        if slug not in seen and not slug.startswith(_SECONDARY_GUIDE_PREFIXES)
+    ]
+    secondary = [
+        slug for slug in ARTICLES
+        if slug not in seen and slug.startswith(_SECONDARY_GUIDE_PREFIXES)
+    ]
+    return core_priority + core_rest, secondary
+
+
+def _reorder_tools_and_data_llms(origin: str) -> list[str]:
+    """Place 年度公開交換數據 and 交換學生免費工具 cleanly near the top of /llms.txt."""
+    raw = append_tools_and_data_llms(origin)
+    data_idx = next((i for i, line in enumerate(raw) if line == "## 年度公開交換數據"), None)
+    if data_idx is None:
+        return raw
+    tools_section = raw[:data_idx]
+    data_section = raw[data_idx:]
+    if data_section and data_section[0] != "":
+        data_section = ["", *data_section]
+    return [*data_section, *tools_section]
+
+
 def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *, full: bool = False) -> str:
     """Plain-text map of the public pages for AI assistants; built from the same registries as the sitemap."""
     o = settings.origin
+    core_guides, secondary_guides = _partition_guide_slugs()
     lines = ["# UniWay", "",
              f"> {ORGANIZATION_DESCRIPTION}整理全台 {len(universities)} 所大學的交換學生申請規定與海外合作校資訊，內容為繁體中文，公開頁面免登入。", "",
              "引用本站內容時請注意：", "",
@@ -187,17 +245,21 @@ def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *
              f"- 資料來源與更正方式見 [資料編輯與更正政策]({o}/editorial-policy)。", "",
              "## 主要頁面", "",
              f"- [首頁]({o}/): 互動式選校與申請規劃工具",
-             f"- [學校總覽]({o}/schools): 全部支援的母校，各校頁面列出合作校、方案狀態與官方來源",
-             f"- [國家專區]({o}/destinations): 依目的地比較語言、學期、預算與官方規劃資料",
-             f"- [跨校外國大學]({o}/partners): 同一所外國大學在全台各校的合作與門檻整理",
-             f"- [交換免費工具]({o}/tools): 免登入換算 ECTS 學分、GPA、語言檢定、預算與申請倒推時程",
              f"- [年度公開數據]({o}/data): 全台 {len(universities)} 所大學交換資源規模與校內截止日總表",
-             f"- [交換指南]({o}/guides): 資格、費用、補助與文件準備的來源導向指南", "",
-             "## 交換指南", ""]
-    lines += [f"- [{one_line(a.title)}]({o}/guides/{slug}): {one_line(a.description)}" for slug, a in ARTICLES.items()]
+             f"- [交換免費工具]({o}/tools): 免登入換算 ECTS 學分、GPA、語言檢定、預算與申請倒推時程",
+             f"- [學校總覽]({o}/schools): 全部支援的母校，各校頁面列出合作校、方案狀態與官方來源",
+             f"- [跨校外國大學]({o}/partners): 同一所外國大學在全台各校的合作與門檻整理",
+             f"- [國家專區]({o}/destinations): 依目的地比較語言、學期、預算與官方規劃資料",
+             f"- [交換指南]({o}/guides): 資格、費用、補助與文件準備的來源導向指南"]
+    lines += _reorder_tools_and_data_llms(o)
+    lines += ["", "## 核心交換申請、費用與補助指南", ""]
+    lines += [f"- [{one_line(ARTICLES[slug].title)}]({o}/guides/{slug}): {one_line(ARTICLES[slug].description)}" for slug in core_guides]
+    if not full and secondary_guides:
+        lines.append(
+            f"- [完整 {len(ARTICLES)} 篇指南清單（含 {len(secondary_guides)} 篇語言檢定與英文練習指南）]({o}/llms-full.txt)"
+        )
     lines += ["", "## 國家專區", ""]
     lines += [f"- [{data['name']}交換學生指南]({o}/destinations/{slug})" for slug, data in COUNTRIES.items()]
-    lines += append_tools_and_data_llms(o)
     lines += ["", "## 母校交換指南", ""]
     if full:
         lines += ["以下摘要取自各校頁的整理紀錄。年度、截止日與開放狀態只適用於該紀錄的範圍。引用前請到母校頁核對最新來源。", ""]
@@ -216,6 +278,12 @@ def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *
             lines.extend([f"### [{one_line(article.title)}]({o}/guides/{slug})", "", one_line(article.description), ""])
             lines.extend(f"- {one_line(point)}" for point in article.summary)
             lines.append("")
+        if secondary_guides:
+            lines += ["## 語言檢定與英文練習指南（完整清單）", ""]
+            lines += [
+                f"- [{one_line(ARTICLES[slug].title)}]({o}/guides/{slug}): {one_line(ARTICLES[slug].description)}"
+                for slug in secondary_guides
+            ]
     else:
         lines += [f"- [{u.school_name}（{u.english_name}）]({o}/schools/{u.id})" for u in universities]
     lines += ["", "## Optional", "",
@@ -223,7 +291,7 @@ def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *
               f"- 公開唯讀 OpenAPI 3.1 規格（供 ChatGPT Actions 匯入）：`{o}/api/public/openapi.json`",
               "- 開源 Claude MCP Server 套件：儲存庫內 `integrations/uniway-mcp/`（支援 `search_schools`、`filter_partners`、`reverse_lookup_partner`、`get_school_deadlines`、`get_exchange_overview`）"]
     if not full:
-        lines.append(f"- [母校與交換指南擴充摘要]({o}/llms-full.txt)")
+        lines.append(f"- [母校與交換指南完整擴充清單]({o}/llms-full.txt)")
     lines.append("")
     return "\n".join(lines)
 
@@ -290,6 +358,35 @@ def partner_page_schema(
     return structured_data(result)
 
 
+def geo_faq_schema(settings: SeoSettings, path: str, faqs: Sequence[tuple[str, str]]) -> str:
+    if not faqs:
+        return ""
+    return structured_data({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": settings.origin + path + "#faq",
+        "inLanguage": "zh-Hant",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": question,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            }
+            for question, answer in faqs
+        ],
+    })
+
+
+def render_geo_faq_section(faqs: Sequence[tuple[str, str]]) -> str:
+    if not faqs:
+        return ""
+    items = "".join(
+        f'<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>'
+        for question, answer in faqs
+    )
+    return f'<section id="faq"><h2>常見問題</h2>{items}</section>'
+
+
 def page(settings: SeoSettings, title: str, description: str, path: str, body: str,
          breadcrumbs: list[tuple[str, str]], *, article: Article | None = None, extra_head: str = "") -> HTMLResponse:
     navigation = '<ol>' + ''.join(
@@ -328,7 +425,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 {select_assets}
 <script src="/static/reading-theme.js?v=20261020-1"></script></head>
 <body class="reading-shell"><a class="skip" href="#content">跳到內容</a><header class="reading-header">
-<a class="brand" href="/#home" aria-label="UniWay 首頁"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="40" height="40"><strong>UniWay</strong></a>
+<a class="brand" href="/#home" aria-label="UniWay 首頁"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="UniWay 標誌" width="40" height="40"><strong>UniWay</strong></a>
 <nav aria-label="主導覽">{nav_links}</nav><div class="reading-actions"><button class="reading-theme-toggle" type="button" hidden aria-label="切換為深色模式">深色</button><a class="reading-planner" href="/#partners">開啟選校工具 <span aria-hidden="true">↗</span></a></div></header>
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}
 <aside class="notice">{NOTICE}</aside></main><footer class="reading-footer"><a href="/#home">返回 UniWay 首頁</a>
@@ -394,7 +491,7 @@ def partner_details(partner: PartnerUniversity, section_id: str = "programme", *
                 values.insert(0, ("合作校名單的申請說明", "\n".join(steps)))
             instructions = definition_list(values) if values else "<p>這筆合作校名單未列出申請步驟，請核對當期申請流程與校方來源。</p>"
             if application_url:
-                instructions += f'<p><a href="{escape(application_url)}">查看這所學校的申請方式</a></p>'
+                instructions += f'<p><a href="{escape(application_url)}" rel="nofollow">查看這所學校的申請方式</a></p>'
             details += f'<section><h3>{heading}</h3>{instructions}</section>'
         elif values:
             details += f'<section><h3>{heading}</h3>{definition_list(values)}</section>'
@@ -593,13 +690,19 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             return _cached_html_response(hit[0], hit[1])
         directory_data = build_cross_school_partner_directory(catalogue_loader=cached_pair_loader, limit=120, require_complete=True)
         body = render_cross_school_partner_directory_body(directory_data)
+        faqs = build_cross_school_directory_faqs(directory_data)
+        description = (
+            f"免登入查詢 UniWay 跨校外國合作大學總覽，整合全台 {len(universities)} 所大學共 {directory_data.total_partner_count} 所海外合作校"
+            f"（{directory_data.multi_school_partner_count} 所多校締約），並排比較名額、語檢門檻、校內截止日與生活費摘要，以各校官方公告為準。"
+        )
         resp = page(
             settings,
             f"跨校外國合作大學總覽｜整合全台 {len(universities)} 所大學門檻與經驗摘要｜UniWay",
-            "以國家與外國機構 ID 整合全台各大學海外交換名額、語檢門檻、校內截止日、生活費、住宿與修課方向結構化摘要。",
+            description,
             "/partners",
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners")],
+            extra_head=geo_faq_schema(settings, "/partners", faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -612,9 +715,9 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
     @router.api_route("/partners/{country}", methods=["GET", "HEAD"])
     def partners_by_country(country: str):
         c_slug, _c_zh = resolve_country_slug_and_zh(country)
-        is_legacy_country = bool(re.fullmatch(r"inst-[0-9a-f]{12}", country))
+        is_non_canonical_country = country != c_slug
         sig = (settings.origin, settings.indexable, catalogue_signature(require_complete=True), c_slug)
-        if not is_legacy_country:
+        if not is_non_canonical_country:
             with render_cache_lock:
                 hit = directory_html_cache.get(sig)
             if hit is not None:
@@ -629,20 +732,26 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             raise HTTPException(404, "找不到這個國家的跨校合作大學")
         c_name = directory_data.selected_country_name_zh or country
         canonical_country_path = f"/partners/{directory_data.selected_country_slug or c_slug}"
-        if is_legacy_country and f"/partners/{country}" != canonical_country_path:
+        if f"/partners/{country}" != canonical_country_path:
             return RedirectResponse(canonical_country_path, status_code=301)
         body = render_cross_school_partner_directory_body(directory_data)
+        faqs = build_cross_school_directory_faqs(directory_data)
+        description = (
+            f"免登入查詢全台 {len(universities)} 所大學赴{c_name}交換之 {directory_data.total_partner_count} 所海外合作大學"
+            f"（其中 {directory_data.multi_school_partner_count} 所為多校共同締約），並排比對各母校名額狀態、語檢門檻、生活費與住宿摘要，以各校官方公告為準。"
+        )
         resp = page(
             settings,
             f"{c_name}交換大學跨校門檻與經驗總覽｜UniWay",
-            f"聚合全台各大學赴{c_name}交換之合作大學清單、語檢門檻、名額與跨校生活費、住宿、課程方向結構化整理。",
+            description,
             canonical_country_path,
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners"), (c_name, canonical_country_path)],
+            extra_head=geo_faq_schema(settings, canonical_country_path, faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
-        if not is_legacy_country:
+        if not is_non_canonical_country:
             with render_cache_lock:
                 if len(directory_html_cache) >= 128:
                     directory_html_cache.pop(next(iter(directory_html_cache)))
@@ -678,10 +787,6 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         institution: str,
         home: str | None = Query(default=None),
     ):
-        is_legacy = bool(
-            re.fullmatch(r"inst-[0-9a-f]{12}", country)
-            or re.fullmatch(r"inst-[0-9a-f]{12}|[0-9a-f]{20}", institution)
-        )
         page_sig = (
             settings.origin,
             settings.indexable,
@@ -691,11 +796,10 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             institution,
             home or "",
         )
-        if not is_legacy:
-            with render_cache_lock:
-                hit = partner_html_cache.get(page_sig)
-            if hit is not None:
-                return _cached_html_response(hit[0], hit[1])
+        with render_cache_lock:
+            hit = partner_html_cache.get(page_sig)
+        if hit is not None:
+            return _cached_html_response(hit[0], hit[1])
         data = build_cross_school_partner_page_data(
             country=country,
             institution=institution,
@@ -705,19 +809,21 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         if data is None:
             raise HTTPException(404, "找不到這所外國合作大學")
-        if is_legacy and f"/partners/{country}/{institution}" != data.canonical_path:
-            # Keep the selected home school when a proven legacy ID moves.
-            query = "?" + urlencode({"home": home}) if home else ""
-            return RedirectResponse(data.canonical_path + query, status_code=301)
+        if f"/partners/{country}/{institution}" != data.canonical_path:
+            # Always 301-redirect legacy hashes, inst-* aliases, and merged duplicate slugs
+            # to the clean canonical URL without propagating ?home= query parameters.
+            return RedirectResponse(data.canonical_path, status_code=301)
         title = (
             f"{data.display_title} 交換門檻、名額與跨校生活費指南｜"
             f"全台 {data.contracted_home_count} 校整合｜UniWay"
         )
+        desc_school = short_text(data.display_title, 48)
         description = (
-            f"查詢赴{data.country_name_zh}{data.display_title}交換之各母校當期名額、語檢門檻與校內截止日，"
-            f"並瀏覽全台 {data.contracted_home_count} 所締約大學聚合之生活費參考、住宿提醒與修課方向結構化摘要。"
+            f"免登入查詢赴{data.country_name_zh}{desc_school}交換之全台 {data.contracted_home_count} 所締約大學名額、語檢門檻與校內截止日，"
+            "並瀏覽跨校生活費參考、住宿申請提醒與修課方向結構化摘要，實際資格與名額以各校官方公告為準。"
         )
         body = render_cross_school_partner_page_body(data)
+        faqs = build_cross_school_partner_faqs(data)
         extra_script = '<script src="/static/partner-page.js?v=20261126-home-selection-2" defer></script>'
         resp = page(
             settings,
@@ -735,45 +841,153 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 settings, data.canonical_path, description, data.school_name_zh, data.official_website,
                 alternate_name=data.school_name_en,
                 modified=data.source_record_date.isoformat() if data.source_record_date else None,
-            ),
+            ) + geo_faq_schema(settings, data.canonical_path, faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
-        if not is_legacy:
-            with render_cache_lock:
-                if len(partner_html_cache) >= 512:
-                    partner_html_cache.pop(next(iter(partner_html_cache)))
-                partner_html_cache[page_sig] = (resp.body, etag)
+        with render_cache_lock:
+            if len(partner_html_cache) >= 512:
+                partner_html_cache.pop(next(iter(partner_html_cache)))
+            partner_html_cache[page_sig] = (resp.body, etag)
         return resp
 
     @router.api_route("/schools", methods=["GET", "HEAD"])
     def directory():
         cards = "".join(f'<li><a href="/schools/{u.id}"><strong>{escape(u.school_name)}</strong>'
                         f'<span>{escape(u.english_name)}</span></a><p>{escape(u.coverage_note)}</p></li>' for u in universities.values())
+        geo_summary = (
+            f"UniWay 整理全台 {len(universities)} 所大學交換合作校名單、名額狀態與語檢門檻，"
+            "免登入依母校查詢並附國際處官方來源。"
+        )
+        highlight_rows = []
+        for u in list(universities.values())[:8]:
+            card = get_verified_school_window_card(u.id)
+            deadline_txt = short_text(card.online_deadline.value_text, 48) if card and card.online_deadline else "請查母校公告"
+            checked_txt = card.online_deadline.last_checked_at if card and card.online_deadline else "依官網"
+            highlight_rows.append(
+                f'<tr><td><a href="/schools/{u.id}"><strong>{escape(u.school_name)}</strong></a></td>'
+                f'<td>{escape(deadline_txt)}</td>'
+                f'<td>{escape(checked_txt)}</td>'
+                f'<td>{source_link(u.official_url, u.short_name + "國際處")}</td></tr>'
+            )
+        faqs = [
+            (
+                "UniWay 學校總覽目前收錄多少所台灣大學的交換資訊？",
+                f"目前收錄全台 {len(universities)} 所公私立大專校院的出國交換公開資料，涵蓋各校海外合作校名單、名額狀態、語檢門檻與國際處官方來源連結，免登入即可查詢。",
+            ),
+            (
+                "不同台灣大學申請同一間海外姊妹校的門檻會一樣嗎？",
+                "不會。每所台灣母校的校內甄選資格、GPA 計算、語檢門檻、名額與截止日都依母校國際處簡章而定；建議先從就讀母校頁面查詢，再透過跨校外國大學頁比對生活費與修課摘要。",
+            ),
+            (
+                "名單顯示「名單列載」或「合作協議參考」代表一定有開放名額嗎？",
+                "不代表。合作協議清單與當期實際開放名額不同，各校專頁皆分開標示開放、參考、零名額與待確認狀態，申請前請以各校最新官方公告為準。",
+            ),
+        ]
+        description = (
+            f"免費免登入查詢全台 {len(universities)} 所台灣大學交換學生合作校名單、當期名額狀態、語言檢定門檻與校內甄選時程，"
+            "並附各校國際處原始官方來源，實際資格與名額以各校官方公告為準。"
+        )
         body = f'<p class="eyebrow">交換學生・從母校開始</p><h1>全台大學交換學生申請指南｜{len(universities)} 所母校合作學校總覽</h1>'
-        body += f'<p class="lead">依就讀大學查看海外合作校、名額狀態與申請條件。目前整理 {len(universities)} 所母校的公開資訊。</p><ul class="cards">{cards}</ul>'
+        body += f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
+        body += f'<p class="lead">依就讀大學查看海外合作校、名額狀態與申請條件。目前整理 {len(universities)} 所母校的公開資訊。</p>'
+        body += (
+            '<section><h2>部分母校校內申請時程與官方來源速覽</h2>'
+            '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+            '<thead><tr><th>台灣母校</th><th>校內線上報名時程參考</th><th>最近查核日</th><th>官方入口</th></tr></thead>'
+            f'<tbody>{"".join(highlight_rows)}</tbody></table></div></section>'
+        )
+        body += f'<h2>全部 {len(universities)} 所台灣母校交換專頁</h2><ul class="cards">{cards}</ul>'
+        body += render_geo_faq_section(faqs)
         body += '<p><a href="/partners">依外國大學跨校比較門檻與經驗</a> · <a href="/destinations">依國家比較交換選項</a> · <a href="/guides">從資格、文件與預算開始準備</a></p>'
-        return page(settings, f"全台大學交換學生申請指南｜{len(universities)} 所母校｜UniWay", HOME_DESCRIPTION, "/schools", body,
-                    [("首頁", "/"), ("交換學校指南", "/schools")])
+        return page(
+            settings,
+            f"全台大學交換學生申請指南｜{len(universities)} 所母校｜UniWay",
+            description,
+            "/schools",
+            body,
+            [("首頁", "/"), ("交換學校指南", "/schools")],
+            extra_head=geo_faq_schema(settings, "/schools", faqs),
+        )
 
     @router.api_route("/schools/{home_id}", methods=["GET", "HEAD"])
     def home_school(home_id: str):
         u = university(home_id)
         partners, source, groups = catalogue_for(u)
+        window_card = get_verified_school_window_card(u.id)
+        country_counts: Counter[str] = Counter()
+        country_open: Counter[str] = Counter()
+        for rows in groups.values():
+            c_label = (rows[0].country or "國家待確認").strip()
+            country_counts[c_label] += 1
+            if any(p.availability_status == "open" for p in rows):
+                country_open[c_label] += 1
+        country_count = len(country_counts)
+        open_groups = sum(1 for rows in groups.values() if any(p.availability_status == "open" for p in rows))
+        top_countries = country_counts.most_common(8)
+        country_rows_html = []
+        for c_label, cnt in top_countries:
+            c_slug, _ = resolve_country_slug_and_zh(c_label)
+            dest_slug = country_slug(c_label)
+            extra_link = f'<a href="/destinations/{dest_slug}">國家指南</a> · ' if dest_slug else ""
+            country_rows_html.append(
+                f'<tr><td><strong>{escape(c_label)}</strong></td>'
+                f'<td>{cnt} 所</td>'
+                f'<td>{country_open[c_label]} 所</td>'
+                f'<td>{extra_link}<a href="/partners/{escape(c_slug)}">跨校比較</a></td></tr>'
+            )
         cards = "".join(f'<li><a href="{partner_path(u, rows[0])}"><strong>{escape(rows[0].school_name)}</strong>'
                         f'<span>{escape(rows[0].country or "國家待確認")}</span></a><p>{escape("、".join(dict.fromkeys(AVAILABILITY[p.availability_status] for p in rows)))}</p></li>'
                         for rows in groups.values())
         title = f"{u.school_name}交換學生｜合作校名單、申請門檻與時程｜UniWay"
         description = (
-            f"從{u.school_name}交換合作校名單查找目的地、語言門檻、名額狀態與申請時程。"
-            "各方案分列本期、參考與待確認資料，申請前請核對校方最新官方公告。"
+            f"免登入查詢{u.school_name}（{u.short_name}）共 {len(groups)} 所海外交換合作校（{len(partners)} 筆方案，涵蓋 {country_count} 國／地區），"
+            "快速比對名額狀態、語言檢定門檻與校內甄選時程，實際資格與名額以各校官方公告為準。"
         )
-        body = f'<p class="eyebrow">{escape(u.english_name)}</p><h1>{escape(u.school_name)}交換學生申請與合作學校</h1><p class="lead">{escape(u.coverage_note)}</p>'
-        body += f'<p>{source_link(u.official_url, "母校國際處官方資訊")}</p><a class="button" href="{escape(application_link(u))}">開啟{escape(u.short_name)}選校與申請工具</a>'
-        body += source_notice(source) + f'<h2>合作校與方案資料</h2><p>共 {len(groups)} 個合作校頁面、{len(partners)} 筆方案資料；此數量不是本期可申請名額。</p><ul class="cards">{cards}</ul>'
+        geo_summary = (
+            f"{u.school_name}目前收錄 {len(groups)} 所海外合作校、涵蓋 {country_count} 國（{len(partners)} 筆方案），"
+            "免登入查語檢門檻與官方來源，實際規定以校方公告為準。"
+        )
+        deadline_summary = window_card.online_deadline.value_text if window_card and window_card.online_deadline else "請查閱母校國際處當期甄選公告"
+        study_plan_summary = window_card.study_plan_limit.value_text if window_card and window_card.study_plan_limit else "依母校國際處當期簡章格式規定"
+        faqs = [
+            (
+                f"{u.school_name}目前整理了多少所海外交換合作校？",
+                f"UniWay 目前整理{u.school_name}共 {len(groups)} 個海外合作校頁面（{len(partners)} 筆方案，分布於 {country_count} 個國家／地區，其中 {open_groups} 所標示為名單列載）。此數量為收錄規模，不代表當期保證可申請名額，請以{u.short_name}最新官方公告為準。",
+            ),
+            (
+                f"{u.school_name}出國交換校內報名時程與讀書計畫規定在哪裡查？",
+                f"依最近查核紀錄，{u.short_name}校內線上報名參考：{deadline_summary}；讀書計畫規格參考：{study_plan_summary}。各梯次時程與繳件規定可能異動，請務必點擊頁內母校國際處官方連結確認最新簡章。",
+            ),
+            (
+                f"查詢{u.school_name}交換合作校語檢門檻與名額需要登入嗎？",
+                f"不需要。本頁與所有{u.school_name}合作校詳頁均免登入公開閱覽，並提供每校的跨校對照連結，方便同時檢視其他台灣大學的締約門檻與生活費摘要。",
+            ),
+        ]
+        body = f'<p class="eyebrow">{escape(u.english_name)}</p><h1>{escape(u.school_name)}交換學生申請與合作學校</h1>'
+        body += f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
+        body += f'<p class="lead">{escape(u.coverage_note)}</p>'
+        body += f'<p>{source_link(u.official_url, "母校國際處官方資訊")}</p><a class="button" href="{escape(application_link(u))}" rel="nofollow">開啟{escape(u.short_name)}選校與申請工具</a>'
+        body += source_notice(source)
+        if country_rows_html:
+            body += (
+                f'<section><h2>{escape(u.short_name)}海外合作校主要國家分布（前 {len(country_rows_html)} 國）</h2>'
+                '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+                '<thead><tr><th>目的地國家／地區</th><th>合作校頁數</th><th>名單列載數</th><th>延伸比較</th></tr></thead>'
+                f'<tbody>{"".join(country_rows_html)}</tbody></table></div></section>'
+            )
+        body += f'<h2>合作校與方案資料</h2><p>共 {len(groups)} 個合作校頁面、{len(partners)} 筆方案資料；此數量不是本期可申請名額。</p><ul class="cards">{cards}</ul>'
+        body += render_geo_faq_section(faqs)
         body += '<p><a href="/guides/exchange-eligibility">如何核對交換資格與語言門檻</a> · <a href="/destinations">比較目的地與生活預算</a></p>'
-        return page(settings, title, description, f"/schools/{u.id}", body,
-                    [("首頁", "/"), ("交換學校指南", "/schools"), (u.school_name, f"/schools/{u.id}")])
+        return page(
+            settings,
+            title,
+            description,
+            f"/schools/{u.id}",
+            body,
+            [("首頁", "/"), ("交換學校指南", "/schools"), (u.school_name, f"/schools/{u.id}")],
+            extra_head=geo_faq_schema(settings, f"/schools/{u.id}", faqs),
+        )
 
     @router.api_route("/schools/{home_id}/partners/{key}", methods=["GET", "HEAD"])
     def partner_school(home_id: str, key: str):
@@ -786,22 +1000,65 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         partner = rows[0]
         rows = list({digest(material_content([row])): row for row in rows}.values())
         statuses = "、".join(dict.fromkeys(AVAILABILITY[row.availability_status] for row in rows))
+        lang_values = list(dict.fromkeys(row.language_requirement.strip() for row in rows if row.language_requirement and row.language_requirement.strip()))
+        lang_hint = f"語檢條件（{short_text(lang_values[0], 24)}）" if lang_values else "語檢門檻與學制條件"
         title = f"{partner.school_name}交換申請條件與名額｜{u.school_name}｜UniWay"
-        description = f"{u.school_name}赴{partner.country or '海外'}{partner.school_name}的交換與研修資訊，{len(rows)} 筆方案。{statuses}。查看學制、語言、期限與官方來源，以校方公告為準。"
+        desc_partner = short_text(partner.school_name, 48)
+        description = (
+            f"免登入查詢{u.school_name}赴{partner.country or '海外'}{desc_partner}交換申請條件，"
+            f"共 {len(rows)} 筆方案（{statuses}），涵蓋{lang_hint}、名額狀態與官方來源，實際規定以各校官方公告為準。"
+        )
+        geo_summary = (
+            f"{u.school_name}赴{partner.country or '海外'}{partner.school_name}共收錄 {len(rows)} 筆方案（{statuses}），"
+            "免登入查語檢與名額，實際規定以校方公告為準。"
+        )
         cross_school_url = resolve_partner_cross_school_path(partner)
+        summary_table_rows = "".join(
+            f'<tr><td><a href="#programme-{i}">{escape(row.program_type)}</a></td>'
+            f'<td>{escape(AVAILABILITY[row.availability_status])}</td>'
+            f'<td>{escape(short_text(row.quota or "未列載／待確認", 36))}</td>'
+            f'<td>{escape(short_text(row.language_requirement or "依母校簡章／待確認", 42))}</td>'
+            f'<td>{escape(short_text(row.degree_levels or "依簡章", 28))}</td></tr>'
+            for i, row in enumerate(rows, 1)
+        )
+        faqs = [
+            (
+                f"{u.school_name}學生可以申請赴{partner.school_name}交換嗎？",
+                f"本頁收錄{u.school_name}對{partner.school_name}（{partner.country or '海外'}）共 {len(rows)} 筆方案紀錄，目前資料狀態為「{statuses}」。合作名單列載不等於當期開放名額，實際可申請資格與名額請以{u.short_name}國際處最新官方公告為準。",
+            ),
+            (
+                f"{u.school_name}申請{partner.school_name}需要什麼語言條件？",
+                (
+                    f"來源列載參考：{short_text('；'.join(lang_values), 140)}。實際採計檢定種類、單科下限與成績效期請核對母校簡章與合作校最新 Fact Sheet。"
+                    if lang_values
+                    else f"這筆合作校名單目前未單獨列載語檢分數，請依{u.short_name}當期交換甄選語組通則及{partner.school_name}官方公告核對。"
+                ),
+            ),
+            (
+                f"想查其他台灣大學對{partner.school_name}的交換門檻或生活費怎麼看？",
+                f"免登入點選頁內的跨校外國大學頁連結，即可一次比較全台締約大學對{partner.school_name}列載的名額、語檢門檻、校內截止日與生活費、住宿參考摘要。",
+            ),
+        ]
         body = f'<p class="eyebrow">{escape(u.school_name)} → {escape(partner.country or "海外合作校")}</p><h1>{escape(partner.school_name)}交換與研修資訊</h1>'
+        body += f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
         body += f'<p class="lead">此頁適用母校：{escape(u.school_name)}。不同母校或方案的規定可能不同，請逐項確認。</p>'
-        body += f'<a class="button" href="{escape(application_link(u, partner))}">在 UniWay 查看學校與規劃申請</a> · <a class="button secondary" href="{escape(cross_school_url)}">查看跨校外國大學頁（全台締約校與經驗摘要）</a>' + source_notice(source)
+        body += f'<a class="button" href="{escape(application_link(u, partner))}" rel="nofollow">在 UniWay 查看學校與規劃申請</a> · <a class="button secondary" href="{escape(cross_school_url)}">查看跨校外國大學頁（全台締約校與經驗摘要）</a>' + source_notice(source)
         body += '<nav class="jump-links" aria-label="本頁方案">' + ' · '.join(f'<a href="#programme-{i}">{escape(row.program_type)}</a>' for i, row in enumerate(rows, 1)) + '</nav>'
         body += '<section class="overview"><h2>申請前快速核對</h2>' + definition_list([
             ("母校與目的地", f"{u.school_name} → {partner.country or '國家待確認'}"),
             ("可申請學制（各方案可能不同）", "；".join(dict.fromkeys(row.degree_levels for row in rows if row.degree_levels)) or "未列載，請查閱官方來源"),
             ("方案資料狀態", statuses),
-            ("核對順序", "先確認母校當期甄選，再核對合作校方案；提名、錄取與名額確認是不同步驟。")]) + '</section>'
+            ("核對順序", "先確認母校當期甄選，再核對合作校方案；提名、錄取與名額確認是不同步驟。")])
+        body += (
+            '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+            '<thead><tr><th>方案類別</th><th>資料狀態</th><th>來源列載名額</th><th>語言條件</th><th>可申請學制</th></tr></thead>'
+            f'<tbody>{summary_table_rows}</tbody></table></div></section>'
+        )
         body += "".join(
             partner_details(row, f"programme-{i}", application_url=application_link(u, row) + "&tab=application")
             for i, row in enumerate(rows, 1)
         )
+        body += render_geo_faq_section(faqs)
         slug = country_slug(partner.country)
         body += '<section><h2>延伸比較與申請準備</h2><ul>'
         body += f'<li><a href="{escape(cross_school_url)}">跨校比較：{escape(partner.school_name)}全台締約大學門檻、生活費與修課方向</a></li>'
@@ -827,7 +1084,10 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         response = page(
             settings, title, description, path, body,
             [("首頁", "/"), ("交換學校指南", "/schools"), (u.school_name, f"/schools/{u.id}"), (partner.school_name, path)],
-            extra_head=partner_page_schema(settings, path, description, partner.school_name, partner.website, modified=modified),
+            extra_head=(
+                partner_page_schema(settings, path, description, partner.school_name, partner.website, modified=modified)
+                + geo_faq_schema(settings, path, faqs)
+            ),
         )
         if seconds_left is not None:
             response.headers["Cache-Control"] = f"public, max-age={min(60, seconds_left)}"
@@ -836,11 +1096,59 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
     @router.api_route("/destinations", methods=["GET", "HEAD"])
     def destinations():
         country_names = "、".join(data["name"] for data in COUNTRIES.values())
-        body = '<h1>交換學生國家專區</h1><p class="lead">先比較目的地的語言、學期與預算，再回到母校確認適用的交換方案。</p><ul class="cards">'
+        geo_summary = (
+            f"彙整 {country_names} 等 {len(COUNTRIES)} 國交換比較重點，"
+            "免登入依目的地核對授課語言、生活預算與官方簽證來源。"
+        )
+        table_rows = "".join(
+            f'<tr><td><a href="/destinations/{slug}"><strong>{escape(data["name"])}</strong></a></td>'
+            f'<td>{escape("、".join(heading for heading, _ in data["checks"]))}</td>'
+            f'<td>{source_link(data["sources"][0][1], data["sources"][0][0])}</td>'
+            f'<td><a href="/destinations/{slug}">母校方案</a> · <a href="/partners/{slug}">跨校總覽</a></td></tr>'
+            for slug, data in COUNTRIES.items()
+        )
+        faqs = [
+            (
+                "國家專區目前涵蓋哪些交換學生目的地？",
+                f"目前涵蓋{country_names}共 {len(COUNTRIES)} 個台灣大學生最常查詢的交換目的地，每國皆整理語言與課程、住宿生活費、簽證入境三大核對清單與官方規劃來源。",
+            ),
+            (
+                "還沒決定交換國家時，建議怎麼使用國家專區？",
+                "建議先透過本頁對照表比較各國授課語言、學期節奏與簽證準備重點，再點進目標國家頁面查看就讀母校的合作校方案，並搭配免費預算試算器估算一學期支出。",
+            ),
+            (
+                "國家專區列出的母校合作校頁面數代表當期開放名額嗎？",
+                "不代表。各國頁面彙整的是台灣各母校的歷史與當期收錄方案頁數，同一間海外大學可能同時由多所台灣母校締約，實際名額與資格請以各校最新官方公告為準。",
+            ),
+        ]
+        description = (
+            f"免登入比較{country_names}等 {len(COUNTRIES)} 大熱門交換國家的全台 {len(universities)} 校合作方案，"
+            "一次核對授課語言、語檢門檻、住宿生活費預算與官方簽證來源，實際規定以各校官方公告為準。"
+        )
+        body = '<h1>交換學生國家專區</h1>'
+        body += f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
+        body += '<p class="lead">先比較目的地的語言、學期與預算，再回到母校確認適用的交換方案。</p>'
+        body += (
+            f'<section><h2>{len(COUNTRIES)} 大熱門交換國家重點對照表</h2>'
+            '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+            '<thead><tr><th>交換國家</th><th>核心核對項目</th><th>官方規劃參考</th><th>快速查詢</th></tr></thead>'
+            f'<tbody>{table_rows}</tbody></table></div></section>'
+        )
+        body += '<ul class="cards">'
         for slug, data in COUNTRIES.items():
             body += f'<li><a href="/destinations/{slug}"><strong>{data["name"]}交換學生指南</strong></a><p>{data["intro"]}</p></li>'
-        body += '</ul><p><a href="/tools/exchange-budget-calculator">12 國一學期生活費與匯率預算試算器</a> · <a href="/partners">跨校外國合作大學總覽</a> · <a href="/schools">查看全部母校合作校</a></p>'
-        return page(settings, f"{country_names}交換學生指南｜UniWay", "比較日本、韓國、德國、法國、英國、美國、荷蘭、捷克等熱門交換國家的母校方案、語言門檻、生活預算與官方來源。", "/destinations", body, [("首頁", "/"), ("國家專區", "/destinations")])
+        body += '</ul>'
+        body += render_geo_faq_section(faqs)
+        body += '<p><a href="/tools/exchange-budget-calculator">12 國一學期生活費與匯率預算試算器</a> · <a href="/partners">跨校外國合作大學總覽</a> · <a href="/schools">查看全部母校合作校</a></p>'
+        return page(
+            settings,
+            f"{country_names}交換學生指南｜UniWay",
+            description,
+            "/destinations",
+            body,
+            [("首頁", "/"), ("國家專區", "/destinations")],
+            extra_head=geo_faq_schema(settings, "/destinations", faqs),
+        )
 
     @router.api_route("/destinations/{slug}", methods=["GET", "HEAD"])
     def destination(slug: str):
@@ -856,8 +1164,47 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 matches.append((u, groups))
         count = sum(len(groups) for _, groups in matches)
         name = data["name"]
-        body = f'<h1>{name}交換學生：母校選項、申請條件與生活費規劃</h1><p class="lead">{data["intro"]}</p>'
+        geo_summary = (
+            f"赴{name}交換目前彙整全台 {len(matches)} 所台灣母校、{count} 個合作校方案頁，"
+            "免登入對照語言門檻、住宿預算與官方簽證來源。"
+        )
+        top_matches = sorted(matches, key=lambda pair: (-len(pair[1]), pair[0].id))[:10]
+        summary_rows = "".join(
+            f'<tr><td><a href="/schools/{u.id}"><strong>{escape(u.school_name)}</strong></a></td>'
+            f'<td>{len(groups)} 所</td>'
+            f'<td>{sum(1 for r in groups if any(item.availability_status == "open" for item in r))} 所</td>'
+            f'<td><a href="#home-{u.id}">跳至清單</a></td></tr>'
+            for u, groups in top_matches
+        )
+        faqs = [
+            (
+                f"台灣目前有幾所大學提供赴{name}交換的合作方案？",
+                f"依 UniWay 公開資料庫彙整，目前共有 {len(matches)} 所台灣母校收錄赴{name}交換合作校，合計 {count} 個母校×合作校方案頁。同一海外學校可能出現在不同母校名單中，實際開放名額請以各校最新官方公告為準。",
+            ),
+            (
+                f"準備申請{name}交換學生，語言、課程與住宿應優先核對哪些重點？",
+                f"{data['checks'][0][0]}：{data['checks'][0][1]} {data['checks'][1][0]}：{data['checks'][1][1]}",
+            ),
+            (
+                f"{name}交換的簽證與入境程序應以哪個官方管道為準？",
+                f"{data['checks'][2][1]} 建議直接參考本頁所列之官方入口（{'、'.join(label for label, _ in data['sources'])}）與接待校當期行前通知。",
+            ),
+        ]
+        description = (
+            f"免登入查詢赴{name}交換學生指南，彙整全台 {len(matches)} 所台灣大學共 {count} 個合作校方案頁，"
+            "涵蓋授課語言與語檢門檻核對、住宿生活費預算規劃及官方簽證來源，實際名額與規定以各校官方公告為準。"
+        )
+        body = f'<h1>{name}交換學生：母校選項、申請條件與生活費規劃</h1>'
+        body += f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
+        body += f'<p class="lead">{data["intro"]}</p>'
         body += f'<p>目前資料涵蓋 {len(matches)} 所母校、{count} 個母校與合作校頁面；同一海外學校可能重複出現在不同母校，這不是當期名額或錄取數。</p>'
+        if summary_rows:
+            body += (
+                f'<section><h2>台灣母校赴{name}交換合作校規模速覽（前 {len(top_matches)} 校）</h2>'
+                '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+                f'<thead><tr><th>台灣母校</th><th>{name}合作校頁數</th><th>名單列載數</th><th>快速查看</th></tr></thead>'
+                f'<tbody>{summary_rows}</tbody></table></div></section>'
+            )
         for heading, text in data["checks"]:
             body += f'<section><h2>{heading}</h2><p>{text}</p></section>'
         body += '<h2>官方規劃參考</h2><ul>' + ''.join(f'<li>{source_link(url, label)}</li>' for label, url in data["sources"]) + '</ul>'
@@ -877,12 +1224,25 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 degrees = "；".join(dict.fromkeys(item.degree_levels for item in rows if item.degree_levels)) or "學制待確認"
                 body += f'<li><a href="{partner_path(u, row)}"><strong>{escape(row.school_name)}</strong><span>{escape(u.short_name)}適用方案</span></a><p>{escape(degrees)} · {escape(status)}</p><p>共 {len(rows)} 筆方案；資格、語言與費用請逐項查看。</p></li>'
             body += '</ul></section>'
-        return page(settings, f"{name}交換學生申請與生活費指南｜依母校比較｜UniWay", f"整理{name}交換學生的母校合作選項、語言與課程核對、住宿生活費規劃及官方來源。各校方案與名額須依當期公告確認。", f"/destinations/{slug}", body, [("首頁", "/"), ("國家專區", "/destinations"), (name, f"/destinations/{slug}")])
+        body += render_geo_faq_section(faqs)
+        return page(
+            settings,
+            f"{name}交換學生申請與生活費指南｜依母校比較｜UniWay",
+            description,
+            f"/destinations/{slug}",
+            body,
+            [("首頁", "/"), ("國家專區", "/destinations"), (name, f"/destinations/{slug}")],
+            extra_head=geo_faq_schema(settings, f"/destinations/{slug}", faqs),
+        )
 
     @router.api_route("/guides", methods=["GET", "HEAD"])
     def guides():
         body = guide_index()
-        return page(settings, "交換學生資格、費用與文件指南｜UniWay", "依序準備交換學生資格、語言、預算、補助與文件，連結各母校的官方申請資訊。", "/guides", body, [("首頁", "/"), ("申請指南", "/guides")])
+        description = (
+            f"免登入閱讀 UniWay 共 {len(ARTICLES)} 篇原創交換學生申請指南，涵蓋校內甄選資格、語檢門檻、一學期費用預算、"
+            "學海獎學金補助、選課學分抵免與宿舍檢查表，所有申請規定以各校官方公告為準。"
+        )
+        return page(settings, "交換學生資格、費用與文件指南｜UniWay", description, "/guides", body, [("首頁", "/"), ("申請指南", "/guides")])
 
     @router.api_route("/guides/{slug}", methods=["GET", "HEAD"])
     def guide(slug: str):
@@ -902,7 +1262,11 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
 <h2>更正與學生經驗</h2><p>發現錯誤時，可透過網站的問題回報功能提供頁面網址、官方來源與適用年度，供平台核對。學生心得應標明交換時間與方案並取得作者授權；個人經驗不代表所有學生的費用、資格或錄取結果。</p>
 <h2>平台角色</h2><p>UniWay 是獨立資訊整理與申請規劃工具，並非大學或政府單位，不保證名額、錄取或補助。學校與來源連結不代表合作背書。</p>
 <p><a href="/schools">查閱母校與合作校資料</a> · <a href="/guides">閱讀申請準備指南</a></p>'''
-        return page(settings, "資料來源、編輯與更正政策｜UniWay", "了解 UniWay 如何整理官方交換資料、區分年度與查核狀態，以及處理更正和學生經驗。", "/editorial-policy", body, [("首頁", "/"), ("資料編輯政策", "/editorial-policy")])
+        description = (
+            f"說明 UniWay 如何整理全台 {len(universities)} 所大學交換學生公開資料，清楚區分當期名額、歷史參考與待確認欄位，"
+            "公開來源查核標準、著作權摘要原則與錯誤更正回報流程，實際申請規定以各校官方公告為準。"
+        )
+        return page(settings, "資料來源、編輯與更正政策｜UniWay", description, "/editorial-policy", body, [("首頁", "/"), ("資料編輯政策", "/editorial-policy")])
 
     @router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
     def sitemap_index():
@@ -911,9 +1275,26 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
 
     @router.api_route("/sitemaps/pages.xml", methods=["GET", "HEAD"])
     def static_sitemap():
-        return xml_response("urlset", [settings.origin + path for path in ("/", "/schools", *EDITORIAL_PATHS)] +
-                            [f"{settings.origin}/schools/{u.id}" for u in universities.values()],
-                            {f"{settings.origin}/guides/{slug}": article.modified.isoformat() for slug, article in ARTICLES.items()})
+        latest_guide_modified = max(article.modified for article in ARTICLES.values()).isoformat()
+        page_lastmods: dict[str, str] = {
+            f"{settings.origin}/guides/{slug}": article.modified.isoformat()
+            for slug, article in ARTICLES.items()
+        }
+        page_lastmods[f"{settings.origin}/guides"] = latest_guide_modified
+        for path in ("/", "/schools", "/partners", "/destinations", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES)):
+            page_lastmods[settings.origin + path] = STATIC_PAGE_LASTMOD
+        for path in WAVE1_PATHS:
+            page_lastmods[settings.origin + path] = TOOLS_DATA_LASTMOD
+        for u in universities.values():
+            card = get_verified_school_window_card(u.id)
+            checked = card.online_deadline.last_checked_at if card and card.online_deadline else ""
+            page_lastmods[f"{settings.origin}/schools/{u.id}"] = max(checked, STATIC_PAGE_LASTMOD) if checked else STATIC_PAGE_LASTMOD
+        return xml_response(
+            "urlset",
+            [settings.origin + path for path in ("/", "/schools", *EDITORIAL_PATHS)]
+            + [f"{settings.origin}/schools/{u.id}" for u in universities.values()],
+            page_lastmods,
+        )
 
     @router.api_route("/sitemaps/partners.xml", methods=["GET", "HEAD"])
     def partners_sitemap():

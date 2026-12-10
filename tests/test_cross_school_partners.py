@@ -295,3 +295,55 @@ def test_public_partner_route_keeps_production_override_private(monkeypatch, tmp
         "japan", "waseda-university", "ntu",
     )
     assert requested["override_plan_count"] is None
+
+
+def test_p0_partner_dedup_inst_cleanup_and_clean_redirects(monkeypatch, tmp_path) -> None:
+    client = _client(monkeypatch, tmp_path)
+
+    partners_xml = client.get("/sitemaps/partners.xml")
+    assert partners_xml.status_code == 200
+    root = ET.fromstring(partners_xml.text)
+    locs = [
+        el.text
+        for el in root.findall(
+            "{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+        )
+        if el.text
+    ]
+    assert len(locs) >= 3500
+    assert not any("/inst-" in loc for loc in locs)
+    assert not any("?home=" in loc for loc in locs)
+
+    # Legacy inst-* Utrecht page (with or without ?home=) redirects cleanly to canonical slug
+    for query in ("", "?home=ntu"):
+        res = client.get(f"/partners/netherlands/inst-1ee055f953fe{query}", follow_redirects=False)
+        assert res.status_code == 301
+        assert res.headers["location"] == "/partners/netherlands/utrecht-university"
+
+    # Legacy 20-hex ZHAW URL with ?home= redirects cleanly without ?home=
+    zhaw = client.get("/partners/switzerland/4cadc4d3de12271f98cc?home=nsysu", follow_redirects=False)
+    assert zhaw.status_code == 301
+    assert zhaw.headers["location"] == "/partners/switzerland/zurich-university-of-applied-sciences"
+
+    # Consolidated Utrecht page combines NTU, NSYSU, and NCCU without public ?home= partner links
+    utrecht_api = client.get("/cross-school-partners/netherlands/utrecht-university").json()
+    assert utrecht_api["contracted_home_count"] >= 3
+    contracted_ids = {item["home_id"] for item in utrecht_api["contracted_home_schools"]}
+    assert {"ntu", "nsysu", "nccu"} <= contracted_ids
+
+    for path in (
+        "/partners/netherlands/utrecht-university",
+        "/partners/belgium/universite-de-mons",
+        "/partners/france/universite-lumiere-lyon2",
+        "/partners/spain/jaume-i-university",
+        "/partners/switzerland/zurich-university-of-applied-sciences",
+    ):
+        resp = client.get(path, follow_redirects=False)
+        assert resp.status_code == 200, f"{path} returned {resp.status_code}"
+        soup = BeautifulSoup(resp.text, "html.parser")
+        assert not soup.select('a[href^="/partners"][href*="?home="]')
+        assert soup.select_one("section#faq") is not None
+        ld_types = [json.loads(s.string)["@type"] for s in soup.select('script[type="application/ld+json"]')]
+        assert "FAQPage" in ld_types
+        desc = soup.select_one('meta[name="description"]')["content"]
+        assert 65 <= len(desc) <= 155

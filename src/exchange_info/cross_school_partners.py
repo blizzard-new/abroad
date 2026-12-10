@@ -32,6 +32,7 @@ from typing import Any
 from urllib.parse import quote, unquote, urlencode
 
 from .destination_tips import canonical_country
+from .partner_canonical_aliases import CanonicalInstitutionAlias, match_canonical_alias
 from .experience_digests import _load as load_bundled_experience_digests
 from .models import (
     CatalogueSourceStatus,
@@ -172,6 +173,25 @@ COUNTRY_SLUGS: dict[str, str] = {
     "斯里蘭卡": "sri-lanka",
     "盧森堡": "luxembourg",
     "厄瓜多": "ecuador",
+    "保加利亞": "bulgaria",
+    "吉爾吉斯": "kyrgyzstan",
+    "貝里斯": "belize",
+    "古巴": "cuba",
+    "塞爾維亞": "serbia",
+    "帛琉": "palau",
+    "巴林": "bahrain",
+    "宏都拉斯": "honduras",
+    "布吉納法索": "burkina-faso",
+    "牙買加": "jamaica",
+    "巴貝多": "barbados",
+    "馬紹爾群島": "marshall-islands",
+    "尼加拉瓜": "nicaragua",
+    "莫三比克": "mozambique",
+    "坦尚尼亞": "tanzania",
+    "甘比亞": "gambia",
+    "海地": "haiti",
+    "白俄羅斯": "belarus",
+    "海外地區": "other",
 }
 
 SLUG_TO_COUNTRY_ZH: dict[str, str] = {slug: zh for zh, slug in COUNTRY_SLUGS.items()}
@@ -191,6 +211,8 @@ SLUG_TO_COUNTRY_ZH.update(
         "斯洛法克": "斯洛伐克",
         "列支敦斯登": "列支敦士登",
         "臺灣": "台灣",
+        "祕魯": "秘魯",
+        "其他": "海外地區",
     }
 )
 # Map legacy inst-<12hex> country hashes (generated when a Chinese country name lacked a slug)
@@ -201,6 +223,8 @@ for _country_zh, _canonical_zh in (
     ("斯洛法克", "斯洛伐克"),
     ("列支敦斯登", "列支敦士登"),
     ("臺灣", "台灣"),
+    ("祕魯", "秘魯"),
+    ("其他", "海外地區"),
 ):
     _legacy_country_hash = f"inst-{hashlib.sha256(_country_zh.encode('utf-8')).hexdigest()[:12]}"
     SLUG_TO_COUNTRY_ZH.setdefault(_legacy_country_hash, _canonical_zh)
@@ -514,15 +538,24 @@ def _strip_country_prefix(name_zh: str, country_zh: str) -> str:
     return cleaned
 
 
-def split_bilingual_school_name(raw_name: str, country_zh: str = "") -> tuple[str, str]:
-    """Extract (school_name_zh, school_name_en) from a raw PartnerUniversity.school_name."""
+def _clean_unbalanced_parens(text: str) -> str:
+    cleaned = text.strip(" ()（）[]【】,，;；-–—")
+    # Preserve valid balanced parens like "Université Grenoble Alpes (UGA)",
+    # but fix trailing unclosed "(" like "Université Grenoble Alpes (UGA".
+    if cleaned.count("(") > cleaned.count(")"):
+        cleaned = re.sub(r"\(([^()]*)$", lambda m: f"({m.group(1)})" if m.group(1).strip() else "", cleaned).strip()
+    if cleaned.count(")") > cleaned.count("("):
+        cleaned = cleaned.rstrip(") ").strip()
+    return cleaned
+
+
+def _legacy_split_bilingual_school_name(raw_name: str, country_zh: str = "") -> tuple[str, str]:
+    """Previous bilingual splitter kept solely to register historical slugs for 301 redirects."""
     normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", raw_name or "")).strip()
     normalized = re.sub(r"\s*\([^()]*(?:交換學生計畫|訪問學生計畫)[^()]*\)\s*$", "", normalized).strip()
     normalized = re.sub(r"\s*無\s*$", "", normalized).strip()
-
     en_match = re.search(r"[A-Za-z][A-Za-z0-9\s,&.'’\-–—/()ÜüÖöÄäßéèêëàâîïôûùçñíóúÁÉÍÓÚ]*", normalized)
     zh_chars = "".join(re.findall(r"[\u3400-\u9fff]+", normalized))
-
     if en_match and zh_chars:
         en_start = en_match.start()
         prefix = normalized[:en_start].strip(" ()（）[]【】,，;；-–—")
@@ -537,15 +570,14 @@ def split_bilingual_school_name(raw_name: str, country_zh: str = "") -> tuple[st
             en_part = re.sub(r"\s+", " ", en_part).strip()
         zh_clean = _strip_country_prefix(zh_part, country_zh)
         return (zh_clean or en_part, en_part or zh_clean)
-
     if zh_chars:
         zh_clean = _strip_country_prefix(normalized, country_zh)
         return (zh_clean, zh_clean)
-
     return (normalized, normalized)
 
 
-def slugify_english_name(value: str) -> str:
+def _legacy_slugify_english_name(value: str) -> str:
+    """Previous ASCII slugifier kept solely to register historical slugs for 301 redirects."""
     decomposed = unicodedata.normalize("NFKD", value or "")
     ascii_text = (
         decomposed.replace("ä", "ae")
@@ -557,6 +589,86 @@ def slugify_english_name(value: str) -> str:
         .replace("ß", "ss")
     )
     ascii_only = "".join(ch for ch in ascii_text if not unicodedata.combining(ch))
+    tokens = re.findall(r"[a-z0-9]+", ascii_only.lower())
+    if not tokens:
+        digest_hex = hashlib.sha256((value or "partner").encode("utf-8")).hexdigest()[:12]
+        return f"inst-{digest_hex}"
+    return "-".join(tokens)[:96].strip("-")
+
+
+def split_bilingual_school_name(raw_name: str, country_zh: str = "") -> tuple[str, str]:
+    """Extract (school_name_zh, school_name_en) from a raw PartnerUniversity.school_name."""
+    normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", raw_name or "")).strip()
+    normalized = re.sub(r"\s*\([^()]*(?:交換學生計畫|訪問學生計畫)[^()]*\)\s*$", "", normalized).strip()
+    normalized = re.sub(r"\s*無\s*$", "", normalized).strip()
+
+    en_match = re.search(
+        r"[A-Za-zÀ-ÖØ-öø-ÿĀ-ž][A-Za-zÀ-ÖØ-öø-ÿĀ-ž0-9\s,&.'’ʻ\-–—/()]*",
+        normalized,
+    )
+    zh_chars = "".join(re.findall(r"[\u3400-\u9fff]+", normalized))
+
+    if en_match and zh_chars:
+        en_start = en_match.start()
+        prefix = normalized[:en_start].strip(" ()（）[]【】,，;；-–—")
+        suffix = normalized[en_start:].strip(" ()（）[]【】,，;；-–—")
+        trailing_zh = re.search(r"[\u3400-\u9fff]{2,}", suffix)
+        if trailing_zh and not prefix:
+            leading_en = suffix[: trailing_zh.start()].strip(" ()（）[]【】,，;；-–—")
+            rest_after_leading = suffix[trailing_zh.start() :]
+            # Handle "<ACRONYM> <Chinese> <Full English Name>" (e.g. "SRM 科技大學 SRM Institute of Science and Technology")
+            trailing_en_match = re.search(
+                r"[A-Za-zÀ-ÖØ-öø-ÿĀ-ž][A-Za-zÀ-ÖØ-öø-ÿĀ-ž0-9\s,&.'’ʻ\-–—/()]{4,}",
+                rest_after_leading,
+            )
+            if trailing_en_match and len(trailing_en_match.group(0).strip()) > len(leading_en) + 3:
+                zh_only = rest_after_leading[: trailing_en_match.start()].strip(" ()（）[]【】,，;；-–—")
+                zh_part = f"{leading_en} {zh_only}".strip() if len(leading_en) <= 8 else zh_only
+                en_part = trailing_en_match.group(0)
+            else:
+                en_part = leading_en
+                zh_part = rest_after_leading
+        else:
+            zh_part = prefix or zh_chars
+            en_part = re.sub(r"[\u3400-\u9fff]+", " ", suffix)
+            en_part = re.sub(r"\s+", " ", en_part).strip()
+        zh_clean = _strip_country_prefix(_clean_unbalanced_parens(zh_part), country_zh)
+        en_clean = _clean_unbalanced_parens(en_part)
+        return (zh_clean or en_clean, en_clean or zh_clean)
+
+    if zh_chars:
+        zh_clean = _strip_country_prefix(normalized, country_zh)
+        return (zh_clean, zh_clean)
+
+    cleaned = _clean_unbalanced_parens(normalized)
+    return (cleaned, cleaned)
+
+
+def slugify_english_name(value: str) -> str:
+    transliterated = (
+        (value or "")
+        .replace("ı", "i")
+        .replace("İ", "i")
+        .replace("ł", "l")
+        .replace("Ł", "l")
+        .replace("ø", "o")
+        .replace("Ø", "o")
+        .replace("æ", "ae")
+        .replace("Æ", "ae")
+        .replace("œ", "oe")
+        .replace("Œ", "oe")
+        .replace("đ", "d")
+        .replace("Đ", "d")
+        .replace("ä", "ae")
+        .replace("ö", "oe")
+        .replace("ü", "ue")
+        .replace("Ä", "ae")
+        .replace("Ö", "oe")
+        .replace("Ü", "ue")
+        .replace("ß", "ss")
+    )
+    decomposed = unicodedata.normalize("NFKD", transliterated)
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     tokens = re.findall(r"[a-z0-9]+", ascii_only.lower())
     if not tokens:
         digest_hex = hashlib.sha256((value or "partner").encode("utf-8")).hexdigest()[:12]
@@ -589,9 +701,84 @@ def _norm_en_key(value: str, country_zh: str) -> str:
     _, en = split_bilingual_school_name(value, country_zh)
     if re.search(r"[\u3400-\u9fff]", en) and not re.search(r"[A-Za-z]{3,}", en):
         return ""
-    decomposed = unicodedata.normalize("NFKD", en)
+    transliterated = (
+        en.replace("ı", "i")
+        .replace("İ", "i")
+        .replace("ł", "l")
+        .replace("Ł", "l")
+        .replace("ø", "o")
+        .replace("Ø", "o")
+        .replace("æ", "ae")
+        .replace("Æ", "ae")
+        .replace("œ", "oe")
+        .replace("Œ", "oe")
+        .replace("ß", "ss")
+    )
+    decomposed = unicodedata.normalize("NFKD", transliterated)
     kept = "".join(ch for ch in decomposed if not unicodedata.combining(ch) and ch.isalnum()).lower()
     return kept if len(kept) >= 4 else ""
+
+
+_ACRONYM_PARENS_RE = re.compile(r"\s*\(\s*(?:[A-Z0-9][A-Z0-9\-]{1,9}|mdw|UCT\s+Prague)\s*\)?")
+_TRAILING_COMMA_ACRONYM_RE = re.compile(r",\s*[A-Z]{2,8}$")
+
+
+def _canonical_en_key(value: str, country_zh: str) -> str:
+    """High-precision canonical English clustering key.
+
+    Unifies:
+    - Leading 'The ' and 'of the ' vs 'of '
+    - Trailing/inline parenthetical uppercase acronyms like '(UKSW)', '(UNU)', '(VGTU)', '(mdw)', ', DIU'
+    - European umlauts/diacritics (Würzburg == Wuerzburg, Vakıf == Vakif)
+    - Common university keyword cognates (Universität/Université/Universitas/Universidad/Üniversitesi)
+    - Singular/plural minor drift ('Applied Science' == 'Applied Sciences', "Woman's" == "Women's")
+    - Common typos ('Univesity' -> 'University', 'Universtity' -> 'University')
+    Never swaps word order so distinct schools ('University of X' vs 'X University') remain separate.
+    """
+    _, en = split_bilingual_school_name(value, country_zh)
+    if not en or (re.search(r"[\u3400-\u9fff]", en) and not re.search(r"[A-Za-z]{3,}", en)):
+        return ""
+    cleaned = _ACRONYM_PARENS_RE.sub(" ", en)
+    cleaned = _TRAILING_COMMA_ACRONYM_RE.sub("", cleaned)
+    transliterated = (
+        cleaned.replace("ı", "i")
+        .replace("İ", "i")
+        .replace("ł", "l")
+        .replace("Ł", "l")
+        .replace("ø", "o")
+        .replace("Ø", "o")
+        .replace("æ", "ae")
+        .replace("Æ", "ae")
+        .replace("œ", "oe")
+        .replace("Œ", "oe")
+        .replace("ä", "ae")
+        .replace("ö", "oe")
+        .replace("ü", "ue")
+        .replace("Ä", "ae")
+        .replace("Ö", "oe")
+        .replace("Ü", "ue")
+        .replace("ß", "ss")
+        .replace("&", " and ")
+    )
+    decomposed = unicodedata.normalize("NFKD", transliterated)
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+    ascii_only = re.sub(r"\bwomen'?s\b|\bwoman'?s\b", "womens", ascii_only)
+    tokens = re.findall(r"[a-z0-9]+", ascii_only)
+    if not tokens:
+        return ""
+    normalized_tokens: list[str] = []
+    for tok in tokens:
+        if tok == "the":
+            continue
+        if tok in {"univesity", "universtity", "universitat", "universitaet", "universite", "universitas", "universidad", "universita", "universiteit", "universitesi", "universiti"}:
+            tok = "university"
+        elif tok == "institue":
+            tok = "institute"
+        elif tok == "sciences":
+            tok = "science"
+        normalized_tokens.append(tok)
+    joined = "".join(normalized_tokens)
+    return joined if len(joined) >= 6 else ""
 
 
 def _legacy_partner_id(partner: PartnerUniversity) -> str:
@@ -609,7 +796,7 @@ def resolve_partner_cross_school_path(
     legacy_key = _legacy_partner_id(partner)
     if _ENTITY_INDEX_CACHE:
         entities, alias_lookup = next(reversed(_ENTITY_INDEX_CACHE.values()))
-        canonical_key = alias_lookup.get((c_slug, legacy_key))
+        canonical_key = alias_lookup.get((c_slug, legacy_key)) or alias_lookup.get((c_slug, f"inst-{legacy_key[:12]}"))
         if canonical_key and canonical_key in entities:
             base_path = entities[canonical_key].canonical_path
             return f"{base_path}?{urlencode({'home': home_id})}" if home_id else base_path
@@ -617,12 +804,23 @@ def resolve_partner_cross_school_path(
     if curated is not None:
         inst_slug = curated.institution_slug
     else:
-        _zh, en = split_bilingual_school_name(partner.school_name, c_zh)
-        inst_slug = (
-            slugify_english_name(en)
-            if re.search(r"[A-Za-z]{3,}", en)
-            else f"inst-{legacy_key[:12]}"
+        zh, en = split_bilingual_school_name(partner.school_name, c_zh)
+        en_slug = slugify_english_name(en) if re.search(r"[A-Za-z]{3,}", en) else ""
+        _, legacy_en = _legacy_split_bilingual_school_name(partner.school_name, c_zh)
+        legacy_slug = _legacy_slugify_english_name(legacy_en) if re.search(r"[A-Za-z]{3,}", legacy_en) else ""
+        alias = match_canonical_alias(
+            c_slug,
+            partner.school_name,
+            zh=zh,
+            en=en,
+            en_slug=en_slug,
+            legacy_slug=legacy_slug,
+            legacy_partner_id=legacy_key,
         )
+        if alias is not None:
+            inst_slug = alias.canonical_slug
+        else:
+            inst_slug = en_slug if en_slug else f"inst-{legacy_key[:12]}"
     base_path = f"/partners/{c_slug}/{inst_slug}"
     return f"{base_path}?{urlencode({'home': home_id})}" if home_id else base_path
 
@@ -757,19 +955,47 @@ def build_cross_school_entity_index(
                 parent[rb] = ra
 
         key_owners: dict[str, int] = {}
+        row_aliases: list[CanonicalInstitutionAlias | None] = []
         for idx, (_uni, p, _czh) in enumerate(items):
             spec = _match_curated_spec(c_zh, p.school_name)
+            zh_cur, en_cur = split_bilingual_school_name(p.school_name, c_zh)
+            en_slug_cur = slugify_english_name(en_cur) if re.search(r"[A-Za-z]{3,}", en_cur) else ""
+            _, legacy_en_cur = _legacy_split_bilingual_school_name(p.school_name, c_zh)
+            legacy_slug_cur = _legacy_slugify_english_name(legacy_en_cur) if re.search(r"[A-Za-z]{3,}", legacy_en_cur) else ""
+            legacy_pid = _legacy_partner_id(p)
+            c_alias = (
+                None
+                if spec is not None
+                else match_canonical_alias(
+                    c_slug,
+                    p.school_name,
+                    zh=zh_cur,
+                    en=en_cur,
+                    en_slug=en_slug_cur,
+                    legacy_slug=legacy_slug_cur,
+                    legacy_partner_id=legacy_pid,
+                )
+            )
+            row_aliases.append(c_alias)
             keys: list[str] = []
             if spec is not None:
                 keys.append(f"curated:{spec.institution_slug}")
             else:
+                if c_alias is not None:
+                    keys.append(f"canonical:{c_alias.canonical_slug}")
+                    alias_en_k = _canonical_en_key(c_alias.school_name_en, c_zh)
+                    if alias_en_k:
+                        keys.append(f"cen:{alias_en_k}")
                 zh_k = _norm_zh_key(p.school_name, c_zh)
                 en_k = _norm_en_key(p.school_name, c_zh)
+                cen_k = _canonical_en_key(p.school_name, c_zh)
                 id_k = school_identity_key(p.school_name)
                 if zh_k and re.search(r"[\u3400-\u9fff]{2,}", zh_k):
                     keys.append(f"zh:{zh_k}")
                 if en_k:
                     keys.append(f"en:{en_k}")
+                if cen_k:
+                    keys.append(f"cen:{cen_k}")
                 if id_k:
                     keys.append(f"id:{id_k}")
             for k in keys:
@@ -778,38 +1004,64 @@ def build_cross_school_entity_index(
                 else:
                     key_owners[k] = idx
 
-        clusters: dict[int, list[tuple[UniversityProfile, PartnerUniversity]]] = {}
+        clusters: dict[int, list[tuple[UniversityProfile, PartnerUniversity, CanonicalInstitutionAlias | None]]] = {}
         for idx, (uni, p, _czh) in enumerate(items):
-            clusters.setdefault(find(idx), []).append((uni, p))
+            clusters.setdefault(find(idx), []).append((uni, p, row_aliases[idx]))
 
         used_slugs: set[str] = set()
-        for cluster_rows in clusters.values():
+        for cluster_entries in clusters.values():
             curated = None
+            canonical_alias: CanonicalInstitutionAlias | None = None
             best_zh = ""
             best_en = ""
+            en_candidates: list[str] = []
             website = None
             all_aliases: set[str] = set()
 
-            for _uni, p in cluster_rows:
+            for _uni, p, row_alias in cluster_entries:
                 if curated is None:
                     curated = _match_curated_spec(c_zh, p.school_name)
+                if canonical_alias is None and row_alias is not None:
+                    canonical_alias = row_alias
                 zh, en = split_bilingual_school_name(p.school_name, c_zh)
+                _, legacy_en = _legacy_split_bilingual_school_name(p.school_name, c_zh)
                 if zh and re.search(r"[\u3400-\u9fff]", zh):
                     if not best_zh or (len(zh) < len(best_zh) and len(zh) >= 3):
                         best_zh = zh
                 if en and re.search(r"[A-Za-z]{3,}", en):
-                    if not best_en or ("Technical University" in en and "Technical University" not in best_en):
-                        best_en = en
+                    en_candidates.append(en)
                 if not website and p.website and p.website.startswith(("https://", "http://")):
                     website = p.website
 
+                pid = _legacy_partner_id(p)
                 all_aliases.add(p.school_name.strip().lower())
                 all_aliases.add(zh.strip().lower())
                 all_aliases.add(en.strip().lower())
                 all_aliases.add(slugify_english_name(en))
-                all_aliases.add(_legacy_partner_id(p))
+                if legacy_en:
+                    all_aliases.add(_legacy_slugify_english_name(legacy_en))
+                    all_aliases.add(slugify_english_name(legacy_en))
+                all_aliases.add(pid)
+                all_aliases.add(f"inst-{pid[:12]}")
                 if zh.endswith("大學") and len(zh) > 3:
                     all_aliases.add(zh[:-2].strip().lower())
+
+            if en_candidates:
+                # Prefer clean canonical English names (no spelling typos, no leading 'The ',
+                # no trailing acronym parens, standard 'Applied Sciences' / "Women's"),
+                # while preserving original encounter order to avoid churning already-indexed URLs.
+                dedup_en = list(dict.fromkeys(en_candidates))
+                best_en = min(
+                    enumerate(dedup_en),
+                    key=lambda item: (
+                        0 if "Technical University" in item[1] else 1,
+                        1 if re.search(r"\b(?:univesity|universtity|institue)\b", item[1], re.I) else 0,
+                        1 if item[1].lower().startswith("the ") else 0,
+                        1 if _ACRONYM_PARENS_RE.search(item[1]) or _TRAILING_COMMA_ACRONYM_RE.search(item[1]) else 0,
+                        1 if re.search(r"\bApplied Science\b(?!s)|\bWoman'?s\b", item[1], re.I) else 0,
+                        item[0],
+                    ),
+                )[1]
 
             if curated is not None:
                 best_zh = curated.school_name_zh
@@ -819,13 +1071,30 @@ def build_cross_school_entity_index(
                 for tok in curated.match_tokens:
                     all_aliases.add(tok.lower())
                     all_aliases.add(slugify_english_name(tok))
+            elif canonical_alias is not None:
+                best_zh = best_zh or canonical_alias.school_name_zh or canonical_alias.school_name_en
+                if canonical_alias.school_name_zh and (not re.search(r"[\u3400-\u9fff]{2,}", best_zh) or len(best_zh) <= 2):
+                    best_zh = canonical_alias.school_name_zh
+                best_en = canonical_alias.school_name_en
+                base_slug = canonical_alias.canonical_slug
+                inst_slug = base_slug
+                suffix_counter = 2
+                while inst_slug in used_slugs:
+                    inst_slug = f"{base_slug}-{suffix_counter}"
+                    suffix_counter += 1
+                for tok in canonical_alias.aliases:
+                    all_aliases.add(tok.lower())
+                    if re.search(r"[A-Za-z]{2,}", tok):
+                        all_aliases.add(slugify_english_name(tok))
+                all_aliases.add(canonical_alias.canonical_slug)
+                all_aliases.add(canonical_alias.school_name_en.lower())
             else:
-                best_zh = best_zh or best_en or cluster_rows[0][1].school_name
+                best_zh = best_zh or best_en or cluster_entries[0][1].school_name
                 best_en = best_en or best_zh
                 base_slug = (
                     slugify_english_name(best_en)
                     if re.search(r"[A-Za-z]{3,}", best_en)
-                    else f"inst-{_legacy_partner_id(cluster_rows[0][1])[:12]}"
+                    else f"inst-{_legacy_partner_id(cluster_entries[0][1])[:12]}"
                 )
                 inst_slug = base_slug
                 suffix_counter = 2
@@ -837,7 +1106,7 @@ def build_cross_school_entity_index(
             all_aliases.add(inst_slug)
 
             home_rows: dict[str, list[PartnerUniversity]] = {}
-            for uni, p in cluster_rows:
+            for uni, p, _row_alias in cluster_entries:
                 home_rows.setdefault(uni.id, []).append(p)
 
             entity = AggregatedPartnerEntity(
@@ -1573,6 +1842,68 @@ def _render_structured_points_html(points: list[CrossSchoolStructuredPoint]) -> 
     return '<div class="cs-intel-grid">' + "".join(cards) + "</div>"
 
 
+def build_cross_school_partner_faqs(data: CrossSchoolPartnerPageData) -> list[tuple[str, str]]:
+    """Build factual, visible-HTML-consistent FAQs for /partners/{country}/{institution}."""
+    sample_homes = "、".join(a.home_short_name for a in data.contracted_home_schools[:6])
+    more_homes = f"等共 {data.contracted_home_count} 所台灣大學" if data.contracted_home_count > 6 else f"（共 {data.contracted_home_count} 所）"
+    return [
+        (
+            f"全台有哪些台灣大學與{data.school_name_zh}有交換合作？",
+            f"依 UniWay 彙整全台 {data.total_supported_home_count} 所支援大學的公開名單，目前共 {data.contracted_home_count} 所台灣大學列載{data.school_name_zh}（{data.country_name_zh}），包含{sample_homes}{more_homes}。合作關係不等於當期開放申請，請切換上方母校並以各校最新官方公告為準。",
+        ),
+        (
+            f"如何查看我母校申請{data.school_name_zh}的名額、語檢門檻與校內截止日？",
+            f"無須登入即可在頁面上半部切換就讀母校，直接查看該校對{data.school_name_zh}列載的當期資料狀態、名額摘要、語言檢定門檻、校內線上與紙本截止日，並點選官方來源連結核對原始簡章。",
+        ),
+        (
+            f"本頁整理的{data.school_name_zh}生活費、住宿與修課摘要可以直接當作錄取或費用保證嗎？",
+            f"不行。本頁生活費、住宿與修課資訊皆為依公開資料整理的結構化重點摘要並附來源連結，尚待核實項目亦已明確標示；實際學雜費、宿位分配、選課限制與申請資格，請以母校國際處及{data.school_name_zh}官方最新公告為準。",
+        ),
+    ]
+
+
+def build_cross_school_directory_faqs(directory: CrossSchoolPartnerDirectory) -> list[tuple[str, str]]:
+    """Build factual, visible-HTML-consistent FAQs for /partners and /partners/{country}."""
+    if directory.selected_country_name_zh:
+        c_name = directory.selected_country_name_zh
+        return [
+            (
+                f"台灣目前有哪些大學可以申請赴{c_name}交換？",
+                f"UniWay 從全台 {directory.total_supported_home_count} 所支援大學公開資料中，共彙整 {directory.total_partner_count} 所{c_name}海外合作大學，其中 {directory.multi_school_partner_count} 所為多校共同締約。點擊任一外國大學即可切換母校並查詢官方來源。",
+            ),
+            (
+                f"查詢{c_name}跨校合作大學名單與語檢門檻需要登入嗎？",
+                f"不需要。本頁與所有{c_name}海外合作校詳頁皆免登入公開查詢，可並排對照各台灣母校列載的名額狀態、語言門檻、校內截止日與生活費、住宿摘要。",
+            ),
+            (
+                f"名單內列載的{c_name}學校都代表當期有交換名額嗎？",
+                f"不一定。合作協議名單與當期實際開放名額不同，各校專頁會分開標示名單列載、合作協議參考、零名額或待確認狀態，申請前請務必核對母校國際處與{c_name}接待校官方公告。",
+            ),
+        ]
+    return [
+        (
+            "UniWay 跨校外國大學總覽整合了多少所海外合作校？",
+            f"目前整合全台 {directory.total_supported_home_count} 所支援大學共 {directory.total_partner_count} 所海外合作大學，其中 {directory.multi_school_partner_count} 所為多校共同締約，依國家與唯一標準機構網址歸併，避免重複分身頁。",
+        ),
+        (
+            "跨校外國大學頁適合解決什麼問題？",
+            "當你查詢的海外姊妹校在自己母校歷年心得較少時，可免登入在同一頁對照全台其他締約台灣大學列載的語檢門檻、名額狀態，以及跨校生活費、住宿與修課方向摘要。",
+        ),
+        (
+            "跨校頁上的名額、截止日與生活費資料來源可靠嗎？",
+            "每筆母校規則與跨校摘要皆附原始來源連結並標註查核或待確認狀態，絕不轉載全文或虛構數字；實際資格、名額與期限仍以各母校國際處及海外接待校官方最新公告為準。",
+        ),
+    ]
+
+
+def _render_geo_faq_section(faqs: list[tuple[str, str]]) -> str:
+    items = "".join(
+        f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
+        for q, a in faqs
+    )
+    return f'<section class="cs-subblock" id="faq"><h2>常見問題</h2>{items}</section>'
+
+
 def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> str:
     """Render the two-layer HTML body for /partners/{country}/{institution}."""
     sel = data.selected_home_agreement
@@ -1633,9 +1964,16 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
         else ""
     )
 
+    geo_summary = (
+        f"全台 {data.total_supported_home_count} 所支援大學中，共 {data.contracted_home_count} 校與{data.school_name_zh}締約；"
+        "免登入切換母校查名額、語檢與跨校生活費摘要。"
+    )
+    faq_html = _render_geo_faq_section(build_cross_school_partner_faqs(data))
+
     return f"""
 <p class="eyebrow">跨校外國大學整合專頁 · {escape(data.country_name_zh)}（/partners/{escape(data.country_slug)}/{escape(data.institution_slug)}）</p>
 <h1>{escape(data.display_title)} 交換門檻、跨校名額與生活費指南</h1>
+<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>
 <p class="lead">
   打破單一大學冷門校「0 篇心得」的資訊孤島！目前全台支援的 {data.total_supported_home_count} 所大學中，共有
   <strong>{data.contracted_home_count} 所台灣的大學</strong>與「{escape(data.school_name_zh)}」締約。
@@ -1725,13 +2063,13 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
       <p>{escape(data.conversion_hooks.free_tier_note)}</p>
     </div>
     <div class="cs-conversion-actions">
-      <a class="button cs-cta-compare" id="cs-btn-save-compare" href="{escape(data.conversion_hooks.compare_action_url)}" data-partner-school="{escape(data.school_name_zh)}" data-partner-country="{escape(data.country_name_zh)}">
+      <a class="button cs-cta-compare" id="cs-btn-save-compare" href="{escape(data.conversion_hooks.compare_action_url)}" rel="nofollow" data-partner-school="{escape(data.school_name_zh)}" data-partner-country="{escape(data.country_name_zh)}">
         {escape(data.conversion_hooks.compare_list_cta_label)}
       </a>
-      <a class="button secondary cs-cta-draft" id="cs-btn-save-draft" href="{escape(data.conversion_hooks.study_plan_action_url)}" data-partner-school="{escape(data.school_name_zh)}">
+      <a class="button secondary cs-cta-draft" id="cs-btn-save-draft" href="{escape(data.conversion_hooks.study_plan_action_url)}" rel="nofollow" data-partner-school="{escape(data.school_name_zh)}">
         {escape(data.conversion_hooks.study_plan_draft_cta_label)}
       </a>
-      <a class="button secondary" href="/calendar/school-window.ics?school={escape(sel.home_id)}" id="cs-btn-download-ics">
+      <a class="button secondary" href="/calendar/school-window.ics?school={escape(sel.home_id)}" id="cs-btn-download-ics" rel="nofollow">
         📅 一鍵匯入母校截止日（.ics）
       </a>
     </div>
@@ -1788,6 +2126,7 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
   </section>
   {lower_admitted_html}
 </section>
+{faq_html}
 
 <p class="cs-bottom-links">
   <a href="/partners/{escape(data.country_slug)}">查看{escape(data.country_name_zh)}全部跨校合作大學</a> ·
@@ -1823,9 +2162,53 @@ def render_cross_school_partner_directory_body(directory: CrossSchoolPartnerDire
         for item in directory.items
     )
 
+    if directory.selected_country_name_zh:
+        c_name = directory.selected_country_name_zh
+        geo_summary = (
+            f"赴{c_name}交換共整合 {directory.total_partner_count} 所海外合作大學（{directory.multi_school_partner_count} 所多校締約），"
+            "免登入對照各母校名額、語檢門檻與摘要。"
+        )
+        top_rows = "".join(
+            f'<tr><td><a href="{escape(item.canonical_path)}"><strong>{escape(item.school_name_zh)}</strong></a></td>'
+            f"<td>{item.contracted_home_count} 校</td>"
+            f'<td>{escape("、".join(item.contracted_home_short_names[:5]))}{"…" if len(item.contracted_home_short_names) > 5 else ""}</td>'
+            f'<td>{escape(item.sample_cost_hint)}</td></tr>'
+            for item in directory.items[:10]
+        )
+        summary_table = (
+            f'<section class="cs-subblock"><h2>{escape(c_name)}跨校重點合作大學對照（前 {min(10, len(directory.items))} 校）</h2>'
+            '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+            '<thead><tr><th>海外合作大學</th><th>台灣締約校數</th><th>部分締約母校</th><th>生活費參考狀態</th></tr></thead>'
+            f"<tbody>{top_rows}</tbody></table></div></section>"
+            if top_rows
+            else ""
+        )
+    else:
+        geo_summary = (
+            f"整合全台 {directory.total_supported_home_count} 所大學共 {directory.total_partner_count} 所海外合作校（{directory.multi_school_partner_count} 所多校締約），"
+            "免登入對照名額、語檢與生活費摘要。"
+        )
+        top_country_rows = "".join(
+            f'<tr><td><a href="/partners/{escape(c["country_slug"])}"><strong>{escape(c["country_name_zh"])}</strong></a></td>'
+            f'<td>{c["partner_count"]} 校</td>'
+            f'<td>{c["multi_school_count"]} 校</td>'
+            f'<td><a href="/partners/{escape(c["country_slug"])}">查看{escape(c["country_name_zh"])}清單</a></td></tr>'
+            for c in directory.countries[:10]
+        )
+        summary_table = (
+            '<section class="cs-subblock"><h2>主要交換國家跨校合作校規模對照（前 10 國）</h2>'
+            '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+            '<thead><tr><th>交換國家／地區</th><th>海外合作校數</th><th>多校共同締約校數</th><th>快速入口</th></tr></thead>'
+            f"<tbody>{top_country_rows}</tbody></table></div></section>"
+            if top_country_rows
+            else ""
+        )
+    faq_html = _render_geo_faq_section(build_cross_school_directory_faqs(directory))
+
     return f"""
 <p class="eyebrow">跨校外國大學頁 · 破除單校心得孤島 · 100% 結構化摘要＋原文連結</p>
 <h1>{escape(heading)}</h1>
+<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>
 <p class="lead">
   以「國家＋外國大學機構 ID」為核心，將全台 {directory.total_supported_home_count} 所大學的當期名額、語檢門檻、校內截止日，
   與跨校生活費參考、住宿資訊、修課方向及公開經驗結構化摘要整合於同一頁面。
@@ -1833,9 +2216,11 @@ def render_cross_school_partner_directory_body(directory: CrossSchoolPartnerDire
 <aside class="cs-compliance-banner" role="note">
   <strong>📜 著作權合規原則：</strong>{escape(COPYRIGHT_COMPLIANCE_NOTICE)}
 </aside>
+{summary_table}
 <h2>依國家探索跨校合作外國大學</h2>
 <ul class="cards">{country_nav}</ul>
 <h2>跨校熱門與多校締約外國大學（點擊查看上下雙層跨校情報）</h2>
 <ul class="cards">{cards}</ul>
+{faq_html}
 <p><a href="/schools">依台灣就讀母校查看交換學校指南</a> · <a href="/destinations">查看國家交換預算指南</a></p>
 """
