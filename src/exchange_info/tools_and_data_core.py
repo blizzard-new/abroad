@@ -6,7 +6,11 @@ existing verified/sourced repositories without fabricating unannounced values.
 from __future__ import annotations
 
 import json
+from collections import OrderedDict
+from functools import lru_cache
+import hashlib
 import math
+import threading
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -544,6 +548,63 @@ def render_faq_section(faqs: Sequence[tuple[str, str]], heading: str = "常見�
     )
 
 
+class CachedHtmlStore:
+    """Thread-safe bounded LRU cache for generation-keyed public HTML responses."""
+
+    def __init__(self, max_entries: int = 256) -> None:
+        self._max_entries = max_entries
+        self._lock = threading.Lock()
+        self._store: OrderedDict[tuple[Any, ...], tuple[bytes, str, str]] = OrderedDict()
+
+    def get_or_build(
+        self,
+        key: tuple[Any, ...] | None,
+        builder: Callable[[], Any],
+    ) -> Any:
+        if key is None:
+            return builder()
+        with self._lock:
+            hit = self._store.get(key)
+            if hit is not None:
+                self._store.move_to_end(key)
+        if hit is not None:
+            from fastapi.responses import HTMLResponse
+            body_bytes, etag, cache_control = hit
+            return HTMLResponse(
+                content=body_bytes,
+                headers={"Cache-Control": cache_control, "ETag": etag},
+            )
+        response = builder()
+        body_bytes = getattr(response, "body", b"")
+        if body_bytes and getattr(response, "status_code", 200) == 200:
+            etag = response.headers.get("etag") or f'W/"{hashlib.sha256(body_bytes).hexdigest()[:24]}"'
+            response.headers["ETag"] = etag
+            cache_control = response.headers.get("cache-control") or "public, max-age=300, stale-while-revalidate=3600"
+            with self._lock:
+                self._store[key] = (bytes(body_bytes), etag, cache_control)
+                self._store.move_to_end(key)
+                while len(self._store) > self._max_entries:
+                    self._store.popitem(last=False)
+        return response
+
+
+def render_methodology_drawer(
+    heading: str,
+    points: Sequence[str],
+    *,
+    drawer_id: str | None = None,
+) -> str:
+    """Zero-JS SSR formula/criteria drawer that keeps first screen clean while giving search/AI full methodology."""
+    id_attr = f' id="{escape(drawer_id)}"' if drawer_id else ""
+    items = "".join(f"<li>{escape(p)}</li>" for p in points if p and p.strip())
+    return (
+        f'<details class="uw-drawer" data-geo-methodology{id_attr}>'
+        f"<summary>{escape(heading)}</summary>"
+        f'<div class="uw-drawer-body"><ul class="uw-plain-list">{items}</ul></div>'
+        "</details>"
+    )
+
+
 def render_compliance_strip(extra_note: str = "") -> str:
     note = f" {extra_note.strip()}" if extra_note.strip() else ""
     return (
@@ -923,6 +984,44 @@ _RE_CEFR = re.compile(r"(?:CEFR\s*[:：]?\s*(A1|A2|B1|B2|C1|C2)\b|\b(B1|B2|C1|C2
 _RE_JLPT = re.compile(r"(?:JLPT|日檢|日本語能力(?:試驗|測驗)?)\s*(N[1-5])\b|\b(N[1-5])\s*(?:以上|合格)", re.IGNORECASE)
 
 
+@lru_cache(maxsize=16384)
+def _parse_language_thresholds_text(
+    combined: str,
+) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...], tuple[str, ...], tuple[str, ...]]:
+    ielts_vals: list[float] = []
+    toefl_vals: list[float] = []
+    toeic_vals: list[float] = []
+    cefr_vals: list[str] = []
+    jlpt_vals: list[str] = []
+    for m in _RE_IELTS.finditer(combined):
+        val = float(m.group(1))
+        if 4.0 <= val <= 9.0:
+            ielts_vals.append(val)
+    for m in _RE_TOEFL_IBT.finditer(combined):
+        val = float(m.group(1))
+        if 40 <= val <= 120:
+            toefl_vals.append(val)
+    for m in _RE_TOEIC.finditer(combined):
+        val = float(m.group(1))
+        if 300 <= val <= 990:
+            toeic_vals.append(val)
+    for m in _RE_CEFR.finditer(combined):
+        code = (m.group(1) or m.group(2) or "").upper()
+        if code in CEFR_RANK:
+            cefr_vals.append(code)
+    for m in _RE_JLPT.finditer(combined):
+        lvl = (m.group(1) or m.group(2) or "").upper()
+        if lvl in JLPT_LEVEL_INFO:
+            jlpt_vals.append(lvl)
+    return (
+        tuple(ielts_vals),
+        tuple(toefl_vals),
+        tuple(toeic_vals),
+        tuple(cefr_vals),
+        tuple(jlpt_vals),
+    )
+
+
 def extract_partner_language_thresholds(rows: Sequence[PartnerUniversity]) -> dict[str, Any]:
     """Extract explicitly stated language thresholds from a partner's sourced records without guessing."""
     texts: list[str] = []
@@ -953,27 +1052,14 @@ def extract_partner_language_thresholds(rows: Sequence[PartnerUniversity]) -> di
             if chunk and chunk.strip():
                 texts.append(chunk.strip())
 
-    combined = " ； ".join(dict.fromkeys(texts))
-    for m in _RE_IELTS.finditer(combined):
-        val = float(m.group(1))
-        if 4.0 <= val <= 9.0:
-            ielts_vals.append(val)
-    for m in _RE_TOEFL_IBT.finditer(combined):
-        val = float(m.group(1))
-        if 40 <= val <= 120:
-            toefl_vals.append(val)
-    for m in _RE_TOEIC.finditer(combined):
-        val = float(m.group(1))
-        if 300 <= val <= 990:
-            toeic_vals.append(val)
-    for m in _RE_CEFR.finditer(combined):
-        code = (m.group(1) or m.group(2) or "").upper()
-        if code in CEFR_RANK:
-            cefr_vals.append(code)
-    for m in _RE_JLPT.finditer(combined):
-        lvl = (m.group(1) or m.group(2) or "").upper()
-        if lvl in JLPT_LEVEL_INFO:
-            jlpt_vals.append(lvl)
+    if texts:
+        combined = " ； ".join(dict.fromkeys(texts))
+        p_ielts, p_toefl, p_toeic, p_cefr, p_jlpt = _parse_language_thresholds_text(combined)
+        ielts_vals.extend(p_ielts)
+        toefl_vals.extend(p_toefl)
+        toeic_vals.extend(p_toeic)
+        cefr_vals.extend(p_cefr)
+        jlpt_vals.extend(p_jlpt)
 
     snippet_src = next(
         (r.language_requirement.strip() for r in rows if r.language_requirement and r.language_requirement.strip()),

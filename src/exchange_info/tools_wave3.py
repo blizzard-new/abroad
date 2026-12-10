@@ -42,6 +42,7 @@ from .tools_and_data_core import (
     JLPT_LEVEL_INFO,
     MANDATORY_DISCLAIMER,
     TAIPEI_TZ,
+    CachedHtmlStore,
     PageMetaSpec,
     build_all_71_school_deadlines,
     calculate_exchange_budget,
@@ -51,6 +52,7 @@ from .tools_and_data_core import (
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
+    render_methodology_drawer,
     safe_https_or_http_url,
 )
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, resolve_university
@@ -1480,6 +1482,14 @@ def register_wave3_tool_routes(
     entity_lock = threading.Lock()
     entity_cache: dict[str, Any] = {"at": 0.0, "sig": None, "entities": None}
     reverse_search_cache: dict[tuple[int, str, str, int], dict[str, Any]] = {}
+    html_cache = CachedHtmlStore(max_entries=256)
+
+    def _html_key(route_name: str, params: tuple[Any, ...], *, require_complete: bool = False) -> tuple[Any, ...] | None:
+        if not callable(sig_fn):
+            return None
+        sig = sig_fn(require_complete=require_complete)
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        return (settings.origin, settings.indexable, today_key, route_name, params, sig)
     sig_fn = getattr(catalogue_loader, "signature", None)
 
     def get_cached_entities() -> Mapping[Any, Any]:
@@ -1612,7 +1622,7 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>各語言檢定官方效期與成績單寄送工作天對照表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="語言檢定效期與出分寄送對照表">
@@ -1663,7 +1673,7 @@ def register_wave3_tool_routes(
         )
         return JSONResponse(
             data,
-            headers={"Cache-Control": "public, max-age=120", "X-Robots-Tag": "noindex, nofollow"},
+            headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600", "X-Robots-Tag": "noindex, nofollow"},
         )
 
     @router.api_route("/tools/eligibility-matcher", methods=["GET", "HEAD"])
@@ -1675,6 +1685,24 @@ def register_wave3_tool_routes(
         budget: int = Query(default=0, ge=0, le=2000000),
         region: str = Query(default="all"),
         open_only: str = Query(default="all"),
+    ) -> HTMLResponse:
+        cache_key = _html_key(
+            "eligibility_matcher",
+            (home.strip().lower(), test.strip().lower(), score.strip().upper(), round(gpa, 2), budget, region, open_only),
+        )
+        return html_cache.get_or_build(
+            cache_key,
+            lambda: _render_tool_eligibility_matcher(home, test, score, gpa, budget, region, open_only),
+        )
+
+    def _render_tool_eligibility_matcher(
+        home: str,
+        test: str,
+        score: str,
+        gpa: float,
+        budget: int,
+        region: str,
+        open_only: str,
     ) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/eligibility-matcher"]
         uni = resolve_university(home) or SUPPORTED_UNIVERSITIES[0]
@@ -1800,7 +1828,7 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer" open>
+  <details class="uw-drawer" data-geo-methodology open>
     <summary>各洲別達標校數分布統計表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="各洲別達標校數統計表">
@@ -1842,6 +1870,10 @@ def register_wave3_tool_routes(
         q: str = Query(default="早稻田"),
         country: str = Query(default="all"),
     ) -> HTMLResponse:
+        cache_key = _html_key("reverse_partner", (q.strip().casefold(), country), require_complete=True)
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_reverse_partner_search(q, country))
+
+    def _render_tool_reverse_partner_search(q: str, country: str) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/reverse-partner-search"]
         res = get_cached_reverse_search(q=q, country=country, limit=12)
         country_opts = f'<option value="all"{" selected" if res["country"] == "all" else ""}>全部國家／地區</option>'
@@ -1925,6 +1957,14 @@ def register_wave3_tool_routes(
 
 <div class="uw-drawers-stack">
   {detail_html}
+  {render_methodology_drawer(
+      "跨校海外大學名稱歸併與反查比對規則",
+      (
+          "跨校名稱正規化：將全台 71 所台灣母校簡章中的中英文校名、常見縮寫（如 TUM、NUS、KU）與國家別名正規化後歸併為單一海外機構條目。",
+          "反查排序規則：優先顯示與關鍵字精準相符且締約台灣母校數較多之海外大學，並同步列出各母校之當期狀態與語檢摘要，不將校際協議推論為當期名額。",
+          "同校差異提醒：同一所海外姊妹校在不同台灣母校的語言門檻、開放學院與名額可能不同，反查後須點擊所屬母校之專頁與原始簡章確認。",
+      ),
+  )}
   {render_faq_section(FAQS_REVERSE)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -1944,7 +1984,7 @@ def register_wave3_tool_routes(
         data = evaluate_preference_portfolio(uni.id, partners, availability_labels)
         return JSONResponse(
             data,
-            headers={"Cache-Control": "public, max-age=120", "X-Robots-Tag": "noindex, nofollow"},
+            headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600", "X-Robots-Tag": "noindex, nofollow"},
         )
 
     @router.api_route("/tools/preference-ranker", methods=["GET", "HEAD"])
@@ -1960,6 +2000,28 @@ def register_wave3_tool_routes(
         t4: str | None = Query(default=None),
         s5: str | None = Query(default=None),
         t5: str | None = Query(default=None),
+    ) -> HTMLResponse:
+        cache_key = _html_key(
+            "preference_ranker",
+            (home.strip().lower(), s1 or "", t1 or "", s2 or "", t2 or "", s3 or "", t3 or "", s4 or "", t4 or "", s5 or "", t5 or ""),
+        )
+        return html_cache.get_or_build(
+            cache_key,
+            lambda: _render_tool_preference_ranker(home, s1, t1, s2, t2, s3, t3, s4, t4, s5, t5),
+        )
+
+    def _render_tool_preference_ranker(
+        home: str,
+        s1: str | None,
+        t1: str | None,
+        s2: str | None,
+        t2: str | None,
+        s3: str | None,
+        t3: str | None,
+        s4: str | None,
+        t4: str | None,
+        s5: str | None,
+        t5: str | None,
     ) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/preference-ranker"]
         uni = resolve_university(home) or SUPPORTED_UNIVERSITIES[0]
@@ -2055,6 +2117,14 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
+  {render_methodology_drawer(
+      "志願序風險配比判定公式與檢查規則",
+      (
+          "零名額與未開放警示：自動比對每所填入志願在母校資料庫中的當期狀態，若為零名額、已截止、未開放或僅屬合作協議參考，即時標示避免浪費志願序。",
+          "志願倒掛檢核：檢查保底志願（Safety）是否排於夢幻志願（Dream）或落點志願（Target）之前，提醒調整排序以符合多數母校由第一志願依序分發之規則。",
+          "保底覆蓋檢查：統計夢幻／落點／保底三層級數量配比，若全數集中高門檻或缺少保底校，主動提出補強提醒；本工具僅供排序檢核，實際錄取由校方審查決定。",
+      ),
+  )}
   {render_faq_section(FAQS_RANKER)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -2177,7 +2247,7 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer" open>
+  <details class="uw-drawer" data-geo-methodology open>
     <summary>剩餘外幣缺口匯率波動敏感度情境表（-5% ～ +10%）</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="剩餘外幣缺口匯率敏感度情境表">
@@ -2263,7 +2333,7 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer" open>
+  <details class="uw-drawer" data-geo-methodology open>
     <summary>主要交換地區「當地 23:59 截止」冬令與夏令台灣時間速查表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="主要交換地區冬夏令時間換算台灣時間對照表">
@@ -2349,6 +2419,14 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
+  {render_methodology_drawer(
+      "三階段申請文件與行前檢核編製原則",
+      (
+          "三階段劃分標準：依實際交換流程拆分為「階段一：母校校內甄選」、「階段二：姊妹校網報與入學許可」及「階段三：簽證、保險與行前準備」三大時間區段。",
+          "國家差異化項目：依選定目的地自動帶入對應簽證與財力證明要點（例如日本在留資格認定證明書 COE、德國限制提領帳戶 Sperrkonto、法國 Campus France 與 CVEC、美國 DS-2019）。",
+          "本機暫存與隱私原則：勾選狀態僅儲存在使用者瀏覽器 localStorage，不傳送至伺服器；表列為通用檢核項目，實際應繳文件以各校與駐台辦事處最新公告為準。",
+      ),
+  )}
   {render_faq_section(FAQS_CHECKLIST)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -2439,6 +2517,14 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
+  {render_methodology_drawer(
+      "讀書計畫字數、句長與四大核心結構檢核標準",
+      (
+          "字數與篇幅公式：分別統計英文單字數（依英數詞元計算）、中文字元數（CJK 漢字區段）、分段數與平均每句英文字數，對照選定字數上限評估偏短、適中或超長。",
+          "句長可讀性基準：英文平均句長建議維持在 15 至 25 words 區間，過長易影響外籍審查委員閱讀效率。",
+          "四大核心要素規則：透過雙語關鍵字群組檢核「交換動機與選校理由」、「目標姊妹校修課規劃」、「既有學術與專題背景」及「返國學分抵免與銜接規劃」四項是否齊備，所有運算皆於本機完成不留存草稿。",
+      ),
+  )}
   {render_faq_section(FAQS_STUDYPLAN)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -2498,6 +2584,14 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
+  {render_methodology_drawer(
+      "Fact Sheet 12 項必讀欄位解讀標準與查核重點",
+      (
+          "時程關鍵欄位：優先區分「母校提名截止日（Nomination Deadline）」與「學生網報截止日（Application Deadline）」，並確認學期起訖與大四生最關心的成績單寄發月份。",
+          "資格與選課限制：逐項核對語言檢定總分與單科門檻（Sub-scores）、開放選課學院與跨院比例、每學期最低與最高學分（如歐洲 20–30 ECTS）規定。",
+          "生活與合規成本：重點標記校內宿舍是否保證床位、當地強制醫療保險要求及財力證明金額，填寫完成後可一鍵複製 Markdown 對照表以便與師長討論。",
+      ),
+  )}
   {render_faq_section(FAQS_FACTSHEET)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -2571,7 +2665,7 @@ def register_wave3_tool_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>寄信前必檢禮儀與建議隨信附件一覽表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="推薦信與詢問信寄件禮儀檢核表">
