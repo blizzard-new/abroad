@@ -631,7 +631,7 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 中山大學出國交換怎麼申請？語檢 40% 加權、三區時程與志願表核對表 | `nsysu-exchange-selection-scoring` | 已選，待審 PR，後續排除 |
-| 筑波大學交換怎麼選模組與宿舍？週 8 節簽證課表、雙系統與 2027 一の矢漲價試算 | `tsukuba-exchange-modules-housing` | 已選，同批待審 PR，後續排除 |
+| 中山大學出國交換怎麼申請？語檢 40% 加權、三區時程與志願表核對表 | `nsysu-exchange-selection-scoring` | 已選，[PR #437](https://github.com/blizzard-new/abroad/pull/437) 待審，後續排除 |
+| 筑波大學交換怎麼選模組與宿舍？週 8 節簽證課表、雙系統與 2027 一の矢漲價試算 | `tsukuba-exchange-modules-housing` | 已選，同一 [PR #437](https://github.com/blizzard-new/abroad/pull/437) 待審，後續排除 |
 
 兩題方向參考 2026-12-07 每週 Google & Bing SEO 追蹤報告之「中山大學交換」（Bing #6.0、GSC `?home=nsysu`）與「university of tsukuba 交換學生」（Bing #5.0、4 曝）查詢，兩個具體問句採編輯判斷；查重涵蓋主分支 97 篇及 2026-12-10 待審 PR #434（清大獎學金、烏特列茲 SSH 宿舍）。中山篇處理 115 年 10 月新修要點第 7 點年辦 1 次變動、六種英日檢換算、30/40/20/10 加權與同分比序、校級／管院志願表交錯編號及送件四段狀態；筑波篇處理特別聽講／特別研究身分、AB／ABC 模組鎖定、每週 8 節（600 分鐘）與 KdB 禁修學程、雙系統相反格式規範及 2027 年 4 月一の矢宿舍新費率試算。來源、授權、試算與驗收見[本批驗收](seo-editorial-validation-2026-12-11.md)。
