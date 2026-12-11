@@ -74,9 +74,15 @@ def briefing_text(briefing: Briefing) -> str:
         f"\n\nIG 留言自動私訊（留言這些關鍵字的人會自動收到老闆準備好的內容；Instagram 輪播與 Reels 的說明欄結尾可以加一句邀請大家留言，"
         f"只能用這裡列的關鍵字和內容，不要自己編別的）：\n{hooks}" if hooks else ""
     )
+    data_section = briefing.facts.data_facts_summary()
+    data_block = (
+        f"\n\n年度公開數據（/data 八頁與 /tools 核實摘要；引用時以各校最新官方公告為準）：\n{data_section}"
+        if data_section
+        else ""
+    )
     return (
         f"今天日期：{briefing.day.isoformat()}（{'一二三四五六日'[briefing.day.weekday()]}）\n"
-        f"平台事實：{briefing.facts.summary()}\n\n"
+        f"平台事實：{briefing.facts.summary()}{data_block}\n\n"
         f"今天可以引用的官方公告（只有這些可以寫日期與規定）：\n{news or '（今天沒有新的已核實公告）'}\n\n"
         f"研究員這兩週查到的討論與消息（是線索不是定論；引用時附來源、不要寫成確定的規定）：\n{research or '（無）'}\n\n"
         f"最近 7 天互動最好的 Threads 貼文（雙平台閉環：值得重製成 Instagram 內容）：\n{winners or '（還沒有數據）'}\n\n"
