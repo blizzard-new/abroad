@@ -476,6 +476,21 @@ def _compute_from_repo(repo_root: Path, site_url: str) -> dict[str, Any]:
         }
 
 
+def _write_disk_cache(home: Path, cache_key: str, data: dict[str, Any]) -> None:
+    if not home.is_dir():
+        return
+    disk_path = home / "data_facts_cache.json"
+    try:
+        tmp = home / ".data_facts_cache.tmp"
+        tmp.write_text(
+            json.dumps({"cache_key": cache_key, "data": data}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        tmp.replace(disk_path)
+    except OSError:
+        pass
+
+
 def load_data_facts(settings: Settings) -> dict[str, Any]:
     """Load verified /data (8 pages) and /tools summary from the single source of truth.
 
@@ -489,13 +504,15 @@ def load_data_facts(settings: Settings) -> dict[str, Any]:
     today_iso = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
     sig = _repo_data_signature(settings.repo_root, today_iso)
     cache_key = f"{sig}:{settings.site_url.rstrip('/')}"
+    disk_path = settings.home / "data_facts_cache.json"
 
     with _MEMORY_LOCK:
         cached = _MEMORY_CACHE.get(cache_key)
         if cached is not None:
+            if settings.home.is_dir() and not disk_path.is_file():
+                _write_disk_cache(settings.home, cache_key, cached)
             return cached
 
-    disk_path = settings.home / "data_facts_cache.json"
     if disk_path.is_file():
         try:
             payload = json.loads(disk_path.read_text(encoding="utf-8"))
@@ -512,16 +529,7 @@ def load_data_facts(settings: Settings) -> dict[str, Any]:
             if len(_MEMORY_CACHE) >= 8:
                 _MEMORY_CACHE.clear()
             _MEMORY_CACHE[cache_key] = data
-        if settings.home.is_dir():
-            try:
-                tmp = settings.home / ".data_facts_cache.tmp"
-                tmp.write_text(
-                    json.dumps({"cache_key": cache_key, "data": data}, ensure_ascii=False),
-                    encoding="utf-8",
-                )
-                tmp.replace(disk_path)
-            except OSError:
-                pass
+        _write_disk_cache(settings.home, cache_key, data)
     return data
 
 

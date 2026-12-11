@@ -132,9 +132,12 @@ def test_briefing_outputs_all_eight_data_pages_and_tools_dynamically(home):
         assert path in text
     assert "留言「" not in text  # never collides with auto-DM briefing contract
 
-    # Disk cache persisted under OFFICE_HOME and reused on subsequent load
+    # Disk cache persisted under OFFICE_HOME and reused cleanly even on a cold memory cache
     cache_file = home / "var" / "data_facts_cache.json"
     assert cache_file.is_file()
+    from office import data_facts as df_mod
+
+    df_mod._MEMORY_CACHE.clear()
     reloaded = load_data_facts(Settings.from_env())
     assert reloaded == df
 
