@@ -11,7 +11,7 @@ from PIL import Image
 
 from office.brand import BrandFacts, Briefing
 from office.llm import OfflineWriter
-from office.models import PlanItem, Scene, Slide, VideoScript
+from office.models import CarouselDraft, PlanItem, Scene, Slide, VideoScript, VisualPlan, VisualSlide, VisualSpec
 from office.offline_bank import TOPICS
 from office.render.renderer import (
     STATIC_JPEG_QUALITY,
@@ -185,3 +185,84 @@ def test_the_mascot_always_has_its_eyes(settings, tmp_path):
         page.evaluate("(t) => window.render(t)", 2.48)  # in the middle of a blink
         shut_eye = mascot.locator(".eye").first.evaluate("(el) => getComputedStyle(el, '::before').transform")
         assert open_eye["height"] > 5 and shut_eye.startswith("matrix(1, 0, 0, 0.")  # the eye is squashed flat while it blinks
+
+
+@needs_chromium
+def test_cream_mist_theme_pixel_output_and_tools_queue_propagation(settings, tmp_path, monkeypatch):
+    """theme='cream_mist' renders bright Morandi 4:4:4 JPEGs for carousel + auto-queued IG story, while default stays navy."""
+    from office import tools as tools_mod
+
+    slides = [
+        Slide(kind="cover", title="選交換學校別只看排名", body="先對照這 4 個條件，少走一半彎路"),
+        Slide(kind="point", title="先確認母校合作名單與名額", body="各校名額每年不同，以各校官方公告為準"),
+        Slide(kind="point", title="申請前必做的三步驟", body="先查母校合作校；再核對語言門檻；最後算生活預算"),
+        Slide(kind="point", title="托福與雅思怎麼選", body="托福歐美普遍接受；雅思考場與梯次彈性高"),
+        Slide(kind="point", title="一次查齊合作校資料", body="依母校篩選對應合作校與截止日，每筆附官方來源"),
+        Slide(kind="cta", title="收藏起來慢慢對照", body="免費依母校篩選合作校｜連結在主頁"),
+    ]
+    navy_plan = VisualPlan(
+        outline=[s.title for s in slides],
+        spec=VisualSpec(),
+        slides=[VisualSlide(layout="cover" if s.kind == "cover" else "cta" if s.kind == "cta" else "focus", title_lines=[s.title]) for s in slides],
+    )
+    cream_plan = VisualPlan(
+        outline=[s.title for s in slides],
+        spec=VisualSpec(theme="cream_mist"),
+        slides=[
+            VisualSlide(layout="cover", title_lines=["選交換學校", "別只看排名"], emphasis=["排名"]),
+            VisualSlide(layout="focus", title_lines=["先確認母校", "合作名單與名額"], emphasis=["名額"]),
+            VisualSlide(layout="steps", title_lines=["申請前必做的", "三步驟"], emphasis=["三步驟"],
+                        items=["先查母校合作校", "再核對語言門檻", "最後算生活預算"]),
+            VisualSlide(layout="compare", title_lines=["托福與雅思", "怎麼選"], emphasis=["怎麼選"],
+                        items=["托福歐美普遍接受", "雅思考場與梯次彈性高"], labels=["托福", "雅思"]),
+            VisualSlide(layout="stat", title_lines=["一次查齊", "合作校資料"], items=["71 校"]),
+            VisualSlide(layout="cta", title_lines=["收藏起來", "慢慢對照"]),
+        ],
+    )
+
+    renderer = Renderer(settings)
+    navy_card = renderer.card(slides[0], tmp_path / "navy.jpg", plan=navy_plan)
+    with Image.open(navy_card) as img:
+        nr, ng, nb = img.getpixel((20, 20))
+        assert (nr, ng, nb) < (70, 90, 120)
+
+    monkeypatch.setenv("OFFICE_HOME", str(tmp_path / "tools_var"))
+    monkeypatch.setenv("OFFICE_RENDER_MEDIA", "1")
+    monkeypatch.setenv("OFFICE_DRY_RUN", "1")
+    monkeypatch.setenv("OFFICE_IMAGES", "none")
+
+    spec = {
+        "channel": "instagram",
+        "format": "carousel",
+        "pillar": "value",
+        "angle": "list",
+        "publish_at": "2026-12-11 19:30",
+        "title": "選交換學校別只看排名",
+        "payload": {
+            "slides": [s.model_dump() for s in slides],
+            "caption": "選交換學校別只看排名，先核對母校合作校與門檻。連結在主頁",
+            "hashtags": ["#交換學生", "#出國交換", "#UniWay"],
+            "art_prompt": "",
+        },
+    }
+    tool = tools_mod.Tools(plan=cream_plan, render=True)
+    queued = tool.queue(spec, review_in={"approved": True, "issues": [], "notes": []}, art=None, no_art=True, parent_id=None, force=True)
+    assert queued["ok"] is True and len(queued["also_queued"]) == 1
+
+    carousel_draft = tool.store.draft(queued["draft_id"])
+    story_draft = tool.store.draft(queued["also_queued"][0])
+    assert carousel_draft["payload"]["visual_plan"]["spec"]["theme"] == "cream_mist"
+    assert story_draft["channel"] == "instagram" and story_draft["format"] == "story"
+
+    carousel_files = [tool.office.media_file(ref) for ref in carousel_draft["media"]["images"]]
+    story_file = tool.office.media_file(story_draft["media"]["image"])
+    assert len(carousel_files) == 6 and story_file.is_file()
+
+    for path, expected_size in [*((p, (1080, 1350)) for p in carousel_files), (story_file, (1080, 1920))]:
+        raw = path.read_bytes()
+        assert raw[:2] == b"\xff\xd8"
+        assert _jpeg_sampling_factors(raw) == [0x11, 0x11, 0x11]
+        with Image.open(path) as img:
+            assert img.size == expected_size
+            r, g, b = img.getpixel((20, 20))
+            assert r > 215 and g > 210 and b > 205, f"{path.name} expected light cream background, got {(r, g, b)}"

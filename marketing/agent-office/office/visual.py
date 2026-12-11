@@ -63,7 +63,10 @@ def clamp_spec(spec: VisualSpec) -> tuple[VisualSpec, list[str]]:
             notes.append(f"{name} 超出允許範圍（{low}～{high}），改成 {values[name]}")
     if spec.emphasis != EMPHASIS:
         values["emphasis"] = EMPHASIS
-        notes.append("重點詞統一用珊瑚紅色塊，已改成 chip")
+        if spec.theme == "cream_mist":
+            notes.append("重點詞統一用主題高亮色塊，已改成 chip")
+        else:
+            notes.append("重點詞統一用主題高亮色塊（珊瑚紅色塊），已改成 chip")
     return spec.model_copy(update=values), notes
 
 

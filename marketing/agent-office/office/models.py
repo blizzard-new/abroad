@@ -158,8 +158,9 @@ class VisualSpec(BaseModel):
     body_size: int = Field(default=44, description="正文字級（px），36～44")
     line_height: float = Field(default=1.5, description="正文行高，是字級的 1.4～1.6 倍")
     accent: Literal["blue", "teal", "coral"] = Field(default="blue", description="整組的重點色：blue 藍（品牌色，預設）、teal 青綠、coral 珊瑚紅")
-    emphasis: Literal["color", "chip", "size"] = Field(default="chip", description="整組唯一的強調手法，固定填 chip：重點詞用珊瑚紅色塊白字（品牌定案的風格，填別的程式也會改成 chip）")
+    emphasis: Literal["color", "chip", "size"] = Field(default="chip", description="整組唯一的強調手法，固定填 chip：重點詞用主題高亮色塊（navy 為珊瑚紅、cream_mist 為霧灰藍；填別的程式也會改成 chip）")
     page_number: Literal["top", "foot"] = Field(default="top", description="頁碼位置，整組固定：top 右上角、foot 頁尾")
+    theme: Literal["navy", "cream_mist"] = Field(default="navy", description="視覺主題：navy 深藍（預設）、cream_mist 柔霧米白 × 霧灰藍莫蘭迪")
 
 
 class VisualSlide(BaseModel):
