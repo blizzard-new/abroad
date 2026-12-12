@@ -2,7 +2,7 @@
 .glide-select { position:relative; display:block; min-width:0; width:100%; color:var(--uw-text,#23324a); }
 .glide-select[hidden] { display:none!important; }
 .glide-select .glide-select__native { position:absolute!important; width:1px!important; height:1px!important; min-height:0!important; padding:0!important; border:0!important; opacity:0; pointer-events:none; overflow:hidden; clip-path:inset(50%); }
-body .glide-select .glide-select__trigger { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:12px 16px; border:0; border-radius:14px; box-shadow:none; background:#edf0f4; color:#23324a; font:inherit; text-align:left; cursor:pointer; }
+body .glide-select .glide-select__trigger { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:12px 16px; border:0; border-radius:14px; box-shadow:none; background:#edf0f4; color:#23324a; font:inherit; text-align:left; cursor:pointer; touch-action:manipulation; }
 body .glide-select .glide-select__trigger:disabled { opacity:.55; cursor:not-allowed; }
 .glide-select__label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .glide-select__chevron { display:flex; flex:none; transition:transform .2s; }
@@ -14,7 +14,7 @@ body .glide-select__menu { position:fixed; inset:auto; margin:0; min-width:0; bo
 .glide-select__menu:popover-open { animation:glide-menu-in .18s cubic-bezier(.23,1,.32,1); transform-origin:var(--gs-origin); }
 .glide-select__list { display:grid; position:relative; gap:3px; }
 .glide-select__pill { position:absolute; inset:0 0 auto; background:#44536a; border-radius:12px; opacity:0; pointer-events:none; transition:transform .22s cubic-bezier(.23,1,.32,1),height .22s; }
-.glide-select__option { position:relative; display:flex; align-items:center; gap:12px; min-height:48px; padding:10px 14px; border-radius:12px; box-sizing:border-box; cursor:pointer; }
+.glide-select__option { position:relative; display:flex; align-items:center; gap:12px; min-height:48px; padding:10px 14px; border-radius:12px; box-sizing:border-box; cursor:pointer; touch-action:manipulation; }
 .glide-select__option[aria-disabled=true] { opacity:.4; cursor:not-allowed; }
 .glide-select__option[hidden] { display:none; }
 .glide-select__group { padding:12px 14px 4px; color:#c4ccda; font-size:12px; font-weight:600; }

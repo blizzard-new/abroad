@@ -9,11 +9,11 @@
   const resultSelector = "#partner-table, #search-results, #global-community-feed, #selection-workspace, #advisor-result-content, #eligibility-result, #document-check-result, #writing-assistant-result, #notification-center-list, #life-content, #experience-content, #application-template-list, #private-vault-list, #document-workspace-list, #application-calendar-grid, #calendar-agenda-list";
   const itemSelector = ".partner-table tbody tr, .partner-card, .discovery-candidate, .discovery-experience-card, .community-post-card, .search-result-card, .notification-center-item";
   const panelSelector = '[role="tabpanel"], #partner-map-panel, #partner-table, #partner-map-preview';
-  let frame = 0, routeFrame = 0, lastRoute = "", lastRoot = null, lastIndex = null;
-  const tokens = getComputedStyle(document.documentElement);
-  const duration = (name) => parseFloat(tokens.getPropertyValue(`--uw-motion-${name}`)) || 240;
-  const easing = tokens.getPropertyValue("--uw-motion-out").trim() || "ease-out";
-  const allowed = () => !media.matches && !document.hidden;
+  let frame = 0, routeFrame = 0, lastRoute = "", lastRoot = null, lastIndex = null, tokens = null;
+  const getTokens = () => (tokens ||= getComputedStyle(document.documentElement));
+  const duration = (name) => parseFloat(getTokens().getPropertyValue(`--uw-motion-${name}`)) || 240;
+  const easing = () => getTokens().getPropertyValue("--uw-motion-out").trim() || "ease-out";
+  const allowed = () => !media.matches && !document.hidden && !document.getElementById("boot-splash");
   const visible = (el) => {
     if (!(el instanceof HTMLElement) || !el.isConnected || el.closest('[hidden], dialog:not([open])')) return false;
     const box = el.getBoundingClientRect();
@@ -39,7 +39,7 @@
       : kind === "dialog" ? [{ opacity: .3, translate: "0 14px", scale: ".985" }, { opacity: 1, translate: "0 0", scale: "1" }]
       : kind === "back" ? [{ opacity: .65, translate: "-8px 0" }, { opacity: 1, translate: "0 0" }]
       : [{ opacity: .55, translate: `0 ${kind === "result" ? 5 : 8}px` }, { opacity: 1, translate: "0 0" }];
-    const animation = el.animate(keyframes, { duration: duration(kind === "dialog" ? "arrive" : kind === "confirm" ? "fast" : "standard"), easing, delay, fill: "none" });
+    const animation = el.animate(keyframes, { duration: duration(kind === "dialog" ? "arrive" : kind === "confirm" ? "fast" : "standard"), easing: easing(), delay, fill: "none" });
     animation.id = `uniway:${kind}`;
     active.set(el, animation);
     animation.finished.then(() => {
@@ -62,18 +62,25 @@
     });
   }
   function revealResults(region) {
-    const items = [...region.querySelectorAll(itemSelector)].filter(visible);
+    const items = [];
+    for (const el of region.querySelectorAll(itemSelector)) {
+      if (visible(el)) {
+        items.push(el);
+        if (items.length >= 6) break;
+      }
+    }
     // Re-rendering a note/heart must not replay every saved card.
     const signature = items.map(el => el.dataset.postId || el.dataset.notificationId || el.querySelector("[data-school-name]")?.dataset.schoolName || el.textContent.trim().slice(0, 100)).join("|");
     if (resultKeys.get(region) === signature && items.length) return;
     resultKeys.set(region, signature);
-    const targets = items.length ? items.slice(0, 6) : [region];
+    const targets = items.length ? items : [region];
     targets.forEach((el, i) => play(el, "result", i * 18));
   }
   function route(hash = location.hash || "#home") {
     cancelAnimationFrame(routeFrame);
     routeFrame = requestAnimationFrame(() => {
       routeFrame = 0;
+      if (document.getElementById("boot-splash")) return;
       const root = hash.startsWith("#school=") ? document.querySelector("#school-detail-view")
         : document.body.classList.contains("global-home-mode") || document.body.classList.contains("cgu-community-mode") ? document.querySelector("#community-hub")
         : document.querySelector('#dashboard-view section[data-university-page]:not([hidden])');

@@ -51,6 +51,7 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, 
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.gzip import GZipMiddleware
 
 from .advisor import answer_question, build_advisor_plan
 from .account_community_cleanup import cleanup_local_account_community
@@ -1514,6 +1515,7 @@ def create_app(
             response.headers["Vary"] = ", ".join(existing_vary)
         return response
 
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     partner_cache: dict[str, list] = {}
     partner_cache_lock = threading.Lock()
@@ -2031,6 +2033,9 @@ def create_app(
                     )
         return merged_public_partners(university, partner_cache[university.id])
 
+    workflows_by_home_cache: dict[tuple[int, str], list[UniversityApplicationWorkflow]] = {}
+    workflows_by_home_lock = threading.Lock()
+
     def workflows_for_university(
         school: str | UniversityProfile | None,
     ) -> list[UniversityApplicationWorkflow]:
@@ -2047,8 +2052,13 @@ def create_app(
                 load_bundled_application_workflows(),
                 load_application_workflows(resolved_data_dir),
             )
+        cache_key = (id(workflows), home_key)
+        with workflows_by_home_lock:
+            cached = workflows_by_home_cache.get(cache_key)
+        if cached is not None:
+            return cached
         from .content_governance import workflow_content_hash
-        return [
+        built = [
             workflow.model_copy(
                 update={
                     "issue_report_snapshot": workflow.issue_report_snapshot
@@ -2058,6 +2068,11 @@ def create_app(
             for workflow in workflows
             if normalize_school(workflow.home_university) == home_key
         ]
+        with workflows_by_home_lock:
+            if len(workflows_by_home_cache) >= 256:
+                workflows_by_home_cache.clear()
+            workflows_by_home_cache[cache_key] = built
+        return built
 
     def pages_for_university(school: str | UniversityProfile | None):
         university = university_for(
@@ -4506,10 +4521,18 @@ def create_app(
         set_auth_cookie(response, session)
         return response
 
+    universities_response_cache: dict[str, Any] = {"sig": None, "data": None}
+    universities_response_lock = threading.Lock()
+
     @app.get("/universities", response_model=list[SupportedUniversity])
-    def universities() -> list[SupportedUniversity]:
+    def universities(response: Response) -> list[SupportedUniversity]:
+        response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
+        sig = file_signature(resolved_data_dir / "processed" / "university_locations.jsonl")
+        with universities_response_lock:
+            if universities_response_cache["data"] is not None and universities_response_cache["sig"] == sig:
+                return universities_response_cache["data"]
         locations = load_university_locations(resolved_data_dir)
-        return [
+        built = [
             SupportedUniversity(
                 id=university.id,
                 school_name=university.school_name,
@@ -4526,12 +4549,22 @@ def create_app(
             )
             for university in SUPPORTED_UNIVERSITIES
         ]
+        with universities_response_lock:
+            universities_response_cache["sig"] = sig
+            universities_response_cache["data"] = built
+        return built
 
     @app.get("/coverage", response_model=CoverageSummary)
     def coverage(
+        request: Request,
+        response: Response,
         school: str | None = Query(default=None),
     ) -> CoverageSummary:
         university = university_for(school)
+        if school is not None or request_token(request) is None:
+            response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+            if school is None:
+                response.headers["Vary"] = "Accept-Encoding, Cookie, Authorization"
         partners = partners_for_university(university)
         experiences = load_student_experiences(resolved_data_dir)
         workflows = workflows_for_university(university)
@@ -4891,17 +4924,39 @@ def create_app(
                 )
         return records
 
+    verified_deadlines_cache: dict[tuple[str, str], VerifiedWindowDeadlineCatalog] = {}
+    verified_deadlines_lock = threading.Lock()
+
     @app.get(
         "/verified-window-deadlines",
         response_model=VerifiedWindowDeadlineCatalog,
     )
     def verified_window_deadlines(
+        response: Response,
         school: str | None = Query(default=None),
     ) -> VerifiedWindowDeadlineCatalog:
+        response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
         if school is not None and school.strip():
             university = university_for(school)
-            return build_verified_window_deadline_catalog(school=university.id)
-        return build_verified_window_deadline_catalog()
+            cache_key = (today_key, university.id)
+            with verified_deadlines_lock:
+                cached = verified_deadlines_cache.get(cache_key)
+            if cached is not None:
+                return cached
+            built = build_verified_window_deadline_catalog(school=university.id)
+        else:
+            cache_key = (today_key, "__all__")
+            with verified_deadlines_lock:
+                cached = verified_deadlines_cache.get(cache_key)
+            if cached is not None:
+                return cached
+            built = build_verified_window_deadline_catalog()
+        with verified_deadlines_lock:
+            if len(verified_deadlines_cache) >= 128:
+                verified_deadlines_cache.clear()
+            verified_deadlines_cache[cache_key] = built
+        return built
 
     @app.get("/calendar/school-window.ics", response_class=PlainTextResponse)
     def calendar_school_window_ics(
@@ -5161,6 +5216,8 @@ def create_app(
         response_model=list[ApplicationDocumentTemplate],
     )
     def application_center_templates(
+        request: Request,
+        response: Response,
         school: str | None = Query(default=None),
         program_type: str = Query(default="exchange"),
         flags: str = Query(default=""),
@@ -5169,6 +5226,10 @@ def create_app(
         include_all: bool = Query(default=False),
     ) -> list[ApplicationDocumentTemplate]:
         university = university_for(school)
+        if school is not None or request_token(request) is None:
+            response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
+            if school is None:
+                response.headers["Vary"] = "Accept-Encoding, Cookie, Authorization"
         if include_all:
             return all_application_templates(university.school_name)
         try:
@@ -5441,10 +5502,32 @@ def create_app(
 
     from .application_periods import ApplicationPeriodOptions, application_period_options
 
+    period_options_cache: dict[tuple[str, int], ApplicationPeriodOptions] = {}
+    period_options_lock = threading.Lock()
+
     @app.get("/application-period-options", response_model=ApplicationPeriodOptions)
-    def available_application_periods(home_school: str | None = Query(default=None)) -> ApplicationPeriodOptions:
+    def available_application_periods(
+        request: Request,
+        response: Response,
+        home_school: str | None = Query(default=None),
+    ) -> ApplicationPeriodOptions:
         university = university_for(home_school)
-        return application_period_options(university.school_name, workflows_for_university(university))
+        if home_school is not None or request_token(request) is None:
+            response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
+            if home_school is None:
+                response.headers["Vary"] = "Accept-Encoding, Cookie, Authorization"
+        workflows = workflows_for_university(university)
+        cache_key = (university.id, id(workflows))
+        with period_options_lock:
+            cached = period_options_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        built = application_period_options(university.school_name, workflows)
+        with period_options_lock:
+            if len(period_options_cache) >= 256:
+                period_options_cache.clear()
+            period_options_cache[cache_key] = built
+        return built
 
     @app.get("/application-workflow", response_model=UniversityApplicationWorkflow)
     def application_workflow(
@@ -6174,6 +6257,8 @@ def create_app(
 
     @app.get("/destination-profiles", response_model=list[DestinationProfile])
     def destination_profiles(
+        request: Request,
+        response: Response,
         home_school: str | None = Query(default=None),
         compact: bool = Query(
             default=False,
@@ -6182,6 +6267,10 @@ def create_app(
         ),
     ) -> list[DestinationProfile]:
         university = university_for(home_school)
+        if home_school is not None or request_token(request) is None:
+            response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+            if home_school is None:
+                response.headers["Vary"] = "Accept-Encoding, Cookie, Authorization"
         home = university.school_name
         names = {
             school_program_identity_key(public_catalogue_name(partner.school_name, home)): partner.school_name

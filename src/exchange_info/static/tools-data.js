@@ -14,20 +14,23 @@
         button.textContent = orig;
       }, 1800);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(markDone).catch(function () {});
-    } else {
+    function fallbackCopy() {
       var ta = document.createElement("textarea");
       ta.value = text;
+      ta.setAttribute("readonly", "");
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
       try {
-        document.execCommand("copy");
-        markDone();
+        if (document.execCommand("copy")) markDone();
       } catch (_e) {}
       document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markDone).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   }
 

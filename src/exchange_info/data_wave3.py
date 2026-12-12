@@ -12,6 +12,7 @@ import re
 import threading
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime
 from html import escape
 from time import monotonic
 from typing import Any
@@ -29,6 +30,7 @@ from .tools_and_data_core import (
     BUDGET_COUNTRY_TEMPLATES,
     MANDATORY_DISCLAIMER,
     TAIPEI_TZ,
+    CachedHtmlStore,
     PageMetaSpec,
     calculate_exchange_budget,
     extract_partner_language_thresholds,
@@ -37,6 +39,7 @@ from .tools_and_data_core import (
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
+    render_methodology_drawer,
     safe_https_or_http_url,
 )
 from .tools_and_data_wave2 import OFFICIAL_SCHOLARSHIP_CATALOG
@@ -276,22 +279,29 @@ def build_destination_costs_dataset(
 def build_english_taught_dataset(
     entities: Mapping[Any, Any],
 ) -> dict[str, Any]:
+    from .tools_and_data_core import CEFR_RANK
+
     items: list[dict[str, Any]] = []
     country_counter: Counter[tuple[str, str]] = Counter()
     latest_dates: list[str] = []
+    uni_by_id = {u.id: (idx, u) for idx, u in enumerate(SUPPORTED_UNIVERSITIES)}
 
     for ent in entities.values():
         if ent.country_slug in ENGLISH_PRIMARY_SLUGS:
             continue
 
-        all_rows: list[PartnerUniversity] = []
         eng_homes: list[dict[str, str]] = []
         explicit_track_cue = False
+        ielts_vals: list[float] = []
+        toefl_vals: list[float] = []
+        toeic_vals: list[float] = []
+        cefr_vals: list[str] = []
 
-        for u in SUPPORTED_UNIVERSITIES:
-            u_rows = ent.home_rows.get(u.id)
-            if not u_rows:
-                continue
+        ordered_homes = sorted(
+            ((uni_by_id[uid][0], uni_by_id[uid][1], u_rows) for uid, u_rows in ent.home_rows.items() if uid in uni_by_id and u_rows),
+            key=lambda pair: pair[0],
+        )
+        for _, u, u_rows in ordered_homes:
             for r in u_rows:
                 if r.checked_at:
                     latest_dates.append(r.checked_at.astimezone(TAIPEI_TZ).strftime("%Y-%m-%d"))
@@ -314,7 +324,14 @@ def build_english_taught_dataset(
             if has_eng_score or has_cue:
                 if has_cue:
                     explicit_track_cue = True
-                all_rows.extend(u_rows)
+                if u_parsed["ielts_min"] is not None:
+                    ielts_vals.append(u_parsed["ielts_min"])
+                if u_parsed["toefl_min"] is not None:
+                    toefl_vals.append(u_parsed["toefl_min"])
+                if u_parsed["toeic_min"] is not None:
+                    toeic_vals.append(u_parsed["toeic_min"])
+                if u_parsed["cefr_min"] is not None:
+                    cefr_vals.append(u_parsed["cefr_min"])
                 eng_homes.append({
                     "id": u.id,
                     "short_name": u.short_name,
@@ -325,7 +342,12 @@ def build_english_taught_dataset(
         if not eng_homes:
             continue
 
-        agg_parsed = extract_partner_language_thresholds(all_rows)
+        agg_parsed = {
+            "ielts_min": min(ielts_vals) if ielts_vals else None,
+            "toefl_min": min(toefl_vals) if toefl_vals else None,
+            "toeic_min": min(toeic_vals) if toeic_vals else None,
+            "cefr_min": min(cefr_vals, key=lambda c: CEFR_RANK[c]) if cefr_vals else None,
+        }
         badges: list[str] = []
         if agg_parsed["ielts_min"] is not None:
             badges.append(f"IELTS {agg_parsed['ielts_min']:g}")
@@ -559,6 +581,14 @@ def register_wave3_data_routes(
 ) -> None:
     cache_lock = threading.Lock()
     sig_fn = getattr(catalogue_loader, "signature", None)
+    html_cache = CachedHtmlStore(max_entries=256)
+
+    def _html_key(route_name: str, params: tuple[Any, ...], *, require_complete: bool = True) -> tuple[Any, ...] | None:
+        if not callable(sig_fn):
+            return None
+        sig = sig_fn(require_complete=require_complete)
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        return (settings.origin, settings.indexable, today_key, route_name, params, sig)
     state: dict[str, Any] = {
         "toeic_at": 0.0,
         "toeic_sig": None,
@@ -644,6 +674,17 @@ def register_wave3_data_routes(
         max_score: int = Query(default=990, ge=300, le=990),
         country: str = Query(default="all"),
         q: str = Query(default=""),
+    ) -> HTMLResponse:
+        cache_key = _html_key("toeic", (home, max_score, country, q.strip().casefold()))
+        def _build() -> HTMLResponse:
+            return _render_toeic_friendly_partners(home, max_score, country, q)
+        return html_cache.get_or_build(cache_key, _build)
+
+    def _render_toeic_friendly_partners(
+        home: str,
+        max_score: int,
+        country: str,
+        q: str,
     ) -> HTMLResponse:
         spec = WAVE3_DATA_SPECS["/data/toeic-friendly-partners"]
         ds = get_toeic_data()
@@ -747,7 +788,7 @@ def register_wave3_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>列載多益門檻最多之前 15 大交換國家統計表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="列載多益門檻國家分布表">
@@ -779,6 +820,10 @@ def register_wave3_data_routes(
         region: str = Query(default="all"),
         sort: str = Query(default="cost_asc"),
     ) -> HTMLResponse:
+        cache_key = _html_key("destination_costs", (region, sort))
+        return html_cache.get_or_build(cache_key, lambda: _render_destination_costs(region, sort))
+
+    def _render_destination_costs(region: str, sort: str) -> HTMLResponse:
         spec = WAVE3_DATA_SPECS["/data/destination-costs"]
         ds = get_dest_costs_data()
         rows = list(ds["rows"])
@@ -859,6 +904,14 @@ def register_wave3_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
+  {render_methodology_drawer(
+      "12 國一學期生活費估算公式與匯率基準說明",
+      (
+          "基準總支出公式：一學期台幣基準總支出 ＝（當地每月住宿＋伙食＋交通與日常雜支）× 基準月數 × 參考匯率 ＋ 行前一次性費用（來回機票、簽證規費與海外醫療保險）。",
+          "匯率緩衝口徑：額外列示＋10% 匯率波動情境總額，反映出發前外幣升值或當地宿舍調整對自備款的影響。",
+          f"資料來源與更新：匯率採用系統記錄之參考匯率快照（基準日 {ds['fx_date']}），各國締約海外大學數由全台 71 所大學公開名單即時去重彙算，不代表當期開放名額。",
+      ),
+  )}
   {render_faq_section(FAQS_DEST_COSTS)}
   {render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['fx_date'])}
   {render_compliance_strip()}
@@ -880,6 +933,10 @@ def register_wave3_data_routes(
         tier: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
+        cache_key = _html_key("english_taught", (country, tier, q.strip().casefold()))
+        return html_cache.get_or_build(cache_key, lambda: _render_english_taught_partners(country, tier, q))
+
+    def _render_english_taught_partners(country: str, tier: str, q: str) -> HTMLResponse:
         spec = WAVE3_DATA_SPECS["/data/english-taught-partners"]
         ds = get_eng_taught_data()
         items = list(ds["items"])
@@ -978,6 +1035,14 @@ def register_wave3_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
+  {render_methodology_drawer(
+      "非英語系英語授課合作校判定口徑與篩選規則",
+      (
+          "國家範圍排除規則：先排除美國、英國、加拿大、澳洲、紐西蘭與愛爾蘭六個英語系國家，聚焦日、韓、歐陸等非英語系目的地。",
+          "英語授課判定口徑：僅收錄在全台 71 校公開簡章中明確列載英語檢定門檻（IELTS／TOEFL iBT／TOEIC／CEFR）或明示「英語授課／English-taught／英語組」字樣之合作校，未列載者不自行推測。",
+          "跨校歸併統計：依國家與標準化海外大學名稱跨 71 所台灣母校去重計數，並保留各締約母校原始簡章連結以便逐校核對選課與語言單科限制。",
+      ),
+  )}
   {render_faq_section(FAQS_ENG_TAUGHT)}
   {render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
   {render_compliance_strip()}
@@ -998,6 +1063,11 @@ def register_wave3_data_routes(
         category: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        cache_key = (settings.origin, settings.indexable, today_key, "scholarships_taiwan", (category, q.strip().casefold()))
+        return html_cache.get_or_build(cache_key, lambda: _render_scholarships_taiwan(category, q))
+
+    def _render_scholarships_taiwan(category: str, q: str) -> HTMLResponse:
         spec = WAVE3_DATA_SPECS["/data/scholarships-taiwan"]
         ds = get_schol_data()
         nat_rows = list(ds["national_and_foreign"])
@@ -1072,7 +1142,7 @@ def register_wave3_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer" open>
+  <details class="uw-drawer" data-geo-methodology open>
     <summary>全台 71 所大學校內交換獎助資訊與國際處入口總表（顯示 <span id="st-school-count">{len(sch_rows)}</span> 校）</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 71 所大學校內交換獎助入口總表">

@@ -176,3 +176,14 @@ details li { margin: 1rem 0; }
 .cs-admitted-topics-fieldset { border: 1px solid #d8e6e2; border-radius: .5rem; padding: .6rem .85rem; margin-bottom: .75rem; display: flex; gap: .85rem; flex-wrap: wrap; font-size: .85rem; }
 .cs-admitted-dcard-strip { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; padding: .85rem 1rem; background: #f2f8f6; border: 1px solid #cce0da; border-radius: .65rem; font-size: .88rem; }
 
+/* Slim country destination sections (/destinations/{slug}) */
+.dest-home-section { background: var(--glass-surface); border: 1px solid var(--uw-line); border-radius: .8rem; padding: 1.1rem 1.25rem; margin: 1rem 0; }
+.dest-home-section h3 { margin: 0 0 .65rem; font-size: 1.05rem; }
+.dest-partner-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .45rem 1rem; }
+.dest-partner-list li { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .35rem .1rem; border-bottom: 1px dashed var(--uw-line); min-width: 0; }
+.dest-partner-list a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.dest-partner-list a:hover { text-decoration: underline; }
+.dest-partner-meta { flex: none; font-size: .78rem; color: var(--uw-muted); background: var(--uw-surface-soft); padding: .1rem .45rem; border-radius: .35rem; white-space: nowrap; }
+.dest-home-more { margin: .7rem 0 0; font-size: .88rem; font-weight: 600; }
+
+
