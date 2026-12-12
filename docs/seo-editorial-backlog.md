@@ -626,3 +626,12 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 | 京都大學交換選 KUINEP 還是 GEA？大學生志願與修課核對表 | `kyoto-university-exchange-tracks` | 已選，[PR #423](https://github.com/blizzard-new/abroad/pull/423) 待審 |
 
 兩題沿用 Search Console 的母校與合作校方向，具體問句採編輯判斷。[官方來源、攝影與驗收](seo-editorial-validation-2026-12-04.md)
+
+## 2026-12-10 每日批次：清大交換獎學金與烏特列茲 SSH 宿舍
+
+| 題目 | Slug | 狀態 |
+| --- | --- | --- |
+| 清華大學出國交換獎學金怎麼申請？A／B 類補助、GPA 門檻與自費選項核對表 | `nthu-exchange-scholarship-application` | 已選，[PR #434](https://github.com/blizzard-new/abroad/pull/434) 待審，後續排除 |
+| 烏特列茲大學交換宿舍 SSH 怎麼申請？抽籤、24 小時首付款與固定租期檢查表 | `utrecht-exchange-ssh-housing` | 已選，同一 [PR #434](https://github.com/blizzard-new/abroad/pull/434) 待審，後續排除 |
+
+兩題方向參考 2026-12-07 每週 Google & Bing SEO 追蹤報告之「清華大學交換」與「烏特列茲大學交換」查詢，兩個具體問句採編輯判斷。清大篇處理校內一般交換與獎學金雙門檻、A／B 類補助上限、自費雙邊複選、保證金、3 門專業課義務與清寒兼領雙法規差異；烏特列茲篇處理無校有宿舍、SSH 保留房抽籤、24 小時首付款與 21% 稅費、28 天前取消與未中籤備案。來源、授權、試算與驗收見[本批驗收](seo-editorial-validation-2026-12-10.md)。
