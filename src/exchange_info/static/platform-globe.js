@@ -16,6 +16,7 @@ window.UniWayGlobeBackdrop = (() => {
   // The shader holds 64 markers.
   const MAX_MARKERS = 63;
   const MAX_DPR = 1.25;
+  const MOBILE_BREAKPOINT = 768;
   // The globe is scenery, so it draws at 30 frames a second, and it gives way to the flat map when a machine cannot keep up
   // (no GPU, or a software renderer). That is judged on a calm page: draws while the loading screen is up, and the first
   // second after it, are not counted, because the page boots with long stalls of its own and one of them must never take
@@ -112,7 +113,8 @@ window.UniWayGlobeBackdrop = (() => {
     stop();
     if (typeof window.UniWayCobe !== "function") { fallBack("no-cobe"); return; }
     if (!hasHardwareGl()) { fallBack(`software:${rendererName.slice(0, 60) || "no-webgl"}`); return; }
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const mobile = window.innerWidth <= MOBILE_BREAKPOINT;
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : MAX_DPR);
     // The globe's centre sits on the bottom edge of the canvas, so only its upper half is drawn.
     const radius = Math.min(width * 0.49, height / 1.05);
     const scale = radius / (RADIUS_PER_HEIGHT * height);
@@ -126,8 +128,8 @@ window.UniWayGlobeBackdrop = (() => {
         theta: TILT,
         dark: palette.dark,
         diffuse: palette.diffuse,
-        // Dense enough that the dots stay small on a globe this large.
-        mapSamples: 40000,
+        // Dense enough that the dots stay small on desktop, lighter on mobile to keep main thread responsive.
+        mapSamples: mobile ? 16000 : 40000,
         mapBrightness: palette.map,
         // COBE leaves these undefined unless they are given, and some GL drivers then draw a black disc.
         mapBaseBrightness: 0.05,
@@ -206,13 +208,17 @@ window.UniWayGlobeBackdrop = (() => {
     if (globe && !running) globe.render();
   }
 
+  let lastProgress = "";
   function updateFade() {
     scrollFrame = 0;
     if (!host) return;
     const scrolled = window.scrollY || document.documentElement.scrollTop || 0;
     // Gone once the page has moved about two thirds of a screen.
-    const progress = Math.min(1, Math.max(0, scrolled / (window.innerHeight * 0.66)));
-    host.style.setProperty("--globe-progress", progress.toFixed(3));
+    const progress = Math.min(1, Math.max(0, scrolled / (window.innerHeight * 0.66))).toFixed(3);
+    if (progress !== lastProgress) {
+      lastProgress = progress;
+      host.style.setProperty("--globe-progress", progress);
+    }
     applyRunState();
   }
 
@@ -230,6 +236,21 @@ window.UniWayGlobeBackdrop = (() => {
     if (globe && reduceMotion.matches) redrawOnce();
   }
 
+  let startTimer = 0;
+  function scheduleStart() {
+    if (failed || !host || !visible || startTimer) return;
+    if (document.getElementById("boot-splash")) {
+      startTimer = window.setTimeout(() => { startTimer = 0; scheduleStart(); }, 180);
+      return;
+    }
+    const launch = () => { startTimer = 0; start(); };
+    if (typeof window.requestIdleCallback === "function") {
+      startTimer = window.requestIdleCallback(launch, { timeout: 400 });
+    } else {
+      startTimer = window.setTimeout(launch, 60);
+    }
+  }
+
   function init() {
     host = document.querySelector("[data-home-globe]");
     canvas = host?.querySelector("canvas");
@@ -238,7 +259,7 @@ window.UniWayGlobeBackdrop = (() => {
     host.setAttribute("data-state", "idle");
     new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) start();
+      if (visible) scheduleStart();
       applyRunState();
     }).observe(host);
     new ResizeObserver(onResize).observe(host);
@@ -251,7 +272,7 @@ window.UniWayGlobeBackdrop = (() => {
       theme = next;
       redrawOnce();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    updateFade();
+    onScroll();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });

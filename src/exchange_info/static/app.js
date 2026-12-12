@@ -1001,14 +1001,15 @@ function formatDateOnly(value) {
   }).format(date);
 }
 
-function initIcons() {
+function initIcons(root = document) {
   if (window.lucide) {
     // Replacing a rendered SVG between pointerdown and pointerup discards the
     // click. Background form/catalogue renders must preserve existing targets.
+    const scope = root && typeof root.querySelectorAll === "function" ? root : document;
     let pending = false;
-    document.querySelectorAll("[data-lucide]").forEach((element) => {
+    scope.querySelectorAll("[data-lucide]:not(svg)").forEach((element) => {
       const name = element.getAttribute("data-lucide");
-      if (element.tagName.toLowerCase() === "svg" && element.classList.contains(`lucide-${name}`)) return;
+      if (!name) return;
       element.setAttribute("data-lucide-pending", name);
       pending = true;
     });
@@ -1016,7 +1017,7 @@ function initIcons() {
     try {
       window.lucide.createIcons({ nameAttr: "data-lucide-pending", attrs: { "aria-hidden": "true" } });
     } finally {
-      document.querySelectorAll("[data-lucide-pending]").forEach((element) => element.removeAttribute("data-lucide-pending"));
+      scope.querySelectorAll("[data-lucide-pending]").forEach((element) => element.removeAttribute("data-lucide-pending"));
     }
   }
 }
@@ -1269,6 +1270,25 @@ async function loadSupportedUniversities() {
   updateSchoolContext();
 }
 
+let secondaryCatalogRenderFrame = 0;
+let secondaryCatalogNeedsBudget = false;
+function scheduleSecondaryCatalogRender({ budget = false } = {}) {
+  if (budget) secondaryCatalogNeedsBudget = true;
+  if (secondaryCatalogRenderFrame) return;
+  secondaryCatalogRenderFrame = window.requestAnimationFrame(() => {
+    secondaryCatalogRenderFrame = 0;
+    const includeBudget = secondaryCatalogNeedsBudget;
+    secondaryCatalogNeedsBudget = false;
+    if (!state.dashboard) return;
+    renderPartnerTable();
+    if (includeBudget) {
+      renderSearchResults();
+      renderRecommendedMatches();
+      renderBudgetPlanner();
+    }
+  });
+}
+
 async function loadCoverage({ homeSchool = activeHomeSchool() } = {}) {
   if (!canAccessPartnerCatalog()) return false;
   const requestedSchool = homeSchool;
@@ -1292,49 +1312,142 @@ async function loadCoverage({ homeSchool = activeHomeSchool() } = {}) {
   $("#experience-coverage").textContent = total ? `${experienceCount}/${total}` : "--";
   $("#workflow-coverage").textContent = total ? `${workflowCount}/${total}` : "--";
   $("#destination-coverage").textContent = total ? `${destinationCount}/${total}` : "--";
-  if (state.dashboard) renderPartnerTable();
+  if (state.dashboard) scheduleSecondaryCatalogRender();
   return true;
+}
+
+function isOnHomeLandingRoute() {
+  const hash = window.location.hash || "#home";
+  return hash === "#home";
+}
+
+let deferredLocalizationState = { dashboard: null, destinations: null, running: false };
+
+function flushDeferredLocalization() {
+  if (!window.UniWayChinese || deferredLocalizationState.running) return;
+  const dashPending = deferredLocalizationState.dashboard;
+  const destPending = deferredLocalizationState.destinations;
+  if (!dashPending && !destPending) return;
+  deferredLocalizationState.dashboard = null;
+  deferredLocalizationState.destinations = null;
+  deferredLocalizationState.running = true;
+  const tasks = [];
+  if (dashPending && state.dashboard === dashPending.data) {
+    tasks.push(
+      window.UniWayChinese.localize(dashPending.url, dashPending.data).then((localized) => {
+        if (state.dashboard === dashPending.data && localized) {
+          state.dashboard = localized;
+          renderDashboard();
+        }
+      }).catch(() => {})
+    );
+  }
+  if (destPending && state.destinationProfiles === destPending.data) {
+    tasks.push(
+      window.UniWayChinese.localize(destPending.url, destPending.data).then((localized) => {
+        if (state.destinationProfiles === destPending.data && localized) {
+          state.destinationProfiles = localized;
+          scheduleSecondaryCatalogRender({ budget: true });
+        }
+      }).catch(() => {})
+    );
+  }
+  Promise.allSettled(tasks).finally(() => {
+    deferredLocalizationState.running = false;
+    if (deferredLocalizationState.dashboard || deferredLocalizationState.destinations) {
+      flushDeferredLocalization();
+    }
+  });
+}
+
+function scheduleDeferredLocalization() {
+  if (!deferredLocalizationState.dashboard && !deferredLocalizationState.destinations) return;
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(() => flushDeferredLocalization(), { timeout: 2000 });
+  } else {
+    window.setTimeout(() => flushDeferredLocalization(), 400);
+  }
 }
 
 async function loadDestinationProfiles({ homeSchool = activeHomeSchool() } = {}) {
   if (!canAccessPartnerCatalog()) return false;
   const requestedSchool = homeSchool;
   const request = beginSchoolDataRequest("destinations", requestedSchool);
+  const url = `/destination-profiles?home_school=${encodeURIComponent(requestedSchool)}&compact=true`;
+  const deferLocalization = isOnHomeLandingRoute();
   let profiles = [];
   try {
-    profiles = await fetchJson(
-      `/destination-profiles?home_school=${encodeURIComponent(requestedSchool)}&compact=true`
-    );
+    profiles = await fetchJson(url, { deferLocalization });
   } catch (_) {
     if (!schoolDataRequestIsCurrent(request)) return false;
   }
   if (!schoolDataRequestIsCurrent(request)) return false;
   state.destinationProfiles = profiles;
-  if (state.dashboard) {
-    renderPartnerTable();
-    renderSearchResults();
-    renderRecommendedMatches();
-    renderBudgetPlanner();
+  if (deferLocalization && Array.isArray(profiles) && profiles.length) {
+    deferredLocalizationState.destinations = { url, data: profiles };
   }
+  if (state.dashboard) scheduleSecondaryCatalogRender({ budget: true });
   return true;
 }
 
-async function loadSchoolImages() {
-  try {
-    const payload = await fetchJson("/static/assets/school-images.json?v=20261112-photos-1");
-    state.schoolImages = Array.isArray(payload?.schools)
-      ? payload.schools.filter((item) => item && item.school_name)
-      : [];
-  } catch (_) {
-    state.schoolImages = [];
+let schoolImagesLoadPromise = null;
+let ncuSchoolImagesLoadPromise = null;
+
+async function loadSchoolImages({ includeNcu = activeHomeSchool() === "國立中央大學" } = {}) {
+  const tasks = [];
+  if (!schoolImagesLoadPromise) {
+    schoolImagesLoadPromise = fetchJson("/static/assets/school-images.json?v=20261112-photos-1")
+      .then((payload) => {
+        state.schoolImages = Array.isArray(payload?.schools)
+          ? payload.schools.filter((item) => item && item.school_name)
+          : [];
+      })
+      .catch(() => {
+        state.schoolImages = [];
+        schoolImagesLoadPromise = null;
+      });
   }
-  try {
-    const payload = await fetchJson("/static/assets/ncu-school-images.json?v=20261112-ncu-campus-1");
-    state.ncuSchoolImages = Array.isArray(payload?.schools)
-      ? payload.schools.filter((item) => item.status === "verified" && item.local_path)
-      : [];
-  } catch (_) {
-    state.ncuSchoolImages = [];
+  tasks.push(schoolImagesLoadPromise);
+  if (includeNcu && !ncuSchoolImagesLoadPromise) {
+    ncuSchoolImagesLoadPromise = fetchJson("/static/assets/ncu-school-images.json?v=20261112-ncu-campus-1")
+      .then((payload) => {
+        state.ncuSchoolImages = Array.isArray(payload?.schools)
+          ? payload.schools.filter((item) => item.status === "verified" && item.local_path)
+          : [];
+      })
+      .catch(() => {
+        state.ncuSchoolImages = [];
+        ncuSchoolImagesLoadPromise = null;
+      });
+  }
+  if (includeNcu && ncuSchoolImagesLoadPromise) tasks.push(ncuSchoolImagesLoadPromise);
+  await Promise.all(tasks);
+}
+
+let schoolImagesIdleScheduled = false;
+function scheduleSchoolImagesLoad() {
+  if (schoolImagesIdleScheduled || (schoolImagesLoadPromise && (activeHomeSchool() !== "國立中央大學" || ncuSchoolImagesLoadPromise))) return;
+  schoolImagesIdleScheduled = true;
+  const run = () => {
+    schoolImagesIdleScheduled = false;
+    loadSchoolImages().then(() => {
+      if (!state.dashboard) return;
+      if (!$("#school-detail-view").hidden && state.activeSchool) {
+        const partner = partnerByName(state.activeSchool);
+        if (partner) {
+          const photoHost = $("#school-detail-photo");
+          photoHost.innerHTML = `${renderSchoolPhoto(partner, "detail")}<div class="school-detail-photo-source">${renderPartnerLinks(partner)}</div>`;
+          initIcons(photoHost);
+        }
+      } else if (activeHomeSchool() === "國立中央大學" && !$("#partners").hidden) {
+        renderPartnerTable();
+      }
+    });
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(run, { timeout: 2500 });
+  } else {
+    window.setTimeout(run, 1200);
   }
 }
 
@@ -1743,6 +1856,11 @@ function setHomeSchool(schoolName, { reload = true } = {}) {
       || state.accountWorkspaceBases[nextKey]
       || emptyAccountWorkspace(nextSchool));
   }
+  if (nextSchool === "國立中央大學" && !ncuSchoolImagesLoadPromise) {
+    loadSchoolImages({ includeNcu: true }).then(() => {
+      if (state.dashboard && activeHomeSchool() === "國立中央大學") scheduleSecondaryCatalogRender();
+    });
+  }
   state.homeSchool = nextSchool;
   state.selectedHomeSchool = nextSchool;
   state.applicationContext.school_name = nextSchool;
@@ -1883,17 +2001,55 @@ function initializeSchoolOnboarding() {
   if (!state.homeSchool && !skippedForSession) openSchoolOnboarding();
 }
 
+const bootPrefetch = new Map();
+
+function isPublicCacheableGet(url, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  if (method !== "GET") return false;
+  if (url.startsWith("/static/") && url.includes("?v=")) return true;
+  return (
+    url === "/universities"
+    || url === "/verified-window-deadlines"
+    || url.startsWith("/student-dashboard?school=")
+    || url.startsWith("/application-center/templates?school=")
+    || url.startsWith("/application-period-options?home_school=")
+    || url.startsWith("/coverage?school=")
+    || url.startsWith("/destination-profiles?home_school=")
+  );
+}
+
+function prefetchBootJson(url, options = {}) {
+  if (bootPrefetch.has(url)) return;
+  const promise = fetchJson(url, { ...options, skipBootPrefetch: true });
+  promise.catch(() => {});
+  bootPrefetch.set(url, promise);
+}
+
 async function fetchJson(url, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  if (method === "GET" && !options.skipBootPrefetch && bootPrefetch.has(url)) {
+    const prefetched = bootPrefetch.get(url);
+    bootPrefetch.delete(url);
+    return prefetched;
+  }
   const requestContext = captureAuthenticatedRequestContext();
   const requestHadAccount = Boolean(requestContext.accountId);
+  const deferLocalization = Boolean(options.deferLocalization);
+  const fetchOptions = { ...options };
+  delete fetchOptions.skipBootPrefetch;
+  delete fetchOptions.deferLocalization;
   let response;
   try {
-    response = await fetch(url, {
-      ...options,
-      cache: options.cache || "no-store",
+    const fetchInit = {
+      ...fetchOptions,
+      cache: fetchOptions.cache || (isPublicCacheableGet(url, fetchOptions) ? "default" : "no-store"),
       credentials: "same-origin",
-      headers: { Accept: "application/json", ...(options.headers || {}) },
-    });
+      headers: { Accept: "application/json", ...(fetchOptions.headers || {}) },
+    };
+    if (!fetchInit.priority && method === "GET" && document.getElementById("boot-splash")) {
+      fetchInit.priority = "high";
+    }
+    response = await fetch(url, fetchInit);
   } catch (error) {
     assertAuthenticatedRequestCurrent(requestContext);
     if (error?.name === "AbortError") throw error;
@@ -1923,7 +2079,7 @@ async function fetchJson(url, options = {}) {
     error.sessionExpired = sessionExpired;
     throw error;
   }
-  const localized = window.UniWayChinese ? await window.UniWayChinese.localize(url, data) : data;
+  const localized = (!deferLocalization && window.UniWayChinese) ? await window.UniWayChinese.localize(url, data) : data;
   assertAuthenticatedRequestCurrent(requestContext);
   return localized;
 }
@@ -4226,9 +4382,14 @@ async function loadDashboard({ refreshed = false, homeSchool = activeHomeSchool(
   const loadingAnnouncementRevision = state.statusRevision;
   try {
     const school = encodeURIComponent(requestedSchool);
-    const dashboard = await fetchJson(`/student-dashboard?school=${school}`);
+    const dashboardUrl = `/student-dashboard?school=${school}`;
+    const deferLocalization = !refreshed && isOnHomeLandingRoute();
+    const dashboard = await fetchJson(dashboardUrl, { deferLocalization });
     if (!schoolDataRequestIsCurrent(request)) return false;
     state.dashboard = dashboard;
+    if (deferLocalization && dashboard) {
+      deferredLocalizationState.dashboard = { url: dashboardUrl, data: dashboard };
+    }
     state.partnerDataLoading = false;
     renderDashboard();
     state.periodOptionsReady = loadApplicationPeriodOptions(); // never rejects; the first load waits for it
@@ -10387,6 +10548,15 @@ function openUniversityDetail(item, { updateHistory = true } = {}) {
   stamp.innerHTML = destination.length ? `<span class="travel-stamp-caption">下一站</span><strong>${escapeHtml(item.country || item.location.city)}</strong>${item.country && item.location?.city ? `<span class="travel-stamp-city">${escapeHtml(item.location.city)}</span>` : ""}` : "";
   $("#school-detail-title").textContent = item.school_name;
   $("#school-detail-photo").innerHTML = `${renderSchoolPhoto(item, "detail")}<div class="school-detail-photo-source">${renderPartnerLinks(item)}</div>`;
+  if (!schoolImagesLoadPromise || (activeHomeSchool() === "國立中央大學" && !ncuSchoolImagesLoadPromise)) {
+    loadSchoolImages().then(() => {
+      if (!$("#school-detail-view").hidden && state.activeSchool === item.school_name) {
+        const photoHost = $("#school-detail-photo");
+        photoHost.innerHTML = `${renderSchoolPhoto(item, "detail")}<div class="school-detail-photo-source">${renderPartnerLinks(item)}</div>`;
+        initIcons(photoHost);
+      }
+    });
+  }
   $("#school-detail-summary").innerHTML = highlightHtml(summarizePartnerCondition(item, 110, 1));
   $("#school-detail-primary-facts").innerHTML = renderPrimaryFacts(item);
   $("#school-detail-content").innerHTML = renderUniversityOverview(item);
@@ -15449,6 +15619,7 @@ function updateUniWayPublicNavigation(hash = window.location.hash) {
 
 function applyAppRoute({ loadFeed = true, resetScroll = true } = {}) {
   let hash = window.location.hash || "#home";
+  if (hash !== "#home") flushDeferredLocalization();
   if (hash === "#overview") {
     // 準備與時程 is the 時程 tab of 我的申請; old links keep working.
     window.history.replaceState(window.history.state, "", "#my-application?view=schedule");
@@ -16700,7 +16871,27 @@ async function boot() {
   renderGlobalCommunityTopics();
   renderGlobalCommunityIdentitySelector();
   initIcons();
-  await Promise.all([loadSupportedUniversities(), loadVerifiedWindowDeadlines(), loadAuthProviders(), restoreAccount(), loadSchoolImages(), loadAdvisorStatus()]);
+  const initialQuery = new URLSearchParams(window.location.search);
+  const bootSchoolHint = initialQuery.get("home") || initialQuery.get("school") || activeHomeSchool();
+  if (canAccessPartnerCatalog() && bootSchoolHint) {
+    const encodedHome = encodeURIComponent(bootSchoolHint);
+    const tplParams = new URLSearchParams({
+      school: bootSchoolHint,
+      program_type: state.applicationContext?.program_type || "exchange",
+    });
+    if (state.applicationContext?.flags?.length) tplParams.set("flags", state.applicationContext.flags.join(","));
+    ["academic_year", "application_round"].forEach((key) => {
+      if (state.applicationContext?.[key]) tplParams.set(key, state.applicationContext[key]);
+    });
+    const deferHomeLoc = isOnHomeLandingRoute();
+    prefetchBootJson(`/student-dashboard?school=${encodedHome}`, { deferLocalization: deferHomeLoc });
+    prefetchBootJson(`/application-center/templates?${tplParams}`);
+    prefetchBootJson(`/application-period-options?home_school=${encodedHome}`);
+    prefetchBootJson(`/coverage?school=${encodedHome}`);
+    prefetchBootJson(`/destination-profiles?home_school=${encodedHome}&compact=true`, { deferLocalization: deferHomeLoc });
+    prefetchBootJson("/community/feed?limit=20&sort=latest");
+  }
+  await Promise.all([loadSupportedUniversities(), loadVerifiedWindowDeadlines(), loadAuthProviders(), restoreAccount(), loadAdvisorStatus()]);
   if (state.pendingSchoolPrompt) {
     state.pendingSchoolPrompt = false;
     promptForAccountSchool();
@@ -16716,6 +16907,9 @@ async function boot() {
   // The loading screen stays until the page is completely ready, so nothing inside it is still "loading" when it goes.
   // These four do not depend on each other, so they run together (one failing does not hold the others back).
   await Promise.allSettled([loadGlobalCommunity(), loadCoverage(), loadDestinationProfiles(), state.periodOptionsReady]);
+  bootPrefetch.clear();
+  scheduleDeferredLocalization();
+  scheduleSchoolImagesLoad();
 }
 
 // The loading screen goes when starting is over, however it ended; it can never stay in front of the page for good.

@@ -183,7 +183,8 @@ window.UniWayHome = (() => {
       const match = profile ? partnerMatch(item) : null;
       const ok = match ? match.tone !== "blocked" : !meta.blocked;
       const label = match ? match.label : meta.shortLabel;
-      const image = schoolImageFor(item.school_name, item.country)?.local_path;
+      const image = schoolImageFor(item.school_name, item.country)?.local_path
+        || (item.image_status === "verified" ? item.image_url : "");
       const deadline = partnerNextDeadline(item), quota = partnerQuotaNumber(item);
       const isCgu = Boolean(window.cguDemoStorageIsolated) || activeHomeSchool() === "長庚大學";
       const deadlineFact = deadline ? (isCgu ? `合作校截止 ${monthDay(deadline)}（適用已獲提名者）` : `截止 ${monthDay(deadline)}`) : "";

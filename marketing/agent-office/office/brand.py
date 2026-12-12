@@ -21,6 +21,7 @@ import httpx
 
 from . import humanize
 from .config import Settings
+from .data_facts import load_data_facts, summarize_data_facts
 
 
 @dataclass(frozen=True)
@@ -30,12 +31,16 @@ class BrandFacts:
     universities: tuple[str, ...]
     site_url: str
     source: str
+    data_facts: dict = field(default_factory=dict)
 
     def summary(self) -> str:
         return (
             f"目前支援 {self.university_count} 所大學、合計 {self.partner_count:,} 筆合作校資料（來源：{self.source}）。"
             f"網址 {self.site_url}。"
         )
+
+    def data_facts_summary(self) -> str:
+        return summarize_data_facts(self.data_facts, self.site_url)
 
 
 @dataclass(frozen=True)
@@ -72,12 +77,14 @@ def load_facts(settings: Settings) -> BrandFacts:
             if added:
                 sys.path.remove(str(src))
         schools = registry.SUPPORTED_UNIVERSITIES
+        data_facts = load_data_facts(settings)
         return BrandFacts(
             university_count=len(schools),
             partner_count=sum(school.partner_count_hint or 0 for school in schools),
             universities=tuple(school.short_name for school in schools),
             site_url=settings.site_url,
             source="UniWay 支援大學清單",
+            data_facts=data_facts,
         )
     response = httpx.get(f"{settings.site_url}/universities", timeout=20)
     response.raise_for_status()

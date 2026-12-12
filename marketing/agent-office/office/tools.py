@@ -229,7 +229,8 @@ class Tools:
         day = day or self.office.today()
         data = self.office.staff["strategist"].briefing(day)
         return {
-            "day": day.isoformat(), "facts": asdict(data.facts), "news": [asdict(n) for n in data.news],
+            "day": day.isoformat(), "facts": asdict(data.facts), "data_facts": data.facts.data_facts,
+            "news": [asdict(n) for n in data.news],
             "recent_titles": data.recent_titles, "winners": data.winners, "insights": data.insights, "dm_hooks": data.dm_hooks,
             "text": briefing_text(data),
         }
