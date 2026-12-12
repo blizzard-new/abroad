@@ -631,7 +631,7 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 北科大出國交換怎麼申請？日本合作校限定、10 志願補件與學海加分核對表 | `ntut-exchange-japan-partners-application` | 已選，2026-12-12 待審 PR 建立中，後續排除 |
-| 延世大學交換選課怎麼投 Mileage？72 點競標、BIZ／KLI 禁區與新村宿舍檢查表 | `yonsei-exchange-mileage-courses-housing` | 已選，同一 2026-12-12 待審 PR 建立中，後續排除 |
+| 北科大出國交換怎麼申請？日本合作校限定、10 志願補件與學海加分核對表 | `ntut-exchange-japan-partners-application` | 已選，[PR #439](https://github.com/blizzard-new/abroad/pull/439) 待審，後續排除 |
+| 延世大學交換選課怎麼投 Mileage？72 點競標、BIZ／KLI 禁區與新村宿舍檢查表 | `yonsei-exchange-mileage-courses-housing` | 已選，同一 [PR #439](https://github.com/blizzard-new/abroad/pull/439) 待審，後續排除 |
 
 兩題方向參考 2026-12-07 每週 Google & Bing SEO 追蹤報告之「北科大 日本合作學校」（Bing #10.0、3 曝）與「延世大學 台大」（Bing #9.0、1 曝）查詢，兩個具體問句採編輯判斷；查重涵蓋主分支 97 篇及待審 PR #434（清大獎學金、烏特列茲 SSH 宿舍）與 #437（中山大學甄選加權、筑波大學模組宿舍）。北科大篇處理網頁與簡章／辦法之 70 分門檻、12/10 與 12/11 截止及一學期／一學年基準差異、日本合作校 25 筆條目與千葉設計學院專屬通道、芝浦 3 萬日圓申請費、10 志願／4 週前補件與限一次轉校，以及學海 70% 書審（70 分起算＋5/5/10/1）加 30% 面試試算；延世篇處理非 OECD 台灣學生 D-2 認證郵寄、72／60 點 Mileage 三順位與三種名額標記、BIZ 4 門自動退課／UIC 松島禁區／KLI 分班禁動、Approval Form 救援與 2027 春季新村宿舍三房型 120 晚費用及 TB 報告檢查。來源、授權、試算與驗收見[本批驗收](seo-editorial-validation-2026-12-12.md)。
