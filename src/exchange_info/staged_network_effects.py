@@ -349,9 +349,9 @@ def _build_solo_tool_pillars(uni: UniversityProfile) -> list[SoloToolPillar]:
         SoloToolPillar(
             pillar_id="cross_school_partner_page",
             title="1. 跨校外國大學頁（/partners）",
-            subtitle=f"就算 {uni.short_name} 某間姊妹校歷年 0 篇心得，也能直接查看全台 22 校聚合的跨校生活費、住宿與修課方向摘要。",
+            subtitle=f"就算 {uni.short_name} 某間姊妹校歷年 0 篇心得，也能直接查看全台 {len(SUPPORTED_UNIVERSITIES)} 校聚合的跨校生活費、住宿與修課方向摘要。",
             action_label="查看跨校外國大學頁",
-            action_url=f"/partners?home={uni.id}",
+            action_url="/partners",
         ),
         SoloToolPillar(
             pillar_id="deadline_calendar_hook",
@@ -896,7 +896,9 @@ def render_partner_network_effects_upper_html(
 ) -> str:
     """Render the Upper-Layer Staged Network Effect block inside `/partners/{country}/{institution}`."""
     pillars_html = "".join(
-        f'<a class="cs-solo-pillar-card" href="{escape(p.action_url)}">'
+        f'<a class="cs-solo-pillar-card" href="{escape(p.action_url)}"'
+        + (' rel="nofollow"' if "?" in p.action_url else "")
+        + ">"
         f'<strong>{escape(p.title)}</strong>'
         f'<span>{escape(p.subtitle)}</span>'
         f'<em class="cs-pillar-cta">{escape(p.action_label)} →</em>'

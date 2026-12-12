@@ -94,8 +94,22 @@ def test_small_type_is_lifted_to_the_floor_and_the_key_word_is_always_the_coral_
                      slides=[VisualSlide(layout="cover", title_lines=[SLIDES[0].title]) for _ in SLIDES])
     plan, notes = visual.normalize(ask, SLIDES)
     assert plan.spec.title_size == visual.LIMITS["title_size"][0] >= 160 and plan.spec.emphasis == "chip"
+    assert plan.spec.theme == "navy"
     assert any("title_size" in n for n in notes) and any("珊瑚紅色塊" in n for n in notes)
     assert visual.default_plan(SLIDES).spec.emphasis == "chip" and visual.default_plan(SLIDES).spec.title_size >= 150
+    assert visual.default_plan(SLIDES).spec.theme == "navy"
+
+
+def test_cream_mist_theme_is_preserved_by_normalize_with_theme_neutral_chip_note():
+    ask = VisualPlan(
+        outline=[],
+        spec=VisualSpec(theme="cream_mist", emphasis="color"),
+        art_prompt="",
+        slides=[VisualSlide(layout="cover", title_lines=[SLIDES[0].title]) for _ in SLIDES],
+    )
+    plan, notes = visual.normalize(ask, SLIDES)
+    assert plan.spec.theme == "cream_mist" and plan.spec.emphasis == "chip"
+    assert any("主題高亮色塊" in n and "珊瑚紅" not in n for n in notes)
 
 
 def test_the_designer_is_told_the_same_numbers_the_checks_enforce(studio):
@@ -179,6 +193,32 @@ def test_the_headline_is_giant_and_its_key_word_keeps_the_coral_block(settings):
         page.evaluate("(a) => window.renderSlide(a)", {"slide": Slide(kind="point", title="生活費大約多少", body="歐洲城市每月 3 萬元起跳").model_dump(), "index": 3, "total": 6,
                                                        "site": "app.uniway-tw.com", "story": False, "art": None, "design": design})
         assert 100 <= page.locator("h2").evaluate(size) <= 125
+        assert not page.locator("#slide").evaluate("(el) => el.classList.contains('theme-cream-mist')")
+
+
+@needs_chromium
+def test_cream_mist_theme_renders_morandi_palette_and_keeps_mascot_intact(settings):
+    renderer = Renderer(settings)
+    cream_spec = VisualSpec(theme="cream_mist", page_number="foot").model_dump()
+    with renderer._page(1080, 1920) as page:
+        page.goto("https://render.office/template/carousel.html", wait_until="load")
+        for story in (False, True):
+            design = {"spec": cream_spec, "slide": VisualSlide(layout="cover", title_lines=["選交換學校", "別只看排名"], emphasis=["排名"]).model_dump()}
+            page.evaluate(
+                "(a) => window.renderSlide(a)",
+                {"slide": Slide(kind="cover", title="選交換學校別只看排名", body="先對照這 4 個條件").model_dump(),
+                 "index": 0, "total": 6, "site": "app.uniway-tw.com", "story": story, "art": None, "design": design},
+            )
+            assert page.locator("#slide").evaluate("(el) => el.classList.contains('theme-cream-mist')")
+            assert page.locator("#slide").evaluate("(el) => getComputedStyle(el).color") == "rgb(43, 55, 68)"
+            assert page.locator(".word").evaluate("(el) => getComputedStyle(el).color") == "rgb(54, 71, 88)"
+            assert page.locator("h1").evaluate("(el) => getComputedStyle(el).webkitTextStrokeWidth") == "0px"
+            assert page.locator("h1 mark.em").evaluate("(el) => getComputedStyle(el).backgroundColor") == "rgb(179, 193, 206)"
+            assert page.locator("h1 mark.em").evaluate("(el) => getComputedStyle(el).color") == "rgb(34, 48, 61)"
+            mascot = page.locator(".mascot-face").first
+            assert mascot.locator(".eye").count() == 2 and mascot.locator(".cheek").count() == 2
+            eye_box = mascot.locator(".eye").first.bounding_box()
+            assert eye_box and eye_box["width"] > 5 and eye_box["height"] > 5
 
 
 @needs_chromium
