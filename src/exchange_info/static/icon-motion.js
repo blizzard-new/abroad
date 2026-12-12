@@ -163,16 +163,22 @@
   }
 
   function syncLoading(icon, name) {
-    if (loadingContext(icon, name)) icon.dataset.iconMotionLoop = "spin";
-    else delete icon.dataset.iconMotionLoop;
+    if (loadingContext(icon, name)) {
+      if (icon.dataset.iconMotionLoop !== "spin") icon.dataset.iconMotionLoop = "spin";
+    } else if ("iconMotionLoop" in icon.dataset) {
+      delete icon.dataset.iconMotionLoop;
+    }
   }
 
-  function markEntrance(icon, key) {
-    icon.classList.add("icon-motion-ready");
-    if (seenEntrances.has(key) || !visible(icon)) {
+  function markEntrance(icon, key, precomputedVisible) {
+    if (!icon.classList.contains("icon-motion-ready")) icon.classList.add("icon-motion-ready");
+    const canEnter = precomputedVisible !== undefined
+      ? precomputedVisible
+      : (!seenEntrances.has(key) && visible(icon));
+    if (seenEntrances.has(key) || !canEnter) {
       // Lucide copies classes when a later initIcons() call replaces an SVG.
       // Strip a copied entrance marker so the logical icon never replays it.
-      icon.classList.remove("icon-motion-enter");
+      if (icon.classList.contains("icon-motion-enter")) icon.classList.remove("icon-motion-enter");
       return;
     }
     seenEntrances.add(key);
@@ -185,8 +191,11 @@
 
   function play(icon, kind = "confirm") {
     if (!(icon instanceof SVGElement) || motionIsReduced() || !visible(icon)) return;
-    icon.removeAttribute("data-icon-motion-play");
-    void icon.getBoundingClientRect();
+    const wasPlaying = icon.hasAttribute("data-icon-motion-play");
+    if (wasPlaying) {
+      icon.removeAttribute("data-icon-motion-play");
+      void icon.getBoundingClientRect();
+    }
     icon.setAttribute("data-icon-motion-play", kind);
     const finish = () => icon.removeAttribute("data-icon-motion-play");
     icon.addEventListener("animationend", finish, { once: true });
@@ -273,16 +282,26 @@
     if (!createMorph || !MORPH_NAMES.has(name)) transitionFrom(key, name);
   }
 
-  function enhanceIcon(icon) {
-    if (!(icon instanceof SVGElement) || !icon.matches(ICON_SELECTOR)) return;
-    const name = iconName(icon);
-    if (!name) return;
-    const key = logicalKey(icon);
-    icon.dataset.iconMotion = icon.dataset.iconMotion || semanticMotion(name);
-    syncLoading(icon, name);
-    markEntrance(icon, key);
-    rememberUnpreparedState(key, name);
-    prepareMorph(icon, key, name);
+  function enhanceBatch(rawIcons) {
+    // Batch all layout reads (visible -> getClientRects) before any DOM writes
+    // so enhancing 150+ Lucide SVGs causes at most one style/layout pass instead of O(N) reflows.
+    const items = [];
+    for (const icon of rawIcons) {
+      if (!(icon instanceof SVGElement) || !icon.matches(ICON_SELECTOR)) continue;
+      const name = iconName(icon);
+      if (!name) continue;
+      const key = logicalKey(icon);
+      const isVisible = seenEntrances.has(key) ? false : visible(icon);
+      items.push({ icon, name, key, isVisible });
+    }
+    for (const { icon, name, key, isVisible } of items) {
+      if (!icon.dataset.iconMotion) icon.dataset.iconMotion = semanticMotion(name);
+      syncLoading(icon, name);
+      markEntrance(icon, key, isVisible);
+      rememberUnpreparedState(key, name);
+      prepareMorph(icon, key, name);
+    }
+    return items.length;
   }
 
   function collectIcons(root) {
@@ -294,21 +313,24 @@
   }
 
   function refresh(root = document) {
-    const icons = collectIcons(root);
-    icons.forEach(enhanceIcon);
-    return icons.length;
+    return enhanceBatch(collectIcons(root));
   }
 
   function queueRefresh(root) {
     if (!root) return;
-    pendingRoots.add(root);
+    if (root === document || root === document.documentElement) {
+      pendingRoots.clear();
+      pendingRoots.add(document);
+    } else if (!pendingRoots.has(document)) {
+      pendingRoots.add(root);
+    }
     if (refreshFrame) return;
     refreshFrame = window.requestAnimationFrame(() => {
       refreshFrame = 0;
       const icons = new Set();
       pendingRoots.forEach((pending) => collectIcons(pending).forEach((icon) => icons.add(icon)));
       pendingRoots.clear();
-      icons.forEach(enhanceIcon);
+      enhanceBatch(icons);
     });
   }
 
@@ -345,7 +367,7 @@
       const target = mutation.target;
       if (!(target instanceof Element)) return;
       queueRefresh(target);
-      if (STATE_ATTRIBUTES.has(mutation.attributeName)) {
+      if (STATE_ATTRIBUTES.has(mutation.attributeName) && !document.getElementById("boot-splash")) {
         relatedIcons(target).forEach((icon) => play(icon, "confirm"));
       }
     });

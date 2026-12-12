@@ -140,12 +140,16 @@ def test_legacy_cross_school_id_redirects_only_to_unique_equivalent(monkeypatch)
     with TestClient(app) as client:
         response = client.get(old_path, params={"home": "cgu"}, follow_redirects=False)
         assert response.status_code == 301
-        assert response.headers["location"] == "/partners/japan/example-university?home=cgu"
+        assert response.headers["location"] == "/partners/japan/example-university"
         destination = client.get(response.headers["location"])
         soup = BeautifulSoup(destination.text, "html.parser")
         assert destination.status_code == 200
-        assert soup.select_one("#cs-quota-summary").get_text(strip=True) == "2"
         assert soup.select_one('link[rel="canonical"]')["href"] == "https://example.com/partners/japan/example-university"
+        home_view = client.get("/partners/japan/example-university", params={"home": "cgu"})
+        home_soup = BeautifulSoup(home_view.text, "html.parser")
+        assert home_view.status_code == 200
+        assert home_soup.select_one("#cs-quota-summary").get_text(strip=True) == "2"
+        assert home_soup.select_one('link[rel="canonical"]')["href"] == "https://example.com/partners/japan/example-university"
         assert client.get("/partners/japan/inst-ffffffffffff", follow_redirects=False).status_code == 404
 
 
@@ -289,7 +293,7 @@ def test_expanded_country_slugs_eliminate_legacy_hash_countries_and_redirect_old
             follow_redirects=False,
         )
         assert inst_redirect.status_code == 301
-        assert inst_redirect.headers["location"] == "/partners/estonia/tallinn-university?home=cgu"
+        assert inst_redirect.headers["location"] == "/partners/estonia/tallinn-university"
 
         macau_redirect = client.get(
             f"/partners/{macau_legacy_country}/{macau_inst_slug}",
@@ -333,7 +337,7 @@ def test_school_partner_page_links_to_canonical_cross_school_slug_and_redirects_
             follow_redirects=False,
         )
         assert redirect_with_home.status_code == 301
-        assert redirect_with_home.headers["location"] == "/partners/mainland-china/fudan-university?home=cgu"
+        assert redirect_with_home.headers["location"] == "/partners/mainland-china/fudan-university"
 
         redirect_plain = client.get(
             f"/partners/mainland-china/{key_20hex}",

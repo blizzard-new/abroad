@@ -36,6 +36,8 @@
     overflow: hidden;
     color: #fff;
     font-family: "Poppins", "GenJyuuGothic", "Noto Sans TC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
     background:
       radial-gradient(700px 700px at 88% 8%, rgba(47, 125, 225, 0.5), transparent 70%),
       radial-gradient(640px 640px at 0% 100%, rgba(23, 181, 216, 0.3), transparent 70%),
@@ -51,8 +53,8 @@
 
   .kicker { right: var(--m); top: 78px; padding: 12px 26px; border: 3px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: #cfe6ff; font-size: 30px; font-weight: 700; letter-spacing: 0.06em; }
 
-  /* headlines: heavy, tight, and stroked a little so the strokes read as bold from across a phone */
-  h1, h2 { margin: 0; font-weight: 700; line-height: 1.14; letter-spacing: 0; -webkit-text-stroke: 0.023em currentColor; paint-order: stroke fill; }
+  /* headlines: heavy, tight native bold with crisp anti-aliasing (no synthetic stroke artifacts) */
+  h1, h2 { margin: 0; font-weight: 700; line-height: 1.14; letter-spacing: 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   h1 { font-size: var(--title); }
   h2 { font-size: var(--h2); }
   .seg { display: block; white-space: nowrap; }
@@ -100,11 +102,11 @@
 
   /* the one way this set emphasises a word (design.spec.emphasis): a coral block (the default), the bright cyan, or bigger.
      In a headline the block is big and tilted; in the text under it, a plain highlight. */
-  mark.em { background: none; color: inherit; font-weight: 700; }
+  mark.em { background: none; color: inherit; font-weight: 700; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   .em-chip mark.em { background: var(--coral); color: #fff; border-radius: 0.3em; padding: 0 0.28em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .em-color mark.em { color: var(--t2); }
   .em-size mark.em { font-size: 1.18em; color: var(--t2); }
-  h1 mark.em, h2 mark.em { display: inline-block; -webkit-text-stroke: 0.023em currentColor; }
+  h1 mark.em, h2 mark.em { display: inline-block; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   .em-chip h1 mark.em, .em-chip h2 mark.em { padding: 0 0.15em 0.03em; margin: 0 -0.06em; border-radius: 0.16em; transform: rotate(-2.5deg); }
   .em-size h1 mark.em, .em-size h2 mark.em { font-size: 1.1em; }
 
@@ -139,6 +141,142 @@
   .story .mascot { bottom: 420px; }
   .story .swipe { bottom: 440px; }
   .pill { left: var(--m); bottom: 300px; display: inline-flex; align-items: center; gap: 16px; padding: 26px 40px; border-radius: 999px; background: #fff; color: var(--navy); font-size: 40px; font-weight: 700; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4); }
+
+  /* Optional Morandi theme: cream_mist (soft cream #F2F0EE × misty slate-blue #B3C1CE, high-contrast charcoal ink, zero stroke) */
+  #slide.theme-cream-mist {
+    --mist-blue: #B3C1CE;
+    --pale-blue: #CAD1DD;
+    --warm-oat: #E5DFDA;
+    --soft-cream: #F2F0EE;
+    --ink: #2B3744;
+    --ink-deep: #22303D;
+    --ink-soft: #5A5552;
+    --muted: #7B746F;
+    --paper: #F2F0EE;
+    color: #2B3744;
+    background:
+      radial-gradient(860px 860px at 90% 13%, rgba(202, 209, 221, 0.88), transparent 68%),
+      radial-gradient(960px 960px at 6% 84%, rgba(229, 223, 218, 0.96), transparent 72%),
+      radial-gradient(640px 640px at 88% 72%, rgba(179, 193, 206, 0.48), transparent 66%),
+      linear-gradient(170deg, #F2F0EE 0%, #EFECE9 54%, #E5DFDA 100%);
+  }
+  #slide.theme-cream-mist .brand img { filter: saturate(0.86) brightness(0.97); }
+  #slide.theme-cream-mist .word { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #364758; }
+  #slide.theme-cream-mist .count { color: #7B746F; }
+  #slide.theme-cream-mist .kicker {
+    background: rgba(229, 223, 218, 0.92);
+    border: 2px solid rgba(179, 193, 206, 0.78);
+    color: #554F4B;
+    box-shadow: 0 4px 14px rgba(43, 55, 68, 0.05);
+  }
+  #slide.theme-cream-mist h1,
+  #slide.theme-cream-mist h2 { color: #2B3744; }
+  #slide.theme-cream-mist .cover-text p,
+  #slide.theme-cream-mist .cta p { color: #5A5552; }
+
+  #slide.theme-cream-mist.em-chip mark.em { background: rgba(179, 193, 206, 0.55); color: #22303D; }
+  #slide.theme-cream-mist.em-chip h1 mark.em,
+  #slide.theme-cream-mist.em-chip h2 mark.em {
+    background: #B3C1CE;
+    color: #22303D;
+    border-radius: 0.16em;
+    transform: rotate(-2.2deg);
+    box-shadow: 0 14px 32px rgba(139, 159, 178, 0.34), inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+  }
+  #slide.theme-cream-mist.em-color mark.em,
+  #slide.theme-cream-mist.em-size mark.em { color: #364758; }
+
+  #slide.theme-cream-mist .swipe { color: #2B3744; gap: 18px; }
+  #slide.theme-cream-mist .swipe svg {
+    width: 58px;
+    height: 58px;
+    padding: 13px;
+    border-radius: 50%;
+    background: #B3C1CE;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(139, 159, 178, 0.34);
+  }
+  #slide.theme-cream-mist .pill {
+    background: #E5DFDA;
+    border: 2px solid #CAD1DD;
+    color: #2B3744;
+    box-shadow: 0 16px 36px rgba(43, 55, 68, 0.09);
+  }
+  #slide.theme-cream-mist .pill svg {
+    width: 52px;
+    height: 52px;
+    padding: 11px;
+    border-radius: 50%;
+    background: #B3C1CE;
+    color: #fff;
+  }
+  #slide.theme-cream-mist .art {
+    background: #E5DFDA;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 22px 50px rgba(43, 55, 68, 0.14);
+  }
+
+  #slide.theme-cream-mist .ghost { color: rgba(179, 193, 206, 0.24); }
+  #slide.theme-cream-mist .num,
+  #slide.theme-cream-mist .steps li b {
+    background: linear-gradient(135deg, #B3C1CE, #CAD1DD);
+    color: #22303D;
+    box-shadow: 0 14px 30px rgba(139, 159, 178, 0.26), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+  }
+  #slide.theme-cream-mist .card,
+  #slide.theme-cream-mist .steps li,
+  #slide.theme-cream-mist .versus .side {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(242, 240, 238, 0.92));
+    box-shadow: 0 16px 36px rgba(43, 55, 68, 0.06), inset 0 0 0 2px rgba(202, 209, 221, 0.85);
+    color: #2D3945;
+  }
+  #slide.theme-cream-mist .card::before { background: #B3C1CE; }
+  #slide.theme-cream-mist .versus .tag { background: #B3C1CE; color: #22303D; }
+  #slide.theme-cream-mist .versus .side + .side .tag { background: #E5DFDA; color: #4A4643; }
+  #slide.theme-cream-mist .versus .vs {
+    background: #364758;
+    color: #F2F0EE;
+    box-shadow: 0 0 0 8px #EFECE9;
+  }
+  #slide.theme-cream-mist .stat-hero {
+    background: linear-gradient(90deg, #2B3744, #556B80);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  #slide.theme-cream-mist .foot { color: #7B746F; }
+  #slide.theme-cream-mist .dots b { background: rgba(179, 193, 206, 0.45); }
+  #slide.theme-cream-mist .dots b.on { background: #566C82; }
+
+  #slide.theme-cream-mist .action {
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: 0 12px 28px rgba(43, 55, 68, 0.06), inset 0 0 0 2px #CAD1DD;
+    color: #2B3744;
+  }
+  #slide.theme-cream-mist .action.primary {
+    background: linear-gradient(100deg, #B3C1CE, #CAD1DD);
+    box-shadow: 0 16px 34px rgba(139, 159, 178, 0.34), inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+    color: #22303D;
+  }
+
+  #slide.theme-cream-mist .mascot,
+  #slide.theme-cream-mist .wave,
+  #slide.theme-cream-mist .peek {
+    filter: none;
+    isolation: isolate;
+  }
+  #slide.theme-cream-mist .mascot-face::before {
+    content: "";
+    position: absolute;
+    inset: -22% -26%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(202, 209, 221, 0.5) 0%, rgba(229, 223, 218, 0.32) 48%, transparent 72%);
+    pointer-events: none;
+  }
+  #slide.theme-cream-mist .mascot img,
+  #slide.theme-cream-mist .wave img { filter: drop-shadow(0 20px 26px rgba(43, 55, 68, 0.14)); }
+  #slide.theme-cream-mist .peek img { filter: drop-shadow(0 14px 18px rgba(43, 55, 68, 0.13)); }
 </style>
 </head>
 <body>
@@ -157,7 +295,7 @@
   const dots = (i, n) => `<div class="dots">${Array.from({ length: n }, (_, k) => `<b class="${k === i ? "on" : ""}"></b>`).join("")}</div>`;
 
   // ---- the design: the set's shared spec, and this page's layout ----
-  const SPEC = { margin: 80, title_size: 176, body_size: 44, line_height: 1.5, accent: "blue", emphasis: "chip", page_number: "top" };
+  const SPEC = { margin: 80, title_size: 176, body_size: 44, line_height: 1.5, accent: "blue", emphasis: "chip", page_number: "top", theme: "navy" };
   // [badge start, badge end, glow, text start, text end]: the last two are lighter, for words on the navy background
   const ACCENTS = {
     blue: ["#2f7de1", "#17b5d8", "rgba(47, 125, 225, 0.22)", "#8cc4ff", "#6fe2ff"],
@@ -218,8 +356,11 @@
     const lines = plan.title_lines?.length ? plan.title_lines : [slide.title];
     const layout = slide.kind === "cta" ? "cta" : slide.kind === "cover" ? "cover" : plan.layout;
     const words = plan.emphasis || [];
+    const themeClass = spec.theme === "cream_mist" ? "theme-cream-mist" : "";
     root.removeAttribute("style");
-    root.className = [story ? "story" : "", art ? "with-art" : "", `em-${spec.emphasis}`, spec.page_number === "foot" ? "pn-foot" : ""].join(" ").trim();
+    root.className = [story ? "story" : "", art ? "with-art" : "", `em-${spec.emphasis}`, spec.page_number === "foot" ? "pn-foot" : "", themeClass].join(" ").trim();
+    document.documentElement.style.background = spec.theme === "cream_mist" ? "#F2F0EE" : "";
+    document.body.style.background = spec.theme === "cream_mist" ? "#F2F0EE" : "";
     applySpec(root, spec);
     const artBlock = art ? `<div class="art"><img src="${esc(art)}" alt="" /></div>` : "";
     const count = `<div class="count">${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</div>`;

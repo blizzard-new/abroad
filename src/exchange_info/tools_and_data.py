@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import threading
 from collections.abc import Callable, Mapping
+from datetime import datetime
 from html import escape
 from time import monotonic
 from typing import Any
@@ -19,9 +20,11 @@ from .tools_and_data_core import (
     GPA_SCALE_TABLE,
     JLPT_LEVEL_INFO,
     MANDATORY_DISCLAIMER,
+    TAIPEI_TZ,
     TERM_OPTIONS,
     WAVE1_PATHS,
     WAVE1_SPECS,
+    CachedHtmlStore,
     PageMetaSpec,
     build_all_71_school_deadlines,
     build_reverse_timeline,
@@ -36,6 +39,7 @@ from .tools_and_data_core import (
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
+    render_methodology_drawer,
     safe_https_or_http_url,
     summarize_71_schools_overview,
     web_application_schema,
@@ -369,6 +373,16 @@ def register_tools_and_data_routes(
     overview_cache: dict[str, Any] = {"at": 0.0, "sig": None, "data": None}
     deadlines_cache: dict[str, Any] = {"day": "", "data": None}
     sig_fn = getattr(catalogue_loader, "signature", None)
+    html_cache = CachedHtmlStore(max_entries=256)
+
+    def _html_key(route_name: str, params: tuple[Any, ...], *, with_catalogue: bool = True) -> tuple[Any, ...] | None:
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        if with_catalogue:
+            if not callable(sig_fn):
+                return None
+            sig = sig_fn(require_complete=False)
+            return (settings.origin, settings.indexable, today_key, route_name, params, sig)
+        return (settings.origin, settings.indexable, today_key, route_name, params)
 
     def get_cached_71_overview() -> dict[str, Any]:
         sig = sig_fn(require_complete=False) if callable(sig_fn) else None
@@ -449,6 +463,10 @@ def register_tools_and_data_routes(
     # -----------------------------------------------------------------------
     @router.api_route("/tools", methods=["GET", "HEAD"])
     def tools_hub() -> HTMLResponse:
+        cache_key = _html_key("tools_hub", (), with_catalogue=False)
+        return html_cache.get_or_build(cache_key, _render_tools_hub)
+
+    def _render_tools_hub() -> HTMLResponse:
         spec = WAVE1_SPECS["/tools"]
         cards = (
             ("/tools/eligibility-matcher", "選校雷達", "30 秒交換選校雷達", "母校＋語檢＋GPA＋預算＋洲別即時篩選達標合作校"),
@@ -491,7 +509,7 @@ def register_tools_and_data_routes(
 <ul class="uw-hub-grid">{cards_html}</ul>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>18 款免登入交換工具功能與用途一覽表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="交換免費工具對照表">
@@ -649,7 +667,7 @@ def register_tools_and_data_routes(
     </div>
   </details>
 
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>換算公式與各國學分制度說明</summary>
     <div class="uw-drawer-body">
       <ul>
@@ -823,7 +841,7 @@ def register_tools_and_data_routes(
     </div>
   </details>
 
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>換算公式說明</summary>
     <div class="uw-drawer-body">
       <ul>
@@ -862,7 +880,7 @@ def register_tools_and_data_routes(
         matched = match_partner_schools_for_home(uni, partners, conv, availability_labels)
         return JSONResponse(
             {"conversion": conv, "match": matched},
-            headers={"Cache-Control": "public, max-age=60", "X-Robots-Tag": "noindex, nofollow"},
+            headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600", "X-Robots-Tag": "noindex, nofollow"},
         )
 
     @router.api_route("/tools/language-score-converter", methods=["GET", "HEAD"])
@@ -871,6 +889,10 @@ def register_tools_and_data_routes(
         test: str = Query(default="ielts"),
         score: str = Query(default="6.5"),
     ) -> HTMLResponse:
+        cache_key = _html_key("tool_lang", (home.strip().lower(), test.strip().lower(), score.strip().upper()))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_language_converter(home, test, score))
+
+    def _render_tool_language_converter(home: str, test: str, score: str) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/language-score-converter"]
         uni = resolve_university(home) or resolve_university("nccu") or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
@@ -1024,7 +1046,7 @@ def register_tools_and_data_routes(
 
 <div class="uw-drawers-stack">
   {equiv_section}
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>英語檢定（CEFR／IELTS／TOEFL／TOEIC）與日檢 JLPT 對照表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="英語檢定與 CEFR 分數對照表">
@@ -1250,7 +1272,7 @@ def register_tools_and_data_routes(
     </div>
   </details>
 
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>12 個熱門交換國家一學期參考費用總表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="12國一學期預算參考對照表">
@@ -1313,6 +1335,10 @@ def register_tools_and_data_routes(
         term: str = Query(default="2027-fall"),
         deadline: str | None = Query(default=None),
     ) -> HTMLResponse:
+        cache_key = _html_key("tool_timeline", (school.strip().lower(), term, deadline or ""), with_catalogue=False)
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_timeline_generator(school, term, deadline))
+
+    def _render_tool_timeline_generator(school: str, term: str, deadline: str | None) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/timeline-generator"]
         plan = build_reverse_timeline(school_id=school, term_key=term, custom_deadline=deadline)
         all_deadlines = build_all_71_school_deadlines()
@@ -1405,7 +1431,7 @@ def register_tools_and_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>秋季班 vs 春季班標準申請時程對照表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="秋季班與春季班交換申請標準時程對照表">
@@ -1447,6 +1473,10 @@ def register_tools_and_data_routes(
     # -----------------------------------------------------------------------
     @router.api_route("/data", methods=["GET", "HEAD"])
     def data_hub() -> HTMLResponse:
+        cache_key = _html_key("data_hub", ())
+        return html_cache.get_or_build(cache_key, _render_data_hub)
+
+    def _render_data_hub() -> HTMLResponse:
         spec = WAVE1_SPECS["/data"]
         overview = get_cached_71_overview()
         deadlines = get_cached_71_deadlines()
@@ -1573,6 +1603,14 @@ def register_tools_and_data_routes(
     </div>
   </details>
 
+  {render_methodology_drawer(
+      "全台 71 校公開數據統計口徑與收錄方法",
+      (
+          "資料來源範圍：彙整全台 71 所公私立大學與科技大學國際處公開之海外交換簡章、姊妹校清單與校內甄選時程表。",
+          "去重與歸併口徑：單一母校頁內以「國家＋標準化校名」去重計為合作校頁面數；跨校總表則進一步歸併相同海外機構，統計締約台灣母校數，合作關係不等於當期可申請名額。",
+          "零推測原則：凡簡章未公告語言門檻、名額或期限之欄位均標示待確認或未列載，不以歷史紀錄或鄰校標準自行補填。",
+      ),
+  )}
   {render_faq_section(FAQS_DATA_HUB)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -1595,6 +1633,10 @@ def register_tools_and_data_routes(
         sort: str = Query(default="partners"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
+        cache_key = _html_key("data_overview", (sector, sort, q.strip().casefold()))
+        return html_cache.get_or_build(cache_key, lambda: _render_data_taiwan_exchange_overview(sector, sort, q))
+
+    def _render_data_taiwan_exchange_overview(sector: str, sort: str, q: str) -> HTMLResponse:
         spec = WAVE1_SPECS["/data/taiwan-exchange-overview"]
         overview = get_cached_71_overview()
         rows = list(overview["schools"])
@@ -1723,7 +1765,7 @@ def register_tools_and_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>欄位統計口徑說明</summary>
     <div class="uw-drawer-body">
       <ul>
@@ -1755,6 +1797,10 @@ def register_tools_and_data_routes(
         status: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
+        cache_key = _html_key("data_deadlines", (month, status, q.strip().casefold()), with_catalogue=False)
+        return html_cache.get_or_build(cache_key, lambda: _render_data_deadlines(month, status, q))
+
+    def _render_data_deadlines(month: str, status: str, q: str) -> HTMLResponse:
         spec = WAVE1_SPECS["/data/deadlines"]
         all_rows = get_cached_71_deadlines()
 
@@ -1912,7 +1958,7 @@ def register_tools_and_data_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>各月份收件校數分布統計（1–12 月）</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="各月份收件學校數統計表">

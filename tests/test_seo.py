@@ -62,6 +62,8 @@ def test_home_metadata_is_absolute_and_does_not_trust_request_host(client):
     assert organization["logo"]["url"] == "https://app.uniway-tw.com/static/assets/brand/apple-touch-icon.png"
     assert website["publisher"] == {"@id": organization["@id"]}
     assert set(organization["sameAs"]) == {link["href"] for link in soup.select(".pr-social-pill")}
+    assert "https://www.youtube.com/@Uniway-k7k" in organization["sameAs"]
+    assert all((img.get("alt") or "").strip() for img in soup.select("img"))
     assert [heading.get("id") for heading in soup.find_all("h1")] == ["home-landing-title"]
     assert soup.select_one('a[href="/schools"]')
     assert "seo-head" not in response.text and "attacker.example" not in response.text
@@ -182,9 +184,18 @@ def test_llms_txt_maps_public_pages_with_absolute_urls_and_the_availability_cave
     urls = [url for url in re.findall(r"\]\((https?://[^)]+)\)", response.text)]
     assert urls and all(url.startswith("https://app.uniway-tw.com/") for url in urls)
     expected = {f"https://app.uniway-tw.com/schools/{u.id}" for u in SUPPORTED_UNIVERSITIES}
-    expected |= {f"https://app.uniway-tw.com/guides/{slug}" for slug in GUIDES}
     expected |= {f"https://app.uniway-tw.com/destinations/{slug}" for slug in COUNTRIES}
+    expected |= {
+        "https://app.uniway-tw.com/data",
+        "https://app.uniway-tw.com/tools",
+        "https://app.uniway-tw.com/guides/exchange-application",
+        "https://app.uniway-tw.com/guides/exchange-budget",
+        "https://app.uniway-tw.com/guides/germany-exchange-cost",
+        "https://app.uniway-tw.com/llms-full.txt",
+    }
     assert expected <= set(urls)
+    assert not any("/guides/ai-english-" in url for url in urls)
+    assert response.text.index("## 年度公開交換數據") < response.text.index("## 交換學生免費工具") < response.text.index("## 核心交換申請、費用與補助指南") < response.text.index("## 母校交換指南")
     # Partner pages number in the thousands and belong in the sitemap, not here.
     assert not any("/partners/" in url and "/schools/" in url for url in urls)
     assert client.head("/llms.txt").status_code == 200
@@ -207,6 +218,9 @@ def test_llms_full_lists_each_supported_university_and_selected_guide_summaries(
         assert university.official_url in response.text
         assert f"/schools/{university.id})" in response.text
     assert "## 交換準備重點" in response.text
+    assert "## 語言檢定與英文練習指南（完整清單）" in response.text
+    for slug in GUIDES:
+        assert f"/guides/{slug})" in response.text
     assert "資料擷取時間是系統抓取時間" in response.text
     assert client.head("/llms-full.txt").status_code == 200
 
@@ -241,10 +255,12 @@ def test_partner_status_evidence_and_untrusted_text_are_preserved(tmp_path, monk
         assert not soup.select('a[href^="javascript:"]')
         # Inline content stays inert; the only executable script is our local theme control.
         assert [s.get("src", "").split("?")[0] for s in soup.select('script:not([type="application/ld+json"])')] == ["/static/reading-theme.js"]
-        assert [tag.get("type") for tag in soup.select('script:not([src])')] == [
-        "application/ld+json", "application/ld+json",
-    ]
-        json.loads(soup.select_one('script[type="application/ld+json"]').string)
+        ld_scripts = soup.select('script:not([src])')
+        assert [tag.get("type") for tag in ld_scripts] == [
+            "application/ld+json", "application/ld+json", "application/ld+json",
+        ]
+        ld_types = [json.loads(tag.string)["@type"] for tag in ld_scripts]
+        assert ld_types == ["BreadcrumbList", "WebPage", "FAQPage"]
 
 
 def test_institution_identity_groups_programmes_but_keeps_countries_distinct():
@@ -301,3 +317,49 @@ def test_catalogue_cache_refreshes_window_status_and_does_not_hide_a_source_fail
         assert "已截止" in client.get(path).text and len(calls) == 2
         now[0] = 122
         assert client.get(path).status_code == 503
+
+
+def test_p1_pages_sitemap_lastmod_meta_descriptions_and_geo_blocks(client):
+    pages_xml = client.get("/sitemaps/pages.xml")
+    assert pages_xml.status_code == 200
+    root = ElementTree.fromstring(pages_xml.content)
+    url_nodes = root.findall(".//{*}url")
+    assert len(url_nodes) >= 200
+    for node in url_nodes:
+        lastmod = node.find("{*}lastmod")
+        assert lastmod is not None and re.fullmatch(r"\d{4}-\d{2}-\d{2}", (lastmod.text or "").strip())
+
+    geo_paths = (
+        "/schools",
+        "/schools/ntu",
+        "/schools/ntpu",
+        "/destinations",
+        "/destinations/japan",
+        "/partners",
+        "/partners/netherlands",
+    )
+    for path in geo_paths:
+        response = client.get(path)
+        assert response.status_code == 200, path
+        soup = BeautifulSoup(response.text, "html.parser")
+        desc = soup.select_one('meta[name="description"]')["content"]
+        assert 65 <= len(desc) <= 155, f"{path}: desc len={len(desc)}"
+        assert all((img.get("alt") or "").strip() for img in soup.select("img")), f"{path}: empty alt"
+        assert soup.select_one("section.overview") is not None, f"{path}: missing GEO summary"
+        assert soup.select_one("table") is not None, f"{path}: missing comparison table"
+        faq_section = soup.select_one("section#faq")
+        assert faq_section is not None and len(faq_section.select("details")) >= 3, f"{path}: missing visible FAQ"
+        ld_scripts = [json.loads(s.string) for s in soup.select('script[type="application/ld+json"]')]
+        faq_ld = next((item for item in ld_scripts if item.get("@type") == "FAQPage"), None)
+        assert faq_ld is not None, f"{path}: missing FAQPage JSON-LD"
+        html_questions = [s.get_text(strip=True) for s in faq_section.select("summary")]
+        ld_questions = [q["name"] for q in faq_ld["mainEntity"]]
+        assert html_questions == ld_questions
+
+    for path in ("/guides", "/editorial-policy"):
+        response = client.get(path)
+        assert response.status_code == 200
+        soup = BeautifulSoup(response.text, "html.parser")
+        desc = soup.select_one('meta[name="description"]')["content"]
+        assert 65 <= len(desc) <= 155
+        assert all((img.get("alt") or "").strip() for img in soup.select("img"))

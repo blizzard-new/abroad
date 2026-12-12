@@ -24,7 +24,7 @@
   let active = false, frame = 0, reading = -1, destroyed = false;
   const clamp = value => Math.min(1, Math.max(0, value));
   const visible = () => !document.hidden && !root.closest("[hidden]") && root.getClientRects().length > 0;
-  const ready = () => visible() && !document.getElementById("boot-splash");
+  const ready = () => !document.getElementById("boot-splash") && visible();
   const set = (element, key, value) => element?.style.setProperty(key, value);
 
   function cancelAnimations() {

@@ -41,6 +41,7 @@ from .tools_and_data_core import (
     JLPT_LEVEL_INFO,
     MANDATORY_DISCLAIMER,
     TAIPEI_TZ,
+    CachedHtmlStore,
     PageMetaSpec,
     _ics_escape,
     calculate_exchange_budget,
@@ -51,6 +52,7 @@ from .tools_and_data_core import (
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
+    render_methodology_drawer,
     safe_https_or_http_url,
     web_application_schema,
 )
@@ -1024,6 +1026,16 @@ def register_wave2_routes(
     top_lock = threading.Lock()
     top_cache: dict[str, tuple[float, Any, dict[str, Any]]] = {}
     sig_fn = getattr(catalogue_loader, "signature", None)
+    html_cache = CachedHtmlStore(max_entries=256)
+
+    def _html_key(route_name: str, params: tuple[Any, ...], *, with_catalogue: bool = True) -> tuple[Any, ...] | None:
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        if with_catalogue:
+            if not callable(sig_fn):
+                return None
+            sig = sig_fn(require_complete=False)
+            return (settings.origin, settings.indexable, today_key, route_name, params, sig)
+        return (settings.origin, settings.indexable, today_key, route_name, params)
 
     def get_cached_lang_survey(home_key: str) -> dict[str, Any]:
         norm_key = home_key if (home_key == "all" or resolve_university(home_key)) else "all"
@@ -1072,7 +1084,7 @@ def register_wave2_routes(
         data = build_partner_comparison(uni.id, partners, availability_labels, p1=p1, p2=p2, p3=p3)
         return JSONResponse(
             data,
-            headers={"Cache-Control": "public, max-age=60", "X-Robots-Tag": "noindex, nofollow"},
+            headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600", "X-Robots-Tag": "noindex, nofollow"},
         )
 
     @router.api_route("/tools/partner-compare", methods=["GET", "HEAD"])
@@ -1082,6 +1094,10 @@ def register_wave2_routes(
         p2: str | None = Query(default=None),
         p3: str | None = Query(default=None),
     ) -> HTMLResponse:
+        cache_key = _html_key("partner_compare", (home.strip().lower(), p1 or "", p2 or "", p3 or ""))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_partner_compare(home, p1, p2, p3))
+
+    def _render_tool_partner_compare(home: str, p1: str | None, p2: str | None, p3: str | None) -> HTMLResponse:
         spec = WAVE2_SPECS["/tools/partner-compare"]
         uni = resolve_university(home) or resolve_university("ntu") or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
@@ -1195,7 +1211,7 @@ def register_wave2_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>填排交換志願序時的 4 個並排檢查重點</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="交換志願並排檢查維度說明表">
@@ -1369,7 +1385,7 @@ def register_wave2_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>「學校推薦出國交換專案核准」vs「線上短期出境」法規與必備文件對照表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="役男短期出境與學校推薦出國交換專案核准對照表">
@@ -1413,6 +1429,15 @@ def register_wave2_routes(
         region: str = Query(default="all"),
         identity: str = Query(default="roc_general"),
         duration: str = Query(default="semester"),
+    ) -> HTMLResponse:
+        cache_key = _html_key("scholarship_finder", (home.strip().lower(), region, identity, duration), with_catalogue=False)
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_scholarship_finder(home, region, identity, duration))
+
+    def _render_tool_scholarship_finder(
+        home: str,
+        region: str,
+        identity: str,
+        duration: str,
     ) -> HTMLResponse:
         spec = WAVE2_SPECS["/tools/scholarship-finder"]
         res = filter_scholarships(home_id=home, region=region, identity=identity, duration=duration)
@@ -1538,6 +1563,14 @@ def register_wave2_routes(
       </div>
     </div>
   </details>
+  {render_methodology_drawer(
+      "獎學金資格篩選條件與併領檢核說明",
+      (
+          "基本身分門檻：教育部「學海飛颺」與「學海惜珠」須具中華民國國籍並於台灣大專校院在學，由母校彙整向教育部提報；赴大陸及港澳地區不適用學海系列。",
+          "地區與期程配對：外國政府與雙邊機構獎學金（如日本 JASSO、交流協會、韓國 GKS、德國 DAAD、歐盟 Erasmus+）會依選擇之交換區域與學期／學年長度比對適用範圍。",
+          "併領與金額核對：同時申請多項補助時，須依教育部與母校當年度簡章確認是否禁止重複請領同一筆生活費或機票款，實際金額與名額以各主辦機關最新公告為準。",
+      ),
+  )}
   {render_faq_section(FAQS_SCHOLARSHIP_FINDER)}
   {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
@@ -1557,6 +1590,10 @@ def register_wave2_routes(
         test: str = Query(default="all"),
         home: str = Query(default="all"),
     ) -> HTMLResponse:
+        cache_key = _html_key("data_lang_req", (test, home.strip().lower()))
+        return html_cache.get_or_build(cache_key, lambda: _render_data_language_requirements(test, home))
+
+    def _render_data_language_requirements(test: str, home: str) -> HTMLResponse:
         spec = WAVE2_SPECS["/data/language-requirements"]
         survey = get_cached_lang_survey(home)
         valid_tests = {"all", "toeic", "ielts", "toefl", "cefr", "jlpt"}
@@ -1672,7 +1709,7 @@ def register_wave2_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>統計方法與資料庫欄位覆蓋率說明</summary>
     <div class="uw-drawer-body">
       <ul>
@@ -1703,6 +1740,10 @@ def register_wave2_routes(
         country: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
+        cache_key = _html_key("data_top50", (country, q.strip().casefold()))
+        return html_cache.get_or_build(cache_key, lambda: _render_data_top_partner_universities(country, q))
+
+    def _render_data_top_partner_universities(country: str, q: str) -> HTMLResponse:
         spec = WAVE2_SPECS["/data/top-partner-universities"]
         top_data = get_cached_top_partners(country, q)
 
@@ -1807,7 +1848,7 @@ def register_wave2_routes(
 </section>
 
 <div class="uw-drawers-stack">
-  <details class="uw-drawer">
+  <details class="uw-drawer" data-geo-methodology>
     <summary>跨校機構歸併方法與閱讀提醒</summary>
     <div class="uw-drawer-body">
       <ul>
