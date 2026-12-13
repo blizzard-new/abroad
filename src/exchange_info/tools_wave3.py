@@ -42,128 +42,41 @@ from .tools_and_data_core import (
     JLPT_LEVEL_INFO,
     MANDATORY_DISCLAIMER,
     TAIPEI_TZ,
+    WAVE1_SPECS,
     CachedHtmlStore,
     PageMetaSpec,
+    ToolsDataCacheCoordinator,
     build_all_school_deadlines,
     calculate_exchange_budget,
     convert_language_score,
     extract_partner_language_thresholds,
+    get_partners_latest_checked,
+    get_real_deadlines_latest_date,
     partner_group_id,
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
     render_methodology_drawer,
+    render_related_links_section,
     safe_https_or_http_url,
 )
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, resolve_university
 
 
-WAVE3_TOOL_SPECS: dict[str, PageMetaSpec] = {
-    "/tools/test-validity-checker": PageMetaSpec(
-        path="/tools/test-validity-checker",
-        slug="test-validity-checker",
-        kind="tool",
-        short_title="語檢成績效期檢查器",
-        title="語言檢定成績效期檢查器｜托福・雅思・多益 2 年效期與提名日比對｜UniWay",
-        h1="語言檢定成績效期檢查器",
-        description="輸入語言檢定考試日期，自動比對台灣母校校內截止日與海外姊妹校提名網報日之 2 年效期，並試算官方成績單加發寄送緩衝日。",
-        core_conclusion="依考試日期自動比對母校校內截止日與姊妹校提名日之兩年效期及寄送緩衝，實際規定以各校最新官方公告為準。",
-    ),
-    "/tools/eligibility-matcher": PageMetaSpec(
-        path="/tools/eligibility-matcher",
-        slug="eligibility-matcher",
-        kind="tool",
-        short_title="30 秒交換選校雷達",
-        title="30 秒交換選校雷達｜母校＋語檢＋GPA＋預算＋洲別免登入即時篩選｜UniWay",
-        h1="30 秒交換選校雷達",
-        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算與目標洲別，即時從全台 80 校真實資料庫篩選明確列載達標之海外合作校。",
-        core_conclusion="結合就讀母校、語言檢定成績、GPA、預算上限與洲別即時篩選資料庫合作校，實際資格與名額以各校最新官方公告為準。",
-    ),
-    "/tools/reverse-partner-search": PageMetaSpec(
-        path="/tools/reverse-partner-search",
-        slug="reverse-partner-search",
-        kind="tool",
-        short_title="海外名校反查器",
-        title="海外名校反查器｜輸入國外大學反查台灣哪些大學有簽交換與門檻｜UniWay",
-        h1="海外姊妹校締約母校反查器",
-        description="輸入早稻田、慕尼黑工大、延世、加州大學等海外學校名稱，即時反查全台 80 所公私立大學中哪幾所母校列載交換合作、名額狀態與語檢門檻。",
-        core_conclusion="輸入海外大學名稱即可反查全台 80 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
-    ),
-    "/tools/preference-ranker": PageMetaSpec(
-        path="/tools/preference-ranker",
-        slug="preference-ranker",
-        kind="tool",
-        short_title="志願序風險檢查器",
-        title="交換學生志願序風險配比檢查器｜夢幻・落點・保底排序與零名額提醒｜UniWay",
-        h1="交換志願序風險配比檢查器",
-        description="將母校合作校排入志願序並標記夢幻、落點與保底層級，自動檢查零名額、待確認、高門檻集中與志願倒掛風險，支援上下調整順序與複製清單。",
-        core_conclusion="依夢幻、落點與保底層級檢視交換志願序排序，即時標示零名額、待確認與高門檻集中風險，實際名額以各校最新官方公告為準。",
-    ),
-    "/tools/fx-budget-planner": PageMetaSpec(
-        path="/tools/fx-budget-planner",
-        slug="fx-budget-planner",
-        kind="tool",
-        short_title="外幣分批換匯計算機",
-        title="外幣換匯分批成本與交換資金缺口計算機｜日圓・歐元・美元批次均價｜UniWay",
-        h1="外幣換匯分批成本與資金缺口計算機",
-        description="記錄已分批換入的日圓、歐元、美元或韓元金額與匯率，自動計算持有外幣加權平均成本、尚缺外幣金額，以及不同匯率情境下補齊缺口所需台幣。",
-        core_conclusion="彙算已換外幣批次均價與尚缺交換資金之台幣需求，並試算匯率波動對總自備款影響，實際收費標準以各校最新官方公告為準。",
-    ),
-    "/tools/deadline-timezone-converter": PageMetaSpec(
-        path="/tools/deadline-timezone-converter",
-        slug="deadline-timezone-converter",
-        kind="tool",
-        short_title="跨時區截止時間換算器",
-        title="海外交換截止時間跨時區＋夏令時間換算器｜歐美日韓轉台灣時間｜UniWay",
-        h1="海外截止時間跨時區與夏令時間換算器",
-        description="輸入海外姊妹校網報或宿舍申請截止日期與當地時刻，自動套用歐美與澳洲冬夏令時間（DST）規則換算準確台灣時間與提前 24 小時安全送件線。",
-        core_conclusion="自動依海外姊妹校時區與冬夏令時間規則換算正確台灣截止時刻，並標示安全送件緩衝時間，實際期限以各校最新官方公告為準。",
-    ),
-    "/tools/application-checklist": PageMetaSpec(
-        path="/tools/application-checklist",
-        slug="application-checklist",
-        kind="tool",
-        short_title="申請與行前核對清單",
-        title="交換學生申請文件與行前必備核對清單產生器｜依國家與階段列印 PDF｜UniWay",
-        h1="交換申請文件與行前必備核對清單",
-        description="依交換目的地國家、申請階段（校內甄選／姊妹校網報／簽證住宿行前）與役男身分動態產生檢核清單，支援瀏覽器暫存勾選進度與列印存成 PDF。",
-        core_conclusion="依交換目的地國家與申請階段整理校內甄選、姊妹校網報及簽證行前必備文件清單並支援列印，實際規定以各校最新官方公告為準。",
-    ),
-    "/tools/study-plan-checker": PageMetaSpec(
-        path="/tools/study-plan-checker",
-        slug="study-plan-checker",
-        kind="tool",
-        short_title="英文讀書計畫體檢器",
-        title="交換學生英文讀書計畫（Study Plan）結構與字數體檢器｜四大要素檢查｜UniWay",
-        h1="英文讀書計畫結構與字數體檢器",
-        description="貼上英文或中文交換讀書計畫草稿，即時檢查字數上限、段落配置、長句可讀性與動機、目標課程對應、學術背景及返國銜接四大核心要素。",
-        core_conclusion="即時統計英文讀書計畫字數、段落數與動機、課程對應、學術背景及返國規劃四大結構要素，實際格式以各校最新官方公告為準。",
-    ),
-    "/tools/fact-sheet-worksheet": PageMetaSpec(
-        path="/tools/fact-sheet-worksheet",
-        slug="fact-sheet-worksheet",
-        kind="tool",
-        short_title="Fact Sheet 重點整理表",
-        title="海外姊妹校 Fact Sheet 互動重點整理表｜12 項必讀欄位對照與匯出｜UniWay",
-        h1="姊妹校 Fact Sheet 互動重點整理表",
-        description="閱讀國外大學交換簡章（Fact Sheet）時，依提名期限、單科語檢、選課限制、最低 ECTS、強制保險與住宿截止等 12 項關鍵欄位逐一填寫並匯出對照表。",
-        core_conclusion="提供姊妹校簡章十二項關鍵欄位互動填寫與多校並排對照匯出，協助逐項核對門檻與期限，實際規定以各校最新官方公告為準。",
-    ),
-    "/tools/email-template-generator": PageMetaSpec(
-        path="/tools/email-template-generator",
-        slug="email-template-generator",
-        kind="tool",
-        short_title="推薦信與國際處信件範本",
-        title="交換學生推薦信邀約與國際處詢問信範本產生器｜中英雙語一鍵複製｜UniWay",
-        h1="推薦信邀約與國際處詢問信範本產生器",
-        description="輸入收件師長稱謂、修課名稱、目標交換大學與截止日期，即時生成得體的中英雙語教授推薦信邀約信、禮貌提醒信及國內外國際處詢問信草稿。",
-        core_conclusion="依收件稱謂、修課名稱與截止日期產生中英雙語推薦信邀約及國際處詢問信草稿，實際規定以各校最新官方公告為準。",
-    ),
-}
+_WAVE3_TOOL_PATHS: tuple[str, ...] = (
+    "/tools/test-validity-checker",
+    "/tools/eligibility-matcher",
+    "/tools/reverse-partner-search",
+    "/tools/preference-ranker",
+    "/tools/fx-budget-planner",
+    "/tools/deadline-timezone-converter",
+    "/tools/application-checklist",
+    "/tools/study-plan-checker",
+    "/tools/fact-sheet-worksheet",
+    "/tools/email-template-generator",
+)
 
-for _w3_path, _w3_spec in WAVE3_TOOL_SPECS.items():
-    if not (40 <= len(_w3_spec.core_conclusion) <= 60):
-        raise ValueError(f"{_w3_path} core_conclusion length {len(_w3_spec.core_conclusion)} must be 40..60")
+WAVE3_TOOL_SPECS: dict[str, PageMetaSpec] = {p: WAVE1_SPECS[p] for p in _WAVE3_TOOL_PATHS}
 
 
 # ---------------------------------------------------------------------------
@@ -443,7 +356,7 @@ def match_eligibility_radar(
             "is_open": is_open,
             "budget_tag": budget_tag,
             "partner_url": f"/schools/{home.id}/partners/{pid}",
-            "compare_url": f"/tools/partner-compare?{urlencode({'home': home.id, 'p1': pid})}",
+            "compare_url": f"/tools/partner-compare?{urlencode({'school': home.id, 'p1': pid})}",
         }
 
         if conv["is_japanese"]:
@@ -1473,65 +1386,60 @@ def register_wave3_tool_routes(
     *,
     settings: Any,
     catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
-    render_tool_page: Callable[[PageMetaSpec, str, list[tuple[str, str]], tuple[tuple[str, str], ...]], HTMLResponse],
+    render_tool_page: Callable[..., HTMLResponse],
     render_switcher: Callable[[str], str],
     safe_json_block: Callable[[str, Any], str],
     official_link: Callable[[str | None, str], str],
     availability_labels: Mapping[str, str],
+    cache_coord: ToolsDataCacheCoordinator | None = None,
 ) -> None:
-    entity_lock = threading.Lock()
-    entity_cache: dict[str, Any] = {"at": 0.0, "sig": None, "entities": None}
-    reverse_search_cache: dict[tuple[int, str, str, int], dict[str, Any]] = {}
-    html_cache = CachedHtmlStore(max_entries=256)
+    coord = cache_coord or ToolsDataCacheCoordinator(settings=settings, catalogue_loader=catalogue_loader)
+    html_cache = coord.html_cache
 
-    def _html_key(route_name: str, params: tuple[Any, ...], *, require_complete: bool = False) -> tuple[Any, ...] | None:
-        if not callable(sig_fn):
-            return None
-        sig = sig_fn(require_complete=require_complete)
-        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
-        return (settings.origin, settings.indexable, today_key, route_name, params, sig)
-    sig_fn = getattr(catalogue_loader, "signature", None)
+    def _html_key(route_name: str, params: tuple[Any, ...] = ()) -> tuple[Any, ...]:
+        return coord.html_key(route_name, params)
 
     def get_cached_entities() -> Mapping[Any, Any]:
-        sig = sig_fn(require_complete=True) if callable(sig_fn) else None
-        with entity_lock:
-            if entity_cache["entities"] is not None:
-                if sig is not None and entity_cache["sig"] == sig:
-                    return entity_cache["entities"]
-                if sig is None and monotonic() - entity_cache["at"] < 60.0:
-                    return entity_cache["entities"]
-            entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
-            entity_cache["at"] = monotonic()
-            entity_cache["sig"] = sig
-            entity_cache["entities"] = entities
-            reverse_search_cache.clear()
-            return entities
+        return coord.get_shared_entities()
 
     def get_cached_reverse_search(q: str, country: str, limit: int = 12) -> dict[str, Any]:
-        ents = get_cached_entities()
-        key = (id(ents), (q or "").strip().casefold(), (country or "all").strip().casefold(), limit)
-        with entity_lock:
-            hit = reverse_search_cache.get(key)
-        if hit is not None:
-            return hit
-        res = search_reverse_partners(ents, availability_labels, q=q, country=country, limit=limit)
-        with entity_lock:
-            if len(reverse_search_cache) >= 256:
-                reverse_search_cache.pop(next(iter(reverse_search_cache)))
-            reverse_search_cache[key] = res
-        return res
+        key = ("reverse_search", (q or "").strip().casefold(), (country or "all").strip().casefold(), limit)
+        return coord.data_cache.get_or_build(
+            key,
+            lambda: search_reverse_partners(get_cached_entities(), availability_labels, q=q, country=country, limit=limit),
+        )
 
     # 1. /tools/test-validity-checker
     @router.api_route("/tools/test-validity-checker", methods=["GET", "HEAD"])
     def tool_test_validity_checker(
         exam: str = Query(default="toefl"),
         test_date: str | None = Query(default=None),
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         home_deadline: str | None = Query(default=None),
         partner_deadline: str | None = Query(default=None),
         buffer_days: int = Query(default=14, ge=0, le=60),
     ) -> HTMLResponse:
+        chosen_home = (school or home or "ntu").strip()
+        cache_key = _html_key(
+            "test_validity",
+            (exam.strip().lower(), test_date or "", chosen_home.lower(), home_deadline or "", partner_deadline or "", buffer_days),
+        )
+        return html_cache.get_or_build(
+            cache_key,
+            lambda: _render_tool_test_validity(exam, test_date, chosen_home, home_deadline, partner_deadline, buffer_days),
+        )
+
+    def _render_tool_test_validity(
+        exam: str,
+        test_date: str | None,
+        home: str,
+        home_deadline: str | None,
+        partner_deadline: str | None,
+        buffer_days: int,
+    ) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/test-validity-checker"]
+        checked_date = get_real_deadlines_latest_date()
         res = evaluate_test_validity(
             exam=exam,
             test_date_str=test_date,
@@ -1544,7 +1452,7 @@ def register_wave3_tool_routes(
             f'<option value="{escape(k)}"{" selected" if res["exam"] == k else ""}>{escape(v["label"])}</option>'
             for k, v in EXAM_VALIDITY_SPECS.items()
         )
-        deadlines = build_all_school_deadlines()
+        deadlines = coord.get_school_deadlines()
         dl_by_id = {r["school_id"]: r["deadline_iso"] or "" for r in deadlines}
         home_opts = "".join(
             f'<option value="{escape(u.id)}"{" selected" if u.id == res["home_id"] else ""}>{escape(u.school_name)}（{escape(u.short_name)}）</option>'
@@ -1557,6 +1465,7 @@ def register_wave3_tool_routes(
         )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 {_safe_tv_json(safe_json_block, dl_by_id)}
 <section class="uw-tool-card" aria-labelledby="tv-heading">
   <div class="uw-tool-header">
@@ -1574,7 +1483,7 @@ def register_wave3_tool_routes(
     </label>
     <label class="uw-field">
       <span>就讀台灣母校</span>
-      <select name="home" id="tv-home">{home_opts}</select>
+      <select name="school" id="tv-home">{home_opts}</select>
     </label>
     <label class="uw-field">
       <span>母校校內收件截止日</span>
@@ -1617,9 +1526,11 @@ def register_wave3_tool_routes(
   </div>
   <div class="uw-status-bar">
     <span data-tv-out="rule-note">{escape(res['rule_note'])}</span>
-    <span>{official_link(res['home_official_url'], res['home_short_name'] + '國際處公告')} · <a href="/tools/language-score-converter?home={escape(res['home_id'])}">查分數達標校</a></span>
+    <span>{official_link(res['home_official_url'], res['home_short_name'] + '國際處公告')} · <a href="/tools/language-score-converter?school={escape(res['home_id'])}">查分數達標校</a></span>
   </div>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
@@ -1637,7 +1548,6 @@ def register_wave3_tool_routes(
     </div>
   </details>
   {render_faq_section(FAQS_VALIDITY)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1645,12 +1555,14 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_VALIDITY,
+            date_modified=checked_date,
         )
 
     # 2. /tools/eligibility-matcher + .json
     @router.api_route("/tools/eligibility-matcher.json", methods=["GET", "HEAD"])
     def tool_eligibility_matcher_json(
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         test: str = Query(default="ielts"),
         score: str = Query(default="6.5"),
         gpa: float = Query(default=3.5, ge=0.0, le=4.3),
@@ -1658,7 +1570,8 @@ def register_wave3_tool_routes(
         region: str = Query(default="all"),
         open_only: str = Query(default="all"),
     ) -> JSONResponse:
-        uni = resolve_university(home) or SUPPORTED_UNIVERSITIES[0]
+        chosen_home = (school or home or "ntu").strip()
+        uni = resolve_university(chosen_home) or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
         data = match_eligibility_radar(
             uni,
@@ -1678,7 +1591,8 @@ def register_wave3_tool_routes(
 
     @router.api_route("/tools/eligibility-matcher", methods=["GET", "HEAD"])
     def tool_eligibility_matcher(
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         test: str = Query(default="ielts"),
         score: str = Query(default="6.5"),
         gpa: float = Query(default=3.5, ge=0.0, le=4.3),
@@ -1686,13 +1600,14 @@ def register_wave3_tool_routes(
         region: str = Query(default="all"),
         open_only: str = Query(default="all"),
     ) -> HTMLResponse:
+        chosen_home = (school or home or "ntu").strip()
         cache_key = _html_key(
             "eligibility_matcher",
-            (home.strip().lower(), test.strip().lower(), score.strip().upper(), round(gpa, 2), budget, region, open_only),
+            (chosen_home.lower(), test.strip().lower(), score.strip().upper(), round(gpa, 2), budget, region, open_only),
         )
         return html_cache.get_or_build(
             cache_key,
-            lambda: _render_tool_eligibility_matcher(home, test, score, gpa, budget, region, open_only),
+            lambda: _render_tool_eligibility_matcher(chosen_home, test, score, gpa, budget, region, open_only),
         )
 
     def _render_tool_eligibility_matcher(
@@ -1707,6 +1622,7 @@ def register_wave3_tool_routes(
         spec = WAVE3_TOOL_SPECS["/tools/eligibility-matcher"]
         uni = resolve_university(home) or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
+        checked_date = get_partners_latest_checked(partners)
         res = match_eligibility_radar(
             uni,
             partners,
@@ -1776,6 +1692,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="radar-heading">
   <div class="uw-tool-header">
     <h2 id="radar-heading">輸入五項條件即時掃描合作校</h2>
@@ -1785,7 +1702,7 @@ def register_wave3_tool_routes(
     </div>
   </div>
   <form method="get" action="/tools/eligibility-matcher" class="uw-form-grid" data-tool-form="eligibility-radar">
-    <label class="uw-field"><span>就讀母校</span><select name="home" id="rad-home">{home_opts}</select></label>
+    <label class="uw-field"><span>就讀母校</span><select name="school" id="rad-home">{home_opts}</select></label>
     <label class="uw-field"><span>語言檢定</span><select name="test" id="rad-test">{test_opts}</select></label>
     <label class="uw-field"><span>分數／級數</span><input type="text" name="score" id="rad-score" value="{escape(str(score))}"></label>
     <label class="uw-field"><span>目前 GPA</span><input type="number" name="gpa" id="rad-gpa" value="{res['gpa']:.2f}" min="0" max="4.3" step="0.05"></label>
@@ -1821,11 +1738,13 @@ def register_wave3_tool_routes(
   <div class="uw-db-match-panel">
     <div class="uw-db-match-head">
       <h3>明確列載達標合作校預覽（前 18 所）</h3>
-      <a class="uw-btn uw-btn-sm uw-btn-primary" href="/?{urlencode({'home': res['home_name']})}#partners">前往站內完整選校工作台</a>
+      <a class="uw-btn uw-btn-sm uw-btn-primary" id="radar-full-list-link" href="{escape(res['home_school_url'])}">查看{escape(res['home_short_name'])}完整合作校名單</a>
     </div>
     <div id="rad-direct-list">{direct_block}</div>
   </div>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology open>
@@ -1843,7 +1762,6 @@ def register_wave3_tool_routes(
     </div>
   </details>
   {render_faq_section(FAQS_MATCHER)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1851,6 +1769,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_MATCHER,
+            date_modified=checked_date,
         )
 
     # 3. /tools/reverse-partner-search + .json
@@ -1870,11 +1789,12 @@ def register_wave3_tool_routes(
         q: str = Query(default="早稻田"),
         country: str = Query(default="all"),
     ) -> HTMLResponse:
-        cache_key = _html_key("reverse_partner", (q.strip().casefold(), country), require_complete=True)
+        cache_key = _html_key("reverse_partner", (q.strip().casefold(), country))
         return html_cache.get_or_build(cache_key, lambda: _render_tool_reverse_partner_search(q, country))
 
     def _render_tool_reverse_partner_search(q: str, country: str) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/reverse-partner-search"]
+        checked_date = get_real_deadlines_latest_date()
         res = get_cached_reverse_search(q=q, country=country, limit=12)
         country_opts = f'<option value="all"{" selected" if res["country"] == "all" else ""}>全部國家／地區</option>'
         for c in res["country_options"]:
@@ -1927,6 +1847,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="rev-heading">
   <div class="uw-tool-header">
     <h2 id="rev-heading">輸入海外大學名稱反查台灣締約母校（符合 <span id="rev-total">{res['matched_total']}</span> 所海外大學）</h2>
@@ -1955,6 +1876,8 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   {detail_html}
   {render_methodology_drawer(
@@ -1966,7 +1889,6 @@ def register_wave3_tool_routes(
       ),
   )}
   {render_faq_section(FAQS_REVERSE)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1974,12 +1896,17 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_REVERSE,
+            date_modified=checked_date,
         )
 
     # 4. /tools/preference-ranker + .json
     @router.api_route("/tools/preference-ranker.json", methods=["GET", "HEAD"])
-    def tool_preference_ranker_json(home: str = Query(default="ntu")) -> JSONResponse:
-        uni = resolve_university(home) or SUPPORTED_UNIVERSITIES[0]
+    def tool_preference_ranker_json(
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
+    ) -> JSONResponse:
+        chosen_home = (school or home or "ntu").strip()
+        uni = resolve_university(chosen_home) or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
         data = evaluate_preference_portfolio(uni.id, partners, availability_labels)
         return JSONResponse(
@@ -1989,7 +1916,8 @@ def register_wave3_tool_routes(
 
     @router.api_route("/tools/preference-ranker", methods=["GET", "HEAD"])
     def tool_preference_ranker(
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         s1: str | None = Query(default=None),
         t1: str | None = Query(default=None),
         s2: str | None = Query(default=None),
@@ -2001,13 +1929,14 @@ def register_wave3_tool_routes(
         s5: str | None = Query(default=None),
         t5: str | None = Query(default=None),
     ) -> HTMLResponse:
+        chosen_home = (school or home or "ntu").strip()
         cache_key = _html_key(
             "preference_ranker",
-            (home.strip().lower(), s1 or "", t1 or "", s2 or "", t2 or "", s3 or "", t3 or "", s4 or "", t4 or "", s5 or "", t5 or ""),
+            (chosen_home.lower(), s1 or "", t1 or "", s2 or "", t2 or "", s3 or "", t3 or "", s4 or "", t4 or "", s5 or "", t5 or ""),
         )
         return html_cache.get_or_build(
             cache_key,
-            lambda: _render_tool_preference_ranker(home, s1, t1, s2, t2, s3, t3, s4, t4, s5, t5),
+            lambda: _render_tool_preference_ranker(chosen_home, s1, t1, s2, t2, s3, t3, s4, t4, s5, t5),
         )
 
     def _render_tool_preference_ranker(
@@ -2026,6 +1955,7 @@ def register_wave3_tool_routes(
         spec = WAVE3_TOOL_SPECS["/tools/preference-ranker"]
         uni = resolve_university(home) or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
+        checked_date = get_partners_latest_checked(partners)
         res = evaluate_preference_portfolio(
             uni.id,
             partners,
@@ -2072,19 +2002,34 @@ def register_wave3_tool_routes(
         )
         max_pref_note = f"{res['max_preferences']} 個" if res["max_preferences"] else "依當期簡章確認"
 
+        pref_share_lines = [f"【UniWay 交換志願序配比檢查】母校：{res['home_name']}"]
+        for c in res["chosen"]:
+            pref_share_lines.append(
+                f"第 {c['slot_index']} 志願（{TIER_LABELS.get(c['tier'], c['tier'])}）：{c['school_name']}（{c['country']}）｜{c['status_label']}"
+            )
+        pref_share_lines.append(
+            f"・夢幻／落點／保底配比：{res['tier_counts'].get('dream', 0)} : {res['tier_counts'].get('target', 0)} : {res['tier_counts'].get('safety', 0)}"
+        )
+        pref_share_lines.append(f"・檢查工具：{settings.origin}{spec.path}（{MANDATORY_DISCLAIMER}）")
+        pref_share_text = "\n".join(pref_share_lines)
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 {safe_json_block("uw-pref-options", res["options"])}
 <section class="uw-tool-card" aria-labelledby="pref-heading">
   <div class="uw-tool-header">
     <h2 id="pref-heading">排列志願序並檢查配比風險</h2>
-    <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製志願組合網址</button>
+    <div class="uw-btn-group">
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="pref-summary-copy">複製志願清單</button>
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製志願組合網址</button>
+    </div>
   </div>
   <form method="get" action="/tools/preference-ranker" data-tool-form="preference-ranker">
     <div class="uw-form-grid">
       <label class="uw-field">
         <span>就讀台灣母校（志願上限紀錄：<strong id="pref-max-note">{escape(max_pref_note)}</strong>）</span>
-        <select name="home" id="pref-home">{home_opts}</select>
+        <select name="school" id="pref-home">{home_opts}</select>
       </label>
       <div class="uw-form-actions uw-nojs-only"><button type="submit" class="uw-btn uw-btn-primary">重新體檢</button></div>
     </div>
@@ -2114,7 +2059,10 @@ def register_wave3_tool_routes(
       </table>
     </div>
   </form>
+  <pre id="pref-summary-copy" hidden>{escape(pref_share_text)}</pre>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   {render_methodology_drawer(
@@ -2126,7 +2074,6 @@ def register_wave3_tool_routes(
       ),
   )}
   {render_faq_section(FAQS_RANKER)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2134,6 +2081,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_RANKER,
+            date_modified=checked_date,
         )
 
     # 5. /tools/fx-budget-planner
@@ -2148,6 +2096,26 @@ def register_wave3_tool_routes(
         b3_amt: float = Query(default=0.0, ge=0.0),
         b3_rate: float = Query(default=0.0, ge=0.0),
         spot: float | None = Query(default=None, ge=0.0),
+    ) -> HTMLResponse:
+        cache_key = _html_key(
+            "fx_budget",
+            (currency.strip().upper(), target, b1_amt, b1_rate, b2_amt, b2_rate, b3_amt, b3_rate, spot),
+        )
+        return html_cache.get_or_build(
+            cache_key,
+            lambda: _render_tool_fx_budget_planner(currency, target, b1_amt, b1_rate, b2_amt, b2_rate, b3_amt, b3_rate, spot),
+        )
+
+    def _render_tool_fx_budget_planner(
+        currency: str,
+        target: float | None,
+        b1_amt: float | None,
+        b1_rate: float | None,
+        b2_amt: float | None,
+        b2_rate: float | None,
+        b3_amt: float,
+        b3_rate: float,
+        spot: float | None,
     ) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/fx-budget-planner"]
         cur_key = currency.strip().upper() if currency.strip().upper() in FX_CURRENCIES else "JPY"
@@ -2193,6 +2161,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=res['fx_date'])}
 {safe_json_block("uw-fx-presets", js_presets)}
 <section class="uw-tool-card" aria-labelledby="fx-heading">
   <div class="uw-tool-header">
@@ -2246,6 +2215,8 @@ def register_wave3_tool_routes(
   </form>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology open>
     <summary>剩餘外幣缺口匯率波動敏感度情境表（-5% ～ +10%）</summary>
@@ -2262,7 +2233,6 @@ def register_wave3_tool_routes(
     </div>
   </details>
   {render_faq_section(FAQS_FX)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2270,6 +2240,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_FX,
+            date_modified=res["fx_date"],
         )
 
     # 6. /tools/deadline-timezone-converter
@@ -2279,7 +2250,12 @@ def register_wave3_tool_routes(
         deadline_date: str | None = Query(default=None),
         deadline_time: str | None = Query(default=None),
     ) -> HTMLResponse:
+        cache_key = _html_key("deadline_tz", (tz.strip(), deadline_date or "", deadline_time or ""))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_deadline_tz(tz, deadline_date, deadline_time))
+
+    def _render_tool_deadline_tz(tz: str, deadline_date: str | None, deadline_time: str | None) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/deadline-timezone-converter"]
+        checked_date = get_real_deadlines_latest_date()
         res = convert_deadline_timezone(tz_name=tz, date_str=deadline_date, time_str=deadline_time)
         tz_opts = "".join(
             f'<option value="{escape(k)}"{" selected" if res["tz_name"] == k else ""}>{escape(v["label"])}</option>'
@@ -2298,6 +2274,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="tz-heading">
   <div class="uw-tool-header">
     <h2 id="tz-heading">輸入海外姊妹校截止時間換算台灣時刻</h2>
@@ -2332,6 +2309,8 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology open>
     <summary>主要交換地區「當地 23:59 截止」冬令與夏令台灣時間速查表</summary>
@@ -2348,7 +2327,6 @@ def register_wave3_tool_routes(
     </div>
   </details>
   {render_faq_section(FAQS_TIMEZONE)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2356,6 +2334,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_TIMEZONE,
+            date_modified=checked_date,
         )
 
     # 7. /tools/application-checklist
@@ -2365,7 +2344,12 @@ def register_wave3_tool_routes(
         stage: str = Query(default="all"),
         military: str = Query(default="no"),
     ) -> HTMLResponse:
+        cache_key = _html_key("app_checklist", (country.strip().lower(), stage.strip().lower(), military.strip().lower()))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_app_checklist(country, stage, military))
+
+    def _render_tool_app_checklist(country: str, stage: str, military: str) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/application-checklist"]
+        checked_date = get_real_deadlines_latest_date()
         res = build_application_checklist(country=country, stage=stage, military=military)
         country_opts = "".join(
             f'<option value="{k}"{" selected" if res["country"] == k else ""}>{escape(v)}</option>'
@@ -2391,6 +2375,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="ck-heading">
   <div class="uw-tool-header">
     <h2 id="ck-heading">{escape(res['country_label'])}交換必備核對清單（已完成 <span id="ck-done-count">0</span> / <span id="ck-total-count">{res['total_count']}</span> 項）</h2>
@@ -2418,6 +2403,8 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   {render_methodology_drawer(
       "三階段申請文件與行前檢核編製原則",
@@ -2428,7 +2415,6 @@ def register_wave3_tool_routes(
       ),
   )}
   {render_faq_section(FAQS_CHECKLIST)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2436,6 +2422,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_CHECKLIST,
+            date_modified=checked_date,
         )
 
     # 8. /tools/study-plan-checker
@@ -2444,7 +2431,13 @@ def register_wave3_tool_routes(
         target_words: int = Query(default=800, ge=200, le=2500),
         draft: str = Query(default=""),
     ) -> HTMLResponse:
+        # Only cache default empty-draft requests; user-supplied drafts bypass cache for privacy.
+        cache_key = _html_key("study_plan", (target_words,)) if not draft else None
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_study_plan(target_words, draft))
+
+    def _render_tool_study_plan(target_words: int, draft: str) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/study-plan-checker"]
+        checked_date = get_real_deadlines_latest_date()
         res = analyze_study_plan(draft, target_words=target_words)
         target_opts = "".join(
             f'<option value="{w}"{" selected" if res["target_words"] == w else ""}>目標上限 {w} 字詞</option>'
@@ -2463,6 +2456,7 @@ def register_wave3_tool_routes(
         textarea_val = "" if res["using_sample"] else res["text"]
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 {safe_json_block("uw-sp-sample", {"sample": DEFAULT_SAMPLE_STUDY_PLAN, "dimensions": STUDY_PLAN_DIMENSIONS})}
 <section class="uw-tool-card" aria-labelledby="sp-heading">
   <div class="uw-tool-header">
@@ -2516,6 +2510,8 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   {render_methodology_drawer(
       "讀書計畫字數、句長與四大核心結構檢核標準",
@@ -2526,7 +2522,6 @@ def register_wave3_tool_routes(
       ),
   )}
   {render_faq_section(FAQS_STUDYPLAN)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2534,6 +2529,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_STUDYPLAN,
+            date_modified=checked_date,
         )
 
     # 9. /tools/fact-sheet-worksheet
@@ -2542,7 +2538,12 @@ def register_wave3_tool_routes(
         school_a: str = Query(default="目標校 A（例：德國慕尼黑工大 TUM）"),
         school_b: str = Query(default="目標校 B（例：日本早稻田大學）"),
     ) -> HTMLResponse:
+        cache_key = _html_key("fact_sheet", (school_a, school_b))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_fact_sheet(school_a, school_b))
+
+    def _render_tool_fact_sheet(school_a: str, school_b: str) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/fact-sheet-worksheet"]
+        checked_date = get_real_deadlines_latest_date()
         rows_html = ""
         md_lines = [f"| 核對欄位 | {school_a} | {school_b} |", "| --- | --- | --- |"]
         for f in FACT_SHEET_FIELDS:
@@ -2557,6 +2558,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="fs-heading">
   <div class="uw-tool-header">
     <h2 id="fs-heading">邊看國外 Fact Sheet 邊填寫 12 項必查欄位</h2>
@@ -2583,6 +2585,8 @@ def register_wave3_tool_routes(
   <pre class="uw-sr-only" id="fs-md-output">{escape(md_preview)}</pre>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   {render_methodology_drawer(
       "Fact Sheet 12 項必讀欄位解讀標準與查核重點",
@@ -2593,7 +2597,6 @@ def register_wave3_tool_routes(
       ),
   )}
   {render_faq_section(FAQS_FACTSHEET)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2601,6 +2604,7 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_FACTSHEET,
+            date_modified=checked_date,
         )
 
     # 10. /tools/email-template-generator
@@ -2613,7 +2617,22 @@ def register_wave3_tool_routes(
         target_school: str = Query(default="德國慕尼黑工業大學（TUM）2027 秋季交換計畫"),
         deadline: str = Query(default="2026-11-30"),
     ) -> HTMLResponse:
+        cache_key = _html_key("email_gen", (scene, recipient, student, course, target_school, deadline))
+        return html_cache.get_or_build(
+            cache_key,
+            lambda: _render_tool_email_gen(scene, recipient, student, course, target_school, deadline),
+        )
+
+    def _render_tool_email_gen(
+        scene: str,
+        recipient: str,
+        student: str,
+        course: str,
+        target_school: str,
+        deadline: str,
+    ) -> HTMLResponse:
         spec = WAVE3_TOOL_SPECS["/tools/email-template-generator"]
+        checked_date = get_real_deadlines_latest_date()
         res = generate_bilingual_emails(
             scene=scene,
             recipient=recipient,
@@ -2631,6 +2650,7 @@ def register_wave3_tool_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="em-heading">
   <div class="uw-tool-header">
     <h2 id="em-heading">填寫基本資訊即時產生中英信件草稿</h2>
@@ -2664,6 +2684,8 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>寄信前必檢禮儀與建議隨信附件一覽表</summary>
@@ -2684,7 +2706,6 @@ def register_wave3_tool_routes(
     </div>
   </details>
   {render_faq_section(FAQS_EMAIL)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -2692,7 +2713,31 @@ def register_wave3_tool_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), (spec.short_title, spec.path)],
             FAQS_EMAIL,
+            date_modified=checked_date,
         )
+
+    # Register Wave 3 tool warmup tasks
+    coord.register_warm_task("/tools/test-validity-checker", lambda: tool_test_validity_checker("toefl", None, "ntu", None, None, None, 14), fast=True)
+    coord.register_warm_task("/tools/fx-budget-planner", lambda: tool_fx_budget_planner("JPY", None, None, None, None, None, 0.0, 0.0, None), fast=True)
+    coord.register_warm_task("/tools/deadline-timezone-converter", lambda: tool_deadline_timezone_converter("Europe/Berlin", None, None), fast=True)
+    coord.register_warm_task("/tools/application-checklist", lambda: tool_application_checklist("japan", "all", "no"), fast=True)
+    coord.register_warm_task("/tools/study-plan-checker", lambda: tool_study_plan_checker(800, ""), fast=True)
+    coord.register_warm_task("/tools/fact-sheet-worksheet", lambda: tool_fact_sheet_worksheet("目標校 A（例：德國慕尼黑工大 TUM）", "目標校 B（例：日本早稻田大學）"), fast=True)
+    coord.register_warm_task(
+        "/tools/email-template-generator",
+        lambda: tool_email_template_generator(
+            "prof_rec",
+            "王明哲 教授 / Prof. Ming-Che Wang",
+            "資管系三年級 陳宥廷 / Yu-Ting Chen",
+            "資料庫系統（114-1 修習，成績 A+） / Database Systems",
+            "德國慕尼黑工業大學（TUM）2027 秋季交換計畫",
+            "2026-11-30",
+        ),
+        fast=True,
+    )
+    coord.register_warm_task("/tools/eligibility-matcher", lambda: tool_eligibility_matcher("ntu", None, "ielts", "6.5", 3.5, 0, "all", "all"))
+    coord.register_warm_task("/tools/reverse-partner-search", lambda: tool_reverse_partner_search("早稻田", "all"))
+    coord.register_warm_task("/tools/preference-ranker", lambda: tool_preference_ranker("ntu", None, None, None, None, None, None, None, None, None, None, None))
 
 
 def _safe_tv_json(safe_json_block: Callable[[str, Any], str], dl_by_id: Mapping[str, str]) -> str:

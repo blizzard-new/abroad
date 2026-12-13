@@ -26,6 +26,7 @@ from .tools_and_data_core import (
     WAVE1_SPECS,
     CachedHtmlStore,
     PageMetaSpec,
+    ToolsDataCacheCoordinator,
     build_all_school_deadlines,
     build_reverse_timeline,
     build_reverse_timeline_ics,
@@ -35,11 +36,14 @@ from .tools_and_data_core import (
     convert_language_score,
     dataset_schema,
     faq_page_schema,
+    get_partners_latest_checked,
+    get_real_deadlines_latest_date,
     match_partner_schools_for_home,
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
     render_methodology_drawer,
+    render_related_links_section,
     safe_https_or_http_url,
     summarize_schools_overview,
     web_application_schema,
@@ -369,55 +373,33 @@ def register_tools_and_data_routes(
     availability_labels: Mapping[str, str],
     assets_head: str,
 ) -> None:
-    overview_lock = threading.Lock()
-    overview_cache: dict[str, Any] = {"at": 0.0, "sig": None, "data": None}
-    deadlines_cache: dict[str, Any] = {"day": "", "data": None}
-    sig_fn = getattr(catalogue_loader, "signature", None)
-    html_cache = CachedHtmlStore(max_entries=256)
+    cache_coord = ToolsDataCacheCoordinator(
+        settings=settings,
+        catalogue_loader=catalogue_loader,
+        fresh_ttl=300.0,
+        stale_ttl=3600.0,
+    )
+    html_cache = cache_coord.html_cache
 
-    def _html_key(route_name: str, params: tuple[Any, ...], *, with_catalogue: bool = True) -> tuple[Any, ...] | None:
-        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
-        if with_catalogue:
-            if not callable(sig_fn):
-                return None
-            sig = sig_fn(require_complete=False)
-            return (settings.origin, settings.indexable, today_key, route_name, params, sig)
-        return (settings.origin, settings.indexable, today_key, route_name, params)
+    def _html_key(route_name: str, params: tuple[Any, ...] = ()) -> tuple[Any, ...]:
+        return cache_coord.html_key(route_name, params)
 
     def get_cached_school_overview() -> dict[str, Any]:
-        sig = sig_fn(require_complete=False) if callable(sig_fn) else None
-        with overview_lock:
-            if overview_cache["data"] is not None:
-                if sig is not None and overview_cache["sig"] == sig:
-                    return overview_cache["data"]
-                if sig is None and monotonic() - overview_cache["at"] < 60.0:
-                    return overview_cache["data"]
-            computed = summarize_schools_overview(catalogue_loader)
-            overview_cache["at"] = monotonic()
-            overview_cache["sig"] = sig
-            overview_cache["data"] = computed
-            return computed
+        return cache_coord.get_school_overview()
 
     def get_cached_school_deadlines() -> list[dict[str, Any]]:
-        from datetime import datetime
-        from .tools_and_data_core import TAIPEI_TZ
-        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
-        with overview_lock:
-            if deadlines_cache["data"] is not None and deadlines_cache["day"] == today_key:
-                return deadlines_cache["data"]
-            computed = build_all_school_deadlines()
-            deadlines_cache["day"] = today_key
-            deadlines_cache["data"] = computed
-            return computed
+        return cache_coord.get_school_deadlines()
 
     def render_tool_page(
         spec: PageMetaSpec,
         body: str,
         breadcrumbs: list[tuple[str, str]],
         faqs: tuple[tuple[str, str], ...],
+        *,
+        date_modified: str | None = None,
     ) -> HTMLResponse:
         schemas = (
-            structured_data_fn(web_application_schema(settings.origin, spec))
+            structured_data_fn(web_application_schema(settings.origin, spec, date_modified=date_modified))
             + structured_data_fn(faq_page_schema(settings.origin, spec.path, faqs))
         )
         return page_renderer(
@@ -445,7 +427,7 @@ def register_tools_and_data_routes(
             spec,
             variables=variables,
             keywords=keywords,
-            date_modified=date_modified or "2026-10-28",
+            date_modified=date_modified or get_real_deadlines_latest_date(),
         )
         schemas = structured_data_fn(ds) + structured_data_fn(faq_page_schema(settings.origin, spec.path, faqs))
         return page_renderer(
@@ -463,8 +445,7 @@ def register_tools_and_data_routes(
     # -----------------------------------------------------------------------
     @router.api_route("/tools", methods=["GET", "HEAD"])
     def tools_hub() -> HTMLResponse:
-        cache_key = _html_key("tools_hub", (), with_catalogue=False)
-        return html_cache.get_or_build(cache_key, _render_tools_hub)
+        return html_cache.get_or_build(_html_key("tools_hub"), _render_tools_hub)
 
     def _render_tools_hub() -> HTMLResponse:
         spec = WAVE1_SPECS["/tools"]
@@ -504,9 +485,13 @@ def register_tools_and_data_routes(
             for path, tag, title, desc in cards
         )
 
+        checked_date = get_real_deadlines_latest_date()
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <ul class="uw-hub-grid">{cards_html}</ul>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
@@ -528,10 +513,9 @@ def register_tools_and_data_routes(
     </div>
   </details>
   {render_faq_section(FAQS_TOOLS_HUB)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
-        return render_tool_page(spec, body, [("首頁", "/"), ("交換免費工具", "/tools")], FAQS_TOOLS_HUB)
+        return render_tool_page(spec, body, [("首頁", "/"), ("交換免費工具", "/tools")], FAQS_TOOLS_HUB, date_modified=checked_date)
 
     # -----------------------------------------------------------------------
     # 2. /tools/ects-credit-converter
@@ -543,6 +527,10 @@ def register_tools_and_data_routes(
         ratio: float = Query(default=2.0, ge=1.0, le=4.0),
         min_tw: float = Query(default=6.0, ge=0.0, le=30.0),
     ) -> HTMLResponse:
+        cache_key = _html_key("tool_ects", (round(amount, 2), system.strip().lower(), round(ratio, 2), round(min_tw, 2)))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_ects_converter(amount, system, ratio, min_tw))
+
+    def _render_tool_ects_converter(amount: float, system: str, ratio: float, min_tw: float) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/ects-credit-converter"]
         res = convert_credits(amount=amount, source_system=system, ects_per_tw=ratio, min_home_tw_credits=min_tw)
 
@@ -586,13 +574,27 @@ def register_tools_and_data_routes(
             else f"尚未達母校最低門檻（需至少 {res['required_ects_for_home']:g} ECTS）"
         )
 
+        checked_date = get_real_deadlines_latest_date()
+        ects_share_text = (
+            f"【UniWay 歐洲 ECTS 學分換算】輸入 {res['input_amount']:g}（{res['source_label']}）\n"
+            f"・歐洲 ECTS：{res['ects']:g} ECTS（預估學習量 {res['workload_hours_low']}–{res['workload_hours_high']} 小時）\n"
+            f"・台灣學分：{res['tw_credits']:g} 學分（依 {res['ects_per_tw']:g} ECTS = 1 學分）\n"
+            f"・美國學期制：{res['us_semester_credits']:g} 學分｜日本単位：{res['jp_credits']:g} 単位\n"
+            f"・母校最低門檻：{status_msg}（建議選修 {res['recommended_ects_with_buffer']:g} ECTS 以上）\n"
+            f"・試算工具：{settings.origin}{spec.path}（{MANDATORY_DISCLAIMER}）"
+        )
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 
 <section class="uw-tool-card" aria-labelledby="ects-calc-heading">
   <div class="uw-tool-header">
     <h2 id="ects-calc-heading">輸入學分即時換算</h2>
-    <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製試算連結</button>
+    <div class="uw-btn-group">
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="ects-summary-copy">複製換算結果</button>
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製試算連結</button>
+    </div>
   </div>
   <form method="get" action="/tools/ects-credit-converter" class="uw-form-grid" data-tool-form="ects">
     <label class="uw-field">
@@ -642,7 +644,10 @@ def register_tools_and_data_routes(
     <strong data-out="min-status">{escape(status_msg)}</strong>
     <span>母校門檻 <strong data-out="req-ects">{res['required_ects_for_home']:g} ECTS</strong> · 建議選修 <strong data-out="buf-ects">{res['recommended_ects_with_buffer']:g} ECTS</strong> 以上</span>
   </div>
+  <pre id="ects-summary-copy" hidden>{escape(ects_share_text)}</pre>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer">
@@ -679,7 +684,6 @@ def register_tools_and_data_routes(
   </details>
 
   {render_faq_section(FAQS_ECTS)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -687,6 +691,7 @@ def register_tools_and_data_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("ECTS 學分換算器", spec.path)],
             FAQS_ECTS,
+            date_modified=checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -699,6 +704,10 @@ def register_tools_and_data_routes(
         max_score: float = Query(default=100.0, ge=1.0, le=100.0),
         min_pass: float = Query(default=60.0, ge=0.0, le=90.0),
     ) -> HTMLResponse:
+        cache_key = _html_key("tool_gpa", (round(value, 2), scale.strip().lower(), round(max_score, 2), round(min_pass, 2)))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_gpa_converter(value, scale, max_score, min_pass))
+
+    def _render_tool_gpa_converter(value: float, scale: str, max_score: float, min_pass: float) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/gpa-converter"]
         res = convert_gpa_summary(value=value, scale=scale, max_score=max_score, min_pass=min_pass)
 
@@ -716,13 +725,27 @@ def register_tools_and_data_routes(
             for letter, pct, g43, g40, bav in GPA_SCALE_TABLE
         )
 
+        checked_date = get_real_deadlines_latest_date()
+        scale_labels = {"percent": "百分制", "gpa43": "4.3 制 GPA", "gpa40": "4.0 制 GPA"}
+        gpa_share_text = (
+            f"【UniWay 台灣大學 GPA 換算】輸入 {res['input_value']:g}（{scale_labels.get(res['scale'], '百分制')}）\n"
+            f"・4.0 制 GPA：{res['gpa_40_plusminus']:.2f} / 4.0（四等第 {res['gpa_40_standard']:.2f}）\n"
+            f"・4.3 制 GPA：{res['gpa_43']:.2f} / 4.3（約 {res['approx_percent']:.1f} 分）\n"
+            f"・德國巴伐利亞制：{res['bavarian_grade']}（滿分 {res['max_score']:g}／及格 {res['min_pass']:g}）\n"
+            f"・試算工具：{settings.origin}{spec.path}（{MANDATORY_DISCLAIMER}）"
+        )
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 
 <section class="uw-tool-card" aria-labelledby="gpa-calc-heading">
   <div class="uw-tool-header">
     <h2 id="gpa-calc-heading">總平均快速對照</h2>
-    <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製試算連結</button>
+    <div class="uw-btn-group">
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="gpa-summary-copy">複製換算結果</button>
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製試算連結</button>
+    </div>
   </div>
   <form method="get" action="/tools/gpa-converter" class="uw-form-grid" data-tool-form="gpa">
     <label class="uw-field">
@@ -767,7 +790,10 @@ def register_tools_and_data_routes(
       <strong class="uw-kpi-value" data-gpa-out="bavarian">{escape(res['bavarian_grade'])}</strong>
     </div>
   </div>
+  <pre id="gpa-summary-copy" hidden>{escape(gpa_share_text)}</pre>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer">
@@ -853,7 +879,6 @@ def register_tools_and_data_routes(
   </details>
 
   {render_faq_section(FAQS_GPA)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -861,6 +886,7 @@ def register_tools_and_data_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("台灣大學 GPA 換算器", spec.path)],
             FAQS_GPA,
+            date_modified=checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -868,11 +894,13 @@ def register_tools_and_data_routes(
     # -----------------------------------------------------------------------
     @router.get("/tools/language-score-converter.json")
     def tool_language_converter_json(
-        home: str = Query(default="nccu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         test: str = Query(default="ielts"),
         score: str = Query(default="6.5"),
     ) -> JSONResponse:
-        uni = resolve_university(home)
+        chosen_home = (school or home or "nccu").strip()
+        uni = resolve_university(chosen_home)
         if uni is None:
             raise HTTPException(404, "找不到這所母校")
         partners, _ = catalogue_loader(uni)
@@ -885,17 +913,20 @@ def register_tools_and_data_routes(
 
     @router.api_route("/tools/language-score-converter", methods=["GET", "HEAD"])
     def tool_language_converter(
-        home: str = Query(default="nccu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         test: str = Query(default="ielts"),
         score: str = Query(default="6.5"),
     ) -> HTMLResponse:
-        cache_key = _html_key("tool_lang", (home.strip().lower(), test.strip().lower(), score.strip().upper()))
-        return html_cache.get_or_build(cache_key, lambda: _render_tool_language_converter(home, test, score))
+        chosen_home = (school or home or "nccu").strip()
+        cache_key = _html_key("tool_lang", (chosen_home.lower(), test.strip().lower(), score.strip().upper()))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_language_converter(chosen_home, test, score))
 
     def _render_tool_language_converter(home: str, test: str, score: str) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/language-score-converter"]
         uni = resolve_university(home) or resolve_university("nccu") or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
+        checked_date = get_partners_latest_checked(partners)
         conv = convert_language_score(test, score)
         matched = match_partner_schools_for_home(uni, partners, conv, availability_labels)
 
@@ -965,18 +996,29 @@ def register_tools_and_data_routes(
             )
         )
 
+        lang_share_text = (
+            f"【UniWay 語言檢定對照與選校查詢】{matched['home_name']}｜{conv['input_display']}（{conv['cefr']}）\n"
+            f"・對照區間：IELTS {conv['ielts_range']}｜TOEFL iBT {conv['toefl_range']}｜TOEIC {conv['toeic_range']}\n"
+            f"・母校合作校比對（共 {matched['total_partner_pages']} 所）：明確列載達標 {matched['direct_match_count']} 所、同級其他檢定參考 {matched['equiv_match_count']} 所\n"
+            f"・查詢工具：{settings.origin}{spec.path}（{MANDATORY_DISCLAIMER}）"
+        )
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 
 <section class="uw-tool-card" aria-labelledby="lang-calc-heading">
   <div class="uw-tool-header">
     <h2 id="lang-calc-heading">輸入成績比對合作校</h2>
-    <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製查詢連結</button>
+    <div class="uw-btn-group">
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="lang-summary-copy">複製查詢摘要</button>
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製查詢連結</button>
+    </div>
   </div>
   <form method="get" action="/tools/language-score-converter" class="uw-form-grid" data-tool-form="language">
     <label class="uw-field">
       <span>就讀母校</span>
-      <select name="home" id="lang-home">{home_options}</select>
+      <select name="school" id="lang-home">{home_options}</select>
     </label>
     <label class="uw-field">
       <span>檢定類別</span>
@@ -1017,7 +1059,7 @@ def register_tools_and_data_routes(
       <h3><span data-lang-out="home-name">{escape(matched['home_name'])}</span> 合作校比對（共 <span data-lang-out="total-pages">{matched['total_partner_pages']}</span> 所）</h3>
       <div class="uw-btn-group">
         <a class="uw-btn uw-btn-primary uw-btn-sm" id="lang-home-link" href="{escape(matched['home_school_url'])}">{escape(matched['home_short_name'])}完整名單</a>
-        <a class="uw-btn uw-btn-outline uw-btn-sm" id="lang-planner-link" href="{escape(matched['home_planner_url'])}">互動選校</a>
+        <a class="uw-btn uw-btn-outline uw-btn-sm" id="lang-planner-link" href="/tools/eligibility-matcher?school={escape(matched['home_id'])}">選校雷達篩選</a>
       </div>
     </div>
 
@@ -1042,7 +1084,10 @@ def register_tools_and_data_routes(
 
     <div id="lang-direct-list">{direct_html}</div>
   </div>
+  <pre id="lang-summary-copy" hidden>{escape(lang_share_text)}</pre>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   {equiv_section}
@@ -1081,7 +1126,6 @@ def register_tools_and_data_routes(
   </details>
 
   {render_faq_section(FAQS_LANGUAGE)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1089,6 +1133,7 @@ def register_tools_and_data_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("語言檢定分數換算器", spec.path)],
             FAQS_LANGUAGE,
+            date_modified=checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -1105,6 +1150,26 @@ def register_tools_and_data_routes(
         other: float | None = Query(default=None, ge=0.0),
         one_time: float | None = Query(default=None, ge=0.0),
         scholarship: float | None = Query(default=None, ge=0.0),
+    ) -> HTMLResponse:
+        cache_key = _html_key(
+            "tool_budget",
+            (country.strip().lower(), months, rate, housing, food, transport, other, one_time, scholarship),
+        )
+        return html_cache.get_or_build(
+            cache_key,
+            lambda: _render_tool_budget_calculator(country, months, rate, housing, food, transport, other, one_time, scholarship),
+        )
+
+    def _render_tool_budget_calculator(
+        country: str,
+        months: int | None,
+        rate: float | None,
+        housing: float | None,
+        food: float | None,
+        transport: float | None,
+        other: float | None,
+        one_time: float | None,
+        scholarship: float | None,
     ) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/exchange-budget-calculator"]
         calc = calculate_exchange_budget(
@@ -1167,6 +1232,7 @@ def register_tools_and_data_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=calc['fx_fetched_date'])}
 {_safe_json_block("uw-budget-templates", js_templates)}
 
 <section class="uw-tool-card" aria-labelledby="budget-calc-heading">
@@ -1249,6 +1315,8 @@ def register_tools_and_data_routes(
   <pre id="budget-summary-copy" hidden>{escape(share_summary_text)}</pre>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer">
     <summary>±10% 匯率波動情境敏感度表</summary>
@@ -1295,7 +1363,6 @@ def register_tools_and_data_routes(
   </details>
 
   {render_faq_section(FAQS_BUDGET)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1303,6 +1370,7 @@ def register_tools_and_data_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("交換學生預算試算器", spec.path)],
             FAQS_BUDGET,
+            date_modified=calc["fx_fetched_date"],
         )
 
     # -----------------------------------------------------------------------
@@ -1335,13 +1403,13 @@ def register_tools_and_data_routes(
         term: str = Query(default="2027-fall"),
         deadline: str | None = Query(default=None),
     ) -> HTMLResponse:
-        cache_key = _html_key("tool_timeline", (school.strip().lower(), term, deadline or ""), with_catalogue=False)
+        cache_key = _html_key("tool_timeline", (school.strip().lower(), term, deadline or ""))
         return html_cache.get_or_build(cache_key, lambda: _render_tool_timeline_generator(school, term, deadline))
 
     def _render_tool_timeline_generator(school: str, term: str, deadline: str | None) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/timeline-generator"]
         plan = build_reverse_timeline(school_id=school, term_key=term, custom_deadline=deadline)
-        all_deadlines = build_all_school_deadlines()
+        all_deadlines = get_cached_school_deadlines()
 
         school_opts = "".join(
             f'<option value="{escape(u.id)}"{" selected" if u.id == plan["school_id"] else ""}>{escape(u.school_name)}（{escape(u.short_name)}）</option>'
@@ -1391,8 +1459,17 @@ def register_tools_and_data_routes(
             for k, v in TERM_OPTIONS.items()
         }
 
+        tl_checked_date = plan.get("school_checked_date") or get_real_deadlines_latest_date()
+        tl_share_lines = [
+            f"【UniWay 交換申請倒推時程】{plan['school_name']}｜{plan['term_label']}（基準日：{plan['anchor_date']}）",
+            *[f"・{m['date']}（{m['offset']}）：{m['title']}" for m in plan["milestones"]],
+            f"・完整時程與 .ics 下載：{settings.origin}{spec.path}?school={plan['school_id']}&term={plan['term_key']}&deadline={plan['anchor_date']}（{MANDATORY_DISCLAIMER}）",
+        ]
+        tl_share_text = "\n".join(tl_share_lines)
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=tl_checked_date)}
 {_safe_json_block("uw-timeline-schools", {"schools": js_school_map, "terms": js_terms})}
 
 <section class="uw-tool-card" aria-labelledby="tl-calc-heading">
@@ -1400,6 +1477,7 @@ def register_tools_and_data_routes(
     <h2 id="tl-calc-heading">排定 8 個申請準備節點</h2>
     <div class="uw-btn-group">
       <a class="uw-btn uw-btn-primary uw-btn-sm" id="tl-ics-link" href="{escape(plan['ics_url'])}">下載 .ics 行事曆</a>
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="tl-summary-copy">複製時程文字</button>
       <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製時程連結</button>
     </div>
   </div>
@@ -1428,7 +1506,10 @@ def register_tools_and_data_routes(
   </div>
 
   <ol class="uw-timeline-list" id="tl-milestone-list" aria-live="polite">{milestone_items}</ol>
+  <pre id="tl-summary-copy" hidden>{escape(tl_share_text)}</pre>
 </section>
+
+{render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
@@ -1458,7 +1539,6 @@ def register_tools_and_data_routes(
   </details>
 
   {render_faq_section(FAQS_TIMELINE)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1466,6 +1546,7 @@ def register_tools_and_data_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("交換申請倒推時程產生器", spec.path)],
             FAQS_TIMELINE,
+            date_modified=tl_checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -1480,6 +1561,10 @@ def register_tools_and_data_routes(
         spec = WAVE1_SPECS["/data"]
         overview = get_cached_school_overview()
         deadlines = get_cached_school_deadlines()
+        latest_mod = max(
+            (r["latest_checked"] for r in overview["schools"] if r.get("latest_checked")),
+            default=get_real_deadlines_latest_date(),
+        )
 
         top5_schools = sorted(overview["schools"], key=lambda r: (-r["partner_page_count"], r["school_id"]))[:5]
         top5_rows = "".join(
@@ -1493,6 +1578,7 @@ def register_tools_and_data_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod)}
 
 <section class="uw-kpi-grid" aria-label="公開資料庫規模">
   <div class="uw-kpi-box uw-kpi-highlight">
@@ -1581,6 +1667,8 @@ def register_tools_and_data_routes(
   </li>
 </ul>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer">
     <summary>合作校規模前 5 大台灣母校快速預覽</summary>
@@ -1612,7 +1700,6 @@ def register_tools_and_data_routes(
       ),
   )}
   {render_faq_section(FAQS_DATA_HUB)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1622,6 +1709,7 @@ def register_tools_and_data_routes(
             FAQS_DATA_HUB,
             variables=("海外合作校頁面數", "涵蓋國家地區數", "語言檢定門檻列載數", "校內申請截止日"),
             keywords=("台灣交換學生數據", "大學姊妹校統計", "出國交換截止日", "UniWay公開資料"),
+            date_modified=latest_mod,
         )
 
     # -----------------------------------------------------------------------
@@ -1715,10 +1803,11 @@ def register_tools_and_data_routes(
         if not tbody_html:
             tbody_html = "<tr><td colspan='6'>找不到符合篩選條件的大學，請調整關鍵字或重設。</td></tr>"
 
-        latest_mod = max((r["latest_checked"] for r in overview["schools"]), default="2026-10-28")
+        latest_mod = max((r["latest_checked"] for r in overview["schools"] if r.get("latest_checked")), default=get_real_deadlines_latest_date())
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod)}
 
 <section class="uw-tool-card" aria-labelledby="overview-filter-heading">
   <div class="uw-tool-header">
@@ -1764,6 +1853,8 @@ def register_tools_and_data_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>欄位統計口徑說明</summary>
@@ -1775,7 +1866,6 @@ def register_tools_and_data_routes(
     </div>
   </details>
   {render_faq_section(FAQS_OVERVIEW_DATA)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod)}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1797,7 +1887,7 @@ def register_tools_and_data_routes(
         status: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
-        cache_key = _html_key("data_deadlines", (month, status, q.strip().casefold()), with_catalogue=False)
+        cache_key = _html_key("data_deadlines", (month, status, q.strip().casefold()))
         return html_cache.get_or_build(cache_key, lambda: _render_data_deadlines(month, status, q))
 
     def _render_data_deadlines(month: str, status: str, q: str) -> HTMLResponse:
@@ -1906,10 +1996,11 @@ def register_tools_and_data_routes(
         if not tbody_html:
             tbody_html = "<tr><td colspan='5'>目前沒有符合此條件的學校紀錄，請切換月份或重設。</td></tr>"
 
-        latest_checked = max((r["checked_date"] for r in all_rows if r["checked_date"]), default="2026-10-28")
+        latest_checked = max((r["checked_date"] for r in all_rows if r["checked_date"]), default=get_real_deadlines_latest_date())
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_checked)}
 
 <section class="uw-tool-card" aria-labelledby="dl-filter-heading">
   <div class="uw-tool-header">
@@ -1957,6 +2048,8 @@ def register_tools_and_data_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>各月份收件校數分布統計（1–12 月）</summary>
@@ -1971,7 +2064,6 @@ def register_tools_and_data_routes(
     </div>
   </details>
   {render_faq_section(FAQS_DEADLINES_DATA)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_checked)}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1984,6 +2076,17 @@ def register_tools_and_data_routes(
             date_modified=latest_checked,
         )
 
+    # Register Wave 1 warmup tasks (fast pure/deadlines pages first, then catalogue-backed pages)
+    cache_coord.register_warm_task("/tools", lambda: html_cache.get_or_build(_html_key("tools_hub"), _render_tools_hub), fast=True)
+    cache_coord.register_warm_task("/tools/ects-credit-converter", lambda: tool_ects_converter(30.0, "ects", 2.0, 6.0), fast=True)
+    cache_coord.register_warm_task("/tools/gpa-converter", lambda: tool_gpa_converter(82.5, "percent", 100.0, 60.0), fast=True)
+    cache_coord.register_warm_task("/tools/exchange-budget-calculator", lambda: tool_budget_calculator("japan", None, None, None, None, None, None, None, None), fast=True)
+    cache_coord.register_warm_task("/tools/timeline-generator", lambda: tool_timeline_generator("ntu", "2027-fall", None), fast=True)
+    cache_coord.register_warm_task("/data/deadlines", lambda: data_deadlines("all", "all", ""), fast=True)
+    cache_coord.register_warm_task("/data", data_hub)
+    cache_coord.register_warm_task("/data/taiwan-exchange-overview", lambda: data_taiwan_exchange_overview("all", "partners", ""))
+    cache_coord.register_warm_task("/tools/language-score-converter", lambda: tool_language_converter("nccu", None, "ielts", "6.5"))
+
     register_wave2_routes(
         router,
         settings=settings,
@@ -1994,6 +2097,7 @@ def register_tools_and_data_routes(
         safe_json_block=_safe_json_block,
         official_link=_official_link,
         availability_labels=availability_labels,
+        cache_coord=cache_coord,
     )
     register_wave3_tool_routes(
         router,
@@ -2004,6 +2108,7 @@ def register_tools_and_data_routes(
         safe_json_block=_safe_json_block,
         official_link=_official_link,
         availability_labels=availability_labels,
+        cache_coord=cache_coord,
     )
     register_wave3_data_routes(
         router,
@@ -2012,4 +2117,9 @@ def register_tools_and_data_routes(
         render_data_page=render_data_page,
         render_switcher=_render_switcher,
         official_link=_official_link,
+        cache_coord=cache_coord,
     )
+
+    router.tools_data_coordinator = cache_coord  # type: ignore[attr-defined]
+    router.warm_tools_and_data_caches = cache_coord.warm_all  # type: ignore[attr-defined]
+    cache_coord.start_background_warmup_if_configured()
