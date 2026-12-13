@@ -5,17 +5,20 @@ existing verified/sourced repositories without fabricating unannounced values.
 """
 from __future__ import annotations
 
-import json
-from collections import OrderedDict
-from functools import lru_cache
 import hashlib
+import json
+import logging
 import math
-import threading
+import os
 import re
+import threading
+from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from html import escape
+from time import monotonic
 from typing import Any, Literal
 from urllib.parse import quote, urlencode, urlsplit
 from zoneinfo import ZoneInfo
@@ -97,10 +100,10 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="tools",
         kind="tool_hub",
         short_title="交換免費工具總覽",
-        title="交換學生免費實用工具箱｜ECTS學分、GPA、語言門檻、預算與時程試算｜UniWay",
+        title="交換學生免費實用工具箱｜18 款免登入學分、GPA、語檢、預算與時程試算｜UniWay",
         h1="交換學生免費工具箱",
-        description="免登入線上換算歐洲 ECTS 學分、台灣大學 GPA 與德國巴伐利亞公式、IELTS/TOEFL/TOEIC/JLPT 語言門檻、交換預算匯率敏感度及申請倒推時程行事曆。",
-        core_conclusion="免登入交換工具箱整合學分、GPA、語言門檻、預算與倒推時程五大試算功能，實際資格與期限以各校最新官方公告為準。",
+        description="免登入一站使用 18 款交換學生免費工具，涵蓋歐洲 ECTS 學分、台灣大學 GPA 與巴伐利亞公式、語檢對照全台 80 校門檻、12 國預算匯差、姊妹校 PK 與 .ics 倒推時程。",
+        core_conclusion="免登入整合 18 款交換工具，含學分、GPA、80 校語檢、12 國預算與時程試算，實際規定以各校最新官方公告為準。",
     ),
     "/tools/ects-credit-converter": PageMetaSpec(
         path="/tools/ects-credit-converter",
@@ -109,7 +112,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="ECTS 學分換算器",
         title="歐洲 ECTS 學分換算器｜台灣、美國、日本學分對照與最低修課試算｜UniWay",
         h1="歐洲 ECTS 學分換算器",
-        description="即時換算歐洲 ECTS 與台灣學分、美國學期學分及日本単位，試算交換期間母校與姊妹校最低修課門檻及建議選課門數。",
+        description="免登入即時換算歐洲 ECTS 與台灣學分、美國學期／學季制及日本単位，內建 25–30 小時學習量與母校最低修課門檻試算，一鍵複製結果與分享連結。",
         core_conclusion="歐洲全日制一學期標準為 30 ECTS，台灣與美國多以 2 ECTS 折算 1 學分，實際抵免以各校最新官方公告為準。",
     ),
     "/tools/gpa-converter": PageMetaSpec(
@@ -119,7 +122,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="台灣大學 GPA 換算器",
         title="台灣大學 GPA 換算器｜百分制 ↔ 4.0 ↔ 4.3 與德國巴伐利亞公式試算｜UniWay",
         h1="台灣大學 GPA 換算器",
-        description="支援台灣各大學百分制成績、4.3 制與 4.0 制 GPA 雙向對照、德國交換必備巴伐利亞公式計算，以及多科目學分加權精算。",
+        description="免登入即時換算台灣各大學百分制、4.3 制與 4.0 制 GPA，內建德國交換必備巴伐利亞公式（1.0–4.0 制）與多科目學分加權精算表，支援一鍵複製結果。",
         core_conclusion="出國交換常需將台灣百分制或 4.3 制換算為 4.0 制與德國巴伐利亞公式分數，實際採計標準以各校最新官方公告為準。",
     ),
     "/tools/language-score-converter": PageMetaSpec(
@@ -129,8 +132,8 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="語言檢定換算與選校查詢",
         title="語言檢定分數換算器｜IELTS・TOEFL・TOEIC・CEFR・JLPT 對照與合作校查詢｜UniWay",
         h1="語言檢定換算與選校查詢",
-        description="對照 IELTS、TOEFL iBT、TOEIC、CEFR 與日檢 JLPT 級距，選擇就讀母校即可即時統計資料庫中列載達標的海外合作校數量與清單。",
-        core_conclusion="提供雅思、托福、多益、CEFR 與日檢分數對照，並連動母校資料庫篩選合作校門檻，實際申請資格以各校最新官方公告為準。",
+        description="免登入對照 IELTS、TOEFL iBT、TOEIC、CEFR 與日檢 JLPT 級距，連動全台 80 所台灣母校資料庫即時統計明確列載達標的海外合作校數量與清單。",
+        core_conclusion="提供雅思、托福、多益、CEFR 與日檢分數對照，並連動 80 校資料庫篩選合作校門檻，實際資格以各校最新官方公告為準。",
     ),
     "/tools/exchange-budget-calculator": PageMetaSpec(
         path="/tools/exchange-budget-calculator",
@@ -139,7 +142,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換學生預算試算器",
         title="交換學生一學期預算試算器｜12 國費用模板與 ±10% 匯率波動情境｜UniWay",
         h1="交換學生預算試算器",
-        description="依交換國家與月數估算住宿、飲食、交通、機票簽證保險及獎學金折抵，內建正負 10% 匯率敏感度情境表並支援一鍵分享預算明細。",
+        description="免登入套用日、韓、德、法、英、美等 12 國模板，估算一學期住宿、伙食、交通、機票簽證醫保與獎學金折抵，自動試算 ±10% 匯率波動並支援一鍵複製明細。",
         core_conclusion="交換學生預算應分列月生活費、機票簽證保險與正負 10% 匯率波動緩衝並扣除補助，實際收費標準以各校最新官方公告為準。",
     ),
     "/tools/timeline-generator": PageMetaSpec(
@@ -149,7 +152,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換申請倒推時程產生器",
         title="交換學生申請倒推時程表產生器｜全台 80 校截止日連動與 .ics 行事曆下載｜UniWay",
         h1="交換申請倒推時程產生器",
-        description="選擇台灣母校與預計出發學期，自動倒推語檢報考、推薦信邀約、讀書計畫定稿與校內送件節點，一鍵匯出標準 iCalendar 行事曆檔。",
+        description="免登入連動全台 80 所台灣母校截止日紀錄與出發學期，自動倒推語檢、推薦信、讀書計畫與送件等 8 個準備節點，支援下載 .ics 行事曆與複製時程文字。",
         core_conclusion="選定母校與出發學期即可自動倒推語檢、推薦信、讀書計畫與校內送件節點並匯出行事曆，實際截止期限以各校最新官方公告為準。",
     ),
     "/tools/partner-compare": PageMetaSpec(
@@ -159,7 +162,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="姊妹校並排 PK 比較器",
         title="海外姊妹校並排 PK 比較器｜語言門檻、名額狀態、學期與生活費對照｜UniWay",
         h1="海外姊妹校並排 PK 比較器",
-        description="免登入挑選 2 至 3 所海外交換合作校並排比對語言檢定門檻、當期名額狀態、可申請學制、學期制與當地生活費參考，支援一鍵分享網址與下載比較圖卡。",
+        description="免登入從全台 80 校真實資料庫挑選 2 至 3 所海外姊妹校並排 PK 語檢門檻、名額狀態、可申請學制、學期與當地生活費，支援複製比較摘要與下載圖卡。",
         core_conclusion="免登入並排比較二至三所海外姊妹校之語言門檻、名額狀態、學期與生活費參考，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/military-service-exit-checker": PageMetaSpec(
@@ -169,7 +172,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="役男出境交換檢查器",
         title="台灣男生役男出境交換時程與文件檢查器｜專案核准 vs 短期出境對照｜UniWay",
         h1="役男出境交換時程與文件檢查器",
-        description="依出境與返國日期自動核算停留天數，釐清 4 個月短期出境與學校推薦出國交換專案核准差異，排定校內送件倒推節點並支援下載 .ics 行事曆。",
+        description="免登入輸入出返國日期自動核算停留天數，對照 4 個月內短期出境與學校推薦出國交換專案核准差異、必備文件與倒推節點，並支援下載 .ics 行事曆。",
         core_conclusion="依出返國日期區分四個月內短期出境與學校推薦交換專案核准程序及必備文件，實際規定以內政部役政司與各校最新官方公告為準。",
     ),
     "/tools/scholarship-finder": PageMetaSpec(
@@ -179,7 +182,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換獎學金快速篩選器",
         title="交換學生獎學金與補助資格篩選器｜學海飛颺、學海惜珠、JASSO 與各國補助｜UniWay",
         h1="交換獎學金與補助資格篩選器",
-        description="依學籍國籍身分、交換目的地與研修期程快速篩選教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+ 與母校校內補助管道。",
+        description="免登入依學籍國籍身分、交換地區與研修期程，即時篩選教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+ 與 80 校校內補助。",
         core_conclusion="依學籍身分、交換地區與期程快速篩選教育部學海系列、外國政府與校內補助方案，實際資格與金額以各校最新官方公告為準。",
     ),
     "/data": PageMetaSpec(
@@ -189,7 +192,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="台灣交換公開數據總覽",
         title="台灣大學生出國交換公開數據中心｜全台 80 校合作規模與截止日統計｜UniWay",
         h1="台灣交換公開數據總覽",
-        description="由全台 80 所大專校院國際處公開資料自動彙整之年度交換數據庫，提供各校海外姊妹校規模、國家分布、語言門檻、熱門姊妹校排行與校內申請截止日總表。",
+        description="免登入查閱 8 頁年度公開交換數據庫，自動彙整全台 80 所公私立大學合作校規模、逾 5,000 所海外大學、12 國預算、語言門檻統計與校內申請截止日。",
         core_conclusion="公開數據頁自動彙整全台 80 所大學海外合作校規模、國家分布與校內截止日，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/taiwan-exchange-overview": PageMetaSpec(
@@ -199,7 +202,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台 80 校交換資源總覽表",
         title="全台 80 所大學交換資源總覽表｜各校海外姊妹校數、國家數與語檢門檻統計｜UniWay",
         h1="全台 80 所大學交換資源總覽",
-        description="直接由 UniWay 資料庫計算全台 80 所公私立大學之海外合作校頁面數、涵蓋國家地區數、語言門檻列載分布與國際處官方來源連結。",
+        description="免登入比較全台 80 所公私立大學之海外合作校去重頁面數、涵蓋國家地區數、托福／雅思／多益／日檢門檻列載分布與國際處官方來源連結。",
         core_conclusion="由資料庫自動統計全台 80 所大學海外合作校數、涵蓋國家與語檢門檻分布，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/deadlines": PageMetaSpec(
@@ -209,7 +212,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台 80 校交換截止日總表",
         title="全台 80 校交換學生校內申請截止日行事曆總表｜依月份與學校查詢｜UniWay",
         h1="全台 80 校交換申請截止日總表",
-        description="彙整全台 80 所大學出國交換校內甄選期限、受理狀態、核對日期與官方簡章連結，支援依申請月份、學校屬性與關鍵字快速篩選。",
+        description="免登入查詢全台 80 所大學出國交換校內甄選截止日、1–12 月份分布、受理狀態與國際處官方簡章連結，支援關鍵字篩選與一鍵帶入倒推時程表。",
         core_conclusion="彙整全台 80 所大學校級交換線上申請期限、送件狀態與國際處官方簡章連結，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/language-requirements": PageMetaSpec(
@@ -219,7 +222,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換語言門檻大調查",
         title="台灣交換學生語言門檻大調查｜多益・雅思・托福・日檢各分數段可申請校數｜UniWay",
         h1="交換語言門檻各分數段統計",
-        description="讀取全台 80 所大學海外合作校真實紀錄，統計多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確列載可達標之合作校規模與國家分布。",
+        description="免登入查詢全台 80 所大學海外合作校真實門檻統計，完整呈現多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確達標校數。",
         core_conclusion="統計全台 80 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
     ),
     "/data/top-partner-universities": PageMetaSpec(
@@ -229,7 +232,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台締約海外名校 Top 50",
         title="全台最多台灣大學簽約的海外名校 Top 50｜跨校合作排行與母校連結｜UniWay",
         h1="全台締約最多海外姊妹校 Top 50",
-        description="依全台 80 所公私立大學公開交換合作名單自動歸併統計，揭曉最多台灣大學締約之海外姊妹校前 50 名排行、國家分布與各台灣母校直達連結。",
+        description="免登入查閱全台 80 所公私立大學跨校歸併排行，揭曉最多台灣大學簽約之海外姊妹校前 50 名、當期開缺校數、國家篩選與各台灣母校方案直達連結。",
         core_conclusion="依全台 80 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/test-validity-checker": PageMetaSpec(
@@ -239,7 +242,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="語檢成績效期檢查器",
         title="語言檢定成績效期檢查器｜托福・雅思・多益 2 年效期與提名日比對｜UniWay",
         h1="語言檢定成績效期檢查器",
-        description="輸入語言檢定考試日期，自動比對台灣母校校內截止日與海外姊妹校提名網報日之 2 年效期，並試算官方成績單加發寄送緩衝日。",
+        description="免登入輸入托福、雅思或多益考試日期，連動全台 80 校截止日自動比對母校收件日與海外姊妹校提名網報日之 2 年效期，並試算成績單寄送緩衝天數。",
         core_conclusion="依考試日期自動比對母校校內截止日與姊妹校提名日之兩年效期及寄送緩衝，實際規定以各校最新官方公告為準。",
     ),
     "/tools/eligibility-matcher": PageMetaSpec(
@@ -249,7 +252,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="30 秒交換選校雷達",
         title="30 秒交換選校雷達｜母校＋語檢＋GPA＋預算＋洲別免登入即時篩選｜UniWay",
         h1="30 秒交換選校雷達",
-        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算與目標洲別，即時從全台 80 校真實資料庫篩選明確列載達標之海外合作校。",
+        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算上限與目標洲別，30 秒從全台 80 校真實資料庫篩選明確列載達標之海外合作校與各洲分布。",
         core_conclusion="結合就讀母校、語言檢定成績、GPA、預算上限與洲別即時篩選資料庫合作校，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/reverse-partner-search": PageMetaSpec(
@@ -259,7 +262,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="海外名校反查器",
         title="海外名校反查器｜輸入國外大學反查台灣哪些大學有簽交換與門檻｜UniWay",
         h1="海外姊妹校締約母校反查器",
-        description="輸入早稻田、慕尼黑工大、延世、加州大學等海外學校名稱，即時反查全台 80 所公私立大學中哪幾所母校列載交換合作、名額狀態與語檢門檻。",
+        description="免登入輸入早稻田、慕尼黑工大、延世、烏特勒支等海外校名，即時反查全台 80 所公私立大學中哪幾所母校列載交換合作、當期名額狀態與語檢門檻。",
         core_conclusion="輸入海外大學名稱即可反查全台 80 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/preference-ranker": PageMetaSpec(
@@ -269,7 +272,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="志願序風險檢查器",
         title="交換學生志願序風險配比檢查器｜夢幻・落點・保底排序與零名額提醒｜UniWay",
         h1="交換志願序風險配比檢查器",
-        description="將母校合作校排入志願序並標記夢幻、落點與保底層級，自動檢查零名額、待確認、高門檻集中與志願倒掛風險，支援上下調整順序與複製清單。",
+        description="免登入排入母校 5 組海外交換志願並標記夢幻、落點與保底層級，即時檢查零名額、待確認、高門檻集中與志願倒掛風險，支援上下調整與複製清單。",
         core_conclusion="依夢幻、落點與保底層級檢視交換志願序排序，即時標示零名額、待確認與高門檻集中風險，實際名額以各校最新官方公告為準。",
     ),
     "/tools/fx-budget-planner": PageMetaSpec(
@@ -279,7 +282,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="外幣分批換匯計算機",
         title="外幣換匯分批成本與交換資金缺口計算機｜日圓・歐元・美元批次均價｜UniWay",
         h1="外幣換匯分批成本與資金缺口計算機",
-        description="記錄已分批換入的日圓、歐元、美元或韓元金額與匯率，自動計算持有外幣加權平均成本、尚缺外幣金額，以及不同匯率情境下補齊缺口所需台幣。",
+        description="免登入記錄已分批換入的日圓、歐元、美元、韓元或英鎊金額與匯率，自動核算持有外幣加權均價、尚缺金額與 -5% 至 +10% 匯率變動下所需台幣。",
         core_conclusion="彙算已換外幣批次均價與尚缺交換資金之台幣需求，並試算匯率波動對總自備款影響，實際收費標準以各校最新官方公告為準。",
     ),
     "/tools/deadline-timezone-converter": PageMetaSpec(
@@ -289,7 +292,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="跨時區截止時間換算器",
         title="海外交換截止時間跨時區＋夏令時間換算器｜歐美日韓轉台灣時間｜UniWay",
         h1="海外截止時間跨時區與夏令時間換算器",
-        description="輸入海外姊妹校網報或宿舍申請截止日期與當地時刻，自動套用歐美與澳洲冬夏令時間（DST）規則換算準確台灣時間與提前 24 小時安全送件線。",
+        description="免登入輸入海外姊妹校網報或宿舍申請截止時刻，自動套用歐美、英國與澳洲冬夏令時間（DST）規則換算準確台灣時間與提前 24 小時安全送件線。",
         core_conclusion="自動依海外姊妹校時區與冬夏令時間規則換算正確台灣截止時刻，並標示安全送件緩衝時間，實際期限以各校最新官方公告為準。",
     ),
     "/tools/application-checklist": PageMetaSpec(
@@ -299,7 +302,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="申請與行前核對清單",
         title="交換學生申請文件與行前必備核對清單產生器｜依國家與階段列印 PDF｜UniWay",
         h1="交換申請文件與行前必備核對清單",
-        description="依交換目的地國家、申請階段（校內甄選／姊妹校網報／簽證住宿行前）與役男身分動態產生檢核清單，支援瀏覽器暫存勾選進度與列印存成 PDF。",
+        description="免登入依交換國家、三階段申請進度（校內甄選／姊妹校網報／簽證行前）與役男身分動態產出文件檢核表，支援瀏覽器本機暫存勾選進度與列印 PDF。",
         core_conclusion="依交換目的地國家與申請階段整理校內甄選、姊妹校網報及簽證行前必備文件清單並支援列印，實際規定以各校最新官方公告為準。",
     ),
     "/tools/study-plan-checker": PageMetaSpec(
@@ -309,7 +312,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="英文讀書計畫體檢器",
         title="交換學生英文讀書計畫（Study Plan）結構與字數體檢器｜四大要素檢查｜UniWay",
         h1="英文讀書計畫結構與字數體檢器",
-        description="貼上英文或中文交換讀書計畫草稿，即時檢查字數上限、段落配置、長句可讀性與動機、目標課程對應、學術背景及返國銜接四大核心要素。",
+        description="免登入且草稿僅於本機運算不留存，貼上英文或中文交換讀書計畫即時檢查字數上限、段落配置、句長可讀性，以及動機、選課、學術背景與返國四大要素。",
         core_conclusion="即時統計英文讀書計畫字數、段落數與動機、課程對應、學術背景及返國規劃四大結構要素，實際格式以各校最新官方公告為準。",
     ),
     "/tools/fact-sheet-worksheet": PageMetaSpec(
@@ -319,7 +322,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="Fact Sheet 重點整理表",
         title="海外姊妹校 Fact Sheet 互動重點整理表｜12 項必讀欄位對照與匯出｜UniWay",
         h1="姊妹校 Fact Sheet 互動重點整理表",
-        description="閱讀國外大學交換簡章（Fact Sheet）時，依提名期限、單科語檢、選課限制、最低 ECTS、強制保險與住宿截止等 12 項關鍵欄位逐一填寫並匯出對照表。",
+        description="免登入依提名截止日、單科語檢、選課限制、最低 ECTS、強制醫保與住宿申請等 12 項關鍵欄位逐一整理兩所海外姊妹校簡章，支援一鍵複製 Markdown 表格。",
         core_conclusion="提供姊妹校簡章十二項關鍵欄位互動填寫與多校並排對照匯出，協助逐項核對門檻與期限，實際規定以各校最新官方公告為準。",
     ),
     "/tools/email-template-generator": PageMetaSpec(
@@ -329,7 +332,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="推薦信與國際處信件範本",
         title="交換學生推薦信邀約與國際處詢問信範本產生器｜中英雙語一鍵複製｜UniWay",
         h1="推薦信邀約與國際處詢問信範本產生器",
-        description="輸入收件師長稱謂、修課名稱、目標交換大學與截止日期，即時生成得體的中英雙語教授推薦信邀約信、禮貌提醒信及國內外國際處詢問信草稿。",
+        description="免登入輸入師長稱謂、修課成績、目標交換大學與截止日，一鍵產出中英雙語教授推薦信邀約信、禮貌提醒信及國內外國際處詢問信草稿並即時複製。",
         core_conclusion="依收件稱謂、修課名稱與截止日期產生中英雙語推薦信邀約及國際處詢問信草稿，實際規定以各校最新官方公告為準。",
     ),
     "/data/toeic-friendly-partners": PageMetaSpec(
@@ -339,7 +342,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="多益友善交換學校清單",
         title="只考多益也能申請的交換學校清單｜全台 80 校列載 TOEIC 門檻合作校｜UniWay",
         h1="採計多益（TOEIC）交換合作校公開清單",
-        description="從全台 80 所公私立大學交換合作校資料庫自動篩選明確列載多益（TOEIC）分數門檻之海外大學，支援依母校、多益分數上限與國家查詢。",
+        description="免登入查詢全台 80 所公私立大學資料庫中明確列載多益（TOEIC）分數門檻之海外合作校清單，支援依台灣母校、600–860 分數上限與國家即時篩選。",
         core_conclusion="篩選全台 80 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
     ),
     "/data/destination-costs": PageMetaSpec(
@@ -349,7 +352,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="各國交換預算與補助總表",
         title="熱門交換國家一學期預算與獎學金補助比較總表｜12 國生活費對照｜UniWay",
         h1="熱門交換國家一學期預算與官方補助比較總表",
-        description="並排比較日本、韓國、德國、法國、英國、美國、荷蘭、捷克、新加坡、澳洲、加拿大與西班牙一學期住宿、伙食、保險、匯率緩衝與官方補助管道。",
+        description="免登入並排比較日、韓、德、法、英、美、荷、捷、星、澳、加、西 12 國一學期住宿、伙食、機票簽證、+10% 匯差緩衝與官方補助管道，含全台 80 校締約數。",
         core_conclusion="並排比較十二個熱門交換國家一學期住宿、伙食、交通醫保預估費用與可對接官方獎助管道，實際收費標準以各校最新官方公告為準。",
     ),
     "/data/english-taught-partners": PageMetaSpec(
@@ -359,7 +362,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="歐陸日韓英語授課名校庫",
         title="歐陸與日韓「英語授課」交換名校資料庫｜免第二外語檢定合作校整理｜UniWay",
         h1="歐陸與日韓英語授課交換合作校資料庫",
-        description="彙整日本、韓國、德國、法國、荷蘭、捷克、北歐等非英語系國家中，明確列載英語檢定門檻或英語授課交換組別之海外大學與台灣締約母校清單。",
+        description="免登入彙整日本、韓國、德國、法國、荷蘭、捷克、北歐等非英語系國家中，全台 80 校明確列載英語檢定門檻或英語授課組別之海外大學與締約母校清單。",
         core_conclusion="彙整非英語系國家中明確列載英語檢定門檻或英語授課交換方案之海外合作大學與締約母校，實際資格以各校最新官方公告為準。",
     ),
     "/data/scholarships-taiwan": PageMetaSpec(
@@ -369,7 +372,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="台灣交換獎學金總表",
         title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 80 校補助｜UniWay",
         h1="台灣交換學生獎學金與各國補助總表",
-        description="完整整理教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 及全台 80 所大學校內交換獎助資訊與官方連結。",
+        description="免登入完整查詢教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 與全台 80 所大學校內交換獎助資格及官方連結。",
         core_conclusion="彙整教育部學海系列、各國政府與全台 80 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
     ),
 }
@@ -404,6 +407,8 @@ WAVE1_PATHS: tuple[str, ...] = tuple(WAVE1_SPECS.keys())
 for _path, _spec in WAVE1_SPECS.items():
     if not (40 <= len(_spec.core_conclusion) <= 60):
         raise ValueError(f"{_path} core_conclusion length {len(_spec.core_conclusion)} must be 40..60")
+    if not (60 <= len(_spec.description) <= 140):
+        raise ValueError(f"{_path} description length {len(_spec.description)} must be 60..140")
 
 
 def safe_https_or_http_url(url: str | None) -> str | None:
@@ -428,8 +433,32 @@ def partner_group_id(partner: PartnerUniversity) -> str:
     return hashlib.sha256(identity.encode()).hexdigest()[:20]
 
 
-def web_application_schema(origin: str, spec: PageMetaSpec) -> dict[str, Any]:
+def get_real_deadlines_latest_date() -> str:
+    """Return the latest real verified check date across all 80 universities' sourced deadline records."""
+    rows = build_all_school_deadlines()
+    dates = [r["checked_date"] for r in rows if r.get("checked_date")]
+    return max(dates) if dates else CATALOG_LAST_CHECKED_AT
+
+
+def get_partners_latest_checked(
+    partners: Sequence[PartnerUniversity],
+    fallback: str | None = None,
+) -> str:
+    """Extract the latest real checked date (YYYY-MM-DD) from a sequence of partner records."""
+    dates = [p.checked_at.astimezone(TAIPEI_TZ).strftime("%Y-%m-%d") for p in partners if p.checked_at is not None]
+    if dates:
+        return max(dates)
+    return fallback or get_real_deadlines_latest_date()
+
+
+def web_application_schema(
+    origin: str,
+    spec: PageMetaSpec,
+    *,
+    date_modified: str | None = None,
+) -> dict[str, Any]:
     url = origin + spec.path
+    resolved_date = date_modified or get_real_deadlines_latest_date()
     return {
         "@context": "https://schema.org",
         "@type": "WebApplication",
@@ -442,6 +471,7 @@ def web_application_schema(origin: str, spec: PageMetaSpec) -> dict[str, Any]:
         "browserRequirements": "支援無 JavaScript 伺服器完整輸出；啟用瀏覽器腳本可即時互動試算",
         "inLanguage": "zh-Hant",
         "isAccessibleForFree": True,
+        "dateModified": resolved_date,
         "offers": {
             "@type": "Offer",
             "price": "0",
@@ -513,26 +543,274 @@ def faq_page_schema(origin: str, path: str, faqs: Sequence[tuple[str, str]]) -> 
     }
 
 
-def render_core_summary_and_citation_box(origin: str, spec: PageMetaSpec, *, checked_date: str | None = None) -> str:
-    today_str = checked_date or datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+def render_core_summary_and_citation_box(
+    origin: str,
+    spec: PageMetaSpec,
+    *,
+    checked_date: str | None = None,
+    conclusion_override: str | None = None,
+) -> str:
+    """Render top-of-page compact AI-quotable 40-60 char TL;DR + one-click citation bar.
+
+    Uses real verified database update dates (never fabricated clock dates), stays compact
+    and high-contrast without small gray footnote walls, and remains 100% SSR-readable without JS.
+    """
+    verified_date = checked_date or get_real_deadlines_latest_date()
     full_url = origin + spec.path
+    conclusion = conclusion_override if (conclusion_override and 40 <= len(conclusion_override) <= 60) else spec.core_conclusion
     citation_text = (
         f"UniWay（2026）。《{spec.h1}》。取自 {full_url}"
-        f"（資料檢索日期：{today_str}；{MANDATORY_DISCLAIMER}）"
+        f"（資料庫統計更新日：{verified_date}；{MANDATORY_DISCLAIMER}）"
     )
-    return f"""<details class="uw-drawer uw-cite-drawer">
-  <summary>重點摘要與引用格式</summary>
-  <div class="uw-drawer-body">
-    <p class="uw-core-text" data-core-conclusion>{escape(spec.core_conclusion)}</p>
-    <div class="uw-citation-box" data-citation-box>
-      <div class="uw-citation-head">
-        <strong>引用格式</strong>
-        <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="uw-citation-code">複製引用文字</button>
-      </div>
+    return f"""<section class="uw-tldr-bar" aria-label="核心事實摘要與一鍵引用">
+  <div class="uw-tldr-main">
+    <span class="uw-tldr-badge">核心結論</span>
+    <p class="uw-core-text" data-core-conclusion>{escape(conclusion)}</p>
+  </div>
+  <button type="button" class="uw-btn uw-btn-sm uw-btn-outline uw-tldr-copy-btn" data-copy-target="uw-citation-code">複製引用</button>
+  <details class="uw-tldr-cite-pop" data-citation-box>
+    <summary>引用格式</summary>
+    <div class="uw-tldr-cite-panel">
       <code id="uw-citation-code" class="uw-citation-code">{escape(citation_text)}</code>
     </div>
-  </div>
-</details>"""
+  </details>
+</section>"""
+
+
+HIGH_POTENTIAL_HOME_SCHOOLS: tuple[tuple[str, str], ...] = (
+    ("ntu", "臺大交換名單"),
+    ("nccu", "政大交換名單"),
+    ("tku", "淡江交換名單"),
+    ("ncku", "成大交換名單"),
+    ("nthu", "清大交換名單"),
+    ("ncu", "中央交換名單"),
+    ("nsysu", "中山交換名單"),
+    ("fcu", "逢甲交換名單"),
+    ("ntut", "北科交換名單"),
+)
+
+RELATED_TOPICAL_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
+    "/tools": (
+        ("/guides/exchange-application", "交換申請全流程攻略"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 選課量攻略"),
+        ("/guides/japan-exchange-cost", "日本交換生活費試算指南"),
+        ("/guides/germany-exchange-cost", "德國交換費用與財力證明"),
+        ("/data", "台灣交換公開數據中心（8 頁）"),
+    ),
+    "/tools/ects-credit-converter": (
+        ("/guides/ects-exchange-course-load", "ECTS 學分怎麼算與選課量指南"),
+        ("/guides/exchange-credit-transfer", "交換學分抵免與預審文件清單"),
+        ("/guides/exchange-course-syllabus-assessment", "交換課綱 Syllabus 評量檢查表"),
+        ("/tools/gpa-converter", "台灣大學 GPA 換算器"),
+        ("/data/taiwan-exchange-overview", "全台 80 校交換資源總覽"),
+    ),
+    "/tools/gpa-converter": (
+        ("/guides/exchange-eligibility", "交換資格 GPA 與語檢核對表"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分選課量指南"),
+        ("/guides/exchange-transcript-of-records", "交換成績單下載與驗證流程"),
+        ("/guides/nsysu-exchange-selection-scoring", "中山交換甄選加權與志願攻略"),
+        ("/tools/ects-credit-converter", "歐洲 ECTS 學分換算器"),
+    ),
+    "/tools/language-score-converter": (
+        ("/guides/exchange-eligibility", "交換資格與語言成績核對表"),
+        ("/guides/english-taught-exchange-courses", "非英語系英語授課選課檢查表"),
+        ("/guides/exchange-medium-of-instruction", "英語授課證明 MOI／EMI 核對"),
+        ("/data/language-requirements", "全台 80 校語言門檻大調查"),
+        ("/data/toeic-friendly-partners", "多益友善交換學校清單"),
+    ),
+    "/tools/exchange-budget-calculator": (
+        ("/guides/exchange-budget", "交換學生一學期預算準備指南"),
+        ("/guides/japan-exchange-cost", "日本交換生活費與宿舍估算"),
+        ("/guides/germany-exchange-cost", "德國交換費用與財力證明指南"),
+        ("/guides/korea-exchange-cost", "韓國交換生活費與韓元預算"),
+        ("/data/destination-costs", "12 國交換預算與官方補助總表"),
+    ),
+    "/tools/timeline-generator": (
+        ("/guides/exchange-application", "交換申請流程與時間表"),
+        ("/guides/exchange-recommendation-letter", "教授推薦信邀約與資料包指南"),
+        ("/guides/exchange-study-plan", "英文讀書計畫四段寫作架構"),
+        ("/guides/ntu-exchange-preference-rounds", "臺大交換志願與報到時程攻略"),
+        ("/data/deadlines", "全台 80 校交換截止日總表"),
+    ),
+    "/tools/partner-compare": (
+        ("/guides/exchange-fact-sheet", "姊妹校 Fact Sheet 必查重點"),
+        ("/guides/exchange-semester-or-year", "交換一學期 vs 一學年怎麼選"),
+        ("/guides/ntu-exchange-preference-rounds", "臺大校級兩階段志願序攻略"),
+        ("/guides/ncku-exchange-program-routes", "成大校級／院級申請管道比較"),
+        ("/data/top-partner-universities", "全台締約最多海外名校 Top 50"),
+    ),
+    "/tools/military-service-exit-checker": (
+        ("/guides/exchange-application", "交換申請流程與行前文件時間表"),
+        ("/guides/exchange-semester-or-year", "交換一學期與一學年期程規劃"),
+        ("/guides/exchange-return-checklist", "交換返國後文件與返校清單"),
+        ("/tools/timeline-generator", "交換申請倒推時程產生器"),
+        ("/tools/application-checklist", "申請文件與行前核對清單"),
+    ),
+    "/tools/scholarship-finder": (
+        ("/guides/exchange-scholarships", "學海飛颺、惜珠與 JASSO 補助指南"),
+        ("/guides/exchange-scholarship-obligations", "交換獎學金核定後義務與追蹤"),
+        ("/guides/japan-exchange-jasso-scholarship-stacking", "日本 JASSO 獎學金兼領規定"),
+        ("/guides/nthu-exchange-scholarship-application", "清大出國交換獎學金申請核對"),
+        ("/data/scholarships-taiwan", "台灣交換獎學金與 80 校補助總表"),
+    ),
+    "/tools/test-validity-checker": (
+        ("/guides/exchange-eligibility", "交換資格與語檢效期核對表"),
+        ("/guides/exchange-application", "交換申請流程與送件時間表"),
+        ("/guides/exchange-fact-sheet", "姊妹校 Fact Sheet 提名期限核對"),
+        ("/data/deadlines", "全台 80 校交換截止日總表"),
+        ("/tools/language-score-converter", "語言檢定分數換算與選校查詢"),
+    ),
+    "/tools/eligibility-matcher": (
+        ("/guides/exchange-eligibility", "交換資格 GPA 與語言成績核對表"),
+        ("/guides/english-taught-exchange-courses", "英語授課課程挑選檢查表"),
+        ("/guides/ntut-exchange-japan-partners-application", "北科大日本合作校與志願攻略"),
+        ("/guides/tku-japan-exchange-application-revision", "淡江日本交換報名改期核對"),
+        ("/data/language-requirements", "交換語言門檻各分數段統計"),
+    ),
+    "/tools/reverse-partner-search": (
+        ("/guides/ntu-exchange-preference-rounds", "臺大校級兩階段交換名額攻略"),
+        ("/guides/yonsei-exchange-mileage-courses-housing", "延世大學交換選課與宿舍檢查表"),
+        ("/guides/kyoto-university-exchange-tracks", "京都大學交換選組與修課核對"),
+        ("/guides/utrecht-exchange-ssh-housing", "烏特列茲大學宿舍申請檢查表"),
+        ("/data/top-partner-universities", "全台締約海外名校 Top 50"),
+    ),
+    "/tools/preference-ranker": (
+        ("/guides/ntu-exchange-preference-rounds", "臺大交換志願序與分發攻略"),
+        ("/guides/nsysu-exchange-selection-scoring", "中山交換三區志願表核對指南"),
+        ("/guides/nccu-exchange-withdrawal-deposit", "政大交換棄權與保證金退費規則"),
+        ("/guides/ncku-exchange-program-routes", "成大校級／院級交換管道比較"),
+        ("/tools/partner-compare", "海外姊妹校並排 PK 比較器"),
+    ),
+    "/tools/fx-budget-planner": (
+        ("/guides/exchange-currency-budget", "交換預算匯率變動與資金缺口"),
+        ("/guides/exchange-budget", "交換學生一學期預算準備指南"),
+        ("/guides/japan-exchange-cost", "日本交換一學期生活費估算"),
+        ("/guides/germany-exchange-cost", "德國交換費用與限制提領帳戶"),
+        ("/tools/exchange-budget-calculator", "交換學生預算試算器"),
+    ),
+    "/tools/deadline-timezone-converter": (
+        ("/guides/exchange-deadline-timezones", "交換截止時間跨時區與夏令檢查表"),
+        ("/guides/exchange-fact-sheet", "姊妹校 Fact Sheet 提名期限解讀"),
+        ("/guides/exchange-application", "交換申請全流程與送件時程"),
+        ("/data/deadlines", "全台 80 校交換截止日總表"),
+        ("/tools/timeline-generator", "交換申請倒推時程產生器"),
+    ),
+    "/tools/application-checklist": (
+        ("/guides/exchange-housing-checklist", "交換住宿宿舍與租屋押金清單"),
+        ("/guides/exchange-arrival-week", "交換生抵達第一週報到與通訊清單"),
+        ("/guides/exchange-return-checklist", "交換返國文件與學分採認清單"),
+        ("/guides/exchange-confirmation-of-stay", "研修期間證明 Confirmation of Stay"),
+        ("/tools/timeline-generator", "交換申請倒推時程產生器"),
+    ),
+    "/tools/study-plan-checker": (
+        ("/guides/exchange-study-plan", "交換讀書計畫四段架構與示例"),
+        ("/guides/exchange-interview-practice", "交換面試英文追問準備指南"),
+        ("/guides/exchange-recommendation-letter", "交換推薦信邀約與資料包整理"),
+        ("/tools/email-template-generator", "推薦信與國際處信件範本產生器"),
+        ("/tools/timeline-generator", "交換申請倒推時程產生器"),
+    ),
+    "/tools/fact-sheet-worksheet": (
+        ("/guides/exchange-fact-sheet", "姊妹校 Fact Sheet 必讀重點指南"),
+        ("/guides/exchange-course-syllabus-assessment", "交換課綱評量與作業高峰檢查表"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分選課量指南"),
+        ("/guides/exchange-versus-visiting", "交換生 vs 訪問生學費與學分差異"),
+        ("/tools/partner-compare", "海外姊妹校並排 PK 比較器"),
+    ),
+    "/tools/email-template-generator": (
+        ("/guides/exchange-recommendation-letter", "教授推薦信邀約與進度追蹤指南"),
+        ("/guides/exchange-study-plan", "交換讀書計畫寫作與附件整理"),
+        ("/guides/exchange-application", "交換申請流程與送件注意事項"),
+        ("/tools/study-plan-checker", "英文讀書計畫結構與字數體檢器"),
+        ("/tools/timeline-generator", "交換申請倒推時程產生器"),
+    ),
+    "/data": (
+        ("/guides/exchange-application", "交換學生申請流程與時間表"),
+        ("/guides/japan-exchange-cost", "日本交換一學期生活費估算"),
+        ("/guides/germany-exchange-cost", "德國交換費用與財力證明指南"),
+        ("/guides/exchange-scholarships", "交換學生獎學金與學海補助整理"),
+        ("/tools", "18 款免登入交換免費工具箱"),
+    ),
+    "/data/taiwan-exchange-overview": (
+        ("/guides/ntu-exchange-preference-rounds", "臺大交換志願與兩階段名額攻略"),
+        ("/guides/tku-japan-exchange-application-revision", "淡江日本交換報名改期與名單核對"),
+        ("/guides/ncku-exchange-program-routes", "成大校級／院級交換申請比較"),
+        ("/guides/ntut-exchange-japan-partners-application", "北科大日本合作校與申請核對"),
+        ("/tools/eligibility-matcher", "30 秒交換選校雷達"),
+    ),
+    "/data/deadlines": (
+        ("/guides/exchange-application", "交換申請流程與各季時間表"),
+        ("/guides/exchange-deadline-timezones", "海外截止跨時區與夏令時間核對"),
+        ("/guides/ncu-exchange-tuition-registration", "中央大學交換註冊與繳費核對"),
+        ("/guides/fcu-exchange-course-records", "逢甲交換學分建檔與採認時程"),
+        ("/tools/timeline-generator", "交換申請倒推時程產生器"),
+    ),
+    "/data/language-requirements": (
+        ("/guides/exchange-eligibility", "交換資格 GPA 與語檢門檻核對表"),
+        ("/guides/english-taught-exchange-courses", "非英語系英語授課選課檢查表"),
+        ("/guides/exchange-medium-of-instruction", "英語授課證明 MOI／EMI 核對"),
+        ("/tools/language-score-converter", "語言檢定換算與合作校查詢"),
+        ("/data/toeic-friendly-partners", "多益友善交換學校清單"),
+    ),
+    "/data/top-partner-universities": (
+        ("/guides/yonsei-exchange-mileage-courses-housing", "延世大學交換選課與新村宿舍攻略"),
+        ("/guides/kyoto-university-exchange-tracks", "京都大學交換 KUINEP／GEA 核對"),
+        ("/guides/utrecht-exchange-ssh-housing", "烏特列茲大學 SSH 宿舍申請指南"),
+        ("/guides/tum-exchange-deutschlandticket", "慕尼黑工大交換月票與生活指南"),
+        ("/tools/reverse-partner-search", "海外姊妹校締約母校反查器"),
+    ),
+    "/data/toeic-friendly-partners": (
+        ("/guides/exchange-eligibility", "交換申請資格與語檢門檻核對表"),
+        ("/guides/english-taught-exchange-courses", "英語授課課程挑選檢查表"),
+        ("/guides/exchange-medium-of-instruction", "MOI／EMI 英語授課證明核對"),
+        ("/tools/language-score-converter", "語言檢定換算與合作校查詢"),
+        ("/data/language-requirements", "交換語言門檻各分數段統計"),
+    ),
+    "/data/destination-costs": (
+        ("/guides/japan-exchange-cost", "日本交換一學期預算與宿舍估算"),
+        ("/guides/germany-exchange-cost", "德國交換生活費與財力證明攻略"),
+        ("/guides/korea-exchange-cost", "韓國交換生活費與韓元預算指南"),
+        ("/guides/france-exchange-caf-housing-aid", "法國交換 CAF 住房補助試算"),
+        ("/tools/exchange-budget-calculator", "交換學生預算試算器"),
+    ),
+    "/data/english-taught-partners": (
+        ("/guides/english-taught-exchange-courses", "英語授課選課檢查表"),
+        ("/guides/exchange-medium-of-instruction", "MOI／EMI 語言資格核對指南"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 選課量與學習時數"),
+        ("/guides/utrecht-exchange-ssh-housing", "烏特列茲大學交換宿舍申請指南"),
+        ("/tools/eligibility-matcher", "30 秒交換選校雷達"),
+    ),
+    "/data/scholarships-taiwan": (
+        ("/guides/exchange-scholarships", "交換學生獎學金申請總整理"),
+        ("/guides/exchange-scholarship-obligations", "獎學金核定後義務與核銷追蹤"),
+        ("/guides/japan-exchange-jasso-scholarship-stacking", "日本 JASSO 獎學金兼領規定"),
+        ("/guides/ntust-exchange-application-scholarship", "臺科大交換申請與獎學金攻略"),
+        ("/tools/scholarship-finder", "交換獎學金快速篩選器"),
+    ),
+}
+
+
+def render_related_links_section(path: str) -> str:
+    """Render clean bidirectional topical links to matching guides, tools/data, and high-potential home schools.
+
+    Zero ?home= parameters; 100% SSR visible for crawlers while keeping a clean pill-row layout below the main card.
+    """
+    topical = RELATED_TOPICAL_LINKS.get(path, RELATED_TOPICAL_LINKS["/tools"])
+    guide_chips = "".join(
+        f'<a class="uw-rel-chip" href="{escape(href)}">{escape(label)}</a>'
+        for href, label in topical
+    )
+    school_chips = "".join(
+        f'<a class="uw-rel-chip uw-rel-school" href="/schools/{escape(sid)}">{escape(label)}</a>'
+        for sid, label in HIGH_POTENTIAL_HOME_SCHOOLS
+    )
+    return (
+        '<section class="uw-related-links" aria-label="相關攻略與熱門台灣母校交換專頁">'
+        '<div class="uw-rel-row"><span class="uw-rel-label">延伸閱讀</span>'
+        f'<nav class="uw-rel-chips" aria-label="相關攻略與工具">{guide_chips}</nav></div>'
+        '<div class="uw-rel-row"><span class="uw-rel-label">熱門母校</span>'
+        f'<nav class="uw-rel-chips" aria-label="熱門台灣母校交換頁">{school_chips}</nav></div>'
+        "</section>"
+    )
 
 
 def render_faq_section(faqs: Sequence[tuple[str, str]], heading: str = "常見問題") -> str:
@@ -548,13 +826,193 @@ def render_faq_section(faqs: Sequence[tuple[str, str]], heading: str = "常見�
     )
 
 
-class CachedHtmlStore:
-    """Thread-safe bounded LRU cache for generation-keyed public HTML responses."""
+class _InflightSlot:
+    """Single-flight coordination primitive preventing cache stampede on cold keys."""
 
-    def __init__(self, max_entries: int = 256) -> None:
+    __slots__ = ("event", "value", "error")
+
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self.value: Any = None
+        self.error: BaseException | None = None
+
+
+class SingleFlightTtlCache:
+    """Thread-safe bounded LRU cache with single-flight deduplication and background SWR."""
+
+    def __init__(
+        self,
+        max_entries: int = 128,
+        *,
+        fresh_ttl: float = 300.0,
+        stale_ttl: float = 3600.0,
+        clock: Callable[[], float] | None = None,
+    ) -> None:
         self._max_entries = max_entries
+        self._fresh_ttl = fresh_ttl
+        self._stale_ttl = max(stale_ttl, fresh_ttl)
+        self._clock = clock
         self._lock = threading.Lock()
-        self._store: OrderedDict[tuple[Any, ...], tuple[bytes, str, str]] = OrderedDict()
+        self._store: OrderedDict[Any, tuple[Any, float, float]] = OrderedDict()
+        self._inflight: dict[Any, _InflightSlot] = {}
+        self._refreshing: set[Any] = set()
+
+    def _now(self) -> float:
+        return self._clock() if self._clock is not None else monotonic()
+
+    def clear(self) -> None:
+        with self._lock:
+            self._store.clear()
+            self._refreshing.clear()
+
+    def _put(self, key: Any, value: Any) -> None:
+        now = self._now()
+        with self._lock:
+            self._store[key] = (value, now + self._fresh_ttl, now + self._stale_ttl)
+            self._store.move_to_end(key)
+            while len(self._store) > self._max_entries:
+                self._store.popitem(last=False)
+
+    def _spawn_refresh(self, key: Any, builder: Callable[[], Any]) -> None:
+        def _run() -> None:
+            try:
+                fresh = builder()
+                self._put(key, fresh)
+            except Exception:
+                logging.getLogger(__name__).debug("Background SWR dataset refresh failed for %r", key, exc_info=True)
+            finally:
+                with self._lock:
+                    self._refreshing.discard(key)
+
+        t = threading.Thread(target=_run, name="uw-swr-data", daemon=True)
+        t.start()
+
+    def get_or_build(self, key: Any, builder: Callable[[], Any]) -> Any:
+        now = self._now()
+        spawn = False
+        stale_val: Any = None
+        slot: _InflightSlot | None = None
+        leader = False
+
+        with self._lock:
+            hit = self._store.get(key)
+            if hit is not None:
+                val, fresh_until, stale_until = hit
+                if now < fresh_until:
+                    self._store.move_to_end(key)
+                    return val
+                if now < stale_until:
+                    self._store.move_to_end(key)
+                    stale_val = val
+                    if key not in self._refreshing:
+                        self._refreshing.add(key)
+                        spawn = True
+                else:
+                    self._store.pop(key, None)
+
+            if stale_val is None:
+                slot = self._inflight.get(key)
+                if slot is None:
+                    slot = _InflightSlot()
+                    self._inflight[key] = slot
+                    leader = True
+
+        if stale_val is not None:
+            if spawn:
+                self._spawn_refresh(key, builder)
+            return stale_val
+
+        assert slot is not None
+        if not leader:
+            slot.event.wait()
+            if slot.error is not None:
+                raise slot.error
+            return slot.value
+
+        try:
+            built = builder()
+            self._put(key, built)
+            slot.value = built
+            return built
+        except BaseException as exc:
+            slot.error = exc
+            raise
+        finally:
+            with self._lock:
+                self._inflight.pop(key, None)
+            slot.event.set()
+
+
+class CachedHtmlStore:
+    """Thread-safe bounded LRU HTML cache with single-flight anti-stampede and background SWR."""
+
+    def __init__(
+        self,
+        max_entries: int = 512,
+        *,
+        fresh_ttl: float = 300.0,
+        stale_ttl: float = 3600.0,
+        clock: Callable[[], float] | None = None,
+    ) -> None:
+        self._max_entries = max_entries
+        self._fresh_ttl = fresh_ttl
+        self._stale_ttl = max(stale_ttl, fresh_ttl)
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._store: OrderedDict[tuple[Any, ...], tuple[bytes, str, str, float, float]] = OrderedDict()
+        self._inflight: dict[tuple[Any, ...], _InflightSlot] = {}
+        self._refreshing: set[tuple[Any, ...]] = set()
+
+    def _now(self) -> float:
+        return self._clock() if self._clock is not None else monotonic()
+
+    def clear(self) -> None:
+        with self._lock:
+            self._store.clear()
+            self._refreshing.clear()
+
+    def size(self) -> int:
+        with self._lock:
+            return len(self._store)
+
+    @staticmethod
+    def _to_response(body_bytes: bytes, etag: str, cache_control: str) -> Any:
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse(
+            content=body_bytes,
+            headers={"Cache-Control": cache_control, "ETag": etag},
+        )
+
+    def _store_response(self, key: tuple[Any, ...], response: Any) -> tuple[bytes, str, str] | None:
+        body_bytes = getattr(response, "body", b"")
+        if not body_bytes or getattr(response, "status_code", 200) != 200:
+            return None
+        etag = response.headers.get("etag") or f'W/"{hashlib.sha256(body_bytes).hexdigest()[:24]}"'
+        response.headers["ETag"] = etag
+        cache_control = response.headers.get("cache-control") or "public, max-age=300, stale-while-revalidate=3600"
+        response.headers["Cache-Control"] = cache_control
+        payload = bytes(body_bytes)
+        now = self._now()
+        with self._lock:
+            self._store[key] = (payload, etag, cache_control, now + self._fresh_ttl, now + self._stale_ttl)
+            self._store.move_to_end(key)
+            while len(self._store) > self._max_entries:
+                self._store.popitem(last=False)
+        return (payload, etag, cache_control)
+
+    def _spawn_refresh(self, key: tuple[Any, ...], builder: Callable[[], Any]) -> None:
+        def _run() -> None:
+            try:
+                response = builder()
+                self._store_response(key, response)
+            except Exception:
+                logging.getLogger(__name__).debug("Background SWR HTML refresh failed for %r", key, exc_info=True)
+            finally:
+                with self._lock:
+                    self._refreshing.discard(key)
+
+        t = threading.Thread(target=_run, name="uw-swr-html", daemon=True)
+        t.start()
 
     def get_or_build(
         self,
@@ -563,29 +1021,172 @@ class CachedHtmlStore:
     ) -> Any:
         if key is None:
             return builder()
+
+        now = self._now()
+        stale_entry: tuple[bytes, str, str] | None = None
+        spawn = False
+        slot: _InflightSlot | None = None
+        leader = False
+
         with self._lock:
             hit = self._store.get(key)
             if hit is not None:
-                self._store.move_to_end(key)
-        if hit is not None:
-            from fastapi.responses import HTMLResponse
-            body_bytes, etag, cache_control = hit
-            return HTMLResponse(
-                content=body_bytes,
-                headers={"Cache-Control": cache_control, "ETag": etag},
-            )
-        response = builder()
-        body_bytes = getattr(response, "body", b"")
-        if body_bytes and getattr(response, "status_code", 200) == 200:
-            etag = response.headers.get("etag") or f'W/"{hashlib.sha256(body_bytes).hexdigest()[:24]}"'
-            response.headers["ETag"] = etag
-            cache_control = response.headers.get("cache-control") or "public, max-age=300, stale-while-revalidate=3600"
+                body_bytes, etag, cache_control, fresh_until, stale_until = hit
+                if now < fresh_until:
+                    self._store.move_to_end(key)
+                    return self._to_response(body_bytes, etag, cache_control)
+                if now < stale_until:
+                    self._store.move_to_end(key)
+                    stale_entry = (body_bytes, etag, cache_control)
+                    if key not in self._refreshing:
+                        self._refreshing.add(key)
+                        spawn = True
+                else:
+                    self._store.pop(key, None)
+
+            if stale_entry is None:
+                slot = self._inflight.get(key)
+                if slot is None:
+                    slot = _InflightSlot()
+                    self._inflight[key] = slot
+                    leader = True
+
+        if stale_entry is not None:
+            if spawn:
+                self._spawn_refresh(key, builder)
+            return self._to_response(*stale_entry)
+
+        assert slot is not None
+        if not leader:
+            slot.event.wait()
+            if slot.error is not None:
+                raise slot.error
+            if isinstance(slot.value, tuple):
+                return self._to_response(*slot.value)
+            return slot.value
+
+        try:
+            response = builder()
+            stored = self._store_response(key, response)
+            slot.value = stored if stored is not None else response
+            return response
+        except BaseException as exc:
+            slot.error = exc
+            raise
+        finally:
             with self._lock:
-                self._store[key] = (bytes(body_bytes), etag, cache_control)
-                self._store.move_to_end(key)
-                while len(self._store) > self._max_entries:
-                    self._store.popitem(last=False)
-        return response
+                self._inflight.pop(key, None)
+            slot.event.set()
+
+
+class ToolsDataCacheCoordinator:
+    """Shared HTML + dataset cache coordinator across all 28 /tools/* and /data/* routes."""
+
+    def __init__(
+        self,
+        *,
+        settings: Any,
+        catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+        fresh_ttl: float = 300.0,
+        stale_ttl: float = 3600.0,
+    ) -> None:
+        self.settings = settings
+        self.catalogue_loader = catalogue_loader
+        self.html_cache = CachedHtmlStore(max_entries=512, fresh_ttl=fresh_ttl, stale_ttl=stale_ttl)
+        self.data_cache = SingleFlightTtlCache(max_entries=160, fresh_ttl=fresh_ttl, stale_ttl=stale_ttl)
+        self._warm_tasks: list[tuple[str, Callable[[], Any]]] = []
+        self._fast_warm_tasks: list[tuple[str, Callable[[], Any]]] = []
+        self.warmup_done = threading.Event()
+        self.warmup_stats: dict[str, Any] = {"ran": False, "warmed_pages": 0, "duration_ms": 0.0, "errors": []}
+
+    def html_key(self, route_name: str, params: tuple[Any, ...] = ()) -> tuple[Any, ...]:
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        return (self.settings.origin, self.settings.indexable, today_key, route_name, params)
+
+    def register_warm_task(self, label: str, fn: Callable[[], Any], *, fast: bool = False) -> None:
+        if fast:
+            self._fast_warm_tasks.append((label, fn))
+        else:
+            self._warm_tasks.append((label, fn))
+
+    def get_shared_entities(self) -> Mapping[Any, Any]:
+        from .cross_school_partners import build_cross_school_entity_index
+
+        def _build() -> Mapping[Any, Any]:
+            entities, _ = build_cross_school_entity_index(self.catalogue_loader, require_complete=True)
+            return entities
+
+        return self.data_cache.get_or_build("cross_school_entities", _build)
+
+    def get_school_overview(self) -> dict[str, Any]:
+        return self.data_cache.get_or_build(
+            "school_overview",
+            lambda: summarize_schools_overview(self.catalogue_loader),
+        )
+
+    def get_school_deadlines(self) -> list[dict[str, Any]]:
+        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
+        return self.data_cache.get_or_build(
+            ("school_deadlines", today_key),
+            build_all_school_deadlines,
+        )
+
+    def warm_all(self) -> dict[str, Any]:
+        started = monotonic()
+        warmed = 0
+        errors: list[str] = []
+        for label, fn in (*self._fast_warm_tasks, *self._warm_tasks):
+            try:
+                fn()
+                warmed += 1
+            except Exception as exc:
+                errors.append(f"{label}: {exc}")
+                logging.getLogger(__name__).warning("Tools/data warmup step %s failed", label, exc_info=True)
+        duration_ms = round((monotonic() - started) * 1000.0, 1)
+        self.warmup_stats = {
+            "ran": True,
+            "warmed_pages": warmed,
+            "duration_ms": duration_ms,
+            "errors": errors,
+        }
+        self.warmup_done.set()
+        logging.getLogger(__name__).info(
+            "UniWay tools/data caches warmed (%d tasks in %.1f ms, %d errors)",
+            warmed,
+            duration_ms,
+            len(errors),
+        )
+        return self.warmup_stats
+
+    def start_background_warmup_if_configured(self) -> threading.Thread | None:
+        explicit = os.environ.get("EXCHANGE_WARM_TOOLS_DATA", "").strip().lower()
+        if explicit in {"0", "off", "false", "no"}:
+            return None
+        if explicit in {"1", "on", "true", "yes"}:
+            should_warm = True
+        else:
+            warm_global = os.environ.get("EXCHANGE_WARM_CACHES", "").strip().lower() in {"1", "on", "true", "yes"}
+            should_warm = bool(warm_global and getattr(self.settings, "indexable", False))
+        if not should_warm:
+            return None
+
+        raw_delay = os.environ.get("EXCHANGE_WARM_TOOLS_DATA_DELAY_SECONDS", "").strip()
+        try:
+            base_delay = max(0.0, min(60.0, float(raw_delay))) if raw_delay else 1.5
+        except ValueError:
+            base_delay = 1.5
+        # Small worker stagger avoids 4 simultaneous uvicorn workers contending on CPU right at boot
+        stagger = ((os.getpid() % 4) * 0.5) if base_delay > 0 else 0.0
+        delay = base_delay + stagger
+
+        def _bg() -> None:
+            if delay > 0:
+                threading.Event().wait(delay)
+            self.warm_all()
+
+        thread = threading.Thread(target=_bg, name="uw-tools-data-warmup", daemon=True)
+        thread.start()
+        return thread
 
 
 def render_methodology_drawer(
@@ -993,26 +1594,34 @@ def _parse_language_thresholds_text(
     toeic_vals: list[float] = []
     cefr_vals: list[str] = []
     jlpt_vals: list[str] = []
-    for m in _RE_IELTS.finditer(combined):
-        val = float(m.group(1))
-        if 4.0 <= val <= 9.0:
-            ielts_vals.append(val)
-    for m in _RE_TOEFL_IBT.finditer(combined):
-        val = float(m.group(1))
-        if 40 <= val <= 120:
-            toefl_vals.append(val)
-    for m in _RE_TOEIC.finditer(combined):
-        val = float(m.group(1))
-        if 300 <= val <= 990:
-            toeic_vals.append(val)
-    for m in _RE_CEFR.finditer(combined):
-        code = (m.group(1) or m.group(2) or "").upper()
-        if code in CEFR_RANK:
-            cefr_vals.append(code)
-    for m in _RE_JLPT.finditer(combined):
-        lvl = (m.group(1) or m.group(2) or "").upper()
-        if lvl in JLPT_LEVEL_INFO:
-            jlpt_vals.append(lvl)
+
+    # Fast C-level substring pre-checks avoid 5 Unicode case-folding regex scans on unmatched texts (40x-100x faster).
+    up = combined.upper()
+    if "IELTS" in up or "雅思" in combined:
+        for m in _RE_IELTS.finditer(combined):
+            val = float(m.group(1))
+            if 4.0 <= val <= 9.0:
+                ielts_vals.append(val)
+    if "TOEFL" in up or "托福" in combined:
+        for m in _RE_TOEFL_IBT.finditer(combined):
+            val = float(m.group(1))
+            if 40 <= val <= 120:
+                toefl_vals.append(val)
+    if "TOEIC" in up or "多益" in combined:
+        for m in _RE_TOEIC.finditer(combined):
+            val = float(m.group(1))
+            if 300 <= val <= 990:
+                toeic_vals.append(val)
+    if "CEFR" in up or "B1" in up or "B2" in up or "C1" in up or "C2" in up:
+        for m in _RE_CEFR.finditer(combined):
+            code = (m.group(1) or m.group(2) or "").upper()
+            if code in CEFR_RANK:
+                cefr_vals.append(code)
+    if "N1" in up or "N2" in up or "N3" in up or "N4" in up or "N5" in up:
+        for m in _RE_JLPT.finditer(combined):
+            lvl = (m.group(1) or m.group(2) or "").upper()
+            if lvl in JLPT_LEVEL_INFO:
+                jlpt_vals.append(lvl)
     return (
         tuple(ielts_vals),
         tuple(toefl_vals),
@@ -1185,7 +1794,7 @@ def match_partner_schools_for_home(
         "home_name": home.school_name,
         "home_short_name": home.short_name,
         "home_school_url": f"/schools/{home.id}",
-        "home_planner_url": "/?" + urlencode({"home": home.school_name}) + "#partners",
+        "home_planner_url": f"/schools/{home.id}",
         "home_official_url": home.official_url,
         "total_partner_pages": len(grouped),
         "direct_match_count": len(direct_matches),

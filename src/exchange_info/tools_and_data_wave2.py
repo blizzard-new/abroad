@@ -41,18 +41,24 @@ from .tools_and_data_core import (
     JLPT_LEVEL_INFO,
     MANDATORY_DISCLAIMER,
     TAIPEI_TZ,
+    WAVE1_SPECS,
+    WAVE2_PATHS,
     CachedHtmlStore,
     PageMetaSpec,
+    ToolsDataCacheCoordinator,
     _ics_escape,
     calculate_exchange_budget,
     dataset_schema,
     extract_partner_language_thresholds,
     faq_page_schema,
+    get_partners_latest_checked,
+    get_real_deadlines_latest_date,
     partner_group_id,
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
     render_methodology_drawer,
+    render_related_links_section,
     safe_https_or_http_url,
     web_application_schema,
 )
@@ -60,64 +66,7 @@ from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, reso
 from .verified_window_deadlines import CATALOG_LAST_CHECKED_AT
 
 
-WAVE2_SPECS: dict[str, PageMetaSpec] = {
-    "/tools/partner-compare": PageMetaSpec(
-        path="/tools/partner-compare",
-        slug="partner-compare",
-        kind="tool",
-        short_title="姊妹校並排 PK 比較器",
-        title="海外姊妹校並排 PK 比較器｜語言門檻、名額狀態、學期與生活費對照｜UniWay",
-        h1="海外姊妹校並排 PK 比較器",
-        description="免登入挑選 2 至 3 所海外交換合作校並排比對語言檢定門檻、當期名額狀態、可申請學制、學期制與當地生活費參考，支援一鍵分享網址與下載比較圖卡。",
-        core_conclusion="免登入並排比較二至三所海外姊妹校之語言門檻、名額狀態、學期與生活費參考，實際資格與名額以各校最新官方公告為準。",
-    ),
-    "/tools/military-service-exit-checker": PageMetaSpec(
-        path="/tools/military-service-exit-checker",
-        slug="military-service-exit-checker",
-        kind="tool",
-        short_title="役男出境交換檢查器",
-        title="台灣男生役男出境交換時程與文件檢查器｜專案核准 vs 短期出境對照｜UniWay",
-        h1="役男出境交換時程與文件檢查器",
-        description="依出境與返國日期自動核算停留天數，釐清 4 個月短期出境與學校推薦出國交換專案核准差異，排定校內送件倒推節點並支援下載 .ics 行事曆。",
-        core_conclusion="依出返國日期區分四個月內短期出境與學校推薦交換專案核准程序及必備文件，實際規定以內政部役政司與各校最新官方公告為準。",
-    ),
-    "/tools/scholarship-finder": PageMetaSpec(
-        path="/tools/scholarship-finder",
-        slug="scholarship-finder",
-        kind="tool",
-        short_title="交換獎學金快速篩選器",
-        title="交換學生獎學金與補助資格篩選器｜學海飛颺、學海惜珠、JASSO 與各國補助｜UniWay",
-        h1="交換獎學金與補助資格篩選器",
-        description="依學籍國籍身分、交換目的地與研修期程快速篩選教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+ 與母校校內補助管道。",
-        core_conclusion="依學籍身分、交換地區與期程快速篩選教育部學海系列、外國政府與校內補助方案，實際資格與金額以各校最新官方公告為準。",
-    ),
-    "/data/language-requirements": PageMetaSpec(
-        path="/data/language-requirements",
-        slug="language-requirements",
-        kind="data",
-        short_title="交換語言門檻大調查",
-        title="台灣交換學生語言門檻大調查｜多益・雅思・托福・日檢各分數段可申請校數｜UniWay",
-        h1="交換語言門檻各分數段統計",
-        description="讀取全台 80 所大學海外合作校真實紀錄，統計多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確列載可達標之合作校規模與國家分布。",
-        core_conclusion="統計全台 80 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
-    ),
-    "/data/top-partner-universities": PageMetaSpec(
-        path="/data/top-partner-universities",
-        slug="top-partner-universities",
-        kind="data",
-        short_title="全台締約海外名校 Top 50",
-        title="全台最多台灣大學簽約的海外名校 Top 50｜跨校合作排行與母校連結｜UniWay",
-        h1="全台締約最多海外姊妹校 Top 50",
-        description="依全台 80 所公私立大學公開交換合作名單自動歸併統計，揭曉最多台灣大學締約之海外姊妹校前 50 名排行、國家分布與各台灣母校直達連結。",
-        core_conclusion="依全台 80 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
-    ),
-}
-
-WAVE2_PATHS: tuple[str, ...] = tuple(WAVE2_SPECS.keys())
-
-for _w2_path, _w2_spec in WAVE2_SPECS.items():
-    if not (40 <= len(_w2_spec.core_conclusion) <= 60):
-        raise ValueError(f"{_w2_path} core_conclusion length {len(_w2_spec.core_conclusion)} must be 40..60")
+WAVE2_SPECS: dict[str, PageMetaSpec] = {p: WAVE1_SPECS[p] for p in WAVE2_PATHS}
 
 
 # ---------------------------------------------------------------------------
@@ -784,7 +733,7 @@ def summarize_language_requirements_survey(
 
         top_countries_str = " · ".join(f"{c} {n}" for c, n in country_counter.most_common(3)) or "無單獨列載紀錄"
         tool_query = urlencode({
-            "home": target_uni.id if target_uni else "nccu",
+            "school": target_uni.id if target_uni else "nccu",
             "test": t_code,
             "score": tier["score_param"],
         })
@@ -819,8 +768,10 @@ def summarize_top_partner_universities(
     country_filter: str = "all",
     q: str = "",
     limit: int = 50,
+    entities: Mapping[Any, Any] | None = None,
 ) -> dict[str, Any]:
-    entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
+    if entities is None:
+        entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
     uni_by_id = {u.id: u for u in SUPPORTED_UNIVERSITIES}
 
     country_counter: Counter[tuple[str, str]] = Counter()
@@ -1020,64 +971,47 @@ def register_wave2_routes(
     safe_json_block: Callable[[str, Any], str],
     official_link: Callable[[str | None, str], str],
     availability_labels: Mapping[str, str],
+    cache_coord: ToolsDataCacheCoordinator | None = None,
 ) -> None:
-    survey_lock = threading.Lock()
-    survey_cache: dict[str, tuple[float, Any, dict[str, Any]]] = {}
-    top_lock = threading.Lock()
-    top_cache: dict[str, tuple[float, Any, dict[str, Any]]] = {}
-    sig_fn = getattr(catalogue_loader, "signature", None)
-    html_cache = CachedHtmlStore(max_entries=256)
+    coord = cache_coord or ToolsDataCacheCoordinator(settings=settings, catalogue_loader=catalogue_loader)
+    html_cache = coord.html_cache
 
-    def _html_key(route_name: str, params: tuple[Any, ...], *, with_catalogue: bool = True) -> tuple[Any, ...] | None:
-        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
-        if with_catalogue:
-            if not callable(sig_fn):
-                return None
-            sig = sig_fn(require_complete=False)
-            return (settings.origin, settings.indexable, today_key, route_name, params, sig)
-        return (settings.origin, settings.indexable, today_key, route_name, params)
+    def _html_key(route_name: str, params: tuple[Any, ...] = ()) -> tuple[Any, ...]:
+        return coord.html_key(route_name, params)
 
     def get_cached_lang_survey(home_key: str) -> dict[str, Any]:
         norm_key = home_key if (home_key == "all" or resolve_university(home_key)) else "all"
-        sig = sig_fn(require_complete=False) if callable(sig_fn) else None
-        with survey_lock:
-            hit = survey_cache.get(norm_key)
-            if hit is not None:
-                if sig is not None and hit[1] == sig:
-                    return hit[2]
-                if sig is None and monotonic() - hit[0] < 60.0:
-                    return hit[2]
-            computed = summarize_language_requirements_survey(catalogue_loader, home_filter=norm_key)
-            survey_cache[norm_key] = (monotonic(), sig, computed)
-            return computed
+        return coord.data_cache.get_or_build(
+            ("lang_survey", norm_key),
+            lambda: summarize_language_requirements_survey(catalogue_loader, home_filter=norm_key),
+        )
 
     def get_cached_top_partners(country_key: str, q_str: str) -> dict[str, Any]:
-        cache_k = f"{country_key}|{q_str.strip().casefold()}"
-        sig = sig_fn(require_complete=False) if callable(sig_fn) else None
-        with top_lock:
-            hit = top_cache.get(cache_k)
-            if hit is not None:
-                if sig is not None and hit[1] == sig:
-                    return hit[2]
-                if sig is None and monotonic() - hit[0] < 60.0:
-                    return hit[2]
-            computed = summarize_top_partner_universities(catalogue_loader, country_filter=country_key, q=q_str, limit=50)
-            if len(top_cache) >= 128:
-                top_cache.pop(next(iter(top_cache)))
-            top_cache[cache_k] = (monotonic(), sig, computed)
-            return computed
+        cache_k = ("top_partners", country_key, q_str.strip().casefold())
+        return coord.data_cache.get_or_build(
+            cache_k,
+            lambda: summarize_top_partner_universities(
+                catalogue_loader,
+                country_filter=country_key,
+                q=q_str,
+                limit=50,
+                entities=coord.get_shared_entities(),
+            ),
+        )
 
     # -----------------------------------------------------------------------
     # W2-1. /tools/partner-compare (+ .json endpoint)
     # -----------------------------------------------------------------------
     @router.get("/tools/partner-compare.json")
     def tool_partner_compare_json(
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         p1: str | None = Query(default=None),
         p2: str | None = Query(default=None),
         p3: str | None = Query(default=None),
     ) -> JSONResponse:
-        uni = resolve_university(home)
+        chosen_home = (school or home or "ntu").strip()
+        uni = resolve_university(chosen_home)
         if uni is None:
             raise HTTPException(404, "找不到這所母校")
         partners, _ = catalogue_loader(uni)
@@ -1089,18 +1023,21 @@ def register_wave2_routes(
 
     @router.api_route("/tools/partner-compare", methods=["GET", "HEAD"])
     def tool_partner_compare(
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         p1: str | None = Query(default=None),
         p2: str | None = Query(default=None),
         p3: str | None = Query(default=None),
     ) -> HTMLResponse:
-        cache_key = _html_key("partner_compare", (home.strip().lower(), p1 or "", p2 or "", p3 or ""))
-        return html_cache.get_or_build(cache_key, lambda: _render_tool_partner_compare(home, p1, p2, p3))
+        chosen_home = (school or home or "ntu").strip()
+        cache_key = _html_key("partner_compare", (chosen_home.lower(), p1 or "", p2 or "", p3 or ""))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_partner_compare(chosen_home, p1, p2, p3))
 
     def _render_tool_partner_compare(home: str, p1: str | None, p2: str | None, p3: str | None) -> HTMLResponse:
         spec = WAVE2_SPECS["/tools/partner-compare"]
         uni = resolve_university(home) or resolve_university("ntu") or SUPPORTED_UNIVERSITIES[0]
         partners, _ = catalogue_loader(uni)
+        checked_date = get_partners_latest_checked(partners)
         comp = build_partner_comparison(uni.id, partners, availability_labels, p1=p1, p2=p2, p3=p3)
 
         home_opts = "".join(
@@ -1155,12 +1092,13 @@ def register_wave2_routes(
             share_lines.append(
                 f"{idx}. {c['school_name']}（{c['country']}）｜狀態：{c['availability']}｜名額：{c['quota']}｜語檢：{c['language_badges']}｜預算參考：{c['budget_ref']}"
             )
-        share_q = urlencode({k: v for k, v in (("home", comp["home_id"]), ("p1", comp["p1"]), ("p2", comp["p2"]), ("p3", comp["p3"])) if v})
+        share_q = urlencode({k: v for k, v in (("school", comp["home_id"]), ("p1", comp["p1"]), ("p2", comp["p2"]), ("p3", comp["p3"])) if v})
         share_lines.append(f"並排比較網址：{settings.origin}{spec.path}?{share_q}（{MANDATORY_DISCLAIMER}）")
         share_summary_str = "\n".join(share_lines)
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 {safe_json_block("uw-pk-initial", {"home_name": comp["home_name"], "selected": selected})}
 
 <section class="uw-tool-card" aria-labelledby="pk-calc-heading">
@@ -1176,7 +1114,7 @@ def register_wave2_routes(
   <form method="get" action="/tools/partner-compare" class="uw-form-grid" data-tool-form="partner-compare">
     <label class="uw-field">
       <span>就讀母校（共 <span data-pk-out="option-count">{comp['total_options']}</span> 校可選）</span>
-      <select name="home" id="pk-home">{home_opts}</select>
+      <select name="school" id="pk-home">{home_opts}</select>
     </label>
     <label class="uw-field">
       <span>目標校 1</span>
@@ -1210,6 +1148,8 @@ def register_wave2_routes(
   <pre id="pk-summary-copy" hidden>{escape(share_summary_str)}</pre>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>填排交換志願序時的 4 個並排檢查重點</summary>
@@ -1235,7 +1175,6 @@ def register_wave2_routes(
     </div>
   </details>
   {render_faq_section(FAQS_PARTNER_COMPARE)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1243,6 +1182,7 @@ def register_wave2_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("海外姊妹校並排 PK 比較器", spec.path)],
             FAQS_PARTNER_COMPARE,
+            date_modified=checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -1278,7 +1218,17 @@ def register_wave2_routes(
         return_date: str | None = Query(default=None),
         school: str = Query(default="ntu"),
     ) -> HTMLResponse:
+        cache_key = _html_key("military_exit", (status.strip().lower(), depart or "", return_date or "", school.strip().lower()))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_military_exit(status, depart, return_date, school))
+
+    def _render_tool_military_exit(
+        status: str,
+        depart: str | None,
+        return_date: str | None,
+        school: str,
+    ) -> HTMLResponse:
         spec = WAVE2_SPECS["/tools/military-service-exit-checker"]
+        checked_date = get_real_deadlines_latest_date()
         res = evaluate_military_service_exit(
             status=status,
             depart_str=depart,
@@ -1319,6 +1269,7 @@ def register_wave2_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 {safe_json_block("uw-mil-schools", js_schools)}
 
 <section class="uw-tool-card" aria-labelledby="mil-calc-heading">
@@ -1384,6 +1335,8 @@ def register_wave2_routes(
   <ol class="uw-timeline-list" id="mil-timeline-list" aria-live="polite">{timeline_html}</ol>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>「學校推薦出國交換專案核准」vs「線上短期出境」法規與必備文件對照表</summary>
@@ -1410,7 +1363,6 @@ def register_wave2_routes(
     </div>
   </details>
   {render_faq_section(FAQS_MILITARY_EXIT)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip("本頁整理自《兵役法》與《役男出境處理辦法》公開條文，個別役男緩徵、體位、徵兵檢查及再出境規定請逕洽內政部役政司、戶籍地鄉鎮市區公所兵役課與母校學務處兵役承辦人確認。")}
 </div>"""
         return render_tool_page(
@@ -1418,6 +1370,7 @@ def register_wave2_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("役男出境交換檢查器", spec.path)],
             FAQS_MILITARY_EXIT,
+            date_modified=checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -1425,13 +1378,15 @@ def register_wave2_routes(
     # -----------------------------------------------------------------------
     @router.api_route("/tools/scholarship-finder", methods=["GET", "HEAD"])
     def tool_scholarship_finder(
-        home: str = Query(default="ntu"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         region: str = Query(default="all"),
         identity: str = Query(default="roc_general"),
         duration: str = Query(default="semester"),
     ) -> HTMLResponse:
-        cache_key = _html_key("scholarship_finder", (home.strip().lower(), region, identity, duration), with_catalogue=False)
-        return html_cache.get_or_build(cache_key, lambda: _render_tool_scholarship_finder(home, region, identity, duration))
+        chosen_home = (school or home or "ntu").strip()
+        cache_key = _html_key("scholarship_finder", (chosen_home.lower(), region, identity, duration))
+        return html_cache.get_or_build(cache_key, lambda: _render_tool_scholarship_finder(chosen_home, region, identity, duration))
 
     def _render_tool_scholarship_finder(
         home: str,
@@ -1440,6 +1395,7 @@ def register_wave2_routes(
         duration: str,
     ) -> HTMLResponse:
         spec = WAVE2_SPECS["/tools/scholarship-finder"]
+        checked_date = get_real_deadlines_latest_date()
         res = filter_scholarships(home_id=home, region=region, identity=identity, duration=duration)
 
         home_opts = "".join(
@@ -1494,6 +1450,7 @@ def register_wave2_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 {safe_json_block("uw-scholarship-data", js_catalog_payload)}
 
 <section class="uw-tool-card" aria-labelledby="schol-calc-heading">
@@ -1508,7 +1465,7 @@ def register_wave2_routes(
   <form method="get" action="/tools/scholarship-finder" class="uw-form-grid" data-tool-form="scholarship">
     <label class="uw-field">
       <span>就讀母校</span>
-      <select name="home" id="schol-home">{home_opts}</select>
+      <select name="school" id="schol-home">{home_opts}</select>
     </label>
     <label class="uw-field">
       <span>目的地國家／地區</span>
@@ -1544,6 +1501,8 @@ def register_wave2_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" id="schol-excluded-drawer"{" hidden" if not excluded_rows_html else ""}>
     <summary>目前條件暫不適用之其他獎助計畫（<span id="schol-excluded-count">{len(res['excluded'])}</span> 項）</summary>
@@ -1572,7 +1531,6 @@ def register_wave2_routes(
       ),
   )}
   {render_faq_section(FAQS_SCHOLARSHIP_FINDER)}
-  {render_core_summary_and_citation_box(settings.origin, spec)}
   {render_compliance_strip()}
 </div>"""
         return render_tool_page(
@@ -1580,6 +1538,7 @@ def register_wave2_routes(
             body,
             [("首頁", "/"), ("交換免費工具", "/tools"), ("交換獎學金快速篩選器", spec.path)],
             FAQS_SCHOLARSHIP_FINDER,
+            date_modified=checked_date,
         )
 
     # -----------------------------------------------------------------------
@@ -1588,10 +1547,12 @@ def register_wave2_routes(
     @router.api_route("/data/language-requirements", methods=["GET", "HEAD"])
     def data_language_requirements(
         test: str = Query(default="all"),
-        home: str = Query(default="all"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
     ) -> HTMLResponse:
-        cache_key = _html_key("data_lang_req", (test, home.strip().lower()))
-        return html_cache.get_or_build(cache_key, lambda: _render_data_language_requirements(test, home))
+        chosen_home = (school or home or "all").strip()
+        cache_key = _html_key("data_lang_req", (test, chosen_home.lower()))
+        return html_cache.get_or_build(cache_key, lambda: _render_data_language_requirements(test, chosen_home))
 
     def _render_data_language_requirements(test: str, home: str) -> HTMLResponse:
         spec = WAVE2_SPECS["/data/language-requirements"]
@@ -1643,6 +1604,7 @@ def register_wave2_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=survey['latest_checked'])}
 
 <section class="uw-kpi-grid" aria-label="主流檢定分數段達標合作校頁面數">
   <div class="uw-kpi-box uw-kpi-highlight">
@@ -1683,7 +1645,7 @@ def register_wave2_routes(
     </label>
     <label class="uw-field">
       <span>統計母校範圍</span>
-      <select name="home" id="ls-home">{home_opts}</select>
+      <select name="school" id="ls-home">{home_opts}</select>
     </label>
     <div class="uw-form-actions">
       <button type="submit" class="uw-btn uw-btn-primary">更新統計範圍</button>
@@ -1708,6 +1670,8 @@ def register_wave2_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>統計方法與資料庫欄位覆蓋率說明</summary>
@@ -1719,7 +1683,6 @@ def register_wave2_routes(
     </div>
   </details>
   {render_faq_section(FAQS_LANGUAGE_SURVEY)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=survey['latest_checked'])}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1787,6 +1750,7 @@ def register_wave2_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=top_data['latest_checked'])}
 
 <section class="uw-kpi-grid" aria-label="全台跨校海外姊妹校規模摘要">
   <div class="uw-kpi-box uw-kpi-highlight">
@@ -1847,6 +1811,8 @@ def register_wave2_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>跨校機構歸併方法與閱讀提醒</summary>
@@ -1858,7 +1824,6 @@ def register_wave2_routes(
     </div>
   </details>
   {render_faq_section(FAQS_TOP_PARTNERS)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=top_data['latest_checked'])}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1870,3 +1835,10 @@ def register_wave2_routes(
             keywords=("海外姊妹校排行", "台灣大學簽約最多外國大學", "交換學生熱門名校Top50", "跨校姊妹校查詢"),
             date_modified=top_data["latest_checked"],
         )
+
+    # Register Wave 2 warmup tasks
+    coord.register_warm_task("/tools/military-service-exit-checker", lambda: tool_military_service_exit_checker("draft_male", None, None, "ntu"), fast=True)
+    coord.register_warm_task("/tools/scholarship-finder", lambda: tool_scholarship_finder("ntu", None, "all", "roc_general", "semester"), fast=True)
+    coord.register_warm_task("/tools/partner-compare", lambda: tool_partner_compare("ntu", None, None, None, None))
+    coord.register_warm_task("/data/language-requirements", lambda: data_language_requirements("all", None, None))
+    coord.register_warm_task("/data/top-partner-universities", lambda: data_top_partner_universities("all", ""))

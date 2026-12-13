@@ -59,7 +59,7 @@ NOINDEX_GUIDE_SLUGS = frozenset(slug for slug in ARTICLES if slug.startswith(_SE
 INDEXABLE_GUIDE_SLUGS = tuple(slug for slug in ARTICLES if slug not in NOINDEX_GUIDE_SLUGS)
 EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in GUIDES), *WAVE1_PATHS)
 INDEXABLE_EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in INDEXABLE_GUIDE_SLUGS), *WAVE1_PATHS)
-TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261127-wave3-1"><script src="/static/tools-data.js?v=20261210-cwv-1" defer></script>'
+TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261213-wave1b-1"><script src="/static/tools-data.js?v=20261213-wave1b-1" defer></script>'
 AVAILABILITY = {
     "open": "名單列載（請另確認本期受理時窗）", "agreement_only": "合作協議參考，非本期名額",
     "departmental_reference": "院系合作參考", "not_open": "未開放", "needs_confirmation": "待確認",

@@ -107,12 +107,28 @@
       setText('[data-out="jp"]', fmtNum(jp, 2) + " 単位");
       setText('[data-out="req-ects"]', fmtNum(reqEcts, 1) + " ECTS");
       setText('[data-out="buf-ects"]', fmtNum(reqEcts + 5, 1) + " ECTS");
-      setText(
-        '[data-out="min-status"]',
-        ects >= reqEcts
-          ? "已達母校最低門檻（至少 " + fmtNum(reqEcts, 1) + " ECTS）"
-          : "尚未達母校最低門檻（需至少 " + fmtNum(reqEcts, 1) + " ECTS）"
-      );
+      var statusText = ects >= reqEcts
+        ? "已達母校最低門檻（至少 " + fmtNum(reqEcts, 1) + " ECTS）"
+        : "尚未達母校最低門檻（需至少 " + fmtNum(reqEcts, 1) + " ECTS）";
+      setText('[data-out="min-status"]', statusText);
+
+      var ectsCopy = document.getElementById("ects-summary-copy");
+      if (ectsCopy) {
+        var sysLabel = sysEl.options[sysEl.selectedIndex] ? sysEl.options[sysEl.selectedIndex].textContent : sys;
+        var shareUrl = new URL(window.location.href);
+        shareUrl.search = "";
+        shareUrl.searchParams.set("system", sys);
+        shareUrl.searchParams.set("amount", fmtNum(amt, 2));
+        shareUrl.searchParams.set("ratio", fmtNum(ratio, 2));
+        shareUrl.searchParams.set("min_tw", fmtNum(minTw, 1));
+        ectsCopy.textContent =
+          "【UniWay 歐洲 ECTS 學分換算】輸入 " + fmtNum(amt, 2) + "（" + sysLabel + "）\n" +
+          "・歐洲 ECTS：" + fmtNum(ects, 2) + " ECTS（預估學習量 " + Math.round(ects * 25) + "–" + Math.round(ects * 30) + " 小時）\n" +
+          "・台灣學分：" + fmtNum(tw, 2) + " 學分（依 " + fmtNum(ratio, 2) + " ECTS = 1 學分）\n" +
+          "・美國學期制：" + fmtNum(us, 2) + " 學分｜日本単位：" + fmtNum(jp, 2) + " 単位\n" +
+          "・母校最低門檻：" + statusText + "（建議選修 " + fmtNum(reqEcts + 5, 1) + " ECTS 以上）\n" +
+          "・試算工具：" + shareUrl.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）";
+      }
     }
 
     [sysEl, amtEl, ratioEl, minTwEl].forEach(function (el) {
@@ -183,6 +199,23 @@
       setText('[data-gpa-out="gpa43"]', g43.toFixed(2) + " / 4.3");
       setText('[data-gpa-out="pct"]', "約 " + pct.toFixed(1) + " 分");
       setText('[data-gpa-out="bavarian"]', bav !== null ? bav : "不及格");
+
+      var gpaCopy = document.getElementById("gpa-summary-copy");
+      if (gpaCopy) {
+        var scLabel = sc === "gpa43" ? "4.3 制 GPA" : sc === "gpa40" ? "4.0 制 GPA" : "百分制";
+        var gpaUrl = new URL(window.location.href);
+        gpaUrl.search = "";
+        gpaUrl.searchParams.set("scale", sc);
+        gpaUrl.searchParams.set("value", fmtNum(val, 2));
+        gpaUrl.searchParams.set("max_score", fmtNum(nmax, 1));
+        gpaUrl.searchParams.set("min_pass", fmtNum(nmin, 1));
+        gpaCopy.textContent =
+          "【UniWay 台灣大學 GPA 換算】輸入 " + fmtNum(val, 2) + "（" + scLabel + "）\n" +
+          "・4.0 制 GPA：" + g40pm.toFixed(2) + " / 4.0（四等第 " + g40std.toFixed(2) + "）\n" +
+          "・4.3 制 GPA：" + g43.toFixed(2) + " / 4.3（約 " + pct.toFixed(1) + " 分）\n" +
+          "・德國巴伐利亞制：" + (bav !== null ? bav : "不及格") + "（滿分 " + fmtNum(nmax, 1) + "／及格 " + fmtNum(nmin, 1) + "）\n" +
+          "・試算工具：" + gpaUrl.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）";
+      }
     }
 
     [scaleEl, valEl, maxEl, minEl].forEach(function (el) {
@@ -327,7 +360,7 @@
       if (timer) clearTimeout(timer);
       timer = setTimeout(function () {
         var params = new URLSearchParams({
-          home: homeEl.value,
+          school: homeEl.value,
           test: testEl.value,
           score: scoreEl.value.trim() || "6.5"
         });
@@ -357,7 +390,16 @@
               homeLink.textContent = m.home_short_name + "完整名單";
             }
             var plannerLink = document.getElementById("lang-planner-link");
-            if (plannerLink) plannerLink.href = m.home_planner_url;
+            if (plannerLink) plannerLink.href = "/tools/eligibility-matcher?school=" + encodeURIComponent(m.home_id);
+            var langCopy = document.getElementById("lang-summary-copy");
+            if (langCopy) {
+              var lUrl = "https://app.uniway-tw.com/tools/language-score-converter?" + params.toString();
+              langCopy.textContent =
+                "【UniWay 語言檢定對照與選校查詢】" + m.home_name + "｜" + conv.input_display + "（" + conv.cefr + "）\n" +
+                "・對照區間：IELTS " + conv.ielts_range + "｜TOEFL iBT " + conv.toefl_range + "｜TOEIC " + conv.toeic_range + "\n" +
+                "・母校合作校比對（共 " + m.total_partner_pages + " 所）：明確列載達標 " + m.direct_match_count + " 所、同級其他檢定參考 " + m.equiv_match_count + " 所\n" +
+                "・查詢工具：" + lUrl + "（實際資格、名額與期限以各校最新官方公告為準。）";
+            }
 
             renderMiniList(
               "lang-direct-list",
@@ -474,13 +516,19 @@
       setText('[data-b-out="reserve-twd"]', "NT$ " + fmtInt(baseMonthly));
 
       if (previewEl && tpl) {
+        var bParams = new URLSearchParams({
+          country: countryEl.value,
+          months: String(m),
+          rate: String(Number(r.toFixed(4))),
+          scholarship: String(Math.round(schol))
+        });
         previewEl.textContent =
           "【UniWay 交換預算試算】" + tpl.name + "（" + m + " 個月）\n" +
           "・每月外幣生活費：" + cur + " " + fmtInt(mForeign) + "\n" +
           "・基準匯率（1 " + cur + " = " + Number(r.toFixed(4)) + " TWD）總支出：NT$ " + fmtInt(baseGross) + "（含機票簽證等一次性 NT$ " + fmtInt(oneTime) + "）\n" +
           "・扣除預估補助 NT$ " + fmtInt(schol) + " 後淨自備款：NT$ " + fmtInt(baseNet) + "\n" +
           "・匯率 +10% 安全緩衝需多準備：NT$ " + fmtInt(highGross - baseGross) + "\n" +
-          "・試算工具：https://app.uniway-tw.com/tools/exchange-budget-calculator（實際資格、名額與期限以各校最新官方公告為準。）";
+          "・試算工具：https://app.uniway-tw.com/tools/exchange-budget-calculator?" + bParams.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）";
       }
     }
 
@@ -585,6 +633,17 @@
           li.appendChild(cDiv);
           listEl.appendChild(li);
         });
+      }
+
+      var tlCopy = document.getElementById("tl-summary-copy");
+      if (tlCopy) {
+        var tlLines = ["【UniWay 交換申請倒推時程】" + s.school_name + "｜" + t.label + "（基準日：" + anchor + "）"];
+        steps.forEach(function (st) {
+          tlLines.push("・" + st[1] + "（" + st[0] + "）：" + st[2]);
+        });
+        var tqp = new URLSearchParams({ school: sid, term: tk, deadline: anchor });
+        tlLines.push("・完整時程與 .ics 下載：https://app.uniway-tw.com/tools/timeline-generator?" + tqp.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）");
+        tlCopy.textContent = tlLines.join("\n");
       }
     }
 
@@ -840,7 +899,7 @@
         });
         var u = new URL(window.location.href);
         u.search = "";
-        u.searchParams.set("home", data.home_id);
+        u.searchParams.set("school", data.home_id);
         if (data.p1) u.searchParams.set("p1", data.p1);
         if (data.p2) u.searchParams.set("p2", data.p2);
         if (data.p3) u.searchParams.set("p3", data.p3);
@@ -851,7 +910,7 @@
     }
 
     function fetchCompare(homeChanged) {
-      var params = new URLSearchParams({ home: homeEl.value });
+      var params = new URLSearchParams({ school: homeEl.value });
       if (!homeChanged) {
         if (p1El && p1El.value) params.set("p1", p1El.value);
         if (p2El && p2El.value) params.set("p2", p2El.value);
@@ -1242,7 +1301,7 @@
         if (radTimer) clearTimeout(radTimer);
         radTimer = setTimeout(function () {
           var qp = new URLSearchParams({
-            home: radHome.value,
+            school: radHome.value,
             test: radTest.value,
             score: radScore.value.trim() || "6.5",
             gpa: radGpa.value || "3.5",
@@ -1263,6 +1322,11 @@
               if (radSchoolLink) {
                 radSchoolLink.href = d.home_school_url;
                 radSchoolLink.textContent = d.home_short_name + "完整校頁";
+              }
+              var radFullLink = document.getElementById("radar-full-list-link");
+              if (radFullLink) {
+                radFullLink.href = d.home_school_url;
+                radFullLink.textContent = "查看" + d.home_short_name + "完整合作校名單";
               }
               if (radList) {
                 if (!d.direct_samples || !d.direct_samples.length) {
@@ -1387,6 +1451,18 @@
             return '<li class="' + (a.ok ? "uw-tag-ok" : "uw-tag-warn") + '">' + escHtml(a.text) + "</li>";
           }).join("");
         }
+        var prefCopy = document.getElementById("pref-summary-copy");
+        if (prefCopy) {
+          var tierNames = { dream: "夢幻衝刺", target: "務實落點", safety: "保底安心" };
+          var homeName = prefHome && prefHome.options[prefHome.selectedIndex] ? prefHome.options[prefHome.selectedIndex].textContent : "";
+          var pLines = ["【UniWay 交換志願序配比檢查】母校：" + homeName];
+          chosen.forEach(function (c) {
+            pLines.push("第 " + c.rank + " 志願（" + (tierNames[c.tier] || c.tier) + "）：" + c.info.school_name + "（" + c.info.country + "）｜" + c.info.status_label);
+          });
+          pLines.push("・夢幻／落點／保底配比：" + (counts.dream || 0) + " : " + (counts.target || 0) + " : " + (counts.safety || 0));
+          pLines.push("・檢查工具：https://app.uniway-tw.com/tools/preference-ranker（實際資格、名額與期限以各校最新官方公告為準。）");
+          prefCopy.textContent = pLines.join("\n");
+        }
       }
 
       if (prefTbody) {
@@ -1412,7 +1488,7 @@
       }
       if (prefHome) {
         prefHome.addEventListener("change", function () {
-          fetch("/tools/preference-ranker.json?home=" + encodeURIComponent(prefHome.value), { headers: { Accept: "application/json" } })
+          fetch("/tools/preference-ranker.json?school=" + encodeURIComponent(prefHome.value), { headers: { Accept: "application/json" } })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) {
               if (!d) return;
