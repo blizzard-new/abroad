@@ -30,16 +30,20 @@ from .tools_and_data_core import (
     BUDGET_COUNTRY_TEMPLATES,
     MANDATORY_DISCLAIMER,
     TAIPEI_TZ,
+    WAVE1_SPECS,
     CachedHtmlStore,
     PageMetaSpec,
+    ToolsDataCacheCoordinator,
     calculate_exchange_budget,
     extract_partner_language_thresholds,
+    get_real_deadlines_latest_date,
     is_public_university,
     partner_group_id,
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
     render_methodology_drawer,
+    render_related_links_section,
     safe_https_or_http_url,
 )
 from .tools_and_data_wave2 import OFFICIAL_SCHOLARSHIP_CATALOG
@@ -48,52 +52,14 @@ from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, reso
 from .verified_window_deadlines import CATALOG_LAST_CHECKED_AT
 
 
-WAVE3_DATA_SPECS: dict[str, PageMetaSpec] = {
-    "/data/toeic-friendly-partners": PageMetaSpec(
-        path="/data/toeic-friendly-partners",
-        slug="toeic-friendly-partners",
-        kind="data",
-        short_title="多益友善交換學校清單",
-        title="只考多益也能申請的交換學校清單｜全台 80 校列載 TOEIC 門檻合作校｜UniWay",
-        h1="採計多益（TOEIC）交換合作校公開清單",
-        description="從全台 80 所公私立大學交換合作校資料庫自動篩選明確列載多益（TOEIC）分數門檻之海外大學，支援依母校、多益分數上限與國家查詢。",
-        core_conclusion="篩選全台 80 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
-    ),
-    "/data/destination-costs": PageMetaSpec(
-        path="/data/destination-costs",
-        slug="destination-costs",
-        kind="data",
-        short_title="各國交換預算與補助總表",
-        title="熱門交換國家一學期預算與獎學金補助比較總表｜12 國生活費對照｜UniWay",
-        h1="熱門交換國家一學期預算與官方補助比較總表",
-        description="並排比較日本、韓國、德國、法國、英國、美國、荷蘭、捷克、新加坡、澳洲、加拿大與西班牙一學期住宿、伙食、保險、匯率緩衝與官方補助管道。",
-        core_conclusion="並排比較十二個熱門交換國家一學期住宿、伙食、交通醫保預估費用與可對接官方獎助管道，實際收費標準以各校最新官方公告為準。",
-    ),
-    "/data/english-taught-partners": PageMetaSpec(
-        path="/data/english-taught-partners",
-        slug="english-taught-partners",
-        kind="data",
-        short_title="歐陸日韓英語授課名校庫",
-        title="歐陸與日韓「英語授課」交換名校資料庫｜免第二外語檢定合作校整理｜UniWay",
-        h1="歐陸與日韓英語授課交換合作校資料庫",
-        description="彙整日本、韓國、德國、法國、荷蘭、捷克、北歐等非英語系國家中，明確列載英語檢定門檻或英語授課交換組別之海外大學與台灣締約母校清單。",
-        core_conclusion="彙整非英語系國家中明確列載英語檢定門檻或英語授課交換方案之海外合作大學與締約母校，實際資格以各校最新官方公告為準。",
-    ),
-    "/data/scholarships-taiwan": PageMetaSpec(
-        path="/data/scholarships-taiwan",
-        slug="scholarships-taiwan",
-        kind="data",
-        short_title="台灣交換獎學金總表",
-        title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 80 校補助｜UniWay",
-        h1="台灣交換學生獎學金與各國補助總表",
-        description="完整整理教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 及全台 80 所大學校內交換獎助資訊與官方連結。",
-        core_conclusion="彙整教育部學海系列、各國政府與全台 80 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
-    ),
-}
+_WAVE3_DATA_PATHS: tuple[str, ...] = (
+    "/data/toeic-friendly-partners",
+    "/data/destination-costs",
+    "/data/english-taught-partners",
+    "/data/scholarships-taiwan",
+)
 
-for _d3_path, _d3_spec in WAVE3_DATA_SPECS.items():
-    if not (40 <= len(_d3_spec.core_conclusion) <= 60):
-        raise ValueError(f"{_d3_path} core_conclusion length {len(_d3_spec.core_conclusion)} must be 40..60")
+WAVE3_DATA_SPECS: dict[str, PageMetaSpec] = {p: WAVE1_SPECS[p] for p in _WAVE3_DATA_PATHS}
 
 
 ENGLISH_PRIMARY_SLUGS = {
@@ -578,107 +544,53 @@ def register_wave3_data_routes(
     render_data_page: Callable[..., HTMLResponse],
     render_switcher: Callable[[str], str],
     official_link: Callable[[str | None, str], str],
+    cache_coord: ToolsDataCacheCoordinator | None = None,
 ) -> None:
-    cache_lock = threading.Lock()
-    sig_fn = getattr(catalogue_loader, "signature", None)
-    html_cache = CachedHtmlStore(max_entries=256)
+    coord = cache_coord or ToolsDataCacheCoordinator(settings=settings, catalogue_loader=catalogue_loader)
+    html_cache = coord.html_cache
 
-    def _html_key(route_name: str, params: tuple[Any, ...], *, require_complete: bool = True) -> tuple[Any, ...] | None:
-        if not callable(sig_fn):
-            return None
-        sig = sig_fn(require_complete=require_complete)
-        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
-        return (settings.origin, settings.indexable, today_key, route_name, params, sig)
-    state: dict[str, Any] = {
-        "toeic_at": 0.0,
-        "toeic_sig": None,
-        "toeic": None,
-        "ent_at": 0.0,
-        "ent_sig": None,
-        "entities": None,
-        "eng_at": 0.0,
-        "eng_sig": None,
-        "eng": None,
-        "costs_at": 0.0,
-        "costs_sig": None,
-        "costs": None,
-        "schol_at": 0.0,
-        "schol": None,
-    }
+    def _html_key(route_name: str, params: tuple[Any, ...] = ()) -> tuple[Any, ...]:
+        return coord.html_key(route_name, params)
 
     def get_entities() -> Mapping[Any, Any]:
-        sig = sig_fn(require_complete=True) if callable(sig_fn) else None
-        with cache_lock:
-            if state["entities"] is not None:
-                if sig is not None and state["ent_sig"] == sig:
-                    return state["entities"]
-                if sig is None and monotonic() - state["ent_at"] < 60.0:
-                    return state["entities"]
-            entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
-            state["entities"] = entities
-            state["ent_sig"] = sig
-            state["ent_at"] = monotonic()
-            return entities
+        return coord.get_shared_entities()
 
     def get_toeic_data() -> dict[str, Any]:
-        sig = sig_fn(require_complete=True) if callable(sig_fn) else None
-        with cache_lock:
-            if state["toeic"] is not None:
-                if sig is not None and state["toeic_sig"] == sig:
-                    return state["toeic"]
-                if sig is None and monotonic() - state["toeic_at"] < 60.0:
-                    return state["toeic"]
-            d = build_toeic_friendly_dataset(catalogue_loader)
-            state["toeic"] = d
-            state["toeic_sig"] = sig
-            state["toeic_at"] = monotonic()
-            return d
+        return coord.data_cache.get_or_build(
+            "toeic_friendly_dataset",
+            lambda: build_toeic_friendly_dataset(catalogue_loader),
+        )
 
     def get_dest_costs_data() -> dict[str, Any]:
-        ents = get_entities()
-        sig = id(ents)
-        with cache_lock:
-            if state["costs"] is not None and state["costs_sig"] == sig:
-                return state["costs"]
-            d = build_destination_costs_dataset(ents)
-            state["costs"] = d
-            state["costs_sig"] = sig
-            state["costs_at"] = monotonic()
-            return d
+        return coord.data_cache.get_or_build(
+            "destination_costs_dataset",
+            lambda: build_destination_costs_dataset(get_entities()),
+        )
 
     def get_eng_taught_data() -> dict[str, Any]:
-        ents = get_entities()
-        sig = id(ents)
-        with cache_lock:
-            if state["eng"] is not None and state["eng_sig"] == sig:
-                return state["eng"]
-            d = build_english_taught_dataset(ents)
-            state["eng"] = d
-            state["eng_sig"] = sig
-            state["eng_at"] = monotonic()
-            return d
+        return coord.data_cache.get_or_build(
+            "english_taught_dataset",
+            lambda: build_english_taught_dataset(get_entities()),
+        )
 
     def get_schol_data() -> dict[str, Any]:
-        with cache_lock:
-            if state["schol"] is not None and monotonic() - state["schol_at"] < 3600.0:
-                return state["schol"]
-            d = build_scholarships_taiwan_dataset()
-            state["schol"] = d
-            state["schol_at"] = monotonic()
-            return d
+        return coord.data_cache.get_or_build(
+            "scholarships_taiwan_dataset",
+            build_scholarships_taiwan_dataset,
+        )
 
     # 1. /data/toeic-friendly-partners
     @router.api_route("/data/toeic-friendly-partners", methods=["GET", "HEAD"])
     def data_toeic_friendly_partners(
-        home: str = Query(default="all"),
+        school: str | None = Query(default=None),
+        home: str | None = Query(default=None),
         max_score: int = Query(default=990, ge=300, le=990),
         country: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
-        cache_key = _html_key("toeic", (home, max_score, country, q.strip().casefold()))
-        def _build() -> HTMLResponse:
-            return _render_toeic_friendly_partners(home, max_score, country, q)
-        return html_cache.get_or_build(cache_key, _build)
+        chosen_home = (school or home or "all").strip()
+        cache_key = _html_key("toeic", (chosen_home.lower(), max_score, country, q.strip().casefold()))
+        return html_cache.get_or_build(cache_key, lambda: _render_toeic_friendly_partners(chosen_home, max_score, country, q))
 
     def _render_toeic_friendly_partners(
         home: str,
@@ -754,6 +666,7 @@ def register_wave3_data_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
 <section class="uw-tool-card" aria-labelledby="tf-heading">
   <div class="uw-tool-header">
     <h2 id="tf-heading">篩選明確列載 TOEIC 門檻之合作校（符合 <span id="toeic-visible-count">{len(rows)}</span> 筆，預覽前 {len(shown)} 筆）</h2>
@@ -769,7 +682,7 @@ def register_wave3_data_routes(
   </div>
 
   <form method="get" action="/data/toeic-friendly-partners" class="uw-form-grid" data-data-filter="toeic-partners">
-    <label class="uw-field"><span>台灣母校</span><select name="home" id="tf-home">{home_opts}</select></label>
+    <label class="uw-field"><span>台灣母校</span><select name="school" id="tf-home">{home_opts}</select></label>
     <label class="uw-field"><span>多益分數上限</span><select name="max_score" id="tf-score">{score_opts}</select></label>
     <label class="uw-field"><span>目的地國家</span><select name="country" id="tf-country">{c_opts}</select></label>
     <label class="uw-field"><span>搜尋校名</span><input type="search" name="q" id="tf-q" value="{escape(q_clean)}" placeholder="輸入海外或台灣校名…"></label>
@@ -787,6 +700,8 @@ def register_wave3_data_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
     <summary>列載多益門檻最多之前 15 大交換國家統計表</summary>
@@ -801,7 +716,6 @@ def register_wave3_data_routes(
     </div>
   </details>
   {render_faq_section(FAQS_TOEIC_DATA)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -875,6 +789,7 @@ def register_wave3_data_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['fx_date'])}
 <section class="uw-tool-card" aria-labelledby="dc-heading">
   <div class="uw-tool-header">
     <h2 id="dc-heading">12 國一學期交換總花費與補助並排對照（顯示 <span id="dc-visible-count">{len(rows)}</span> 國）</h2>
@@ -903,6 +818,8 @@ def register_wave3_data_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   {render_methodology_drawer(
       "12 國一學期生活費估算公式與匯率基準說明",
@@ -913,7 +830,6 @@ def register_wave3_data_routes(
       ),
   )}
   {render_faq_section(FAQS_DEST_COSTS)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['fx_date'])}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1003,6 +919,7 @@ def register_wave3_data_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
 <section class="uw-tool-card" aria-labelledby="et-heading">
   <div class="uw-tool-header">
     <h2 id="et-heading">檢索非英語系國家之英語交換大學（符合 <span id="et-visible-count">{len(items)}</span> 所，預覽前 {len(shown)} 所）</h2>
@@ -1034,6 +951,8 @@ def register_wave3_data_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   {render_methodology_drawer(
       "非英語系英語授課合作校判定口徑與篩選規則",
@@ -1044,7 +963,6 @@ def register_wave3_data_routes(
       ),
   )}
   {render_faq_section(FAQS_ENG_TAUGHT)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1063,13 +981,13 @@ def register_wave3_data_routes(
         category: str = Query(default="all"),
         q: str = Query(default=""),
     ) -> HTMLResponse:
-        today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
-        cache_key = (settings.origin, settings.indexable, today_key, "scholarships_taiwan", (category, q.strip().casefold()))
+        cache_key = _html_key("scholarships_taiwan", (category, q.strip().casefold()))
         return html_cache.get_or_build(cache_key, lambda: _render_scholarships_taiwan(category, q))
 
     def _render_scholarships_taiwan(category: str, q: str) -> HTMLResponse:
         spec = WAVE3_DATA_SPECS["/data/scholarships-taiwan"]
         ds = get_schol_data()
+        checked_date = get_real_deadlines_latest_date()
         nat_rows = list(ds["national_and_foreign"])
         if category in ("moe", "foreign"):
             nat_rows = [r for r in nat_rows if r["category"] == category]
@@ -1108,7 +1026,7 @@ def register_wave3_data_routes(
             f"<tr data-st-school='{escape(s['school_name'])} {escape(s['short_name'])}'>"
             f"<th scope='row'><a href='{escape(s['school_url'])}'>{escape(s['school_name'])}</a><span class='uw-inline-badge'>{escape(s['sector'])}</span></th>"
             f"<td>{escape(s['summary'])}</td>"
-            f"<td>{official_link(s['official_url'], s['short_name'] + '國際處')} · <a href='/tools/scholarship-finder?home={escape(s['school_id'])}'>資格快篩</a></td></tr>"
+            f"<td>{official_link(s['official_url'], s['short_name'] + '國際處')} · <a href='/tools/scholarship-finder?school={escape(s['school_id'])}'>資格快篩</a></td></tr>"
             for s in sch_rows
         )
         if not school_html:
@@ -1116,6 +1034,7 @@ def register_wave3_data_routes(
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <section class="uw-tool-card" aria-labelledby="st-heading">
   <div class="uw-tool-header">
     <h2 id="st-heading">全國性與外國政府機構交換獎學金一覽表</h2>
@@ -1141,6 +1060,8 @@ def register_wave3_data_routes(
   </div>
 </section>
 
+{render_related_links_section(spec.path)}
+
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology open>
     <summary>全台 80 所大學校內交換獎助資訊與國際處入口總表（顯示 <span id="st-school-count">{len(sch_rows)}</span> 校）</summary>
@@ -1157,7 +1078,6 @@ def register_wave3_data_routes(
     </div>
   </details>
   {render_faq_section(FAQS_SCHOLARSHIPS_TW)}
-  {render_core_summary_and_citation_box(settings.origin, spec, checked_date=CATALOG_LAST_CHECKED_AT)}
   {render_compliance_strip()}
 </div>"""
         return render_data_page(
@@ -1167,5 +1087,11 @@ def register_wave3_data_routes(
             FAQS_SCHOLARSHIPS_TW,
             variables=("獎學金名稱", "主辦機構", "國籍與學籍條件", "補助項目與兼領限制", "80校國際處連結"),
             keywords=("交換學生獎學金總表", "學海飛颺金額", "學海惜珠資格", "日本JASSO獎學金", "出國交換補助"),
-            date_modified=CATALOG_LAST_CHECKED_AT,
+            date_modified=checked_date,
         )
+
+    # Register Wave 3 data warmup tasks
+    coord.register_warm_task("/data/scholarships-taiwan", lambda: data_scholarships_taiwan("all", ""), fast=True)
+    coord.register_warm_task("/data/toeic-friendly-partners", lambda: data_toeic_friendly_partners(None, None, 990, "all", ""))
+    coord.register_warm_task("/data/destination-costs", lambda: data_destination_costs("all", "cost_asc"))
+    coord.register_warm_task("/data/english-taught-partners", lambda: data_english_taught_partners("all", "all", ""))
