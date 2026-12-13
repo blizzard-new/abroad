@@ -300,7 +300,7 @@ from .study_plan_workbench import (
     build_study_plan_workbench_catalog,
     build_study_plan_workbench_payload,
 )
-from .seo import EDITORIAL_PATHS, SeoSettings, create_seo_router, homepage_html
+from .seo import EDITORIAL_PATHS, SeoSettings, build_homepage_bundle, create_seo_router, homepage_html
 from .seo_changes import ContentChanges
 from .verified_window_deadlines import (
     build_school_window_ics,
@@ -872,7 +872,7 @@ from .rag import rag_index_status, search_document_chunks, supabase_configured
 from .legal_pages import TERMS_VERSION, register_legal_pages
 from .mobile_auth import mobile_handoff_url, register_mobile_auth_routes
 from .request_origin import client_address, client_fingerprint, is_production_environment, public_base_url
-from .seo import EDITORIAL_PATHS, SeoSettings, create_seo_router, homepage_html
+from .seo import EDITORIAL_PATHS, SeoSettings, build_homepage_bundle, create_seo_router, homepage_html
 from .seo_changes import ContentChanges
 from .seo_analytics import measurement_id
 from .university_registry import (
@@ -1527,6 +1527,56 @@ def create_app(
                     existing_vary.append(v)
             response.headers["Vary"] = ", ".join(existing_vary)
         return response
+
+    homepage_bundle_lock = threading.Lock()
+    homepage_bundle_cache: dict[str, Any] = {"sig": None, "value": None}
+
+    def get_homepage_bundle() -> tuple[bytes, str, bytes, str]:
+        index_path = STATIC_DIR / "index.html"
+        try:
+            mtime_ns = index_path.stat().st_mtime_ns
+        except OSError:
+            mtime_ns = 0
+        sig = (mtime_ns, seo_settings.origin, seo_settings.indexable, seo_settings.verification)
+        with homepage_bundle_lock:
+            if homepage_bundle_cache["sig"] == sig and homepage_bundle_cache["value"] is not None:
+                return homepage_bundle_cache["value"]
+        slim_html, panels_html = build_homepage_bundle(
+            index_path.read_text(encoding="utf-8"),
+            seo_settings,
+            SUPPORTED_UNIVERSITIES,
+        )
+        home_bytes = slim_html.encode("utf-8")
+        panels_bytes = panels_html.encode("utf-8")
+        home_etag = f'W/"{hashlib.sha256(home_bytes).hexdigest()[:16]}"'
+        panels_etag = f'W/"{hashlib.sha256(panels_bytes).hexdigest()[:16]}"'
+        value = (home_bytes, home_etag, panels_bytes, panels_etag)
+        with homepage_bundle_lock:
+            homepage_bundle_cache["sig"] = sig
+            homepage_bundle_cache["value"] = value
+        return value
+
+    def _etag_matches(header_value: str | None, current_etag: str) -> bool:
+        if not header_value:
+            return False
+        for token in header_value.split(","):
+            candidate = token.strip()
+            if candidate == "*" or candidate == current_etag or candidate.lstrip("W/") == current_etag.lstrip("W/"):
+                return True
+        return False
+
+    @app.get("/static/app-shell-panels.html", response_class=HTMLResponse, include_in_schema=False)
+    def app_shell_panels(request: Request) -> Response:
+        _, _, panels_bytes, panels_etag = get_homepage_bundle()
+        cache_control = "public, max-age=31536000, immutable" if "v" in request.query_params else "public, max-age=3600"
+        headers = {
+            "Cache-Control": cache_control,
+            "ETag": panels_etag,
+            "X-Robots-Tag": "noindex, nofollow",
+        }
+        if _etag_matches(request.headers.get("if-none-match"), panels_etag):
+            return Response(status_code=304, headers=headers)
+        return Response(content=panels_bytes, media_type="text/html; charset=utf-8", headers=headers)
 
     app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -2958,12 +3008,16 @@ def create_app(
             or os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
             or "http://localhost"
         )
-        # The promoted landing flow opens CGU first. Make its serialized public
-        # response ready before slower translation work.
+        # The promoted landing flow opens CGU first. Pre-build the slim homepage
+        # bundle and core public SEO pages alongside it so cold hits stay fast.
+        steps.insert(0, get_homepage_bundle)
         steps.insert(
-            0,
+            1,
             partial(cached_dashboard_response, CGU, base_url=warm_base_url),
         )
+        seo_warm = getattr(app.state, "seo_warm_core_pages", None)
+        if callable(seo_warm):
+            steps.append(seo_warm)
         started = time.monotonic()
         for step in steps:
             try:
@@ -3077,23 +3131,40 @@ def create_app(
         or os.environ.get("EXCHANGE_SEO_STATE_DIR")
         or (resolved_data_dir / "seo-state")
     )
-    app.include_router(
-        create_seo_router(seo_settings, seo_catalogue, ContentChanges(resolved_seo_state_dir))
-    )
+    seo_router = create_seo_router(seo_settings, seo_catalogue, ContentChanges(resolved_seo_state_dir))
+    app.state.seo_warm_core_pages = getattr(seo_router, "warm_core_pages", None)
+    app.include_router(seo_router)
+
+    def _home_response(request: Request, *, head_only: bool = False) -> Response:
+        home_bytes, home_etag, _, _ = get_homepage_bundle()
+        is_authenticated = AUTH_COOKIE_NAME in request.cookies or bool(request.headers.get("Authorization"))
+        if is_authenticated:
+            headers = {
+                "Cache-Control": "private, no-store, max-age=0",
+                "Pragma": "no-cache",
+                "Vary": "Cookie, Authorization, Accept-Encoding",
+            }
+            if head_only:
+                return Response(status_code=200, headers=headers)
+            return Response(content=home_bytes, media_type="text/html; charset=utf-8", headers=headers)
+        headers = {
+            "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+            "ETag": home_etag,
+            "Vary": "Cookie, Authorization, Accept-Encoding",
+        }
+        if _etag_matches(request.headers.get("if-none-match"), home_etag):
+            return Response(status_code=304, headers=headers)
+        if head_only:
+            return Response(status_code=200, headers=headers)
+        return Response(content=home_bytes, media_type="text/html; charset=utf-8", headers=headers)
 
     @app.get("/", response_class=HTMLResponse)
-    def frontend() -> HTMLResponse:
-        return HTMLResponse(
-            homepage_html(
-                (STATIC_DIR / "index.html").read_text(encoding="utf-8"),
-                seo_settings,
-            ),
-            headers={"Cache-Control": "no-store"},
-        )
+    def frontend(request: Request) -> Response:
+        return _home_response(request, head_only=False)
 
     @app.head("/", include_in_schema=False)
-    def frontend_head() -> Response:
-        return Response(status_code=200, headers={"Cache-Control": "no-store"})
+    def frontend_head(request: Request) -> Response:
+        return _home_response(request, head_only=True)
 
     @app.get("/favicon.ico", response_class=FileResponse, include_in_schema=False)
     def favicon() -> FileResponse:

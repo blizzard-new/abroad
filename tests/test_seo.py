@@ -14,8 +14,17 @@ from exchange_info.api import create_app
 from exchange_info.cgu_catalogue import CguCatalogue
 from exchange_info.models import ExchangeFieldEvidence, PartnerUniversity
 from exchange_info.seo import (
-    AI_SEARCH_CRAWLERS, AI_TRAINING_CRAWLERS, EDITORIAL_PATHS, SeoSettings, group_partners, partner_id,
-    robots_txt, source_link,
+    AI_SEARCH_CRAWLERS,
+    AI_TRAINING_CRAWLERS,
+    EDITORIAL_PATHS,
+    INDEXABLE_EDITORIAL_PATHS,
+    INDEXABLE_GUIDE_SLUGS,
+    NOINDEX_GUIDE_SLUGS,
+    SeoSettings,
+    group_partners,
+    partner_id,
+    robots_txt,
+    source_link,
 )
 from exchange_info.seo_guides import COUNTRIES, GUIDES
 from exchange_info.university_registry import SUPPORTED_UNIVERSITIES
@@ -90,8 +99,10 @@ def test_every_catalogue_has_discoverable_pages_and_a_matching_sitemap(client, h
     assert document.select_one('.programme a[href^="http"]')
     assert len(document.select("h1")) == 1
     assert "請以母校國際處" in page.text
+    assert document.select_one('meta[name="robots"]')["content"] == "noindex, follow"
     cta = urlsplit(document.select_one(".button")["href"])
-    assert parse_qs(cta.query)["home"] == [home.school_name]
+    assert cta.query == ""
+    assert parse_qs(cta.fragment)["home"] == [home.school_name]
     assert unquote(cta.fragment).startswith("school=")
     breadcrumb = json.loads(document.select_one('script[type="application/ld+json"]').string)
     assert breadcrumb["itemListElement"][-1]["item"] == urls[0]
@@ -99,24 +110,33 @@ def test_every_catalogue_has_discoverable_pages_and_a_matching_sitemap(client, h
 
 def test_sitemap_index_and_directory_cover_all_schools(client):
     urls = locations(client.get("/sitemap.xml"))
-    assert len(urls) == len(SUPPORTED_UNIVERSITIES) + 2
-    assert "https://app.uniway-tw.com/sitemaps/partners.xml" in urls
+    assert urls == [
+        "https://app.uniway-tw.com/sitemaps/pages.xml",
+        "https://app.uniway-tw.com/sitemaps/partners.xml",
+    ]
     roots = locations(client.get("/sitemaps/pages.xml"))
-    assert len(roots) == len(SUPPORTED_UNIVERSITIES) + 2 + len(EDITORIAL_PATHS)
+    assert len(roots) == len(SUPPORTED_UNIVERSITIES) + 2 + len(INDEXABLE_EDITORIAL_PATHS)
     directory = BeautifulSoup(client.get("/schools").text, "html.parser")
     assert len(directory.select(".cards a")) == len(SUPPORTED_UNIVERSITIES)
     for path in ("/sitemap.xml", "/sitemaps/pages.xml", "/robots.txt", "/schools"):
         response = client.head(path)
         assert response.status_code == 200 and not response.content
-    assert "lastmod" not in client.get("/sitemaps/ntpu.xml").text  # no invented modification dates
+    ntpu_sm = client.get("/sitemaps/ntpu.xml")
+    assert ntpu_sm.status_code == 200
+    assert ntpu_sm.headers.get("x-robots-tag") == "noindex"
+    assert "lastmod" not in ntpu_sm.text  # no invented modification dates
 
 
 def test_editorial_pages_are_indexable_through_the_real_app_middleware(client):
-    for path in EDITORIAL_PATHS:
+    for path in INDEXABLE_EDITORIAL_PATHS:
         response = client.get(path)
         assert response.status_code == 200
         assert "noindex" not in response.headers.get("X-Robots-Tag", "")
         assert 'content="index, follow' in response.text
+    for slug in NOINDEX_GUIDE_SLUGS:
+        response = client.get(f"/guides/{slug}")
+        assert response.status_code == 200
+        assert 'content="noindex, follow"' in response.text
 
 
 def test_invalid_school_or_partner_is_a_real_noindex_404(client):
@@ -218,9 +238,11 @@ def test_llms_full_lists_each_supported_university_and_selected_guide_summaries(
         assert university.official_url in response.text
         assert f"/schools/{university.id})" in response.text
     assert "## 交換準備重點" in response.text
-    assert "## 語言檢定與英文練習指南（完整清單）" in response.text
-    for slug in GUIDES:
+    assert "## 熱門跨校外國合作大學精選" in response.text
+    for slug in INDEXABLE_GUIDE_SLUGS:
         assert f"/guides/{slug})" in response.text
+    for slug in NOINDEX_GUIDE_SLUGS:
+        assert f"/guides/{slug})" not in response.text
     assert "資料擷取時間是系統抓取時間" in response.text
     assert client.head("/llms-full.txt").status_code == 200
 
@@ -324,7 +346,7 @@ def test_p1_pages_sitemap_lastmod_meta_descriptions_and_geo_blocks(client):
     assert pages_xml.status_code == 200
     root = ElementTree.fromstring(pages_xml.content)
     url_nodes = root.findall(".//{*}url")
-    assert len(url_nodes) >= 200
+    assert len(url_nodes) == len(SUPPORTED_UNIVERSITIES) + 2 + len(INDEXABLE_EDITORIAL_PATHS)
     for node in url_nodes:
         lastmod = node.find("{*}lastmod")
         assert lastmod is not None and re.fullmatch(r"\d{4}-\d{2}-\d{2}", (lastmod.text or "").strip())
@@ -363,3 +385,55 @@ def test_p1_pages_sitemap_lastmod_meta_descriptions_and_geo_blocks(client):
         desc = soup.select_one('meta[name="description"]')["content"]
         assert 65 <= len(desc) <= 155
         assert all((img.get("alt") or "").strip() for img in soup.select("img"))
+
+
+def test_wave1a_homepage_slimming_caching_and_80_schools_links(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert len(resp.content) < 85_000, f"Homepage SSR payload too large: {len(resp.content)} B"
+    assert "public" in resp.headers.get("cache-control", "") and "stale-while-revalidate=" in resp.headers.get("cache-control", "")
+    etag = resp.headers.get("etag")
+    assert etag and client.get("/", headers={"If-None-Match": etag}).status_code == 304
+    for bad_text in ("正在載入中", "伺服器剛醒來", "超過一分鐘還沒好"):
+        assert bad_text not in resp.text
+
+    authed = client.get("/", headers={"Cookie": "exchange_guide_session=fake-cookie"})
+    assert authed.status_code == 200
+    assert authed.headers.get("cache-control") == "private, no-store, max-age=0"
+
+    soup = BeautifulSoup(resp.text, "html.parser")
+    assert len(soup.find_all("script", src=True)) <= 12
+    assert not soup.find(id="home-landing").has_attr("hidden")
+    school_hrefs = {a["href"] for a in soup.select("#home-taiwan-schools a[href^='/schools/']")}
+    assert school_hrefs == {f"/schools/{u.id}" for u in SUPPORTED_UNIVERSITIES}
+    panels_meta = soup.select_one('meta[name="uniway-shell-panels"]')
+    assert panels_meta and panels_meta["content"].startswith("/static/app-shell-panels.html")
+    panels_resp = client.get(panels_meta["content"])
+    assert panels_resp.status_code == 200
+    assert "noindex" in panels_resp.headers.get("x-robots-tag", "")
+    assert 'id="partners"' in panels_resp.text and 'id="auth-dialog"' in panels_resp.text
+
+    # Legacy /?home=... still returns 200 with canonical /
+    legacy = client.get("/?home=ntu")
+    assert legacy.status_code == 200
+    assert BeautifulSoup(legacy.text, "html.parser").select_one('link[rel="canonical"]')["href"] == "https://app.uniway-tw.com/"
+
+
+def test_wave1a_partner_clause_dedup_zero_query_home_and_legal_descriptions(client):
+    sample = client.get("/schools/ntu/partners/e9e209a55751f62a4603")
+    assert sample.status_code == 200
+    soup = BeautifulSoup(sample.text, "html.parser")
+    assert soup.select_one('meta[name="robots"]')["content"] == "noindex, follow"
+    blocks = [el.get_text(" ", strip=True) for el in soup.select(".programme p, .programme dd") if len(el.get_text(" ", strip=True)) >= 35]
+    assert len(blocks) == len(set(blocks)), "Duplicate long eligibility/metadata clauses found on NTU partner page"
+
+    for path in ("/schools/ntu", "/schools/ntu/partners/e9e209a55751f62a4603", "/partners/japan/waseda-university"):
+        page_soup = BeautifulSoup(client.get(path).text, "html.parser")
+        bad_links = [a["href"] for a in page_soup.find_all("a", href=True) if "?home=" in a["href"]]
+        assert not bad_links, f"Found crawlable ?home= links on {path}: {bad_links}"
+
+    for legal_path in ("/terms", "/privacy"):
+        legal_resp = client.get(legal_path)
+        assert legal_resp.status_code == 200
+        desc = BeautifulSoup(legal_resp.text, "html.parser").select_one('meta[name="description"]')["content"]
+        assert 60 <= len(desc) <= 145, f"{legal_path} meta description len={len(desc)}"

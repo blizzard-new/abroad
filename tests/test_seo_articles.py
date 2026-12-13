@@ -11,7 +11,13 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from pydantic import ValidationError
 
-from exchange_info.seo import SeoSettings, create_seo_router
+from exchange_info.seo import (
+    INDEXABLE_GUIDE_SLUGS,
+    NOINDEX_GUIDE_SLUGS,
+    SeoSettings,
+    create_seo_router,
+    is_noindex_guide,
+)
 from exchange_info.models import PartnerUniversity
 from exchange_info.seo_articles import ARTICLES, Article, render_article
 
@@ -45,7 +51,8 @@ def test_article_is_complete_crawlable_and_has_consistent_metadata(client, slug)
     assert soup.select_one('link[rel="canonical"]')["href"] == "https://example.com/guides/" + slug
     assert soup.select_one('meta[property="og:type"]')["content"] == "article"
     assert soup.select_one('meta[property="og:image"]')["content"] == "https://example.com" + a.image_path
-    assert soup.select_one('meta[name="robots"]')["content"].startswith("index, follow")
+    expected_robots = "noindex, follow" if is_noindex_guide(slug) else "index, follow"
+    assert soup.select_one('meta[name="robots"]')["content"].startswith(expected_robots)
     assert soup.select_one('meta[name="description"]')["content"] == a.description
     schemas = [json.loads(s.string) for s in soup.select('script[type="application/ld+json"]')]
     graph = next(s for s in schemas if s["@type"] == "Article")
@@ -101,8 +108,10 @@ def test_index_and_sitemap_include_every_article_and_stable_lastmod(client, monk
     first = client.get("/sitemaps/pages.xml").text
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {node.find("s:loc", ns).text: node.find("s:lastmod", ns) for node in ElementTree.fromstring(first)}
-    for slug, article in ARTICLES.items():
-        assert entries["https://example.com/guides/" + slug].text == str(article.modified)
+    for slug in INDEXABLE_GUIDE_SLUGS:
+        assert entries["https://example.com/guides/" + slug].text == str(ARTICLES[slug].modified)
+    for slug in NOINDEX_GUIDE_SLUGS:
+        assert "https://example.com/guides/" + slug not in entries
     # A new source check with no content changes must not advertise a page update.
     a = ARTICLES["exchange-budget"]
     monkeypatch.setitem(ARTICLES, a.slug, a.model_copy(update={"checked": a.checked + timedelta(days=3)}))

@@ -145,15 +145,100 @@ def article_card(article: Article) -> str:
 <span class="card-action">閱讀指南 <span aria-hidden="true">↗</span></span></span></a></li>'''
 
 
+_SECONDARY_ARTICLE_PREFIXES = ("ai-", "toefl-", "toeic-", "ielts-")
+
+ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
+    "ects-exchange-course-load": (
+        ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"),
+        ("/guides/exchange-credit-transfer", "交換學生學分抵免完整指南"),
+        ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽"),
+    ),
+    "exchange-credit-transfer": (
+        ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分與修課負荷試算"),
+        ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽"),
+    ),
+    "exchange-budget": (
+        ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"),
+        ("/data/destination-costs", "12 國生活費與預算公開數據"),
+        ("/guides/exchange-scholarships", "交換獎學金與補助整理"),
+    ),
+    "germany-exchange-cost": (
+        ("/tools/exchange-budget-calculator", "交換預算試算工具"),
+        ("/data/destination-costs", "12 國生活費與預算公開數據"),
+        ("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"),
+    ),
+    "japan-exchange-cost": (
+        ("/tools/exchange-budget-calculator", "交換預算試算工具"),
+        ("/data/destination-costs", "12 國生活費與預算公開數據"),
+        ("/partners/japan/waseda-university", "早稻田大學跨校申請頁"),
+    ),
+    "korea-exchange-cost": (
+        ("/tools/exchange-budget-calculator", "交換預算試算工具"),
+        ("/data/destination-costs", "12 國生活費與預算公開數據"),
+        ("/partners/south-korea/yonsei-university", "延世大學跨校申請頁"),
+    ),
+    "exchange-scholarships": (
+        ("/tools/scholarship-finder", "免費交換獎學金篩選器"),
+        ("/data/scholarships-taiwan", "台灣交換獎學金總表"),
+        ("/guides/exchange-budget", "交換學生一學期預算試算"),
+    ),
+    "exchange-eligibility": (
+        ("/tools/eligibility-matcher", "30 秒選校雷達（語檢／GPA 快篩）"),
+        ("/tools/gpa-converter", "GPA 成績換算工具"),
+        ("/data/language-requirements", "語言門檻分數段公開調查"),
+    ),
+    "exchange-application": (
+        ("/tools/timeline-generator", "交換申請時程倒推工具"),
+        ("/tools/application-checklist", "交換申請核對清單"),
+        ("/data/deadlines", "80 校申請截止日公開總表"),
+    ),
+    "exchange-study-plan": (
+        ("/tools/study-plan-checker", "免費讀書計畫體檢工具"),
+        ("/guides/exchange-application", "交換申請完整流程與期限表"),
+    ),
+    "english-taught-exchange-courses": (
+        ("/data/english-taught-partners", "歐陸日韓英語授課合作校庫"),
+        ("/tools/language-score-converter", "語言檢定選校分數對照"),
+    ),
+    "ntu-exchange-preference-rounds": (("/schools/ntu", "國立臺灣大學交換專頁"), ("/data/deadlines", "80 校截止日總表")),
+    "ntu-exchange-dorm-retention": (("/schools/ntu", "國立臺灣大學交換專頁"), ("/guides/exchange-housing-checklist", "宿舍與租屋檢查清單")),
+    "nccu-exchange-withdrawal-deposit": (("/schools/nccu", "國立政治大學交換專頁"), ("/tools/timeline-generator", "申請時程倒推工具")),
+    "ncu-exchange-tuition-registration": (("/schools/ncu", "國立中央大學交換專頁"), ("/tools/exchange-budget-calculator", "交換預算試算工具")),
+    "ncku-exchange-program-routes": (("/schools/ncku", "國立成功大學交換專頁"), ("/data/deadlines", "80 校截止日總表")),
+    "nthu-exchange-scholarship-application": (("/schools/nthu", "國立清華大學交換專頁"), ("/tools/scholarship-finder", "獎學金篩選器")),
+    "nsysu-exchange-selection-scoring": (("/schools/nsysu", "國立中山大學交換專頁"), ("/tools/language-score-converter", "語檢門檻對照")),
+    "ntut-exchange-japan-partners-application": (("/schools/ntut", "國立臺北科技大學交換專頁"), ("/destinations/japan", "日本交換選項比較")),
+    "ntust-exchange-application-scholarship": (("/schools/ntust", "國立臺灣科技大學交換專頁"), ("/tools/scholarship-finder", "獎學金篩選器")),
+    "tku-japan-exchange-application-revision": (("/schools/tku", "淡江大學交換專頁"), ("/destinations/japan", "日本交換選項比較")),
+    "fcu-exchange-course-records": (("/schools/fcu", "逢甲大學交換專頁"), ("/tools/ects-credit-converter", "ECTS 學分換算工具")),
+    "ccu-exchange-second-application": (("/schools/ccu", "國立中正大學交換專頁"), ("/data/deadlines", "80 校截止日總表")),
+    "ntou-senior-exchange-graduation": (("/schools/ntou", "國立臺灣海洋大學交換專頁"), ("/tools/timeline-generator", "申請時程倒推工具")),
+    "utrecht-exchange-ssh-housing": (("/partners/netherlands/utrecht-university", "烏特列茲大學跨校申請頁"), ("/guides/exchange-housing-checklist", "宿舍與租屋檢查清單")),
+    "tsukuba-exchange-modules-housing": (("/partners/japan/university-of-tsukuba", "筑波大學跨校申請頁"), ("/destinations/japan", "日本交換專頁")),
+    "yonsei-exchange-mileage-courses-housing": (("/partners/south-korea/yonsei-university", "延世大學跨校申請頁"), ("/destinations/south-korea", "韓國交換專頁")),
+    "chiba-university-jpac-exchange-housing": (("/partners/japan/chiba-university", "千葉大學跨校申請頁"), ("/destinations/japan", "日本交換專頁")),
+    "kyoto-university-exchange-tracks": (("/partners/japan/kyoto-university", "京都大學跨校申請頁"), ("/destinations/japan", "日本交換專頁")),
+    "vienna-exchange-course-waitlist": (("/partners/austria/university-of-vienna", "維也納大學跨校申請頁"), ("/tools/ects-credit-converter", "ECTS 學分換算工具")),
+    "tum-exchange-deutschlandticket": (("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"), ("/destinations/germany", "德國交換專頁")),
+    "exchange-exam-registration": (("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"), ("/guides/ects-exchange-course-load", "ECTS 學分與修課負荷")),
+}
+
+
 def guide_index() -> str:
     body = '''<div class="editorial-index"><p class="eyebrow">UNIWAY / EXCHANGE JOURNAL</p>
-<h1>交換學生指南：<br>把想交換，變成準備好。</h1><p class="lead">從第一份資格清單，到抵達宿舍的那一天。用有來源的資訊，做適合自己的決定。</p>
+<h1>交換學生指南：<br>把想交換，變成準備好。</h1><p class="lead" data-core-conclusion>從第一份資格清單，到抵達宿舍的那一天。用有來源的資訊，做適合自己的決定。</p>
 <nav class="editorial-categories" aria-label="文章分類">'''
     categories = ("申請準備", "費用與補助", "目的地生活", "修課與住宿")
     body += "".join(f'<a href="#category-{i}">{category}</a>' for i, category in enumerate(categories)) + '</nav>'
     for i, category in enumerate(categories):
+        # Surface core exchange guides first within each category ahead of secondary exam/practice articles.
+        cat_articles = sorted(
+            (a for a in ARTICLES.values() if a.category == category),
+            key=lambda a: (1 if a.slug.startswith(_SECONDARY_ARTICLE_PREFIXES) else 0, a.slug),
+        )
         body += f'<section id="category-{i}"><h2>{category}</h2><ul class="editorial-cards">'
-        body += "".join(article_card(a) for a in ARTICLES.values() if a.category == category) + '</ul></section>'
+        body += "".join(article_card(a) for a in cat_articles) + '</ul></section>'
     return body + '</div>'
 
 
@@ -185,7 +270,7 @@ def render_article(article: Article) -> str:
     a = article
     body = f'''<article class="editorial" id="article-top"><div class="article-heading">
 <p class="eyebrow"><a href="/guides">交換指南</a> / {escape(a.category)}</p><h1>{escape(a.title)}</h1>
-<p class="lead">{escape(a.description)}</p><p class="article-byline"><a href="/editorial-policy">UniWay 編輯團隊</a> · 約 {a.minutes} 分鐘<br>
+<p class="lead" data-core-conclusion>{escape(a.description)}</p><p class="article-byline"><a href="/editorial-policy">UniWay 編輯團隊</a> · 約 {a.minutes} 分鐘<br>
 首次刊載 <time datetime="{a.published}">{a.published}</time> · 內容更新 <time datetime="{a.modified}">{a.modified}</time> · 來源核對 {a.checked}</p></div>
 <div class="article-layout"><aside class="article-toc"><details open><summary>這篇會帶你了解</summary><nav aria-label="文章目錄"><ol>'''
     body += "".join(f'<li><a href="#{s.id}">{escape(s.title)}</a></li>' for s in a.sections)
@@ -216,7 +301,15 @@ def render_article(article: Article) -> str:
             caption = escape(a.image_caption)
             if a.image_credit:
                 credit = a.image_credit
-                caption += f' 攝影：<a href="{escape(credit.source_url)}" rel="noopener noreferrer">{escape(credit.photographer)} / Pexels</a>。'
+                src_host = urlsplit(credit.source_url).netloc.lower()
+                provider = (
+                    "Wikimedia Commons"
+                    if "wikimedia.org" in src_host
+                    else "Unsplash"
+                    if "unsplash.com" in src_host
+                    else "Pexels"
+                )
+                caption += f' 攝影：<a href="{escape(credit.source_url)}" rel="noopener noreferrer">{escape(credit.photographer)} / {provider}</a>。'
             body += f'<figure class="article-illustration"><img src="{a.image_path}" alt="{escape(a.image_alt)}" width="1536" height="1024" loading="lazy" decoding="async"><figcaption>{caption}</figcaption></figure>'
     body += '<section id="faq"><h2>你可能還想知道</h2>'
     body += ''.join(f'<details class="article-faq"><summary>{escape(q)}</summary><p>{escape(answer)}</p></details>' for q, answer in a.faq) + '</section>'
@@ -226,6 +319,11 @@ def render_article(article: Article) -> str:
     if a.country:
         name = {"japan": "日本", "south-korea": "韓國", "germany": "德國"}[a.country]
         body += f'<p><a href="/destinations/{a.country}">比較{name}交換選項與各母校方案</a></p>'
+    cluster_links = ARTICLE_CLUSTER_LINKS.get(a.slug, ())
+    if cluster_links:
+        body += '<p class="article-cluster-links">延伸對照：' + ' · '.join(
+            f'<a href="{escape(href)}">{escape(label)}</a>' for href, label in cluster_links
+        ) + '</p>'
     body += '</aside><p class="back-top"><a href="#article-top">回到文章開頭 ↑</a></p></div></div>'
     body += '<section id="related"><h2>接著準備這些事</h2><ul class="editorial-cards">' + ''.join(article_card(ARTICLES[slug]) for slug in a.related) + '</ul></section></article>'
     return body

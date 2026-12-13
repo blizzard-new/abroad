@@ -784,8 +784,23 @@ window.UniWayExplore = (() => {
     }
   });
 
-  document.querySelector("#discovery-criteria")?.addEventListener("toggle", syncCriteriaBanner);
-  document.querySelector("#partners .cgu-explore-head-actions [data-discovery-recents]")?.addEventListener("toggle", syncPartnersRecentsPopover);
+  function bindDeferredExploreControls() {
+    const criteria = document.querySelector("#discovery-criteria");
+    if (criteria && !criteria.dataset.exploreBound) {
+      criteria.dataset.exploreBound = "1";
+      criteria.addEventListener("toggle", syncCriteriaBanner);
+    }
+    const recents = document.querySelector("#partners .cgu-explore-head-actions [data-discovery-recents]");
+    if (recents && !recents.dataset.exploreBound) {
+      recents.dataset.exploreBound = "1";
+      recents.addEventListener("toggle", syncPartnersRecentsPopover);
+    }
+    syncCriteriaGradeScale(false);
+    syncCriteriaBanner();
+  }
+
+  bindDeferredExploreControls();
+  document.addEventListener("uniway:shell-hydrated", bindDeferredExploreControls);
   window.addEventListener("resize", syncPartnersRecentsPopover);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -794,8 +809,6 @@ window.UniWayExplore = (() => {
     }
   });
 
-  syncCriteriaGradeScale(false);
-  syncCriteriaBanner();
   narrow.addEventListener("change", () => { drawerSynced = false; schedule(); });
   return { render: schedule, refilter };
 })();

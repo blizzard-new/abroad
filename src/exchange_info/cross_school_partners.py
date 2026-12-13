@@ -1570,9 +1570,9 @@ def build_cross_school_partner_page_data(
         free_tier_note="瀏覽各母校門檻與全台跨校情報完全免費免登入；登入後可跨裝置保存比較清單與讀書計畫草稿。",
         compare_list_cta_label="⭐ 收藏至跨校比較清單（一鍵登入保存）",
         study_plan_draft_cta_label="📝 儲存這間學校的讀書計畫草稿（一鍵登入保存）",
-        login_redirect_url=f"/?{compare_query}#partners",
-        compare_action_url=f"/?{compare_query}#partners",
-        study_plan_action_url=f"/?{draft_query}#documents",
+        login_redirect_url=f"/#partners&{compare_query}",
+        compare_action_url=f"/#partners&{compare_query}",
+        study_plan_action_url=f"/#documents&{draft_query}",
     )
 
     network_status, partner_heat = build_partner_specific_preference_heat(
@@ -1630,6 +1630,115 @@ def build_cross_school_partner_page_data(
             _PAGE_DATA_CACHE.pop(next(iter(_PAGE_DATA_CACHE)))
         _PAGE_DATA_CACHE[page_cache_key] = page_data
     return page_data
+
+
+_THIN_PLACEHOLDER_VALUES = frozenset({"", "無", "無資料", "待確認", "依簡章", "未列載", "未列載／待確認", "n/a", "none", "-", "—"})
+
+PARTNER_GUIDE_CLUSTERS: dict[str, tuple[tuple[str, str], ...]] = {
+    "yonsei-university": (("/guides/yonsei-exchange-mileage-courses-housing", "延世大學交換選課 Mileage、BIZ／KLI 禁區與新村宿舍檢查表"),),
+    "utrecht-university": (("/guides/utrecht-exchange-ssh-housing", "烏特列茲大學交換宿舍 SSH 申請、24 小時首付款與固定租期檢查表"),),
+    "chiba-university": (("/guides/chiba-university-jpac-exchange-housing", "千葉大學 J-PAC 大二秋季 50 小時日語門檻、6 學期課表與無宿舍租屋試算"),),
+    "ewha-womans-university": (("/guides/ewha-exchange-eligibility-nomination", "梨花女子大學交換申請資格、GPA 與校內提名檢查表"),),
+    "university-of-tsukuba": (("/guides/tsukuba-exchange-modules-housing", "筑波大學交換選模組與宿舍：週 8 節簽證課表與一の矢試算"),),
+    "technical-university-of-munich": (
+        ("/guides/tum-exchange-deutschlandticket", "慕尼黑工大交換怎麼買交通月票？學生優惠、首月與退訂"),
+        ("/guides/exchange-exam-registration", "交換考試要另外報名嗎？以 TUM 為例核對紀錄"),
+    ),
+    "university-of-vienna": (("/guides/vienna-exchange-course-waitlist", "維也納大學交換怎麼選課？u:space 配點、候補與第一堂課"),),
+    "kyoto-university": (("/guides/kyoto-university-exchange-tracks", "京都大學交換 KUINEP 與 GEA 差異、語檢門檻與選課比較"),),
+    "lund-university": (("/guides/ects-exchange-course-load", "歐洲交換 ECTS 學分怎麼算？以隆德大學為例排主選與備用課"),),
+    "ryukoku-university": (("/guides/ryukoku-jsp-exchange-courses", "京都龍谷大學 JSP 交換英語與日語路線及選課學分試算"),),
+    "hannam-university": (("/guides/hannam-exchange-dormitory-costs", "韓南大學交換 Sibley House 宿舍申請、押金與餐費試算"),),
+}
+
+_DESTINATION_SLUGS = frozenset({"japan", "south-korea", "germany", "france", "united-kingdom", "united-states", "netherlands", "czechia"})
+
+
+def _is_substantive_threshold_text(value: str | None, min_len: int) -> bool:
+    if not value:
+        return False
+    cleaned = re.sub(r"\s+", " ", value).strip()
+    if cleaned.lower() in _THIN_PLACEHOLDER_VALUES:
+        return False
+    return len(cleaned) >= min_len
+
+
+def evaluate_cross_school_partner_indexability(entity: AggregatedPartnerEntity) -> tuple[bool, str]:
+    """Classify whether a /partners/{country}/{institution} page passes the indexation quality gate.
+
+    Indexable tiers (included in /sitemaps/partners.xml and served with ``index, follow``):
+    - ``curated_or_experience``: Curated cross-school intelligence or matched student experience digests.
+    - ``multi_home_open``: >= 2 contracting Taiwan universities, >= 1 ``open`` (current-list) row,
+      and at least one substantive threshold field (published quota, language requirement, or eligibility).
+    - ``multi_home_rich``: >= 3 contracting Taiwan universities with substantive threshold fields
+      for genuine multi-school comparison even between recruitment cycles.
+
+    All remaining single-school or non-open thin reference pages remain HTTP 200 for student browsing
+    but are excluded from /sitemaps/partners.xml and marked ``noindex, follow``.
+    """
+    if entity.curated is not None or _match_bundled_digests_for_entity(entity):
+        return True, "curated_or_experience"
+    home_count = len(entity.home_rows)
+    if home_count < 2:
+        return False, "thin_single_home"
+    all_rows = [row for rows in entity.home_rows.values() for row in rows]
+    has_substantive = any(
+        row.quota_status == "published"
+        or _is_substantive_threshold_text(row.language_requirement, 4)
+        or _is_substantive_threshold_text(row.eligibility, 10)
+        for row in all_rows
+    )
+    if not has_substantive:
+        return False, "thin_no_substantive_thresholds"
+    has_open = any(row.availability_status == "open" for row in all_rows)
+    if has_open:
+        return True, "multi_home_open"
+    if home_count >= 3:
+        return True, "multi_home_rich"
+    return False, "thin_non_open_reference"
+
+
+def is_cross_school_partner_indexable(
+    *,
+    country_slug: str,
+    institution_slug: str,
+    catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+    require_complete: bool = False,
+) -> bool:
+    entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    entity = entities.get((country_slug, institution_slug))
+    if entity is None:
+        return False
+    return evaluate_cross_school_partner_indexability(entity)[0]
+
+
+def list_indexable_cross_school_partners(
+    *,
+    catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+    require_complete: bool = False,
+) -> list[tuple[str, str | None]]:
+    """Return sorted (canonical_path, lastmod_iso) entries that pass the quality gate for partners.xml."""
+    entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    qualified: list[AggregatedPartnerEntity] = []
+    for ent in entities.values():
+        if evaluate_cross_school_partner_indexability(ent)[0]:
+            qualified.append(ent)
+    qualified.sort(
+        key=lambda ent: (
+            0 if ent.curated is not None else 1,
+            -len(ent.home_rows),
+            ent.country_slug,
+            ent.institution_slug,
+        )
+    )
+    entries: list[tuple[str, str | None]] = []
+    for ent in qualified:
+        record_date = max(
+            (row.checked_at.date() for rows in ent.home_rows.values() for row in rows if row.checked_at),
+            default=None,
+        )
+        entries.append((ent.canonical_path, record_date.isoformat() if record_date else None))
+    return entries
 
 
 def build_cross_school_partner_directory(
@@ -1926,14 +2035,15 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
     contracted_rows_html = "".join(
         f'<tr class="{"is-selected-home" if a.home_id == sel.home_id else ""}">'
         f'<td><strong><button class="cs-table-home" type="submit" form="cs-quick-home-switch" name="home" '
-        f'value="{escape(a.home_id)}">{escape(a.home_school_name)}</button></strong></td>'
+        f'value="{escape(a.home_id)}">{escape(a.home_school_name)}</button></strong>'
+        f' <a class="cs-home-dir-link" href="/schools/{escape(a.home_id)}">母校專頁</a></td>'
         f"<td>{escape(a.availability_label)}</td>"
         f"<td>{escape(a.quota_summary)}</td>"
         f"<td>{escape(a.language_requirement_summary)}</td>"
         f"<td>{escape(a.degree_levels or '依簡章')}</td>"
         f'<td><a href="{escape(a.partner_source_url or a.deadline_source_url)}" target="_blank" rel="noopener noreferrer" data-official-source>母校來源 ↗</a>'
         + (
-            f' · <a href="{escape(a.school_partner_seo_path)}">母校專頁</a>'
+            f' · <a href="{escape(a.school_partner_seo_path)}">方案詳頁</a>'
             if a.school_partner_seo_path
             else ""
         )
@@ -1965,15 +2075,47 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
     )
 
     geo_summary = (
-        f"全台 {data.total_supported_home_count} 所支援大學中，共 {data.contracted_home_count} 校與{data.school_name_zh}締約；"
-        "免登入切換母校查名額、語檢與跨校生活費摘要。"
+        f"全台 {data.total_supported_home_count} 所大學共 {data.contracted_home_count} 校列載{data.school_name_zh}，"
+        "免登入查名額、語檢門檻與生活費摘要。"
     )
     faq_html = _render_geo_faq_section(build_cross_school_partner_faqs(data))
+    norm_elig = re.sub(r"\s+", "", sel.eligibility_summary or "")
+    norm_deg = re.sub(r"\s+", "", sel.degree_levels or "")
+    show_degree_line = bool(sel.degree_levels and (not norm_deg or norm_deg not in norm_elig))
+    norm_col = re.sub(r"\s+", "", sel.colleges or "")
+    show_college_line = bool(sel.colleges and (not norm_col or norm_col not in norm_elig))
+
+    cluster_links: list[str] = []
+    for guide_href, guide_label in PARTNER_GUIDE_CLUSTERS.get(data.institution_slug, ()):
+        cluster_links.append(f'<li><a href="{escape(guide_href)}">{escape(guide_label)}</a></li>')
+    if data.country_slug in _DESTINATION_SLUGS:
+        cluster_links.append(
+            f'<li><a href="/destinations/{escape(data.country_slug)}">{escape(data.country_name_zh)}交換學生指南：語言、住宿、簽證與全台母校比較</a></li>'
+        )
+    cost_guide_map = {
+        "japan": ("/guides/japan-exchange-cost", "日本交換一學期生活費與預算規劃指南"),
+        "south-korea": ("/guides/korea-exchange-cost", "韓國交換一學期生活費與宿舍預算指南"),
+        "germany": ("/guides/germany-exchange-cost", "德國交換費用、學期費與財力證明指南"),
+        "france": ("/guides/france-exchange-caf-housing-aid", "法國交換住宿與 CAF 房屋補助申請指南"),
+    }
+    if data.country_slug in cost_guide_map:
+        cg_href, cg_label = cost_guide_map[data.country_slug]
+        cluster_links.append(f'<li><a href="{cg_href}">{cg_label}</a></li>')
+    cluster_links.extend([
+        '<li><a href="/tools/partner-compare">免費工具：姊妹校並排比較（2–3 校條件與費用）</a></li>',
+        '<li><a href="/tools/exchange-budget-calculator">免費工具：12 國交換一學期生活費預算試算器</a></li>',
+        '<li><a href="/data/top-partner-universities">年度公開數據：全台締約海外名校 Top 50 排行</a></li>',
+    ])
+    cluster_html = (
+        '<section class="cs-subblock" id="cross-school-related-cluster">'
+        f'<h2>延伸閱讀與免費換算工具（{escape(data.school_name_zh)}申請準備）</h2>'
+        f'<ul>{"".join(cluster_links)}</ul></section>'
+    )
 
     return f"""
 <p class="eyebrow">跨校外國大學整合專頁 · {escape(data.country_name_zh)}（/partners/{escape(data.country_slug)}/{escape(data.institution_slug)}）</p>
 <h1>{escape(data.display_title)} 交換門檻、跨校名額與生活費指南</h1>
-<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>
+<section class="overview" aria-label="核心結論摘要"><p data-core-conclusion><strong>快速結論：</strong>{escape(geo_summary)}</p></section>
 <p class="lead">
   打破單一大學冷門校「0 篇心得」的資訊孤島！目前全台支援的 {data.total_supported_home_count} 所大學中，共有
   <strong>{data.contracted_home_count} 所台灣的大學</strong>與「{escape(data.school_name_zh)}」締約。
@@ -2029,8 +2171,8 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
         <dt>申請資格與可申請學制／學院</dt>
         <dd id="cs-eligibility-summary">
           {escape(sel.eligibility_summary)}
-          {f"<br><small>學制：{escape(sel.degree_levels)}</small>" if sel.degree_levels else ""}
-          {f"<br><small>學院：{escape(sel.colleges)}</small>" if sel.colleges else ""}
+          {f"<br><small>學制：{escape(sel.degree_levels)}</small>" if show_degree_line else ""}
+          {f"<br><small>學院：{escape(sel.colleges)}</small>" if show_college_line else ""}
         </dd>
       </div>
       <div class="cs-rule-box">
@@ -2127,11 +2269,14 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
   {lower_admitted_html}
 </section>
 {faq_html}
+{cluster_html}
 
 <p class="cs-bottom-links">
   <a href="/partners/{escape(data.country_slug)}">查看{escape(data.country_name_zh)}全部跨校合作大學</a> ·
   <a href="/partners">返回跨校外國大學總覽</a> ·
-  <a href="/schools">依台灣母校瀏覽交換指南</a>
+  <a href="/schools">依台灣母校瀏覽交換指南</a> ·
+  <a href="/tools">免費換算工具</a> ·
+  <a href="/data">年度公開數據</a>
 </p>
 """
 

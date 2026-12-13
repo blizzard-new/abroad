@@ -4,7 +4,15 @@ from fastapi.testclient import TestClient
 
 from exchange_info.models import PartnerProgramOption, PartnerUniversity
 from exchange_info.seo_quality import material_content
-from exchange_info.seo import EDITORIAL_PATHS, SeoSettings, create_seo_router, partner_details, partner_id
+from exchange_info.seo import (
+    EDITORIAL_PATHS,
+    INDEXABLE_EDITORIAL_PATHS,
+    NOINDEX_GUIDE_SLUGS,
+    SeoSettings,
+    create_seo_router,
+    partner_details,
+    partner_id,
+)
 
 
 def partner(**updates):
@@ -37,8 +45,8 @@ def test_public_partner_keeps_sourced_steps_and_links_to_its_application_tab():
     section = doc.find("h3", string="申請步驟、文件與課程限制").parent
     assert section.find("dd").get_text(strip=True) == "請先完成母校提名。"
     url = urlsplit(section.a["href"])
-    assert parse_qs(url.query) == {"home": ["長庚大學"]}
-    assert parse_qs(url.fragment) == {"school": ["A & B College"], "tab": ["application"]}
+    assert url.query == ""
+    assert parse_qs(url.fragment) == {"school": ["A & B College"], "tab": ["application"], "home": ["長庚大學"]}
     assert "這筆合作校名單未列出申請步驟" in partner_details(partner())
     assert material_content([p])[0]["application_steps"] == ["請先完成母校提名。"]
     original = p.model_copy(update={"application_info": "依提名通知操作。"})
@@ -70,12 +78,14 @@ def test_topic_pages_are_crawlable_linked_and_specific_to_each_home():
     with TestClient(app) as client:
         assert "全台大學交換學生" in client.get("/schools").text
         sitemap = client.get("/sitemaps/pages.xml").text
-        for path in EDITORIAL_PATHS:
+        for path in INDEXABLE_EDITORIAL_PATHS:
             assert "https://example.com" + path in sitemap
             response = client.get(path)
             soup = BeautifulSoup(response.text, "html.parser")
             assert response.status_code == 200 and len(soup.select("h1")) == 1
             assert soup.select_one('link[rel="canonical"]')["href"] == "https://example.com" + path
+        for slug in NOINDEX_GUIDE_SLUGS:
+            assert f"https://example.com/guides/{slug}" not in sitemap
         country = client.get("/destinations/japan").text
         assert f"/schools/cgu/partners/{partner_id(p)}" in country
         assert f"/schools/ntu/partners/{partner_id(p)}" in country

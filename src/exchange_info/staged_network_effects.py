@@ -365,7 +365,7 @@ def _build_solo_tool_pillars(uni: UniversityProfile) -> list[SoloToolPillar]:
             title="3. 母校讀書計畫防雷＋6 段式工作台",
             subtitle=f"內建 {uni.short_name} 字數與 A4 頁數計數器、簡章防雷提示與姊妹校開課對照，單人使用即具 100% 備審價值。",
             action_label=f"開啟 {uni.short_name} 讀書計畫工作台",
-            action_url=f"/?school={uni.id}#application-form=study-plan",
+            action_url=f"/#application-form=study-plan&home={uni.id}",
         ),
     ]
 

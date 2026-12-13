@@ -124,7 +124,8 @@ window.UniWayProfile = (() => {
 
   function init() {
     const page = root();
-    if (!page) return;
+    if (!page || page.dataset.profileBound) return;
+    page.dataset.profileBound = "1";
     page.addEventListener("click", (event) => {
       const jumpButton = event.target.closest("[data-profile-jump]");
       if (jumpButton) { jump(jumpButton.dataset.profileJump); return; }
@@ -162,5 +163,6 @@ window.UniWayProfile = (() => {
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
+  document.addEventListener("uniway:shell-hydrated", init);
   return { refresh, refreshTheme };
 })();
