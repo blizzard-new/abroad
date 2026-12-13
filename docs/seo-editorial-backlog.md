@@ -658,7 +658,7 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 臺科大出國交換怎麼申請？60% 語檢加權、兩輪分發與 3 門專業課獎學金核對表 | `ntust-exchange-application-scholarship` | 已選，待審 PR 建立中，後續排除 |
-| 千葉大學交換怎麼申請？大二秋季 J-PAC 50 小時日語門檻、6 學期課表與無宿舍租屋試算 | `chiba-university-jpac-exchange-housing` | 已選，同批待審 PR 建立中，後續排除 |
+| 臺科大出國交換怎麼申請？60% 語檢加權、兩輪分發與 3 門專業課獎學金核對表 | `ntust-exchange-application-scholarship` | 已選，[PR #440](https://github.com/blizzard-new/abroad/pull/440) 待審，後續排除 |
+| 千葉大學交換怎麼申請？大二秋季 J-PAC 50 小時日語門檻、6 學期課表與無宿舍租屋試算 | `chiba-university-jpac-exchange-housing` | 已選，同一 [PR #440](https://github.com/blizzard-new/abroad/pull/440) 待審，後續排除 |
 
 兩題方向參考 2026-12-07 每週 Google & Bing SEO 追蹤報告之「2026台科大交換申請」（Bing #4.0、1 曝）與「交換學生 大二 秋季 出國 千葉大學」（Bing #4.0、2 曝）查詢，兩個具體問句採編輯判斷；查重涵蓋最新 `origin/main` 既有 103 篇指南與 0 筆待審 PR。臺科大篇處理一般與獎學金雙層語檢門檻及 2026 新制托福／歐語 B1 與 B2 文字差異、60/20/20 總積分與二外 B1 加 1 分、無痕登入 10 志願與兩輪分發、日德澳限一學期與大四 7/31 學籍銜接、3 門專業課認定與學海飛颺 80% 預撥現金繳回重算，以及出國手續單與返國 14/30 天結案；千葉大學篇處理 J-PAC（大學部限定、申請當下大二以上、50 小時日語必備與雙軌語言流程圖）與學部直屬交換分工、6 Term 制每週 7 節（10.5 小時）與 10 學分結業門檻、2025 年 9 月 International House 與薰風寮關閉後 J-PAC 校方代配住宿（5–8 萬日圓／月）對比學部直屬生合作 Share House／民間 5 倍初期費租屋與 UR 在日逾一年門檻，以及三大必保保險與原則禁打工規範。來源、授權、試算與驗收見[本批驗收](seo-editorial-validation-2026-12-13.md)。
