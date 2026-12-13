@@ -1290,8 +1290,9 @@ function scheduleSecondaryCatalogRender({ budget = false } = {}) {
   });
 }
 
-async function loadCoverage({ homeSchool = activeHomeSchool() } = {}) {
+async function loadCoverage({ homeSchool = activeHomeSchool(), force = false } = {}) {
   if (!canAccessPartnerCatalog()) return false;
+  if (!force && isOnHomeLandingRoute()) return false;
   const requestedSchool = homeSchool;
   const request = beginSchoolDataRequest("coverage", requestedSchool);
   let coverage = null;
@@ -1318,7 +1319,7 @@ async function loadCoverage({ homeSchool = activeHomeSchool() } = {}) {
 }
 
 function isOnHomeLandingRoute() {
-  const hash = window.location.hash || "#home";
+  const hash = stripHashParams(window.location.hash || "#home");
   return hash === "#home";
 }
 
@@ -1427,6 +1428,7 @@ async function loadSchoolImages({ includeNcu = activeHomeSchool() === "國立中
 
 let schoolImagesIdleScheduled = false;
 function scheduleSchoolImagesLoad() {
+  if (isOnHomeLandingRoute()) return;
   if (schoolImagesIdleScheduled || (schoolImagesLoadPromise && (activeHomeSchool() !== "國立中央大學" || ncuSchoolImagesLoadPromise))) return;
   schoolImagesIdleScheduled = true;
   const run = () => {
@@ -10596,6 +10598,7 @@ function openUniversityDetail(item, { updateHistory = true } = {}) {
   partnerMapController?.setVisible(false);
   const detailView = $("#school-detail-view");
   detailView.hidden = false;
+  scheduleSchoolImagesLoad();
   setSchoolHeroProgress(detailView, 0);
   document.body.classList.add("school-detail-open");
   syncSkin();
@@ -12966,6 +12969,7 @@ function populateGlobalCommunitySchools() {
 }
 
 async function loadGlobalCommunity({ force = false } = {}) {
+  if (!force && isOnHomeLandingRoute()) return false;
   return window.UniWayCommunity.load({ force });
 }
 
@@ -15652,7 +15656,31 @@ function showUniversityPage(pageId, { resetScroll = true, focusHeading = true } 
   return activePage;
 }
 
+function stripHashParams(hash = window.location.hash) {
+  const value = String(hash || "");
+  if (!value || value.startsWith("#school=")) return value;
+  const amp = value.indexOf("&");
+  return amp >= 0 ? value.slice(0, amp) : value;
+}
+
+function extractRouteHomeParam() {
+  const query = new URLSearchParams(window.location.search);
+  const rawQuery = query.get("home") || query.get("school") || "";
+  if (rawQuery) return rawQuery;
+  const hash = window.location.hash || "";
+  const match = hash.match(/(?:^#|&)home=([^&]+)/);
+  if (match) {
+    try {
+      return decodeURIComponent(match[1]);
+    } catch (_) {
+      return match[1];
+    }
+  }
+  return "";
+}
+
 function globalFeedForHash(hash = window.location.hash) {
+  const clean = stripHashParams(hash);
   return {
     "#forum": "all",
     "#following": "following",
@@ -15660,37 +15688,40 @@ function globalFeedForHash(hash = window.location.hash) {
     "#language-school-board": "language",
     "#cgu-feed": "cgu",
     "#university-feed": "university",
-  }[hash] || null;
+  }[clean] || null;
 }
 
 function isUniversityBoardRoute(hash = window.location.hash) {
-  return /^#my-application(?:\?|$)/.test(hash)
-    || /^#board=/.test(hash)
-    || hash === "#cgu-posts"
-    || hash === "#university-posts"
-    || /^#school=/.test(hash)
-    || /^#application-form=/.test(hash)
-    || ["#overview", "#advisor", "#partners", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#search"].includes(hash);
+  const clean = stripHashParams(hash);
+  return /^#my-application(?:\?|$)/.test(clean)
+    || /^#board=/.test(clean)
+    || clean === "#cgu-posts"
+    || clean === "#university-posts"
+    || /^#school=/.test(clean)
+    || /^#application-form=/.test(clean)
+    || ["#overview", "#advisor", "#partners", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#search"].includes(clean);
 }
 
-function isPublicExplorationRoute(hash = window.location.hash) {
+function isPublicExplorationRoute(hash = stripHashParams(window.location.hash)) {
   return hash === "#home" || hash === "#feedback" || hash === "#profile" || hash === "#partners" || hash === "#search" || /^#school=/.test(hash) || /^#guide(=|$)/.test(hash);
 }
 
 function isPersonalizedRoute(hash = window.location.hash) {
-  return /^#my-application(?:\?|$)/.test(hash)
-    || /^#application-form=/.test(hash)
-    || ["#overview", "#advisor", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#university-posts", "#cgu-posts"].includes(hash);
+  const clean = stripHashParams(hash);
+  return /^#my-application(?:\?|$)/.test(clean)
+    || /^#application-form=/.test(clean)
+    || ["#overview", "#advisor", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#university-posts", "#cgu-posts"].includes(clean);
 }
 
 function updateUniWayPublicNavigation(hash = window.location.hash) {
-  window.UniWayMotion?.route(hash);
+  const clean = stripHashParams(hash);
+  window.UniWayMotion?.route(clean);
   // The guide belongs to 我的申請: it explains the steps the personalised pages carry out.
-  const activeRoute = ["#calendar", "#deadlines", "#budget", "#scholarships"].includes(hash) ? "my-application" : isPersonalizedRoute(hash) ? "my-application" : /^#guide(=|$)/.test(hash) ? "my-application" : globalFeedForHash(hash)
+  const activeRoute = ["#calendar", "#deadlines", "#budget", "#scholarships"].includes(clean) ? "my-application" : isPersonalizedRoute(clean) ? "my-application" : /^#guide(=|$)/.test(clean) ? "my-application" : globalFeedForHash(clean)
     ? "forum"
-    : (/^#school=/.test(hash) || hash === "#search" ? "partners" : hash.slice(1));
+    : (/^#school=/.test(clean) || clean === "#search" ? "partners" : clean.slice(1));
   document.querySelectorAll(".application-tools-panel a").forEach((link) => {
-    if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "page");
+    if (link.getAttribute("href") === clean) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
   document.querySelectorAll("[data-public-route]").forEach((link) => {
@@ -15700,14 +15731,41 @@ function updateUniWayPublicNavigation(hash = window.location.hash) {
     else link.removeAttribute("aria-current");
   });
   document.querySelectorAll("#account-button, #mobile-account-button, #global-mobile-account-button").forEach((button) => {
-    if (hash === "#profile") button.setAttribute("aria-current", "page");
+    if (clean === "#profile") button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
 }
 
+let advisorStatusStarted = false;
+let applicationTemplatesLoaded = false;
+
+function ensureDeferredRouteData(hash) {
+  if (hash === "#home") return;
+  flushDeferredLocalization();
+  scheduleSchoolImagesLoad();
+  if (!state.coverage && canAccessPartnerCatalog()) {
+    void loadCoverage({ force: true });
+  }
+  const needsTemplates = /^#my-application(?:\?|$)/.test(hash)
+    || /^#application-form=/.test(hash)
+    || /^#board=/.test(hash)
+    || ["#overview", "#calendar", "#deadlines", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents"].includes(hash);
+  if (needsTemplates && !applicationTemplatesLoaded && canAccessPartnerCatalog()) {
+    applicationTemplatesLoaded = true;
+    void loadApplicationTemplates();
+  }
+  const needsAdvisor = /^#my-application(?:\?|$)/.test(hash)
+    || ["#advisor", "#document-check", "#writing-assistant", "#application-center"].includes(hash);
+  if (needsAdvisor && !advisorStatusStarted) {
+    advisorStatusStarted = true;
+    void loadAdvisorStatus();
+    aiStatusManager.start(30000);
+  }
+}
+
 function applyAppRoute({ loadFeed = true, resetScroll = true } = {}) {
-  let hash = window.location.hash || "#home";
-  if (hash !== "#home") flushDeferredLocalization();
+  let hash = stripHashParams(window.location.hash || "#home");
+  if (hash !== "#home") ensureDeferredRouteData(hash);
   if (hash === "#overview") {
     // 準備與時程 is the 時程 tab of 我的申請; old links keep working.
     window.history.replaceState(window.history.state, "", "#my-application?view=schedule");
@@ -15813,27 +15871,31 @@ function applyAppRoute({ loadFeed = true, resetScroll = true } = {}) {
 }
 
 function restoreUniversityDetailRoute() {
-  const route = window.location.hash.match(/^#school=(.+?)(&tab=application)?$/);
+  const rawHash = window.location.hash || "";
+  const route = rawHash.match(/^#school=([^&]+)(.*)$/);
   if (!route || !state.dashboard) return false;
+  const tail = route[2] || "";
+  const openApplicationTab = /(?:^|&)tab=application(?:&|$)/.test(tail);
   document.body.classList.remove("global-home-mode", "university-board-mode", "cgu-community-mode");
   document.body.classList.add("public-exploration-mode");
-  updateUniWayPublicNavigation(window.location.hash);
+  updateUniWayPublicNavigation(rawHash);
   const item = partnerByName(decodeURIComponent(route[1]));
   if (item) {
     if (state.activeSchool !== item.school_name) openUniversityDetail(item, { updateHistory: false });
-    if (route[2] && $("#detail-application")?.hidden) activateDetailTab("detail-application", { scroll: true });
+    if (openApplicationTab && $("#detail-application")?.hidden) activateDetailTab("detail-application", { scroll: true });
   }
   return true;
 }
 
 function handleLocationRoute() {
   const filtersChanged = window.location.search !== partnerUrlSearch ? readPartnerUrl() : false;
-  const routeHome = resolveSupportedHomeSchool(new URLSearchParams(window.location.search).get("home") || new URLSearchParams(window.location.search).get("school")) || new URLSearchParams(window.location.search).get("home");
+  const rawRouteHome = extractRouteHomeParam();
+  const routeHome = resolveSupportedHomeSchool(rawRouteHome) || rawRouteHome;
   if (routeHome && routeHome !== activeHomeSchool() && state.supportedUniversities.some((item) => item.school_name === routeHome)) setHomeSchool(routeHome);
   if (restoreUniversityDetailRoute()) return;
   if (state.activeSchool) closeUniversityDetail({ updateHistory: false });
   applyAppRoute();
-  if (window.location.hash === "#partners" && state.dashboard) {
+  if (stripHashParams(window.location.hash) === "#partners" && state.dashboard) {
     writePartnerUrl();
     if (filtersChanged) renderPartnerTable();
     else syncPartnerView();
@@ -16933,7 +16995,58 @@ function bindEvents() {
   window.addEventListener("online", retryPendingApplicationFormDrafts);
 }
 
+let appShellHydrationPromise = null;
+
+async function ensureAppShellHydrated() {
+  if (document.querySelector("#partners")) return true;
+  if (!appShellHydrationPromise) {
+    const panelsUrl = document.querySelector('meta[name="uniway-shell-panels"]')?.getAttribute("content") || "/static/app-shell-panels.html";
+    appShellHydrationPromise = fetch(panelsUrl, { credentials: "same-origin" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`App shell panels unavailable (${response.status})`);
+        return response.text();
+      })
+      .then((markup) => {
+        const template = document.createElement("template");
+        template.innerHTML = markup;
+        const fragment = template.content;
+        const onboarding = document.getElementById("school-onboarding");
+        const onboardingFallback = fragment.querySelector('[data-shell-slot="school-onboarding-fallback"]');
+        if (onboardingFallback && onboarding && !window.UniWaySchoolPicker && !onboarding.children.length) {
+          onboarding.append(...onboardingFallback.childNodes);
+        }
+        const bodyDialogs = fragment.querySelector('[data-shell-slot="body-dialogs"]');
+        if (bodyDialogs) {
+          const anchor = onboarding || document.getElementById("glass-menu-backdrop");
+          if (anchor) anchor.after(...bodyDialogs.childNodes);
+          else document.body.append(...bodyDialogs.childNodes);
+        }
+        const dashboardSections = fragment.querySelector('[data-shell-slot="dashboard-sections"]');
+        const dashboardView = document.getElementById("dashboard-view");
+        if (dashboardSections && dashboardView) {
+          dashboardView.append(...dashboardSections.childNodes);
+        }
+        const mainAfterDashboard = fragment.querySelector('[data-shell-slot="main-after-dashboard"]');
+        if (mainAfterDashboard && dashboardView) {
+          dashboardView.after(...mainAfterDashboard.childNodes);
+        }
+        const tailDialogs = fragment.querySelector('[data-shell-slot="body-tail-dialogs"]');
+        if (tailDialogs) {
+          document.body.append(...tailDialogs.childNodes);
+        }
+        document.dispatchEvent(new CustomEvent("uniway:shell-hydrated"));
+        return true;
+      })
+      .catch((error) => {
+        appShellHydrationPromise = null;
+        throw error;
+      });
+  }
+  return appShellHydrationPromise;
+}
+
 async function boot() {
+  await ensureAppShellHydrated();
   ensureRuntimeLoadingOverlay();
   if (!window.location.hash || window.location.hash === "#community-hub") {
     window.UniWayNavigation.replaceState({}, "", new URLSearchParams(window.location.search).has("view") ? "#partners" : window.location.hash ? "#forum" : "#home");
@@ -16959,37 +17072,47 @@ async function boot() {
   renderGlobalCommunityTopics();
   renderGlobalCommunityIdentitySelector();
   initIcons();
-  const initialQuery = new URLSearchParams(window.location.search);
-  const bootSchoolHint = initialQuery.get("home") || initialQuery.get("school") || activeHomeSchool();
+  const deferHomeLoc = isOnHomeLandingRoute();
+  const bootSchoolHint = extractRouteHomeParam() || activeHomeSchool();
   if (canAccessPartnerCatalog() && bootSchoolHint) {
     const encodedHome = encodeURIComponent(bootSchoolHint);
-    const tplParams = new URLSearchParams({
-      school: bootSchoolHint,
-      program_type: state.applicationContext?.program_type || "exchange",
-    });
-    if (state.applicationContext?.flags?.length) tplParams.set("flags", state.applicationContext.flags.join(","));
-    ["academic_year", "application_round"].forEach((key) => {
-      if (state.applicationContext?.[key]) tplParams.set(key, state.applicationContext[key]);
-    });
-    const deferHomeLoc = isOnHomeLandingRoute();
     prefetchBootJson(`/student-dashboard?school=${encodedHome}`, { deferLocalization: deferHomeLoc });
-    prefetchBootJson(`/application-center/templates?${tplParams}`);
     prefetchBootJson(`/application-period-options?home_school=${encodedHome}`);
-    prefetchBootJson(`/coverage?school=${encodedHome}`);
     prefetchBootJson(`/destination-profiles?home_school=${encodedHome}&compact=true`, { deferLocalization: deferHomeLoc });
-    prefetchBootJson("/community/feed?limit=20&sort=latest");
+    if (!deferHomeLoc) {
+      const tplParams = new URLSearchParams({
+        school: bootSchoolHint,
+        program_type: state.applicationContext?.program_type || "exchange",
+      });
+      if (state.applicationContext?.flags?.length) tplParams.set("flags", state.applicationContext.flags.join(","));
+      ["academic_year", "application_round"].forEach((key) => {
+        if (state.applicationContext?.[key]) tplParams.set(key, state.applicationContext[key]);
+      });
+      prefetchBootJson(`/application-center/templates?${tplParams}`);
+      prefetchBootJson(`/coverage?school=${encodedHome}`);
+      prefetchBootJson("/community/feed?limit=20&sort=latest");
+    }
   }
-  await Promise.all([loadSupportedUniversities(), loadVerifiedWindowDeadlines(), loadAuthProviders(), restoreAccount(), loadAdvisorStatus()]);
+  const bootLoads = [loadSupportedUniversities(), loadVerifiedWindowDeadlines(), loadAuthProviders(), restoreAccount()];
+  if (!deferHomeLoc) {
+    advisorStatusStarted = true;
+    bootLoads.push(loadAdvisorStatus());
+  }
+  await Promise.all(bootLoads);
   if (state.pendingSchoolPrompt) {
     state.pendingSchoolPrompt = false;
     promptForAccountSchool();
   }
-  const sharedHome = resolveSupportedHomeSchool(new URLSearchParams(window.location.search).get("home") || new URLSearchParams(window.location.search).get("school")) || new URLSearchParams(window.location.search).get("home");
+  const rawSharedHome = extractRouteHomeParam();
+  const sharedHome = resolveSupportedHomeSchool(rawSharedHome) || rawSharedHome;
   if (sharedHome && state.supportedUniversities.some((item) => item.school_name === sharedHome)) setHomeSchool(sharedHome, { reload: false });
-  aiStatusManager.start(30000);
+  if (!deferHomeLoc) aiStatusManager.start(30000);
   await loadDashboard();
   restoreUniversityDetailRoute();
-  await loadApplicationTemplates();
+  if (!deferHomeLoc) {
+    applicationTemplatesLoaded = true;
+    await loadApplicationTemplates();
+  }
   applyAppRoute({ loadFeed: false, resetScroll: false });
   if (isPersonalizedRoute() && !state.homeSchool) initializeSchoolOnboarding();
   // The loading screen stays until the page is completely ready, so nothing inside it is still "loading" when it goes.

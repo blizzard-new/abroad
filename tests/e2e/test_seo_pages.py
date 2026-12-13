@@ -59,8 +59,11 @@ def test_catalogue_navigation_without_javascript(browser, live_server, width, tm
         expect(page.get_by_text("IELTS 6.0；須先通過校內甄選。", exact=True)).to_be_visible()
         expect(page.get_by_role("link", name="母校合作校／名額資料來源")).to_be_visible()
         href = page.get_by_role("link", name="在 UniWay 查看學校與規劃申請").get_attribute("href")
-        assert parse_qs(urlsplit(href).query)["home"] == ["長庚大學"]
-        assert unquote(urlsplit(href).fragment) == "school=林肯大學 Lincoln University"
+        assert urlsplit(href).query == ""
+        assert parse_qs(urlsplit(href).fragment) == {
+            "school": ["林肯大學 Lincoln University"],
+            "home": ["長庚大學"],
+        }
         # Layout measurements in a test still work with page scripts disabled.
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         page.screenshot(path=str(tmp_path / f"seo-partner-{width}.png"), full_page=True)

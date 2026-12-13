@@ -53,7 +53,7 @@ def test_every_brand_mark_shows_the_logo_instead_of_a_stock_icon():
     assert "brand-mark" in mobile_bar and 'data-lucide="send"' not in mobile_bar
     for inner in marks:
         assert "uniway-mark.webp" in inner and "data-lucide" not in inner
-        assert 'alt=""' in inner and 'width="40"' in inner and 'height="40"' in inner
+        assert 'alt="UniWay 標誌"' in inner and 'width="40"' in inner and 'height="40"' in inner
 
 
 def test_the_sign_in_and_school_dialogs_show_the_logo_not_a_compass():

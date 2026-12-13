@@ -310,9 +310,17 @@ def test_p0_partner_dedup_inst_cleanup_and_clean_redirects(monkeypatch, tmp_path
         )
         if el.text
     ]
-    assert len(locs) >= 3500
+    # Quality-tiered partners.xml retains active/multi-school/curated entities and excludes thin single-home non-open pages
+    assert 1200 <= len(locs) <= 2200
     assert not any("/inst-" in loc for loc in locs)
     assert not any("?home=" in loc for loc in locs)
+    for high_value in (
+        "https://uniway.example/partners/netherlands/utrecht-university",
+        "https://uniway.example/partners/south-korea/yonsei-university",
+        "https://uniway.example/partners/japan/waseda-university",
+        "https://uniway.example/partners/germany/technical-university-of-munich",
+    ):
+        assert high_value in locs
 
     # Legacy inst-* Utrecht page (with or without ?home=) redirects cleanly to canonical slug
     for query in ("", "?home=ntu"):

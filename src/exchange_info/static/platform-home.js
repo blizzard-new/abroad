@@ -524,7 +524,7 @@ window.UniWayHome = (() => {
   function render() {
     scheduled = 0;
     const host = root();
-    if (!host || !state.supportedUniversities) return;
+    if (!host || typeof state === "undefined" || !state.supportedUniversities) return;
     const globeState = host.querySelector("[data-home-globe]")?.dataset.state || "";
     const key = JSON.stringify([
       state.supportedUniversities.map((item) => [item.school_name, item.partner_count]), state.homeSchool,
@@ -610,6 +610,6 @@ window.UniWayHome = (() => {
   }
   if (root() && activeMapNodes(root()).length) loadLand();
   // Schools, destination notes and a signed-in student's saved data arrive at different times; the render key makes this cheap.
-  window.setInterval(() => { const host = root(); if (host && !host.hidden && !document.hidden) schedule(); }, 1500);
+  window.setInterval(() => { const host = root(); if (host && !host.hidden && !document.hidden && typeof state !== "undefined") schedule(); }, 1500);
   return { render: schedule };
 })();

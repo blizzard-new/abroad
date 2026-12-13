@@ -27,6 +27,30 @@
   const STUCK_AFTER_MS = 30000; // after this long, suggest reloading
 
   const splash = document.getElementById("boot-splash");
+  if (splash) {
+    // Populate splash copy client-side when SSR HTML omits loading boilerplate for clean indexing.
+    const titleEl = splash.querySelector(".boot-splash-title");
+    if (titleEl && !titleEl.textContent.trim()) {
+      titleEl.append(document.createTextNode("正在載入中"));
+      const dots = document.createElement("span");
+      dots.className = "boot-splash-dots";
+      dots.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 3; i += 1) {
+        const dot = document.createElement("span");
+        dot.textContent = ".";
+        dots.append(dot);
+      }
+      titleEl.append(dots);
+    }
+    const hintEl = splash.querySelector(".boot-splash-hint");
+    if (hintEl && !hintEl.textContent.trim()) {
+      hintEl.textContent = "伺服器剛醒來，需要多一點時間，再等一下就好。";
+    }
+    const hintMoreEl = splash.querySelector(".boot-splash-hint-more");
+    if (hintMoreEl && !hintMoreEl.textContent.trim()) {
+      hintMoreEl.textContent = "已經等了一陣子；如果超過一分鐘還沒好，請重新整理頁面。";
+    }
+  }
   let leaving = false;
 
   function remove() {
@@ -96,6 +120,7 @@
 
   buildSolids();
   document.addEventListener("DOMContentLoaded", buildSolids);
+  document.addEventListener("uniway:shell-hydrated", buildSolids);
   window.addEventListener("pointermove", (event) => {
     if (reduced()) return;
     pointer = { x: event.clientX, y: event.clientY };

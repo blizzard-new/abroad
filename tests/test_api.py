@@ -73,8 +73,13 @@ def test_api_reads_processed_data_without_full_text(tmp_path, monkeypatch) -> No
 
     frontend = client.get("/")
     assert frontend.status_code == 200
-    assert frontend.headers["cache-control"] == "no-store"
+    assert "public" in frontend.headers["cache-control"] and "stale-while-revalidate=" in frontend.headers["cache-control"]
+    assert frontend.headers.get("etag")
+    assert "Cookie" in frontend.headers.get("vary", "") and "Authorization" in frontend.headers.get("vary", "")
     assert "UniWay｜交換學生申請、合作學校與選校資訊" in frontend.text
+    authed_frontend = client.get("/", headers={"Cookie": "exchange_guide_session=test-session"})
+    assert authed_frontend.status_code == 200
+    assert authed_frontend.headers["cache-control"] == "private, no-store, max-age=0"
 
     assert client.get("/health").json()["pages"] == 1
     monkeypatch.setattr('exchange_info.api.create_cgu_catalogue', fixed_cgu_catalogue(lambda: []))

@@ -132,15 +132,17 @@
 
     var eligEl = document.getElementById("cs-eligibility-summary");
     if (eligEl) {
-      eligEl.textContent = row.eligibility_summary || "";
-      if (row.degree_levels) {
+      var eligText = row.eligibility_summary || "";
+      var eligNorm = eligText.replace(/\s+/g, "");
+      eligEl.textContent = eligText;
+      if (row.degree_levels && !eligNorm.includes(String(row.degree_levels).replace(/\s+/g, ""))) {
         var br1 = document.createElement("br");
         var sm1 = document.createElement("small");
         sm1.textContent = "學制：" + row.degree_levels;
         eligEl.appendChild(br1);
         eligEl.appendChild(sm1);
       }
-      if (row.colleges) {
+      if (row.colleges && !eligNorm.includes(String(row.colleges).replace(/\s+/g, ""))) {
         var br2 = document.createElement("br");
         var sm2 = document.createElement("small");
         sm2.textContent = "學院：" + row.colleges;
