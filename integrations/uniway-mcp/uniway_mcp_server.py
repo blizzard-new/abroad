@@ -33,18 +33,18 @@ def get_base_url() -> str:
 TOOLS_SCHEMA: list[dict[str, Any]] = [
     {
         "name": "get_exchange_overview",
-        "description": "取得台灣 71 所大學出國交換公開資料庫總體統計摘要（大學數、去重海外姊妹校數、國家數與免責聲明）。",
+        "description": "取得台灣 80 所大學出國交換公開資料庫總體統計摘要（大學數、去重海外姊妹校數、國家數與免責聲明）。",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "search_schools",
-        "description": "搜尋台灣 71 所公私立大學之出國交換資源規模、合作校數量、涵蓋國家數與國際處官方網站。",
+        "description": "搜尋台灣 80 所公私立大學之出國交換資源規模、合作校數量、涵蓋國家數與國際處官方網站。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "q": {"type": "string", "description": "台灣母校名稱或代碼關鍵字（如：臺大、政大、ntu、nccu）"},
                 "sector": {"type": "string", "enum": ["all", "public", "private"], "default": "all"},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 71, "default": 20},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 80, "default": 20},
             },
             "additionalProperties": False,
         },
@@ -83,14 +83,14 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
     },
     {
         "name": "get_school_deadlines",
-        "description": "查詢台灣 71 所大學出國交換校內申請截止日、受理狀態與國際處官方簡章連結。",
+        "description": "查詢台灣 80 所大學出國交換校內申請截止日、受理狀態與國際處官方簡章連結。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "school": {"type": "string", "description": "學校名稱或代碼關鍵字（選填）"},
                 "month": {"type": "string", "description": "截止月份（all、1..12 或 pending）", "default": "all"},
                 "status": {"type": "string", "enum": ["all", "active", "pending", "closed"], "default": "all"},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 71, "default": 25},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 80, "default": 25},
             },
             "additionalProperties": False,
         },

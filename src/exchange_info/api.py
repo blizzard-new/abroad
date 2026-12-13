@@ -84,7 +84,7 @@ from .ai_gateway import (
 )
 from .application_workflow_collector import collect_application_workflow
 from .university_locations import load_university_locations, public_location
-from .life_context import SchoolLifeContext, build_life_context, reference_student_sources, refresh_life_research
+from .life_context import SchoolLifeContext, append_student_sources, build_life_context, reference_student_sources, refresh_life_research
 from .partner_research import (
     apply_partner_research,
     collect_destination_profile,
@@ -725,6 +725,17 @@ from .mcut_student_view import (
     mcut_processed_pages,
 )
 
+from . import school_bundle
+from .university_registry import CATALOG_IDS
+from .ntus_student_view import build_ntus_student_dashboard
+from .ntsu_student_view import build_ntsu_student_dashboard
+from .nhu_student_view import build_nhu_student_dashboard
+from .stust_student_view import build_stust_student_dashboard
+from .hk_student_view import build_hk_student_dashboard
+from .tut_student_view import build_tut_student_dashboard
+from .ksu_student_view import build_ksu_student_dashboard
+from .cgust_student_view import build_cgust_student_dashboard
+from .fy_student_view import build_fy_student_dashboard
 from .cyut_student_view import (
     build_cyut_student_dashboard,
     fetch_cyut_partner_universities,
@@ -1020,6 +1031,8 @@ def _attach_school_images(
     *,
     base_url: str,
 ) -> StudentDashboard:
+    if dashboard.school_name in school_bundle.HOME_NAMES:
+        return school_bundle.attach_images(dashboard, base_url)
     if dashboard.school_name == NCU.school_name:
         from .ncu_completion import attach_campus_photos
         return attach_campus_photos(dashboard, base_url=base_url)
@@ -1866,6 +1879,8 @@ def create_app(
             if view.source.status == "unavailable":
                 raise HTTPException(status_code=503, detail="長庚合作校來源暫不可用，尚無可用的歷次資料；請稍後重試。", headers={"Retry-After": "60"})
             return merged_public_partners(university, view.partners)
+        if university.id in CATALOG_IDS:
+            return merged_public_partners(university, school_bundle.BUNDLES[university.id].partners())
         if university.id in {NCU.id, "tku"}:
             # A long-running service must re-evaluate the home intake window.
             if university.id == NCU.id:
@@ -2033,7 +2048,7 @@ def create_app(
                     )
         return merged_public_partners(university, partner_cache[university.id])
 
-    workflows_by_home_cache: dict[tuple[int, str], list[UniversityApplicationWorkflow]] = {}
+    workflows_by_home_cache: dict[tuple, list[UniversityApplicationWorkflow]] = {}
     workflows_by_home_lock = threading.Lock()
 
     def workflows_for_university(
@@ -2052,7 +2067,8 @@ def create_app(
                 load_bundled_application_workflows(),
                 load_application_workflows(resolved_data_dir),
             )
-        cache_key = (id(workflows), home_key)
+        bundle = school_bundle.BUNDLES.get(university.id)
+        cache_key = (id(workflows), home_key, bundle.cache_boundary()[0] if bundle else None)
         with workflows_by_home_lock:
             cached = workflows_by_home_cache.get(cache_key)
         if cached is not None:
@@ -2068,6 +2084,8 @@ def create_app(
             for workflow in workflows
             if normalize_school(workflow.home_university) == home_key
         ]
+        if bundle:
+            built = [school_bundle.current_reminders(row) for row in built]
         with workflows_by_home_lock:
             if len(workflows_by_home_cache) >= 256:
                 workflows_by_home_cache.clear()
@@ -2214,6 +2232,8 @@ def create_app(
             return mcut_processed_pages()
         if university.id == CYUT.id:
             return cyut_processed_pages()
+        if university.id in CATALOG_IDS:
+            return school_bundle.BUNDLES[university.id].pages()
         return (
             ntpu_processed_pages()
             if university.id == NTPU.id
@@ -2366,6 +2386,8 @@ def create_app(
             return mcut_exchange_info(partners_for_university(university))
         if university.id == CYUT.id:
             return cyut_exchange_info(partners_for_university(university))
+        if university.id in CATALOG_IDS:
+            return school_bundle.BUNDLES[university.id].exchange_info(partners_for_university(university))
         return load_exchange_info(resolved_data_dir) or ExchangeInfo(school_name=CGU.school_name)
 
     dashboard_cache: dict[str, tuple[float, tuple, StudentDashboard]] = {}
@@ -2420,6 +2442,7 @@ def create_app(
         "utaipei", "ntcu", "tnua", "ntua", "ntue", "ncut", "npust", "cjcu", "nqu", "isu", "fgu",
         "nkuht", "nuu", "tnnua", "tpcu", "au", "knu", "nutn", "niu", "nptu", "npu", "ntunhs",
         "nttu", "asia", "ttu", "tcu", "mcut", "cyut",
+        "ntsu", "nhu", "stust", "cgust",
     })
     rank_eligibility_school_ids = frozenset({
         "ntpu", "ntu", "scu", "cycu", "ntust", "nsysu", "nccu", "ncku", "nthu", "yuntech",
@@ -2427,7 +2450,7 @@ def create_app(
         "pu", "usc", "nuk", "ncyu", "nutc", "nfu", "utaipei", "ntcu", "tnua", "ntua", "ntue",
         "ncut", "npust", "cjcu", "nqu", "isu", "fgu", "nkuht", "nuu", "tnnua", "tpcu", "au",
         "knu", "nutn", "niu", "nptu", "npu", "ntunhs", "nttu", "asia", "ttu", "tcu", "mcut",
-        "cyut",
+        "cyut", "cgust",
     })
 
     def _raw_dashboard_for_university(university: UniversityProfile) -> StudentDashboard:
@@ -2574,6 +2597,10 @@ def create_app(
             return build_mcut_student_dashboard(partner_universities=partners_for_university(university))
         if university.id == CYUT.id:
             return build_cyut_student_dashboard(partner_universities=partners_for_university(university))
+        if university.id in CATALOG_IDS:
+            return school_bundle.BUNDLES[university.id].dashboard(
+                partner_universities=partners_for_university(university)
+            )
         # The base dashboard parses official PDFs; partner rows are overlaid from the
         # shared source provider on every response, never retained in this cache.
         # Building this one parses a dozen official PDFs: 10 to 40 seconds on the free
@@ -2839,6 +2866,8 @@ def create_app(
             elif university.id == CYUT.id:
                 from .cyut_student_view import cyut_school_location
                 location = cyut_school_location(partner, location, resolved_data_dir)
+            elif university.id in CATALOG_IDS:
+                location = school_bundle.school_location(partner, location, resolved_data_dir)
             partners.append(partner.model_copy(update={"location": location}))
         return dashboard.model_copy(update={"partner_universities": partners})
 
@@ -2863,6 +2892,7 @@ def create_app(
         return (
             bucket,
             ncu_window_cache_boundary()[0] if university.id == NCU.id else None,
+            school_bundle.BUNDLES[university.id].cache_boundary()[0] if university.id in CATALOG_IDS else None,
             file_signature(paths["processed_pages"]),
             file_signature(paths["exchange_info"]),
             file_signature(paths["partner_research"]),
@@ -4608,7 +4638,7 @@ def create_app(
         if university.id == "tku":
             from .tku_assets import campus_photos
             from .tku_census import school_identifier
-        if university.id in {NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id}:
+        if university.id in {NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id, *CATALOG_IDS}:
             from .life_context import _bundled_ntnu_student_experiences
             ntnu_bundled_exps = _bundled_ntnu_student_experiences()
         for partner in partners:
@@ -4616,6 +4646,8 @@ def create_app(
             normalized = normalize_school(partner_name)
             program_key = school_program_identity_key(partner_name)
             visual = school_images.get((partner.school_name, partner.country or ""))
+            if university.id in CATALOG_IDS:
+                visual = {"status": partner.image_status, "checked_at": partner.checked_at}
             if university.id == CCU.id and "ccu_completion" in partner.reference_data:
                 from .ccu_campus_assets import reviewed_image_coverage
                 visual = reviewed_image_coverage(partner)
@@ -4627,10 +4659,9 @@ def create_app(
                 photo=campus_photos().get(identifier) if identifier else None
                 visual={"status":"verified","checked_at":photo['checked_at']} if photo else None
             partner_experiences = list(experience_map.get(normalized, []))
-            if university.id in {NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id}:
-                for b_exp in ntnu_bundled_exps.get((school_identity_key(partner.school_name), partner.country or ""), ()):
-                    if all(x.source_url != b_exp.source_url for x in partner_experiences):
-                        partner_experiences.append(b_exp)
+            if university.id in {NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id, *CATALOG_IDS}:
+                append_student_sources(partner_experiences, ntnu_bundled_exps.get(
+                    (school_identity_key(partner.school_name), partner.country or ""), ()))
             workflow = workflow_map.get(program_key)
             destination = destination_map.get((home_key, program_key))
             experience_audit = experience_audit_map.get(normalized)
@@ -4641,13 +4672,13 @@ def create_app(
                 if experience_audit
                 else (
                     "completed"
-                    if university.id in {CGU.id, NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id} and partner_experiences
+                    if university.id in {CGU.id, NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id, *CATALOG_IDS} and partner_experiences
                     else "not_collected"
                 )
             )
             visible_experiences = (
                 partner_experiences
-                if experience_audit or university.id in {CGU.id, NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id}
+                if experience_audit or university.id in {CGU.id, NTNU.id, CYCU.id, NTUST.id, YZU.id, FCU.id, NSYSU.id, NCHU.id, NTUT.id, NCCU.id, NCKU.id, NYCU.id, NTHU.id, PCCU.id, WZU.id, NKUST.id, YUNTECH.id, NTOU.id, NCUE.id, NKNU.id, TMU.id, CSMU.id, CMU.id, KMU.id, MCU.id, NTUB.id, NCNU.id, NDHU.id, THU.id, SHU.id, PU.id, USC.id, NUK.id, NCYU.id, NUTC.id, NFU.id, UTAIPEI.id, NTCU.id, TNUA.id, NTUA.id, NTUE.id, NCUT.id, NPUST.id, CJCU.id, NQU.id, ISU.id, FGU.id, NKUHT.id, NUU.id, TNNUA.id, TPCU.id, AU.id, KNU.id, NUTN.id, NIU.id, NPTU.id, NPU.id, NTUNHS.id, NTTU.id, ASIA.id, TTU.id, TCU.id, MCUT.id, CYUT.id, *CATALOG_IDS}
                 else []
             )
             destination_status = (
@@ -4752,8 +4783,11 @@ def create_app(
         university = university_for(school)
         max_age = int(PUBLIC_DASHBOARD_RESPONSE_SECONDS)
         stale_seconds = 300
-        if university.id == NCU.id:
-            _, seconds_left = ncu_window_cache_boundary()
+        if university.id == NCU.id or university.id in CATALOG_IDS:
+            _, seconds_left = (
+                ncu_window_cache_boundary() if university.id == NCU.id
+                else school_bundle.BUNDLES[university.id].cache_boundary()
+            )
             if seconds_left is not None:
                 max_age = min(max_age, seconds_left)
                 stale_seconds = min(stale_seconds, seconds_left - max_age)
@@ -5418,8 +5452,8 @@ def create_app(
     ) -> StudentExperienceDigest:
         partner = partner_for_school(school, home_school)
         sources = load_student_experiences(resolved_data_dir)
-        known_urls = {source.source_url for source in sources if source.school_name == partner.school_name}
-        sources.extend(source for source in reference_student_sources(partner) if source.source_url not in known_urls)
+        known_sources = {(s.source_url, s.report_id) for s in sources if s.school_name == partner.school_name}
+        sources.extend(s for s in reference_student_sources(partner) if (s.source_url, s.report_id) not in known_sources)
         digest = localize_experience_digest(build_experience_digest(partner.school_name, partner.country, sources), resolved_data_dir)
         digest = with_bundled_sources(digest, partner.school_name)
         return digest.model_copy(update={"sources": attach_digests(digest.sources)})
@@ -5476,8 +5510,8 @@ def create_app(
                 ),
                 resolved_data_dir,
             )
-        known_urls = {source.source_url for source in all_sources if source.school_name == partner.school_name}
-        all_sources.extend(source for source in reference_student_sources(partner) if source.source_url not in known_urls)
+        known_sources = {(s.source_url, s.report_id) for s in all_sources if s.school_name == partner.school_name}
+        all_sources.extend(s for s in reference_student_sources(partner) if (s.source_url, s.report_id) not in known_sources)
         digest = localize_experience_digest(build_experience_digest(partner.school_name, partner.country, all_sources), resolved_data_dir, generate=True)
         digest = with_bundled_sources(digest, partner.school_name)
         return digest.model_copy(update={"sources": attach_digests(digest.sources)})
@@ -6024,6 +6058,8 @@ def create_app(
         if university.id == CYUT.id:
             from .cyut_student_view import cyut_school_location
             location = cyut_school_location(partner, location, resolved_data_dir)
+        elif university.id in CATALOG_IDS:
+            location = school_bundle.school_location(partner, location, resolved_data_dir)
         profile = destination_profile(school, home_school)
         context = build_life_context(partner, profile, location, resolved_data_dir)
         if university.id == "ccu":
@@ -6251,6 +6287,8 @@ def create_app(
         if university.id == CYUT.id:
             from .cyut_student_view import cyut_school_location
             location = cyut_school_location(partner, location, resolved_data_dir)
+        elif university.id in CATALOG_IDS:
+            location = school_bundle.school_location(partner, location, resolved_data_dir)
         result = refresh_life_research(partner, location, resolved_data_dir)
         context = school_life_context(school, home_school)
         return context.model_copy(update={"research_notes": result.notes})

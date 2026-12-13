@@ -11,6 +11,7 @@ import pytest
 import requests
 
 from exchange_info import api, cgu_catalogue as cgu
+from exchange_info.university_registry import SUPPORTED_UNIVERSITIES
 
 
 @pytest.fixture
@@ -174,8 +175,10 @@ def test_no_snapshot_returns_explicit_unavailable_and_retryable_lookup_only_for_
     assert dash['partner_universities']==[] and dash['catalogue_source']['status']=='unavailable'
     lookup=client.get('/application-workflow',params={'school':'林肯大學 Lincoln University','home_school':'長庚大學'})
     assert lookup.status_code==503 and lookup.headers['retry-after']=='60'
-    assert len(client.get('/universities').json())==71
-    for home in ('國立臺北大學','國立臺灣大學','國立中正大學','國立中央大學','淡江大學'):
+    listed = client.get('/universities').json()
+    assert len(listed) == len(SUPPORTED_UNIVERSITIES) == 80
+    assert {row["id"] for row in listed} == {home.id for home in SUPPORTED_UNIVERSITIES}
+    for home in ('國立臺北大學','國立臺灣大學','國立中正大學','國立中央大學','淡江大學','長庚科技大學'):
         reply=client.get('/student-dashboard',params={'school':home})
         assert reply.status_code==200 and reply.json()['partner_universities']
         assert reply.json().get('catalogue_source') is None

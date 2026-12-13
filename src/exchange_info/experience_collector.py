@@ -157,6 +157,8 @@ SCHOOL_SEARCH_ALIASES = {
 
 THEME_LABELS = {
     "academics": "課業與教學",
+    "language": "語言學習",
+    "preparation": "行前準備",
     "campus_culture": "校園風氣",
     "housing": "住宿",
     "cost": "生活成本",
@@ -172,6 +174,8 @@ THEME_LABELS = {
 }
 
 THEME_PATTERNS = {
+    "language": r"language class|language exchange|語言課|英語|英文|語言交換|口說|聽力|韓語|韓文|日語|日文",
+    "preparation": r"pre-departure|visa application|行前|出發前|出國前|簽證|開戶|入境|出境|分級測驗",
     "academics": r"course|class|teaching|professor|workload|exam|academic|study|課程|課堂|課業|教學|教授|老師|作業|簡報|考試|學分",
     "campus_culture": r"campus|atmosphere|community|friendly|welcom|close[- ]knit|small university|校園|風氣|友善|融入",
     "housing": r"dorm|hall|accommodation|housing|flat|roommate|住宿|宿舍|租屋",
@@ -203,6 +207,8 @@ for _theme, _terms in {
     THEME_PATTERNS[_theme] += "|" + _terms
 
 THEME_DIGEST_SUMMARIES = {
+    "language": "來源談到語言學習和課堂溝通，分級安排請查閱當期課程資訊。",
+    "preparation": "來源談到申請和行前準備，所需文件與時程請查閱最新公告。",
     "academics": "來源談到課程內容、學習方式或課業安排；不同科系的實際感受可能差很多。",
     "campus_culture": "來源談到校園規模、整體氛圍與學生互動；應比較不同年份和學生身分。",
     "housing": "來源談到宿舍、租屋或室友經驗；房型、費用與距離仍需另外核對。",
@@ -1136,7 +1142,9 @@ def _concrete_points_for_theme(
 
 
 def _theme_summary_is_usable(source: StudentExperienceSource, theme: str) -> bool:
-    if source.content_status != "full_text":
+    if source.content_status != "full_text" and not (
+        source.source_type == "video" and source.content_status == "video_excerpt"
+    ):
         return False
     summary = source.theme_summaries.get(theme, "").strip()
     if not summary or SOURCE_CHROME_PATTERN.search(summary):

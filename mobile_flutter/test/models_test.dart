@@ -182,8 +182,8 @@ void main() {
     expect(profile.emailVerified, isTrue);
   });
 
-  test('supported university registry includes all 71 official schools', () {
-    expect(defaultSupportedUniversities, hasLength(71));
+  test('supported university registry includes all 80 official schools', () {
+    expect(defaultSupportedUniversities, hasLength(80));
     expect(defaultSupportedUniversities.first.schoolName, '長庚大學');
     expect(resolveSupportedUniversity('ntu').schoolName, '國立臺灣大學');
     expect(resolveSupportedUniversity('台大').shortName, '臺大');
@@ -197,6 +197,15 @@ void main() {
     expect(resolveSupportedUniversity('ncku').schoolName, '國立成功大學');
     expect(resolveSupportedUniversity('長庚').boardTabLabel, '長庚板');
     expect(resolveSupportedUniversity('政大').boardTabLabel, '政大板');
+    expect(resolveSupportedUniversity('臺體大').id, 'ntus');
+    expect(resolveSupportedUniversity('國體大').id, 'ntsu');
+    expect(resolveSupportedUniversity('南華').id, 'nhu');
+    expect(resolveSupportedUniversity('南臺科大').id, 'stust');
+    expect(resolveSupportedUniversity('弘光科大').id, 'hk');
+    expect(resolveSupportedUniversity('南應大').id, 'tut');
+    expect(resolveSupportedUniversity('崑山科大').id, 'ksu');
+    expect(resolveSupportedUniversity('長庚科大').id, 'cgust');
+    expect(resolveSupportedUniversity('輔英科大').id, 'fy');
     expect(tryResolveSupportedUniversity('未知大學'), isNull);
   });
 

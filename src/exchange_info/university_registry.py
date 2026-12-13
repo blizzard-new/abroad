@@ -2679,7 +2679,338 @@ CYUT = UniversityProfile(
 )
 
 
-SUPPORTED_UNIVERSITIES = (CGU, NTPU, NTU, CCU, NCU, TKU, FJU, SCU, NTNU, CYCU, NTUST, YZU, FCU, NSYSU, NCHU, NTUT, NCCU, NCKU, NYCU, NTHU, PCCU, WZU, NKUST, YUNTECH, NTOU, NCUE, NKNU, TMU, CSMU, CMU, KMU, MCU, NTUB, NCNU, NDHU, THU, SHU, PU, USC, NUK, NCYU, NUTC, NFU, UTAIPEI, NTCU, TNUA, NTUA, NTUE, NCUT, NPUST, CJCU, NQU, ISU, FGU, NKUHT, NUU, TNNUA, TPCU, AU, KNU, NUTN, NIU, NPTU, NPU, NTUNHS, NTTU, ASIA, TTU, TCU, MCUT, CYUT)
+NTUS = UniversityProfile(
+    id="ntus",
+    school_name="國立臺灣體育運動大學",
+    short_name="臺體大",
+    english_name="National Taiwan University of Sport",
+    aliases=(
+        "ntus",
+        "NTUS",
+        "國立臺灣體育運動大學",
+        "臺體大",
+        "National Taiwan University of Sport",
+        "國立台灣體育運動大學",
+        "台體大",
+        "臺灣體育運動大學",
+        "台灣體育運動大學",
+        "國立臺體大",
+        "臺灣體大",
+        "台灣體大",
+        "國立台體大",
+    ),
+    hero_image="/static/assets/ntus-campus.svg",
+    official_url="https://news.ntus.edu.tw/index.php?act=article&code=detail&ids=3860",
+    coverage_note="116 學年度第一學期簡章列英、日、韓、越及中國大陸共 8 校 17 名。分校列出學制、語檢、推薦人資格、面試與海外學習獎學金。其餘合作校供查閱。",
+    support_level="full",
+    partner_count_hint=38,
+    academic_score_minimum=70,
+    student_card_signals=(
+        "國立臺灣體育運動大學",
+        "臺體大",
+        "國立台灣體育運動大學",
+        "國立台體大",
+        "NATIONALTAIWANUNIVERSITYOFSPORT",
+        "NTUS",
+    ),
+    colleges=(
+        "運動教育學院",
+        "競技運動學院",
+        "運動產業學院",
+    ),
+)
+
+NTSU = UniversityProfile(
+    id="ntsu",
+    school_name="國立體育大學",
+    short_name="國體大",
+    english_name="National Taiwan Sport University",
+    aliases=(
+        "ntsu",
+        "NTSU",
+        "國立體育大學",
+        "國體大",
+        "National Taiwan Sport University",
+        "國體",
+        "國立體大",
+        "林口體大",
+    ),
+    hero_image="/static/assets/ntsu-campus.svg",
+    official_url="https://iec.ntsu.edu.tw/p/412-1017-31.php?Lang=zh-tw",
+    coverage_note="收錄 115 學年度第二學期 19 校甄選、各校名額、住宿、語言證明與優先學院。常設頁另列 4 校，名額採當期簡章。",
+    support_level="full",
+    partner_count_hint=23,
+    academic_score_minimum=None,
+    student_card_signals=(
+        "國立體育大學",
+        "國體大",
+        "NATIONALTAIWANSPORTUNIVERSITY",
+        "NTSU",
+    ),
+    colleges=(
+        "競技學院",
+        "體育學院",
+        "運動與健康科學學院",
+        "管理學院",
+    ),
+)
+
+NHU = UniversityProfile(
+    id="nhu",
+    school_name="南華大學",
+    short_name="南華",
+    english_name="Nanhua University",
+    aliases=(
+        "nhu",
+        "NHU",
+        "南華大學",
+        "南華",
+        "Nanhua University",
+        "南華大",
+    ),
+    hero_image="/static/assets/nhu-campus.svg",
+    official_url="https://iica3.nhu.edu.tw/Web/Pages?mid=5922&n=%E4%BA%A4%E6%8F%9B%E8%A8%88%E7%95%AB%E8%B3%87%E8%A8%8A",
+    coverage_note="海外研修表列 25 校，含免學費、部分付費與付費交換。另整理美英雙學位、校內行事曆、成績單與學分採認方式。",
+    support_level="full",
+    partner_count_hint=27,
+    academic_score_minimum=None,
+    student_card_signals=(
+        "南華大學",
+        "南華",
+        "NANHUAUNIVERSITY",
+        "NHU",
+    ),
+    colleges=(
+        "管理學院",
+        "人文學院",
+        "科技學院",
+        "藝術與設計學院",
+        "社會科學院",
+    ),
+)
+
+STUST = UniversityProfile(
+    id="stust",
+    school_name="南臺科技大學",
+    short_name="南臺科大",
+    english_name="Southern Taiwan University of Science and Technology",
+    aliases=(
+        "stust",
+        "STUST",
+        "南臺科技大學",
+        "南臺科大",
+        "Southern Taiwan University of Science and Technology",
+        "南台科技大學",
+        "南台科大",
+        "南臺",
+        "南台",
+        "南臺科技",
+        "南台科技",
+    ),
+    hero_image="/static/assets/stust-campus.svg",
+    official_url="https://oia.stust.edu.tw/tc/node/z2",
+    coverage_note="依交換學校及減免表整理 5 個分頁的合作院系、授課語言與學費，另列碩博士雙學位。交換名額、學海補助與研修認定分別查核。",
+    support_level="full",
+    partner_count_hint=103,
+    academic_score_minimum=None,
+    student_card_signals=(
+        "南臺科技大學",
+        "南臺科大",
+        "南台科技大學",
+        "SOUTHERNTAIWANUNIVERSITYOFSCIENCEANDTECHNOLOGY",
+        "STUST",
+    ),
+    colleges=(
+        "工學院",
+        "商管學院",
+        "人文社會學院",
+        "數位設計學院",
+        "智慧健康學院",
+    ),
+)
+
+HK = UniversityProfile(
+    id="hk",
+    school_name="弘光科技大學",
+    short_name="弘光科大",
+    english_name="Hungkuang University",
+    aliases=(
+        "hk",
+        "HK",
+        "弘光科技大學",
+        "弘光科大",
+        "Hungkuang University",
+        "弘光",
+        "弘光科技",
+        "Hung Kuang University",
+    ),
+    hero_image="/static/assets/hk-campus.svg",
+    official_url="https://csc.hk.edu.tw/%e5%9c%8b%e9%9a%9b%e4%ba%a4%e6%b5%81/%e5%87%ba%e5%9c%8b%e4%ba%a4%e6%8f%9b/",
+    coverage_note="逐校整理 44 所出國交換校與 7 項雙聯方案。校內期限分為兩組，中文及英文頁對最低在學學期的說明有差異，請先洽國際事務處。",
+    support_level="full",
+    partner_count_hint=49,
+    academic_score_minimum=None,
+    student_card_signals=(
+        "弘光科技大學",
+        "弘光科大",
+        "HUNGKUANGUNIVERSITY",
+    ),
+    colleges=(
+        "護理學院",
+        "醫療健康學院",
+        "民生創新學院",
+        "國際餐旅學院",
+        "智慧科技學院",
+    ),
+)
+
+TUT = UniversityProfile(
+    id="tut",
+    school_name="台南應用科技大學",
+    short_name="南應大",
+    english_name="Tainan University of Technology",
+    aliases=(
+        "tut",
+        "TUT",
+        "台南應用科技大學",
+        "南應大",
+        "Tainan University of Technology",
+        "臺南應用科技大學",
+        "台南應用科大",
+        "臺南應用科大",
+        "台南應用",
+        "臺南應用",
+        "南應科大",
+    ),
+    hero_image="/static/assets/tut-campus.svg",
+    official_url="https://oiss-rd.tut.edu.tw/p/406-1042-56379%2Cr2053.php?Lang=zh-tw",
+    coverage_note="依最新交換辦法與 7 份分校說明，整理合作系別、名額分配及日韓英語檢要求。另列區域合作校供查閱。",
+    support_level="full",
+    partner_count_hint=27,
+    academic_score_minimum=80,
+    student_card_signals=(
+        "台南應用科技大學",
+        "南應大",
+        "臺南應用科技大學",
+        "TAINANUNIVERSITYOFTECHNOLOGY",
+        "TUT",
+    ),
+    colleges=(
+        "民生暨管理學院",
+        "設計學院",
+        "藝術學院",
+    ),
+)
+
+KSU = UniversityProfile(
+    id="ksu",
+    school_name="崑山科技大學",
+    short_name="崑山科大",
+    english_name="Kun Shan University",
+    aliases=(
+        "ksu",
+        "KSU",
+        "崑山科技大學",
+        "崑山科大",
+        "Kun Shan University",
+        "崑山",
+        "昆山科大",
+        "崑山科技",
+        "昆山科技大學",
+    ),
+    hero_image="/static/assets/ksu-campus.svg",
+    official_url="https://web.ksu.edu.tw/DAIOIES/page/58611",
+    coverage_note="116 年度甄選公告、表件與返國義務。校方更新當期名單期間，過去交換條件及歷年紀錄獨立標示，均不視為當期開放名額。",
+    support_level="full",
+    partner_count_hint=31,
+    academic_score_minimum=70,
+    student_card_signals=(
+        "崑山科技大學",
+        "崑山科大",
+        "KUNSHANUNIVERSITY",
+        "KSU",
+    ),
+    colleges=(
+        "工程學院",
+        "智慧生活管理學院",
+        "創意媒體學院",
+        "國際學院",
+    ),
+)
+
+CGUST = UniversityProfile(
+    id="cgust",
+    school_name="長庚科技大學",
+    short_name="長庚科大",
+    english_name="Chang Gung University of Science and Technology",
+    aliases=(
+        "cgust",
+        "CGUST",
+        "長庚科技大學",
+        "長庚科大",
+        "Chang Gung University of Science and Technology",
+        "長庚科技",
+        "長庚技術學院",
+        "長庚學校財團法人長庚科技大學",
+    ),
+    hero_image="/static/assets/cgust-campus.svg",
+    official_url="https://iaaec.cgust.edu.tw/p/404-1037-63996.php",
+    coverage_note="彙整海外學習與補助辦法、東密西根護理雙聯、澳洲學分研修、健康短期研習及越南研究實習。校級與系院合作均分別標示。",
+    support_level="full",
+    partner_count_hint=74,
+    academic_score_minimum=None,
+    student_card_signals=(
+        "長庚科技大學",
+        "長庚科大",
+        "CHANGGUNGUNIVERSITYOFSCIENCEANDTECHNOLOGY",
+        "CGUST",
+    ),
+    colleges=(
+        "護理學院",
+        "民生學院",
+    ),
+)
+
+FY = UniversityProfile(
+    id="fy",
+    school_name="輔英科技大學",
+    short_name="輔英科大",
+    english_name="Fooyin University",
+    aliases=(
+        "fy",
+        "FY",
+        "輔英科技大學",
+        "輔英科大",
+        "Fooyin University",
+        "輔英",
+        "輔英科技",
+        "FYU",
+    ),
+    hero_image="/static/assets/fy-campus.svg",
+    official_url="https://eic.fy.edu.tw/p/412-1062-82.php?Lang=zh-tw",
+    coverage_note="依國際暨兩岸事務處公告，區分學期交換與短期交流。武漢大學 2027 年春季班分列校內收件及接待校截止、線上登錄、紙本與保險要求。",
+    support_level="full",
+    partner_count_hint=12,
+    academic_score_minimum=None,
+    student_card_signals=(
+        "輔英科技大學",
+        "輔英科大",
+        "FOOYINUNIVERSITY",
+    ),
+    colleges=(
+        "護理學院",
+        "醫學與健康學院",
+        "環境與生命學院",
+        "人文與管理學院",
+    ),
+)
+
+
+# Schools served by the shared file-backed catalogue reader.
+CATALOG_UNIVERSITIES = (NTUS, NTSU, NHU, STUST, HK, TUT, KSU, CGUST, FY)
+CATALOG_IDS = frozenset(school.id for school in CATALOG_UNIVERSITIES)
+CATALOG_NAMES = frozenset(school.school_name for school in CATALOG_UNIVERSITIES)
+SUPPORTED_UNIVERSITIES = (CGU, NTPU, NTU, CCU, NCU, TKU, FJU, SCU, NTNU, CYCU, NTUST, YZU, FCU, NSYSU, NCHU, NTUT, NCCU, NCKU, NYCU, NTHU, PCCU, WZU, NKUST, YUNTECH, NTOU, NCUE, NKNU, TMU, CSMU, CMU, KMU, MCU, NTUB, NCNU, NDHU, THU, SHU, PU, USC, NUK, NCYU, NUTC, NFU, UTAIPEI, NTCU, TNUA, NTUA, NTUE, NCUT, NPUST, CJCU, NQU, ISU, FGU, NKUHT, NUU, TNNUA, TPCU, AU, KNU, NUTN, NIU, NPTU, NPU, NTUNHS, NTTU, ASIA, TTU, TCU, MCUT, CYUT, *CATALOG_UNIVERSITIES)
 DEFAULT_UNIVERSITY = CGU
 
 

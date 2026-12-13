@@ -258,6 +258,7 @@ const WORKFLOW_SOURCE_LABELS = {
   home_academic_unit: "母校承辦單位／學系公告",
   nomination_notice: "提名或個人通知",
   partner_official: "合作校官方資訊",
+  government_advisory: "政府旅遊警示",
   community_experience: "經驗補充",
 };
 const UNIVERSITY_PAGE_ROUTES = new Set([
@@ -1487,6 +1488,19 @@ function visualSchoolAliases(value) {
 let schoolVisualSource = null, schoolVisualExact = new Map(), schoolVisualAliases = new Map();
 function schoolVisualRecordFor(schoolName, country = null) {
   const home = state.dashboard?.school_name;
+  // Prefer the exact campus in the selected home catalogue. Reusing an
+  // unrelated school's bilingual alias can point to a different country.
+  const entries = state.dashboard?.partner_universities;
+  if (entries?.[0]?.reference_data?.catalogue_home) {
+    const entry = entries.find(row => row.school_name === schoolName && (!country || row.country === country));
+    if (entry?.image_status !== "verified" || !entry.image_url) return {status:"missing"};
+    const evidence = entry.reference_data;
+    return {
+      status: "verified", local_path: entry.image_url, official_page_url: entry.image_page_url,
+      license_name: evidence.campus_photo_license, license_url: evidence.campus_photo_license_url,
+      artist: evidence.campus_photo_author, note: evidence.campus_caption || evidence.campus_photo_license || "",
+    };
+  }
   if (home === "國立中央大學") {
     return state.ncuSchoolImages.find(row => visualSchoolIdentity(row.school_name) === visualSchoolIdentity(schoolName)
       && visualCountryIdentity(row.country) === visualCountryIdentity(country)) || { status: "license_unverified" };
@@ -4712,6 +4726,13 @@ function renderPersonalPlanSnapshot() {
 }
 
 function languageThresholdFromPartner(item, languageTest, degreeLevel = null) {
+  if (item.reference_data?.catalogue_home) {
+    if (item.availability_status !== "open") return null;
+    const condition = item.language_conditions?.find(row => row.test === languageTest
+      && row.requirement_level === "required" && row.evidence?.status === "verified_current"
+      && !row.scope_choice_required);
+    return condition?.minimum_score ?? null;
+  }
   if (item.source_url?.startsWith("https://oia.ccu.edu.tw/")) {
     return window.UniWayCcuLanguage?.assess(item, languageTest, degreeLevel).threshold ?? null;
   }
@@ -4736,6 +4757,19 @@ function partnerAvailabilityMeta(item) {
     if (tku) return tku;
   }
   const status = item?.availability_status || "open";
+  if (item?.reference_data?.catalogue_home) {
+    const scope = item.reference_data.source_scope;
+    const label = ({
+      open: "本期校內收件中", closed: "本梯次已截止",
+      departmental_reference: "系所合作，當期待確認", agreement_only: "合作紀錄，當期待確認",
+      reference_only: scope === "historical" ? "歷年資料，名單待更新" : "方案參考，當期待確認",
+      needs_confirmation: item.application_window_status === "upcoming" ? "已公告，尚未收件"
+        : scope === "rolling" ? "隨到隨審，請確認職缺" : "請確認當期名額及時間",
+    })[status] || "當期狀態待確認";
+    const pending = status !== "open" && !["closed","agreement_only","departmental_reference"].includes(status);
+    return {status, shortLabel:label, cardLabel:label, matchLabel:label, reason:item.availability_note || label,
+      hint:item.availability_note || label, pending, blocked:status !== "open" && !pending};
+  }
   if (activeHomeSchool() === "國立中央大學" && item?.academic_year === "116" && item.application_round === "第一梯次") {
     const listed = ["published", "fee_paying"].includes(item.quota_status);
     const period = state.dashboard?.application_periods?.find(p => p.scope === "home_application"
@@ -4817,7 +4851,8 @@ function partnerAvailabilityMeta(item) {
 function renderPartnerAvailabilityNotice(item) {
   const availability = partnerAvailabilityMeta(item);
   if (!availability.blocked && !availability.pending) return "";
-  const fallback = activeHomeSchool() === "淡江大學" && availability.status === "agreement_only"
+  const fallback = item?.reference_data?.catalogue_home ? availability.reason
+    : activeHomeSchool() === "淡江大學" && availability.status === "agreement_only"
     ? "姊妹校名錄列有合作關係；本期名額、院系計畫與開放狀態尚未核實，不表示官方明示尚未公告。"
     : activeHomeSchool() === "國立中央大學" && item?.academic_year === "116" ? availability.reason
     : availability.pending ? availability.hint
@@ -4838,7 +4873,7 @@ function renderPartnerAvailabilityNotice(item) {
       <i data-lucide="badge-alert" aria-hidden="true"></i>
       <div>
         <strong>${escapeHtml(availability.shortLabel)}</strong>
-        <p>${escapeHtml(fallback)}</p>${item.availability_note ? `<details class="copy-disclosure"><summary>完整說明</summary><p>${escapeHtml(item.availability_note)}</p></details>` : ""}
+        <p>${escapeHtml(fallback)}</p>${item.availability_note && fallback !== item.availability_note ? `<details class="copy-disclosure"><summary>完整說明</summary><p>${escapeHtml(item.availability_note)}</p></details>` : ""}
       </div>
     </div>`;
 }
@@ -4872,7 +4907,8 @@ function partnerMatch(item, profile = state.eligibilityProfile) {
     if (item.application_window_status === "closed") risks.push("校內收件已截止，須確認已有申請或提名資格");
   }
   const college = homeCollegeValue(profile.college);
-  const cycleConfirmed = !homeSelectionRules().partner_requirements_need_confirmation;
+  const cycleConfirmed = item?.reference_data?.catalogue_home ? item.availability_status === "open"
+    : !homeSelectionRules().partner_requirements_need_confirmation;
   const collegeKnown = Boolean(cycleConfirmed && college && !academicScopeNeedsConfirmation(item, "colleges"));
   const degree = resolvedDegreeLevel(profile.degree, profile.currentYear);
   const degreeMatch = partnerDegreeScopeMatches(item, college, degree);
@@ -5345,6 +5381,7 @@ function workflowDeadlineEvents(workflows = state.workflowCache.values()) {
       const paperFlow = method === "paper" || method === "mixed";
       const sourceUrl = step.deadline_source_url || "";
       const addEvent = ({ value, kind, label, note, category = "documents" }) => {
+        if (value && new Date(value).getTime() < Date.now()) return;
         const date = structuredWorkflowDateKey(value);
         if (!date) return;
         events.push({
@@ -8964,6 +9001,7 @@ function renderBudgetSource(schoolName) {
   container.innerHTML = `
     <span class="budget-source-city"><i data-lucide="map-pin" aria-hidden="true"></i>${escapeHtml(profile.city || profile.country || "目的地")}</span>
     <p>${highlightHtml(profile.cost_summary || "官方生活費待補充。")}</p>
+    ${profile.cost_evidence?.note ? `<p>${escapeHtml(profile.cost_evidence.note)}</p>` : ""}
     ${profile.housing_summary ? `<details><summary>住宿費用背景<i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>${highlightHtml(profile.housing_summary)}</p></details>` : ""}
     <div class="budget-source-links">${(profile.sources || []).slice(0, 3).map((source) => `<a href="${escapeHtml(source.source_url)}" target="_blank" rel="noreferrer">${escapeHtml(source.title || "官方來源")}<i data-lucide="external-link" aria-hidden="true"></i></a>`).join("")}</div>
     <small>最後查核：${escapeHtml(formatDate(profile.last_checked).slice(0, 10))}</small>`;
@@ -10026,7 +10064,7 @@ function renderPartnerTable() {
             : `/tools/reverse-partner-search?q=${encodeURIComponent(suggested)}`;
           const crossLabel = cSlug
             ? `查看全臺各大學「${escapeHtml(cCanon)}」合作校 ↗`
-            : `跨校反查全臺 71 校「${escapeHtml(suggested)}」合作校 ↗`;
+            : `跨校反查全臺 80 校「${escapeHtml(suggested)}」合作校 ↗`;
           const switchHtml = isSingleDemo
             ? ""
             : '<button type="button" class="secondary-button pr-empty-clear" data-open-school-switcher>切換我的母校</button>';
@@ -10034,8 +10072,8 @@ function renderPartnerTable() {
             "#partner-table",
             `目前所選母校（${homeName}）未收錄符合「${rawQuery}」的合作校`,
             isSingleDemo
-              ? "可改查全臺 71 所大學跨校合作名單，或清除搜尋條件瀏覽其他國家與學校。"
-              : "可一鍵改查全臺 71 所大學的跨校合作名單，或切換至你的就讀母校。",
+              ? "可改查全臺 80 所大學跨校合作名單，或清除搜尋條件瀏覽其他國家與學校。"
+              : "可一鍵改查全臺 80 所大學的跨校合作名單，或切換至你的就讀母校。",
           );
           $("#partner-table .product-state")?.insertAdjacentHTML(
             "beforeend",
@@ -10256,6 +10294,12 @@ function partnerDeadlineReference(item) {
   }
   const rawValue = partnerStudentSummary(item).application_deadline || item?.application_deadline;
   const value = String(rawValue || "").trim();
+  if (item?.reference_data?.catalogue_home) {
+    const label = item.reference_data.program_kind === "internship" ? "研究實習收件"
+      : item.application_round ? "校內收件" : "參考時程";
+    const detail = value || "當期申請時間須另行確認";
+    return {label, value: detail, compact: label + "　" + detail};
+  }
   if (activeUniversityProfile().id === "tku") {
     const hostDeadline = value || "外校當期期限尚未核實";
     return { label: "外校申請期限（獲母校推薦後）", value: hostDeadline,
@@ -10317,21 +10361,37 @@ function renderSummaryText(value) {
 }
 
 function renderPartnerLinks(item) {
+  const siteLabel = item.reference_data?.catalogue_home && item.field_evidence?.website?.status === "needs_confirmation"
+    ? "學校網站（待確認）" : "學校網站";
   const website = item.website
-    ? `<a href="${escapeHtml(item.website)}" target="_blank" rel="noreferrer">學校網站</a>`
+    ? `<a href="${escapeHtml(item.website)}" target="_blank" rel="noreferrer">${siteLabel}</a>`
     : "";
   const source = item.source_url
     ? `<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noreferrer">官方來源</a>`
     : "";
   const visual = schoolVisualRecordFor(item.school_name, item.country);
-  const imagePage = visual?.official_page_url || item.image_page_url;
+  const imagePage = item.reference_data?.catalogue_home ? item.image_page_url : visual?.official_page_url || item.image_page_url;
   const imageSource = imagePage
     ? `<a href="${escapeHtml(imagePage)}" target="_blank" rel="noreferrer">圖片來源</a>${renderSchoolImageCredit(item)}`
     : renderSchoolImageCredit(item);
   const rankingSource = item.ranking_source_url
     ? `<a href="${escapeHtml(item.ranking_source_url)}" target="_blank" rel="noreferrer">排名來源</a>`
     : "";
-  return [website, source, imageSource, rankingSource].filter(Boolean).join("");
+  const supplemental = [];
+  if (item.reference_data?.catalogue_home) {
+    const used = new Set([safeSourceUrl(item.website), safeSourceUrl(item.source_url)]);
+    for (const [key, label] of [["safety_source_url", item.reference_data.safety_authority || "旅遊警示"],
+      ["partner_guide_url", "接待校說明"], ["additional_requirements_url", "補充申請規定"],
+      ["course_source_url", "課程與領域"], ["agreement_source_url", "交流協議期間"],
+      ["incoming_url", "來校研修資訊"], ["partner_form_url", "申請表件"], ["housing_url", "住宿與生活"],
+      ["living_cost_url", "費用與計價範圍"], ["identity_source", "機構資料"]]) {
+      const url = safeSourceUrl(item.reference_data[key]);
+      if (!url || used.has(url)) continue;
+      used.add(url);
+      supplemental.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`);
+    }
+  }
+  return [source, website, ...supplemental, imageSource, rankingSource].filter(Boolean).join("");
 }
 
 function renderSchoolImageCredit(item, includeNote = true) {
@@ -10804,21 +10864,28 @@ function partnerLanguageRequirement(item) {
 function renderProgramOptions(item) {
   const options = item.program_options || [];
   if (options.length <= 1) return "";
+  const bundled = Boolean(item.reference_data?.catalogue_home);
   return `
-    <div class="program-options" aria-label="可申請方案">
+    <div class="program-options" aria-label="${bundled ? "各方案資料" : "可申請方案"}">
       <div class="program-options-heading"><strong>這間學校列有 ${options.length} 種計畫資料</strong><span>請依學院、學制、適用學期與名額核對</span></div>
       <div class="program-option-list">
         ${options.map((option) => {
-          const deadline = partnerDeadlineReference(option);
+          const deadline = bundled
+            ? {label: "申請時程", value: option.application_deadline || "當期收件時間待確認"}
+            : partnerDeadlineReference(option);
+          const quota = option.quota || (bundled ? "此方案名額待確認" : item.field_evidence ? "全校共用名額；本方案未另列" : "依公告");
+          const details = partnerSummaryPoints(option, "eligibility_points");
+          if (bundled) details.push(...partnerSummaryPoints(option, "application_steps"));
           return `
           <article class="program-option">
             <div><span class="program-option-type">${escapeHtml(option.program_type)}</span><h3>${escapeHtml([option.colleges, option.degree_levels].filter(Boolean).join(" · ") || "適用身分依公告")}</h3></div>
             <dl>
-              <div><dt>名額</dt><dd>${escapeHtml(option.quota || (item.field_evidence ? "全校共用名額；本方案未另列" : "依公告"))}</dd></div>
+              <div><dt>名額</dt><dd>${escapeHtml(quota)}</dd></div>
               <div><dt>研修期間</dt><dd>${escapeHtml(localizedPartnerValue(option, "study_period", "study_period"))}</dd></div>
               <div><dt>${escapeHtml(deadline.label)}</dt><dd>${highlightHtml(deadline.value)}</dd></div>
+              ${bundled ? `<div><dt>費用</dt><dd>${escapeHtml(option.tuition_info || "此方案費用及減免待確認")}</dd></div>` : ""}
             </dl>
-            ${partnerSummaryPoints(option, "eligibility_points").length ? `<details><summary><span>查看此方案中文重點</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>${renderStudentPointList(partnerSummaryPoints(option, "eligibility_points"), { limit: 8 })}</details>` : ""}
+            ${details.length ? `<details><summary><span>查看此方案中文重點</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>${renderStudentPointList(details, { limit: 8 })}</details>` : ""}
             <a href="${escapeHtml(option.source_url)}" target="_blank" rel="noreferrer">查看${escapeHtml(activeUniversityProfile().short_name)}官方方案來源<i data-lucide="external-link" aria-hidden="true"></i></a>
           </article>`;
         }).join("")}
@@ -10874,7 +10941,15 @@ function renderPartnerFieldEvidence(item) {
   if (isNtu) Object.assign(labels, {language: "合作校語言（參考）", application_deadline: "臺大校內截止"});
   const statuses = {verified_current:"當期已核實",reference_only:"歷史參考",missing:"未載／未核實",needs_confirmation:"待確認",conflict:"來源矛盾，待確認",explicit_not_announced:"官方明示尚未公告"};
   if (isNtu) statuses.reference_only = "欄位參考，本期適用待確認";
-  return `<details class="overview-more"><summary>${isNtu ? "欄位資料" : "當期資料"}與官方依據（${escapeHtml(item.application_round || (isNtu ? "本期適用待確認" : ""))}）</summary>
+  const bundled = Boolean(item.reference_data?.catalogue_home);
+  if (bundled) {
+    Object.assign(labels, {tuition_info:"學費與自付項目", housing:"住宿", website:"官方網站",
+      colleges:"適用學院與系所", degree_levels:"適用學制", living_cost:"生活費用", safety:"旅遊警示",
+      agreement:"合作協議期間", credits:"修課學分", partner_documents:"接待校申請準備",
+      partner_application_deadline:"接待校送件", nomination_deadline:"接待校提名"});
+    statuses.reference_only = "供參考，當期適用待確認";
+  }
+  return `<details class="overview-more"><summary>${isNtu ? "欄位資料" : "當期資料"}與官方依據（${escapeHtml(item.application_round || (isNtu || bundled ? "本期適用待確認" : ""))}）</summary>
     <p>${isNtu ? "合作校接收條件須與臺大校內資格分別核對；欄位原文、年份與本期適用狀態分別確認。" : isCcu ? "合作校接收條件須與中正校內資格分別核對；灰字歷史資料不作當期申請依據。" : "合作校接收條件及母校校內甄選資格，請依各自欄位的適用年度與官方來源核對。"}</p>
     ${Object.entries(labels).map(([key,label]) => {
       const evidence = item.field_evidence[key];
@@ -10882,7 +10957,7 @@ function renderPartnerFieldEvidence(item) {
       const pages = evidence.source_pages?.length ? `，第${evidence.source_pages.join("、")}頁` : "";
       return `<article class="university-fact"><strong>${escapeHtml(label)} · ${escapeHtml(statuses[evidence.status] || evidence.status)}</strong>
         <p>${escapeHtml(evidence.excerpt || "當期值未核實")}</p>
-        ${evidence.reference_excerpt ? `<details><summary>歷史參考（不能作當期申請依據）</summary><p>${escapeHtml(evidence.reference_excerpt)}</p></details>` : ""}
+        ${evidence.reference_excerpt ? `<details><summary>${bundled ? "查閱來源內容與適用範圍" : "歷史參考（不能作當期申請依據）"}</summary><p>${escapeHtml(evidence.reference_excerpt)}</p></details>` : ""}
         ${evidence.note ? `<p>${escapeHtml(evidence.note)}</p>` : ""}
         <a href="${escapeHtml(evidence.source_url)}" target="_blank" rel="noreferrer">官方來源${escapeHtml(pages)}</a>
         <small> · 查核 ${escapeHtml((evidence.checked_at || "").slice(0,10))} · ${escapeHtml(evidence.application_round || "參考年度未明")}</small>
@@ -10893,21 +10968,25 @@ function renderPartnerFieldEvidence(item) {
 function renderUniversityOverview(item) {
   const tuitionPoints = partnerSummaryPoints(item, "tuition_points");
   const deadline = partnerDeadlineReference(item);
+  const reviewed = item.reference_data?.catalogue_home;
   const facts = [
     ["計畫類型", item.program_type || "依校方公告"],
     ["適用學院／學制", [item.colleges, item.degree_levels].filter(Boolean).join("／") || "依校方公告"],
     ["名額", item.quota || (item.quota_status === "reference_only" ? (activeHomeSchool() === "淡江大學" ? "本期名額未核實" : "本季未開放") : item.quota_status === "not_published" ? "名額空白，待確認" : "依校方公告")],
     ["研修期間", localizedPartnerValue(item, "study_period", "study_period", "依校方公告")],
     [deadline.label, deadline.value],
-    ["學費", tuitionPoints.slice(0, 2).join("；") || item.tuition_info || "依校方公告"],
-    ["排名資訊", item.ranking_info || "未提供"],
+    ["學費", (!reviewed && tuitionPoints.slice(0, 2).join("；")) || item.tuition_info || "依校方公告"],
+    ...(reviewed ? [
+      ...(item.housing_info ? [["住宿", item.housing_info]] : []),
+      ["旅遊警示", item.reference_data.safety_note],
+    ] : [["排名資訊", item.ranking_info || "未提供"]]),
   ];
   return `
     <div class="detail-main-column">
       <section id="detail-overview" class="detail-section university-overview" role="tabpanel" tabindex="0" aria-labelledby="detail-tab-overview">
         <div class="overview-intro-grid">
           <div class="detail-section-heading"><h2 id="detail-overview-title">申請重點</h2></div>
-          <p class="overview-process-note"><i data-lucide="info" aria-hidden="true"></i><span>兩階段流程：先通過${escapeHtml(activeUniversityProfile().short_name)}校內甄選取得提名，再依合作校規定送件審查。</span></p>
+          <p class="overview-process-note"><i data-lucide="info" aria-hidden="true"></i><span>${item.reference_data?.catalogue_home ? escapeHtml(item.application_info) : `兩階段流程：先通過${escapeHtml(activeUniversityProfile().short_name)}校內甄選取得提名，再依合作校規定送件審查。`}</span></p>
         </div>
         ${renderPartnerAvailabilityNotice(item)}
         ${renderPartnerFieldEvidence(item)}
@@ -10916,7 +10995,7 @@ function renderUniversityOverview(item) {
         ${activeHomeSchool() === "國立中央大學" ? '<details id="ncu-source-audit" class="overview-more"><summary>已查來源、適用年度與未解問題</summary><div id="ncu-source-audit-body">展開讀取逐欄查核與原文頁碼。</div></details>' : ""}
         <details class="overview-more" open><summary>選校參考</summary><div id="quick-decision-fit">${renderQuickDecisionFit(item)}</div></details>
         ${renderProgramOptions(item)}
-        <details class="overview-more" open><summary>方案資料</summary><div class="university-facts detail-fact-grid">${facts.map(([label, value]) => `<div class="university-fact"><span>${escapeHtml(label)}</span><strong>${highlightHtml(value)}</strong></div>`).join("")}</div></details>
+        <details class="overview-more" open><summary>${reviewed && item.program_options?.length > 1 ? escapeHtml(item.program_type) + "方案資料" : "方案資料"}</summary><div class="university-facts detail-fact-grid">${facts.map(([label, value]) => `<div class="university-fact"><span>${escapeHtml(label)}</span><strong>${highlightHtml(value)}</strong></div>`).join("")}</div></details>
         ${renderPartnerStudentSummary(item)}
         <div class="partner-links detail-source-links">${renderPartnerLinks(item)}</div>
       </section>
@@ -11144,6 +11223,10 @@ function renderDestinationProfile(item, profile) {
 }
 
 const STUDENT_GUIDE_META = {
+  cost: { icon: "wallet", label: "預算" },
+  housing: { icon: "bed-double", label: "住宿" },
+  transport: { icon: "train-front", label: "交通" },
+  safety: { icon: "shield-alert", label: "安全" },
   courses_and_workload: { icon: "book-open-check", label: "課業" },
   faculty_and_teaching: { icon: "presentation", label: "師資" },
   housing_reality: { icon: "bed-double", label: "住宿" },
@@ -12191,6 +12274,10 @@ function workflowStepNeedsConfirmation(step) {
 
 function renderWorkflowDeadlineStatus(step, workflow) {
   if (step.deadline_status === "not_applicable") return "";
+  if (step.deadline_status === "verified_exact" && step.deadline_at && new Date(step.deadline_at).getTime() < Date.now()) {
+    return `<div class="workflow-warning"><i data-lucide="calendar-clock" aria-hidden="true"></i>
+      <div><strong>本梯次收件已截止。</strong><span>截止時間保留供查詢，下期請以新公告為準。</span></div></div>`;
+  }
   if (step.deadline_status === "verified_exact" && step.deadline_reminder_eligible) {
     return `
       <div class="workflow-warning is-verified">
@@ -13290,7 +13377,8 @@ function renderExperienceSource(source) {
   const actionLabel = source.source_type === "video" ? "觀看原始影片" : "閱讀完整來源";
   const contentLabels = {
     full_text: "已讀取全文摘要",
-    metadata_only: source.source_type === "video" ? "依影片公開描述整理" : "依公開描述整理",
+    metadata_only: source.source_type === "video" ? "僅有影片公開資訊" : "依公開描述整理",
+    video_excerpt: "依影片片段整理",
     unavailable: "原文讀取受限",
   };
   return `

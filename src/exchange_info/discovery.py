@@ -22,6 +22,7 @@ class ExperienceBookmark(BaseModel):
     country: str = Field(default="", max_length=100)
     title: str = Field(default="", max_length=500)
     source_url: str = Field(default="", max_length=2000)
+    report_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{20}$")
     summary: str = Field(default="", max_length=1500)
     summary_zh: str = Field(default="", max_length=1500)
     original_summary: str = Field(default="", max_length=1500)

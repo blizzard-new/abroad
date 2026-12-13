@@ -24,7 +24,7 @@ from .models import (
     VerifiedWindowDeadlineCatalog,
     VerifiedWindowSubtask,
 )
-from .university_registry import SUPPORTED_UNIVERSITIES, require_university
+from .university_registry import CATALOG_IDS, SUPPORTED_UNIVERSITIES, require_university
 
 TAIPEI_TZ = timezone(timedelta(hours=8))
 WINDOW_START_DATE = "2026-10-19"
@@ -50,10 +50,14 @@ def _google_calendar_template_url(
     due_date: str,
     details: str,
     source_url: str,
+    due_at: datetime | None = None,
 ) -> str:
     start = datetime.strptime(due_date, "%Y-%m-%d").date()
     end = start + timedelta(days=1)
     dates = f"{start.strftime('%Y%m%d')}/{end.strftime('%Y%m%d')}"
+    if due_at is not None:
+        stamp = due_at.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        dates = f"{stamp}/{stamp}"
     compact_details = details if len(details) <= 140 else f"{details[:137]}..."
     query = urlencode(
         {
@@ -96,6 +100,7 @@ def _build_subtasks(
     study_plan_rule: VerifiedRuleFact,
     extra_milestones: list[tuple[str, str, str, str, str, str, str]] | None = None,
     deadline_event_title: str = "校內申請正式截止日（防漏最後確認）",
+    due_at: datetime | None = None,
 ) -> list[VerifiedWindowSubtask]:
     """Generate preparation sub-tasks leading up to the school's deadline."""
     floor_date = date(2026, 10, 19)
@@ -129,11 +134,13 @@ def _build_subtasks(
         ),
         (
             f"{school_id}-subtask-final-check",
-            f"[{short_name}交換] 線上系統填報與 PDF 檔案規格最終檢查",
+            (f"[{short_name}交換] 確認紙本順序、交件地點與收件時間" if school_id in CATALOG_IDS
+             else f"[{short_name}交換] 線上系統填報與 PDF 檔案規格最終檢查"),
             _clamped(3),
             "截止前 3 天",
             "home",
-            f"線上報名規定：{online_rule.value_text}（最後查核：{online_rule.last_checked_at}）",
+            (paper_rule.value_text if school_id in CATALOG_IDS else
+             f"線上報名規定：{online_rule.value_text}（最後查核：{online_rule.last_checked_at}）"),
             online_rule.source_title,
             online_rule.source_url,
         ),
@@ -195,6 +202,7 @@ def _build_subtasks(
                 google_calendar_url=_google_calendar_template_url(
                     title=title,
                     due_date=due_date_str,
+                    due_at=due_at if task_id == f"{school_id}-subtask-deadline" else None,
                     details=f"{note}\n查核依據：{source_title}（最後查核：{checked_at}）",
                     source_url=source_url,
                 ),
@@ -1120,6 +1128,7 @@ def _build_card(spec: dict[str, Any]) -> VerifiedSchoolWindowCard:
     # An internal planning anchor is not an official deadline. In particular,
     # pending cards must never turn the anchor into a "formal deadline" event.
     has_deadline = spec["primary_deadline_date"] is not None
+    due_at = spec["primary_deadline_at"] if profile.id in CATALOG_IDS else None
     subtasks = _build_subtasks(
         school_id=profile.id,
         short_name=profile.short_name,
@@ -1129,6 +1138,7 @@ def _build_card(spec: dict[str, Any]) -> VerifiedSchoolWindowCard:
         study_plan_rule=study_plan_rule,
         extra_milestones=spec.get("extra_milestones"),
         deadline_event_title=spec.get("deadline_event_title", "校內申請正式截止日（防漏最後確認）"),
+        due_at=due_at,
     ) if has_deadline else []
     primary_date = spec["primary_deadline_date"]
     event_title = spec.get("deadline_event_title", "校內申請截止與備審防漏提醒")
@@ -1142,6 +1152,7 @@ def _build_card(spec: dict[str, Any]) -> VerifiedSchoolWindowCard:
     google_calendar_url = _google_calendar_template_url(
         title=gcal_title,
         due_date=primary_date,
+        due_at=due_at,
         details=gcal_details,
         source_url=online_rule.source_url,
     ) if has_deadline else None
@@ -1316,8 +1327,77 @@ def _build_fallback_card(school_id: str) -> VerifiedSchoolWindowCard:
     return _build_card(fallback_spec)
 
 
+def _bundle_card(school_id: str, reference_time: datetime | None = None) -> VerifiedSchoolWindowCard:
+    from .school_bundle import BUNDLES
+
+    bundle = BUNDLES[school_id]
+    rules = bundle.payload("home_rules.json")
+    period = rules["periods"][0]
+    deadline = bundle.dashboard(partner_universities=[], reference_time=reference_time).application_periods[0]
+    checked = rules["checked_at"][:10]
+    key = period["source"]
+    source = dict(
+        source_title=rules["source_titles"][key],
+        source_url=rules["links"][key],
+        last_checked_at=checked,
+    )
+    paper = school_id in {"ntus", "ntsu", "ksu"}
+    online = school_id == "stust"
+    timing = rules["deadline"]
+    when = deadline.deadline_at
+    state = deadline.status.value
+    status = {"closed": "closed_current_round", "open": "open", "upcoming": "upcoming"}.get(
+        state, "pending_exact_date")
+    badge = {
+        "closed_current_round": "此梯校內收件已截止",
+        "open": "校內收件中，接待校名額仍須確認" if school_id == "ksu" else "已公告校內收件",
+        "upcoming": "已公告日期，尚未開始收件",
+        "pending_exact_date": "依學期或系所收件，當期時間待確認",
+    }[status]
+    active = when if deadline.reminder_eligible and state in {"open", "upcoming"} else None
+    # This is the original catalogue's fixed October–December window. Test
+    # overlap with the actual application interval, not an annual pattern.
+    window = period["window"]
+    overlaps = bool(
+        window.get("first_day") and window.get("last_day") and window.get("confirmed")
+        and window["first_day"] <= WINDOW_END_DATE and window["last_day"] >= WINDOW_START_DATE
+    )
+    online_rule = VerifiedRuleFact(
+        rule_key="online_deadline", label="線上申請",
+        value_text=("本期校內以紙本送件，未另列線上截止時刻。" if paper else
+                    timing if online else "未核實獨立的校內線上截止時刻。" + timing),
+        submission_mode="online" if online else "pending_notice",
+        verification_status="verified_reference" if online or paper else "needs_confirmation",
+        **source,
+    )
+    paper_rule = VerifiedRuleFact(
+        rule_key="paper_deadline", label="校內收件與文件",
+        value_text=timing + rules["submit"], exact_deadline_at=when if paper else None,
+        submission_mode="paper_required" if paper else "pending_notice",
+        verification_status=("verified_current" if active else "needs_confirmation"
+                             if school_id == "fy" else "verified_reference"),
+        **source,
+    )
+    plan_rule = VerifiedRuleFact(
+        rule_key="study_plan_limit", label="學習計畫與自傳格式", value_text=rules["plan"],
+        min_chars=2000 if school_id == "nhu" else None,
+        source_url=rules["plan_source"], source_title=bundle.home.school_name + "研修申請及表件規定",
+        last_checked_at=checked, verification_status="verified_reference",
+    )
+    return _build_card(dict(
+        school_id=school_id, in_ten_week_window=overlaps, window_status=status, window_badge=badge,
+        cycle_label=bundle.home.short_name + " " + (deadline.title if window else rules["cycle"]),
+        primary_deadline_date=active.date().isoformat() if active else None, primary_deadline_at=active,
+        anchor_date=active.date() if active else None, online_deadline=online_rule,
+        paper_deadline=paper_rule, study_plan_limit=plan_rule,
+        deadline_event_title="校內紙本送件截止" + (active.strftime(" %H:%M（臺灣時間）") if active else ""),
+    ))
+
+
 def get_verified_school_window_card(school: str) -> VerifiedSchoolWindowCard:
     profile = require_university(school)
+    if profile.id in CATALOG_IDS:
+        return _bundle_card(profile.id)
     card = _CARDS_BY_ID.get(profile.id)
     if card is None:
         card = _build_fallback_card(profile.id)
@@ -1339,7 +1419,7 @@ def build_verified_window_deadline_catalog(
         window_end_date=WINDOW_END_DATE,
         ten_week_school_count=ten_week_count,
         total_supported_school_count=len(SUPPORTED_UNIVERSITIES),
-        last_checked_at=CATALOG_LAST_CHECKED_AT,
+        last_checked_at=max(card.paper_deadline.last_checked_at for card in items),
         items=items,
     )
 
@@ -1362,6 +1442,11 @@ def build_school_window_ics(school: str) -> tuple[str, str]:
     for subtask in card.subtasks:
         start = datetime.strptime(subtask.due_date, "%Y-%m-%d").date()
         end = start + timedelta(days=1)
+        schedule = [f"DTSTART;VALUE=DATE:{start:%Y%m%d}", f"DTEND;VALUE=DATE:{end:%Y%m%d}"]
+        if (card.school_id in CATALOG_IDS and card.primary_deadline_at
+                and subtask.id == f"{card.school_id}-subtask-deadline"):
+            # A timed deadline is a point in time. An all-day event would alert at midnight.
+            schedule = [f"DTSTART:{card.primary_deadline_at.astimezone(timezone.utc):%Y%m%dT%H%M%SZ}"]
         description = (
             f"{subtask.note}\n"
             f"校內線上報名截止日：{card.online_deadline.value_text}\n"
@@ -1375,8 +1460,7 @@ def build_school_window_ics(school: str) -> tuple[str, str]:
                 "BEGIN:VEVENT",
                 f"UID:{_escape_ics(subtask.id)}@uniway.tw",
                 f"DTSTAMP:{stamp}",
-                f"DTSTART;VALUE=DATE:{start.strftime('%Y%m%d')}",
-                f"DTEND;VALUE=DATE:{end.strftime('%Y%m%d')}",
+                *schedule,
                 f"SUMMARY:{_escape_ics(subtask.title)}",
                 f"DESCRIPTION:{_escape_ics(description)}",
                 f"URL:{_escape_ics(subtask.source_url)}",

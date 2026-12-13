@@ -4,6 +4,7 @@ import hashlib
 import re
 from datetime import datetime
 
+from .university_registry import CATALOG_NAMES
 from .models import (
     ApplicationApplicabilityStatus,
     ApplicationCopyType,
@@ -34,7 +35,9 @@ def structure_application_workflow(
 ) -> UniversityApplicationWorkflow:
     """Upgrade collected legacy workflow text without inventing missing rules."""
 
-    academic_year = workflow.academic_year or _infer_academic_year(workflow)
+    academic_year = workflow.academic_year
+    if not academic_year and workflow.home_university not in CATALOG_NAMES:
+        academic_year = _infer_academic_year(workflow)
     sources = [_structure_source(source) for source in workflow.sources]
     steps = [
         _structure_step(
@@ -249,7 +252,10 @@ def _structure_source(
     authority = source.authority
     priority = source.priority
     if authority is None or priority is None:
-        if source.role == ApplicationSourceRole.PARTNER_UNIVERSITY:
+        if source.role == ApplicationSourceRole.GOVERNMENT:
+            authority = authority or ApplicationSourceAuthority.GOVERNMENT_ADVISORY
+            priority = priority or 5
+        elif source.role == ApplicationSourceRole.PARTNER_UNIVERSITY:
             authority = authority or ApplicationSourceAuthority.PARTNER_OFFICIAL
             priority = priority or 4
         elif _is_home_academic_unit_source(source):
@@ -276,7 +282,9 @@ def _structure_step(
     # NCU's bundle is explicitly reviewed, including unknowns and alternatives.
     # Legacy text inference must not turn a coordinator's signature-or-seal into
     # an applicant signature, or classify reference spring text as this round.
-    infer_from_text = workflow.home_university != "國立中央大學"
+    infer_from_text = (
+        workflow.home_university != "國立中央大學" and workflow.home_university not in CATALOG_NAMES
+    )
     method = step.submission.method
     # This CCU step combines housing, visa and arrival notices from several
     # host offices. A notice sent by email does not establish how a later form

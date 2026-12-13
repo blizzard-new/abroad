@@ -5101,6 +5101,7 @@
           "home_academic_unit",
           "nomination_notice",
           "partner_official",
+          "government_advisory",
           "community_experience"
         ],
         "title": "ApplicationSourceAuthority",
@@ -5109,7 +5110,8 @@
       "ApplicationSourceRole": {
         "enum": [
           "home_university",
-          "partner_university"
+          "partner_university",
+          "government"
         ],
         "title": "ApplicationSourceRole",
         "type": "string"
@@ -13600,6 +13602,18 @@
             "title": "Published At",
             "type": "string"
           },
+          "report_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
           "school_name": {
             "maxLength": 240,
             "minLength": 1,
@@ -16875,6 +16889,18 @@
             "title": "Published At",
             "type": "string"
           },
+          "report_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
           "school_name": {
             "maxLength": 240,
             "minLength": 1,
@@ -18122,7 +18148,8 @@
             "enum": [
               "full_text",
               "metadata_only",
-              "unavailable"
+              "unavailable",
+              "video_excerpt"
             ],
             "title": "Content Status",
             "type": "string"
@@ -18193,6 +18220,18 @@
               }
             ],
             "title": "Published At"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
           },
           "school_name": {
             "title": "School Name",

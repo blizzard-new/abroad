@@ -838,6 +838,15 @@ def create_maintenance_router(
             <option value="tcu">慈濟大學（共 50 所姊妹校）</option>
             <option value="mcut">明志科技大學（共 130 所姊妹校）</option>
             <option value="cyut">朝陽科技大學（共 70 所姊妹校）</option>
+            <option value="ntus">國立臺灣體育運動大學（共 38 個合作單位）</option>
+            <option value="ntsu">國立體育大學（共 23 個合作單位）</option>
+            <option value="nhu">南華大學（共 27 個合作單位）</option>
+            <option value="stust">南臺科技大學（共 103 個合作單位）</option>
+            <option value="hk">弘光科技大學（共 49 個合作單位）</option>
+            <option value="tut">台南應用科技大學（共 27 個合作單位）</option>
+            <option value="ksu">崑山科技大學（共 31 個合作單位）</option>
+            <option value="cgust">長庚科技大學（共 74 個合作單位）</option>
+            <option value="fy">輔英科技大學（共 12 個合作單位）</option>
           </select>
           <label>查看歷史版本編號（留空代表目前最新上線版本）：</label>
           <input type="text" id="s4-release" placeholder="預設顯示目前最新版本" style="width:210px" />
@@ -978,7 +987,16 @@ def create_maintenance_router(
     ttu: "大同大學 (TTU)",
     tcu: "慈濟大學 (TCU)",
     mcut: "明志科技大學 (MCUT)",
-    cyut: "朝陽科技大學 (CYUT)"
+    cyut: "朝陽科技大學 (CYUT)",
+    ntus: "國立臺灣體育運動大學 (NTUS)",
+    ntsu: "國立體育大學 (NTSU)",
+    nhu: "南華大學 (NHU)",
+    stust: "南臺科技大學 (STUST)",
+    hk: "弘光科技大學 (HK)",
+    tut: "台南應用科技大學 (TUT)",
+    ksu: "崑山科技大學 (KSU)",
+    cgust: "長庚科技大學 (CGUST)",
+    fy: "輔英科技大學 (FY)"
   };
 
   const FIELD_LABELS = {

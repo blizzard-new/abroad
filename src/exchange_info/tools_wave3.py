@@ -44,7 +44,7 @@ from .tools_and_data_core import (
     TAIPEI_TZ,
     CachedHtmlStore,
     PageMetaSpec,
-    build_all_71_school_deadlines,
+    build_all_school_deadlines,
     calculate_exchange_budget,
     convert_language_score,
     extract_partner_language_thresholds,
@@ -76,7 +76,7 @@ WAVE3_TOOL_SPECS: dict[str, PageMetaSpec] = {
         short_title="30 秒交換選校雷達",
         title="30 秒交換選校雷達｜母校＋語檢＋GPA＋預算＋洲別免登入即時篩選｜UniWay",
         h1="30 秒交換選校雷達",
-        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算與目標洲別，即時從全台 71 校真實資料庫篩選明確列載達標之海外合作校。",
+        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算與目標洲別，即時從全台 80 校真實資料庫篩選明確列載達標之海外合作校。",
         core_conclusion="結合就讀母校、語言檢定成績、GPA、預算上限與洲別即時篩選資料庫合作校，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/reverse-partner-search": PageMetaSpec(
@@ -86,8 +86,8 @@ WAVE3_TOOL_SPECS: dict[str, PageMetaSpec] = {
         short_title="海外名校反查器",
         title="海外名校反查器｜輸入國外大學反查台灣哪些大學有簽交換與門檻｜UniWay",
         h1="海外姊妹校締約母校反查器",
-        description="輸入早稻田、慕尼黑工大、延世、加州大學等海外學校名稱，即時反查全台 71 所公私立大學中哪幾所母校列載交換合作、名額狀態與語檢門檻。",
-        core_conclusion="輸入海外大學名稱即可反查全台 71 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
+        description="輸入早稻田、慕尼黑工大、延世、加州大學等海外學校名稱，即時反查全台 80 所公私立大學中哪幾所母校列載交換合作、名額狀態與語檢門檻。",
+        core_conclusion="輸入海外大學名稱即可反查全台 80 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/preference-ranker": PageMetaSpec(
         path="/tools/preference-ranker",
@@ -273,7 +273,7 @@ def evaluate_test_validity(
     spec = EXAM_VALIDITY_SPECS[exam]
     uni = resolve_university(home_id) or SUPPORTED_UNIVERSITIES[0]
 
-    deadlines = build_all_71_school_deadlines()
+    deadlines = build_all_school_deadlines()
     school_dl = next((r for r in deadlines if r["school_id"] == uni.id), deadlines[0])
     default_home_dl = date(2026, 12, 1)
     if school_dl["deadline_iso"] and school_dl["deadline_iso"] >= "2026-08-01":
@@ -1544,7 +1544,7 @@ def register_wave3_tool_routes(
             f'<option value="{escape(k)}"{" selected" if res["exam"] == k else ""}>{escape(v["label"])}</option>'
             for k, v in EXAM_VALIDITY_SPECS.items()
         )
-        deadlines = build_all_71_school_deadlines()
+        deadlines = build_all_school_deadlines()
         dl_by_id = {r["school_id"]: r["deadline_iso"] or "" for r in deadlines}
         home_opts = "".join(
             f'<option value="{escape(u.id)}"{" selected" if u.id == res["home_id"] else ""}>{escape(u.school_name)}（{escape(u.short_name)}）</option>'
@@ -1960,7 +1960,7 @@ def register_wave3_tool_routes(
   {render_methodology_drawer(
       "跨校海外大學名稱歸併與反查比對規則",
       (
-          "跨校名稱正規化：將全台 71 所台灣母校簡章中的中英文校名、常見縮寫（如 TUM、NUS、KU）與國家別名正規化後歸併為單一海外機構條目。",
+          "跨校名稱正規化：將全台 80 所台灣母校簡章中的中英文校名、常見縮寫（如 TUM、NUS、KU）與國家別名正規化後歸併為單一海外機構條目。",
           "反查排序規則：優先顯示與關鍵字精準相符且締約台灣母校數較多之海外大學，並同步列出各母校之當期狀態與語檢摘要，不將校際協議推論為當期名額。",
           "同校差異提醒：同一所海外姊妹校在不同台灣母校的語言門檻、開放學院與名額可能不同，反查後須點擊所屬母校之專頁與原始簡章確認。",
       ),

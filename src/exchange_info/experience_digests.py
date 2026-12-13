@@ -183,7 +183,7 @@ def attach_digests(sources: list[StudentExperienceSource]) -> list[StudentExperi
     digests = load_digests()
     return [
         source.model_copy(update={"source_kind": source_kind(source), "digest_zh":
-            None if source.perspective in {"official_directory", "official_program_record"}
+            None if source.report_id or source.perspective in {"official_directory", "official_program_record"}
             else digests.get(source.source_url)})
         for source in sources
     ]

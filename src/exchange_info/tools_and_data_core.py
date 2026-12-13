@@ -147,7 +147,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="timeline-generator",
         kind="tool",
         short_title="交換申請倒推時程產生器",
-        title="交換學生申請倒推時程表產生器｜全台 71 校截止日連動與 .ics 行事曆下載｜UniWay",
+        title="交換學生申請倒推時程表產生器｜全台 80 校截止日連動與 .ics 行事曆下載｜UniWay",
         h1="交換申請倒推時程產生器",
         description="選擇台灣母校與預計出發學期，自動倒推語檢報考、推薦信邀約、讀書計畫定稿與校內送件節點，一鍵匯出標準 iCalendar 行事曆檔。",
         core_conclusion="選定母校與出發學期即可自動倒推語檢、推薦信、讀書計畫與校內送件節點並匯出行事曆，實際截止期限以各校最新官方公告為準。",
@@ -187,30 +187,30 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="data",
         kind="data_hub",
         short_title="台灣交換公開數據總覽",
-        title="台灣大學生出國交換公開數據中心｜全台 71 校合作規模與截止日統計｜UniWay",
+        title="台灣大學生出國交換公開數據中心｜全台 80 校合作規模與截止日統計｜UniWay",
         h1="台灣交換公開數據總覽",
-        description="由全台 71 所大專校院國際處公開資料自動彙整之年度交換數據庫，提供各校海外姊妹校規模、國家分布、語言門檻、熱門姊妹校排行與校內申請截止日總表。",
-        core_conclusion="公開數據頁自動彙整全台 71 所大學海外合作校規模、國家分布與校內截止日，實際資格、名額與期限以各校最新官方公告為準。",
+        description="由全台 80 所大專校院國際處公開資料自動彙整之年度交換數據庫，提供各校海外姊妹校規模、國家分布、語言門檻、熱門姊妹校排行與校內申請截止日總表。",
+        core_conclusion="公開數據頁自動彙整全台 80 所大學海外合作校規模、國家分布與校內截止日，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/taiwan-exchange-overview": PageMetaSpec(
         path="/data/taiwan-exchange-overview",
         slug="taiwan-exchange-overview",
         kind="data",
-        short_title="全台 71 校交換資源總覽表",
-        title="全台 71 所大學交換資源總覽表｜各校海外姊妹校數、國家數與語檢門檻統計｜UniWay",
-        h1="全台 71 所大學交換資源總覽",
-        description="直接由 UniWay 資料庫計算全台 71 所公私立大學之海外合作校頁面數、涵蓋國家地區數、語言門檻列載分布與國際處官方來源連結。",
-        core_conclusion="由資料庫自動統計全台 71 所大學海外合作校數、涵蓋國家與語檢門檻分布，實際資格、名額與期限以各校最新官方公告為準。",
+        short_title="全台 80 校交換資源總覽表",
+        title="全台 80 所大學交換資源總覽表｜各校海外姊妹校數、國家數與語檢門檻統計｜UniWay",
+        h1="全台 80 所大學交換資源總覽",
+        description="直接由 UniWay 資料庫計算全台 80 所公私立大學之海外合作校頁面數、涵蓋國家地區數、語言門檻列載分布與國際處官方來源連結。",
+        core_conclusion="由資料庫自動統計全台 80 所大學海外合作校數、涵蓋國家與語檢門檻分布，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/deadlines": PageMetaSpec(
         path="/data/deadlines",
         slug="deadlines",
         kind="data",
-        short_title="全台 71 校交換截止日總表",
-        title="全台 71 校交換學生校內申請截止日行事曆總表｜依月份與學校查詢｜UniWay",
-        h1="全台 71 校交換申請截止日總表",
-        description="彙整全台 71 所大學出國交換校內甄選期限、受理狀態、核對日期與官方簡章連結，支援依申請月份、學校屬性與關鍵字快速篩選。",
-        core_conclusion="彙整全台 71 所大學校級交換線上申請期限、送件狀態與國際處官方簡章連結，實際資格、名額與期限以各校最新官方公告為準。",
+        short_title="全台 80 校交換截止日總表",
+        title="全台 80 校交換學生校內申請截止日行事曆總表｜依月份與學校查詢｜UniWay",
+        h1="全台 80 校交換申請截止日總表",
+        description="彙整全台 80 所大學出國交換校內甄選期限、受理狀態、核對日期與官方簡章連結，支援依申請月份、學校屬性與關鍵字快速篩選。",
+        core_conclusion="彙整全台 80 所大學校級交換線上申請期限、送件狀態與國際處官方簡章連結，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/language-requirements": PageMetaSpec(
         path="/data/language-requirements",
@@ -219,8 +219,8 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換語言門檻大調查",
         title="台灣交換學生語言門檻大調查｜多益・雅思・托福・日檢各分數段可申請校數｜UniWay",
         h1="交換語言門檻各分數段統計",
-        description="讀取全台 71 所大學海外合作校真實紀錄，統計多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確列載可達標之合作校規模與國家分布。",
-        core_conclusion="統計全台 71 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
+        description="讀取全台 80 所大學海外合作校真實紀錄，統計多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確列載可達標之合作校規模與國家分布。",
+        core_conclusion="統計全台 80 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
     ),
     "/data/top-partner-universities": PageMetaSpec(
         path="/data/top-partner-universities",
@@ -229,8 +229,8 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台締約海外名校 Top 50",
         title="全台最多台灣大學簽約的海外名校 Top 50｜跨校合作排行與母校連結｜UniWay",
         h1="全台締約最多海外姊妹校 Top 50",
-        description="依全台 71 所公私立大學公開交換合作名單自動歸併統計，揭曉最多台灣大學締約之海外姊妹校前 50 名排行、國家分布與各台灣母校直達連結。",
-        core_conclusion="依全台 71 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
+        description="依全台 80 所公私立大學公開交換合作名單自動歸併統計，揭曉最多台灣大學締約之海外姊妹校前 50 名排行、國家分布與各台灣母校直達連結。",
+        core_conclusion="依全台 80 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/test-validity-checker": PageMetaSpec(
         path="/tools/test-validity-checker",
@@ -249,7 +249,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="30 秒交換選校雷達",
         title="30 秒交換選校雷達｜母校＋語檢＋GPA＋預算＋洲別免登入即時篩選｜UniWay",
         h1="30 秒交換選校雷達",
-        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算與目標洲別，即時從全台 71 校真實資料庫篩選明確列載達標之海外合作校。",
+        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算與目標洲別，即時從全台 80 校真實資料庫篩選明確列載達標之海外合作校。",
         core_conclusion="結合就讀母校、語言檢定成績、GPA、預算上限與洲別即時篩選資料庫合作校，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/reverse-partner-search": PageMetaSpec(
@@ -259,8 +259,8 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="海外名校反查器",
         title="海外名校反查器｜輸入國外大學反查台灣哪些大學有簽交換與門檻｜UniWay",
         h1="海外姊妹校締約母校反查器",
-        description="輸入早稻田、慕尼黑工大、延世、加州大學等海外學校名稱，即時反查全台 71 所公私立大學中哪幾所母校列載交換合作、名額狀態與語檢門檻。",
-        core_conclusion="輸入海外大學名稱即可反查全台 71 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
+        description="輸入早稻田、慕尼黑工大、延世、加州大學等海外學校名稱，即時反查全台 80 所公私立大學中哪幾所母校列載交換合作、名額狀態與語檢門檻。",
+        core_conclusion="輸入海外大學名稱即可反查全台 80 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/preference-ranker": PageMetaSpec(
         path="/tools/preference-ranker",
@@ -337,10 +337,10 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="toeic-friendly-partners",
         kind="data",
         short_title="多益友善交換學校清單",
-        title="只考多益也能申請的交換學校清單｜全台 71 校列載 TOEIC 門檻合作校｜UniWay",
+        title="只考多益也能申請的交換學校清單｜全台 80 校列載 TOEIC 門檻合作校｜UniWay",
         h1="採計多益（TOEIC）交換合作校公開清單",
-        description="從全台 71 所公私立大學交換合作校資料庫自動篩選明確列載多益（TOEIC）分數門檻之海外大學，支援依母校、多益分數上限與國家查詢。",
-        core_conclusion="篩選全台 71 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
+        description="從全台 80 所公私立大學交換合作校資料庫自動篩選明確列載多益（TOEIC）分數門檻之海外大學，支援依母校、多益分數上限與國家查詢。",
+        core_conclusion="篩選全台 80 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
     ),
     "/data/destination-costs": PageMetaSpec(
         path="/data/destination-costs",
@@ -367,10 +367,10 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="scholarships-taiwan",
         kind="data",
         short_title="台灣交換獎學金總表",
-        title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 71 校補助｜UniWay",
+        title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 80 校補助｜UniWay",
         h1="台灣交換學生獎學金與各國補助總表",
-        description="完整整理教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 及全台 71 所大學校內交換獎助資訊與官方連結。",
-        core_conclusion="彙整教育部學海系列、各國政府與全台 71 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
+        description="完整整理教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 及全台 80 所大學校內交換獎助資訊與官方連結。",
+        core_conclusion="彙整教育部學海系列、各國政府與全台 80 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
     ),
 }
 
@@ -1032,7 +1032,12 @@ def extract_partner_language_thresholds(rows: Sequence[PartnerUniversity]) -> di
     jlpt_vals: list[str] = []
 
     for row in rows:
+        bundled = row.reference_data.get("catalogue_home")
+        if bundled and row.availability_status != "open":
+            continue
         for cond in row.language_conditions:
+            if bundled and (cond.scope_choice_required or cond.evidence.status != "verified_current"):
+                continue
             if cond.requirement_level not in {"required", "recommended"} or cond.minimum_score is None:
                 continue
             t_low = cond.test.lower()
@@ -1043,6 +1048,10 @@ def extract_partner_language_thresholds(rows: Sequence[PartnerUniversity]) -> di
             elif "toeic" in t_low:
                 toeic_vals.append(float(cond.minimum_score))
 
+        # The bundled forms include alternative or combined exams. In
+        # particular, an N3 + English route is not an English-only offer.
+        if bundled:
+            continue
         for chunk in (
             row.language_requirement,
             row.eligibility,
@@ -1413,7 +1422,7 @@ def calculate_exchange_budget(
 
 
 # ---------------------------------------------------------------------------
-# 5. Real 71-School Deadlines & Reverse Timeline + .ics Generator
+# 5. Real 80-School Deadlines & Reverse Timeline + .ics Generator
 # ---------------------------------------------------------------------------
 
 TERM_OPTIONS: dict[str, dict[str, Any]] = {
@@ -1452,7 +1461,7 @@ DATE_STATUS_ZH: dict[str, str] = {
 
 
 def _load_home_application_periods(u: UniversityProfile) -> list[ApplicationPeriodItem]:
-    """Load sourced home_application periods for any of the 71 universities without touching private sessions."""
+    """Load sourced home_application periods for any of the 80 universities without touching private sessions."""
     if u.id == "cgu":
         card = get_verified_school_window_card("cgu")
         return [
@@ -1487,8 +1496,8 @@ def _load_home_application_periods(u: UniversityProfile) -> list[ApplicationPeri
 _DEADLINES_CACHE: list[dict[str, Any]] | None = None
 
 
-def build_all_71_school_deadlines() -> list[dict[str, Any]]:
-    """Build sourced deadline rows covering all 71 supported Taiwanese universities."""
+def build_all_school_deadlines() -> list[dict[str, Any]]:
+    """Build sourced deadline rows covering all 80 supported Taiwanese universities."""
     global _DEADLINES_CACHE
     if _DEADLINES_CACHE is not None:
         return _DEADLINES_CACHE
@@ -1621,7 +1630,7 @@ def build_reverse_timeline(
         term_key = "2027-fall"
     term_info = TERM_OPTIONS[term_key]
 
-    all_deadlines = build_all_71_school_deadlines()
+    all_deadlines = build_all_school_deadlines()
     school_row = next((r for r in all_deadlines if r["school_id"] == uni.id), all_deadlines[0])
 
     anchor_date: date | None = None
@@ -1798,13 +1807,13 @@ def build_reverse_timeline_ics(
 
 
 # ---------------------------------------------------------------------------
-# 6. All-71-School Exchange Resource Overview Aggregator
+# 6. All-80-School Exchange Resource Overview Aggregator
 # ---------------------------------------------------------------------------
 
-def summarize_71_schools_overview(
+def summarize_schools_overview(
     catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
 ) -> dict[str, Any]:
-    """Compute real partner counts, country coverage, and language threshold stats across all 71 universities."""
+    """Compute real partner counts, country coverage, and language threshold stats across all 80 universities."""
     school_rows: list[dict[str, Any]] = []
     all_countries: set[str] = set()
     all_foreign_keys: set[str] = set()

@@ -85,6 +85,7 @@ function discoveryUsefulSummary(source) {
 }
 async function discoveryDigestFor(source) {
   if (source.digest_zh) return source.digest_zh;
+  if (source.report_id) return null;
   const url = UniWayDiscovery.safeUrl(source.source_url);
   if (!url) return null;
   if (discoveryDigestCache.has(url)) return discoveryDigestCache.get(url);
@@ -201,19 +202,22 @@ async function openDiscoveryReader(source) {
   rememberDiscovery("experience", source);
   const dialog = $("#discovery-reader");
   const heading = digest ? digest.title_zh : source.title;
+  const summary = discoveryUsefulSummary(source);
+  const topics = Object.entries(source.theme_summaries_zh || {})
+    .filter(([,v]) => v && !DISCOVERY_FILLER.test(v) && !summary.includes(v));
   const byline = [source.platform, source.author_name, source.language && source.language !== "unknown" ? `原文 ${String(source.language).toUpperCase()}` : ""].filter(Boolean).join(" · ");
   const body = digest
     ? `<p class="discovery-reader-summary">${escapeHtml(digest.overview)}</p>
       <div class="discovery-reader-themes">${digest.sections.map(section => `<section><h3>${escapeHtml(section.heading)}</h3><ul>${section.points.map(point => `<li>${escapeHtml(point)}</li>`).join("")}</ul></section>`).join("")}
       ${digest.tips.length ? `<section class="discovery-reader-tips"><h3>給之後要去的人</h3><ul>${digest.tips.map(point => `<li>${escapeHtml(point)}</li>`).join("")}</ul></section>` : ""}</div>
       <details class="discovery-reader-original" open><summary>這份中文整理怎麼來的</summary><p>${escapeHtml(digest.basis)}${digest.written_at ? ` 整理日期：${escapeHtml(digest.written_at)}。` : ""}${heading !== source.title ? ` 原標題：${escapeHtml(source.title)}。` : ""}</p></details>`
-    : `${source.translation_status === "machine" ? '<span class="life-kind">機器翻譯</span>' : ""}<p class="discovery-reader-summary">${escapeHtml(discoveryUsefulSummary(source) || "這篇還沒有中文整理，請先看原文。")}</p>
-      <div class="discovery-reader-themes">${Object.entries(source.theme_summaries_zh || {}).filter(([,v]) => v && !DISCOVERY_FILLER.test(v)).map(([t,v]) => `<section><h3>${escapeHtml(UniWayDiscovery.THEMES[t] || t)}</h3><p>${escapeHtml(v)}</p></section>`).join("")}</div>
+    : `${source.translation_status === "machine" ? '<span class="life-kind">機器翻譯</span>' : ""}<p class="discovery-reader-summary">${escapeHtml(summary || "這篇還沒有中文整理，請先看原文。")}</p>
+      <div class="discovery-reader-themes">${topics.map(([t,v]) => `<section><h3>${escapeHtml(UniWayDiscovery.THEMES[t] || t)}</h3><p>${escapeHtml(v)}</p></section>`).join("")}</div>
       <details class="discovery-reader-original"><summary>原文與來源</summary><p>${escapeHtml(source.original_summary || source.summary || "尚無原文摘要，請至來源核對。")}</p><p>內容以繁體中文呈現，專有名詞保留原文。機器翻譯未經人工審核，完整內容可至來源核對。</p></details>`;
   dialog.innerHTML = `<div class="discovery-reader-heading"><div><small>${escapeHtml(source.school_name)}</small><h2 id="discovery-reader-title">${escapeHtml(heading)}</h2></div><button type="button" data-close-reader aria-label="關閉心得">×</button></div>
     <div class="discovery-reader-meta"><span>${escapeHtml(source.exchange_term || "交換學期未標示")}</span>${source.published_at ? `<span>發表 ${escapeHtml(source.published_at)}</span>` : ""}${byline ? `<span>${escapeHtml(byline)}</span>` : ""}${discoveryBookmarkButton(source)}</div>
     ${body}
-    <a class="primary-button" data-experience-original href="${escapeHtml(UniWayDiscovery.safeUrl(source.source_url))}" target="_blank" rel="noreferrer">${source.source_type === "video" ? "觀看原始影片" : "閱讀完整原文"} ↗</a>`;
+    <a class="primary-button" data-experience-original href="${escapeHtml(UniWayDiscovery.safeUrl(source.source_url))}" target="_blank" rel="noreferrer">${source.source_type === "video" ? "觀看原始影片" : source.report_id ? "在校方清單找原文" : "閱讀完整原文"} ↗</a>`;
   if (!dialog.open) dialog.showModal();
   dialog.querySelector("[data-close-reader]").focus(); initIcons();
 }

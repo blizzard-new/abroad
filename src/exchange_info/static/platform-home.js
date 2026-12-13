@@ -487,7 +487,7 @@ window.UniWayHome = (() => {
   function syncStageUrl(host) {
     const urlEl = host.querySelector("#home-stage-url");
     if (!urlEl) return;
-    const school = state.dashboard?.school_name || state.homeSchool || "全臺 71 校";
+    const school = state.dashboard?.school_name || state.homeSchool || "全臺 80 校";
     const labels = {
       search: `uniway.tw/#partners · ${school}`,
       plan: `uniway.tw/#my-application · ${school}`,

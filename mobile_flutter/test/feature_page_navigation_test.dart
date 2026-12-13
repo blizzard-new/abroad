@@ -146,7 +146,7 @@ void main() {
   );
 
   testWidgets(
-    'searchable 71-university picker filters by alias and updates selectedUniversity',
+    'searchable 80-university picker filters by alias and updates selectedUniversity',
     (tester) async {
       setPhoneViewport(tester);
       final store = _workflowStore();
@@ -166,7 +166,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('journey-university-switcher')));
       await tester.pumpAndSettle();
 
-      expect(find.text('切換就讀學校（71 校）'), findsOneWidget);
+      expect(find.text('切換就讀學校（80 校）'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('university-picker-search')),
         '台大',

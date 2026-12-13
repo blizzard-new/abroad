@@ -160,6 +160,18 @@ def compose_application_workflow(
     )
 
 
+def _matches_home(workflow: UniversityApplicationWorkflow, home: str | None) -> bool:
+    """Do not borrow a bundle from another home when only the partner matches."""
+    if not home or not workflow.home_university or home == workflow.home_university:
+        return True
+    from .university_registry import CATALOG_IDS, resolve_university
+    requested = resolve_university(home)
+    offered = resolve_university(workflow.home_university)
+    if requested and requested.id in CATALOG_IDS or offered and offered.id in CATALOG_IDS:
+        return bool(requested and offered and requested.id == offered.id)
+    return True
+
+
 def select_application_workflow(
     workflows: Iterable[UniversityApplicationWorkflow],
     context: ApplicationRuleContext,
@@ -178,6 +190,7 @@ def select_application_workflow(
             or (not is_ncu(context.home_university)
                 and same_school_program(workflow.school_name, context.partner_university or ""))
         )
+        and _matches_home(workflow, context.home_university)
         and _matches_optional_filter(
             [workflow.academic_year] if workflow.academic_year else [],
             context.academic_year,
@@ -243,8 +256,15 @@ def build_personal_application_plan(
         raise ValueError("中正大學2027春季校級交換最多3個志願（簡章第1頁及申請表第1頁）。")
     if home and home.id == "cgu" and len(request.preferences) > 2:
         raise ValueError("長庚大學校級交換最多2個志願。")
+    from .school_bundle import BUNDLES
+    if home and home.id in BUNDLES:
+        maximum = BUNDLES[home.id].payload("home_rules.json")["maximum_preferences"]
+        if maximum and len(request.preferences) > maximum:
+            raise ValueError(f"{home.school_name}本期校內申請最多 {maximum} 個志願。")
     workflow_rows = list(workflows)
     contact_unit = f"{request.home_school}國際事務處／所屬系所"
+    if home and home.id in BUNDLES:
+        contact_unit = BUNDLES[home.id].payload("home_rules.json")["contact"]
     choices: list[PersonalApplicationPlanChoice] = []
     for preference in sorted(request.preferences, key=lambda item: item.rank):
         partner = partner_by_name.get(_normalize(preference.school_name))
@@ -259,6 +279,13 @@ def build_personal_application_plan(
             application_round=request.application_round,
         )
         workflow = select_application_workflow(workflow_rows, context)
+        # A standing agreement can describe how to prepare, but cannot
+        # establish that a student can apply in a particular year or round.
+        if home and home.id in BUNDLES and workflow and (
+            (request.academic_year and not workflow.academic_year)
+            or (request.application_round and not _published_rounds(workflow))
+        ):
+            workflow = None
         # A period the school has not published yet still gets an estimated
         # checklist, built from the most recent published period.
         reference = (
@@ -456,6 +483,12 @@ def _eligibility_checks(
     partner_source = partner.source_url
     from .university_registry import resolve_university
     home = resolve_university(request.home_school)
+    from .university_registry import CATALOG_IDS
+    if home and home.id in CATALOG_IDS:
+        from .bundle_eligibility import eligibility_checks
+        checks = eligibility_checks(home.id, request, partner, matching_workflow=workflow is not None)
+        checks.extend(_workflow_context_checks(request, workflow, contact_unit=contact_unit, reference=reference))
+        return checks
     ccu_scope_notes = {}
     ncku_current_rules = False
     ncku_cycle_note = "已核實的成大母校簡章僅適用116-1；本筆合作方案或所選年度／梯次尚未具備相符證據，不能沿用該期資格門檻。"
@@ -1859,6 +1892,12 @@ def _workflow_checklist(
     return checklist
 
 
+def _same_catalogue_home(official_name: str | None, requested_name: str | None) -> bool:
+    from .university_registry import CATALOG_IDS, resolve_university
+    requested = resolve_university(requested_name)
+    return bool(requested and requested.id in CATALOG_IDS and requested == resolve_university(official_name))
+
+
 def select_reference_workflow(
     workflows: Iterable[UniversityApplicationWorkflow],
     context: ApplicationRuleContext,
@@ -1879,7 +1918,8 @@ def select_reference_workflow(
             or (not is_ncu(context.home_university)
                 and same_school_program(workflow.school_name, context.partner_university or ""))
         )
-        and (not home_key or _normalize(workflow.home_university) == home_key)
+        and (not home_key or _normalize(workflow.home_university) == home_key
+             or _same_catalogue_home(workflow.home_university, context.home_university))
         and workflow.steps
         and (not is_ncu(context.home_university)
              or workflow.review_status == ApplicationWorkflowReviewStatus.PUBLISHED)

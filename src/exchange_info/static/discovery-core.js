@@ -1,14 +1,19 @@
 /* Shared, DOM-free rules for the selection workspace. Never infer admission. */
 (function (root) {
   "use strict";
-  const THEMES = { housing: "住宿", food: "吃飯", transport: "交通", academics: "課業", cost: "費用", visa: "簽證", social: "交流", climate: "氣候", safety: "醫療與安全", travel: "旅行", campus_culture: "校園", support: "支援", career: "職涯", challenges: "挑戰" };
+  const THEMES = { housing: "住宿", food: "吃飯", transport: "交通", academics: "課業", language: "語言學習", preparation: "行前準備", cost: "費用", visa: "簽證", social: "交流", climate: "氣候", safety: "醫療與安全", travel: "旅行", campus_culture: "校園", support: "支援", career: "職涯", challenges: "挑戰" };
   const empty = () => ({ school_preferences: {}, preference_order: [], saved_experiences: {}, recent_views: [] });
   const text = (value, max = 1000) => typeof value === "string" ? value.trim().slice(0, max) : "";
   const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const safeUrl = value => { try { const u = new URL(value); return ["https:", "http:"].includes(u.protocol) && !u.username && !u.password ? u.href : ""; } catch { return ""; } };
-  function sourceKey(source) { return `${text(source.school_name, 240)}::${safeUrl(source.source_url)}`; }
+  const reportId = source => /^[a-f0-9]{20}$/.test(source.report_id || "") ? source.report_id : "";
+  function sourceKey(source) {
+    const id = reportId(source);
+    return `${text(source.school_name, 240)}::${safeUrl(source.source_url)}${id ? "::" + id : ""}`;
+  }
   function sourceSnapshot(source) {
     return { school_name: text(source.school_name, 240), country: text(source.country, 100), title: text(source.title, 500), source_url: safeUrl(source.source_url),
+      ...(reportId(source) ? { report_id: reportId(source) } : {}),
       summary: text(source.summary, 1500), summary_zh: text(source.summary_zh, 1500), original_summary: text(source.original_summary, 1500),
       exchange_term: text(source.exchange_term, 120), published_at: text(source.published_at, 100), language: text(source.language, 40), source_type: text(source.source_type, 40),
       translation_status: text(source.translation_status, 40), themes: Array.isArray(source.themes) ? source.themes.filter(t => THEMES[t]).slice(0, 14) : [],

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from .ntust_source_review import write_atomic
+from .university_registry import CATALOG_IDS
 from .school_identity import (
     school_identity_key,
     visual_country_key,
@@ -46,7 +47,7 @@ STAGE234_MANIFEST_PATH = Path(
 # Bundles with byte-for-byte rebuild or milestone snapshot tests on partners.jsonl
 PINNED_PARTNER_BUNDLES: frozenset[str] = frozenset({"ncu", "ntu", "tku", "ccu"})
 # Bundles added after the 31-school Stage 1-5 verification scope
-EXCLUDED_BUNDLES: frozenset[str] = frozenset({"mcu", "ntub", "ncnu", "ndhu", "thu", "shu", "pu", "usc", "nuk", "ncyu", "nutc", "nfu", "utaipei", "ntcu", "tnua", "ntua", "ntue", "ncut", "npust", "cjcu", "nqu", "isu", "fgu", "nkuht", "nuu", "tnnua", "tpcu", "au", "knu", "nutn", "niu", "nptu", "npu", "ntunhs", "nttu", "asia", "ttu", "tcu", "mcut", "cyut"})
+EXCLUDED_BUNDLES: frozenset[str] = frozenset({"mcu", "ntub", "ncnu", "ndhu", "thu", "shu", "pu", "usc", "nuk", "ncyu", "nutc", "nfu", "utaipei", "ntcu", "tnua", "ntua", "ntue", "ncut", "npust", "cjcu", "nqu", "isu", "fgu", "nkuht", "nuu", "tnnua", "tpcu", "au", "knu", "nutn", "niu", "nptu", "npu", "ntunhs", "nttu", "asia", "ttu", "tcu", "mcut", "cyut", *CATALOG_IDS})
 
 # Direct host-source review rounds conducted across the verification campaign
 DIRECT_HOST_REVIEW_ROUNDS: dict[str, dict[str, Any]] = {

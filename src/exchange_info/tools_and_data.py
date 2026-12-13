@@ -26,7 +26,7 @@ from .tools_and_data_core import (
     WAVE1_SPECS,
     CachedHtmlStore,
     PageMetaSpec,
-    build_all_71_school_deadlines,
+    build_all_school_deadlines,
     build_reverse_timeline,
     build_reverse_timeline_ics,
     calculate_exchange_budget,
@@ -41,7 +41,7 @@ from .tools_and_data_core import (
     render_faq_section,
     render_methodology_drawer,
     safe_https_or_http_url,
-    summarize_71_schools_overview,
+    summarize_schools_overview,
     web_application_schema,
 )
 from .data_wave3 import register_wave3_data_routes
@@ -119,8 +119,8 @@ _SWITCHER_GROUPS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] 
         "公開數據 (8)",
         "/data",
         (
-            ("/data/taiwan-exchange-overview", "全台 71 校交換資源總覽表"),
-            ("/data/deadlines", "全台 71 校交換截止日總表"),
+            ("/data/taiwan-exchange-overview", "全台 80 校交換資源總覽表"),
+            ("/data/deadlines", "全台 80 校交換截止日總表"),
             ("/data/language-requirements", "交換語言門檻各分數段統計"),
             ("/data/top-partner-universities", "全台締約海外名校 Top 50"),
             ("/data/toeic-friendly-partners", "多益友善交換學校清單"),
@@ -206,7 +206,7 @@ FAQS_TOOLS_HUB: tuple[tuple[str, str], ...] = (
     ),
     (
         "語言檢定分數換算器裡的合作校數量是怎麼算出來的？",
-        "系統直接讀取全台 71 所大學之合作校公開資料，將「明確列載該檢定且門檻低於或等於輸入分數」與「列載同語系其他檢定／待確認」分開統計，不推論未公告的採計規則。",
+        "系統直接讀取全台 80 所大學之合作校公開資料，將「明確列載該檢定且門檻低於或等於輸入分數」與「列載同語系其他檢定／待確認」分開統計，不推論未公告的採計規則。",
     ),
     (
         "倒推時程表匯出的 .ics 檔案支援哪些行事曆軟體？",
@@ -312,7 +312,7 @@ FAQS_TIMELINE: tuple[tuple[str, str], ...] = (
 FAQS_DATA_HUB: tuple[tuple[str, str], ...] = (
     (
         "公開數據頁的資料來源是什麼？",
-        "直接彙整自全台 71 所公私立大學國際事務處公開網頁、交換甄選簡章與合作校名冊，每筆紀錄保留官方來源網址與查核日期。",
+        "直接彙整自全台 80 所公私立大學國際事務處公開網頁、交換甄選簡章與合作校名冊，每筆紀錄保留官方來源網址與查核日期。",
     ),
     (
         "媒體報導或報告可以引用本頁統計表格嗎？",
@@ -384,7 +384,7 @@ def register_tools_and_data_routes(
             return (settings.origin, settings.indexable, today_key, route_name, params, sig)
         return (settings.origin, settings.indexable, today_key, route_name, params)
 
-    def get_cached_71_overview() -> dict[str, Any]:
+    def get_cached_school_overview() -> dict[str, Any]:
         sig = sig_fn(require_complete=False) if callable(sig_fn) else None
         with overview_lock:
             if overview_cache["data"] is not None:
@@ -392,20 +392,20 @@ def register_tools_and_data_routes(
                     return overview_cache["data"]
                 if sig is None and monotonic() - overview_cache["at"] < 60.0:
                     return overview_cache["data"]
-            computed = summarize_71_schools_overview(catalogue_loader)
+            computed = summarize_schools_overview(catalogue_loader)
             overview_cache["at"] = monotonic()
             overview_cache["sig"] = sig
             overview_cache["data"] = computed
             return computed
 
-    def get_cached_71_deadlines() -> list[dict[str, Any]]:
+    def get_cached_school_deadlines() -> list[dict[str, Any]]:
         from datetime import datetime
         from .tools_and_data_core import TAIPEI_TZ
         today_key = datetime.now(TAIPEI_TZ).strftime("%Y-%m-%d")
         with overview_lock:
             if deadlines_cache["data"] is not None and deadlines_cache["day"] == today_key:
                 return deadlines_cache["data"]
-            computed = build_all_71_school_deadlines()
+            computed = build_all_school_deadlines()
             deadlines_cache["day"] = today_key
             deadlines_cache["data"] = computed
             return computed
@@ -470,12 +470,12 @@ def register_tools_and_data_routes(
         spec = WAVE1_SPECS["/tools"]
         cards = (
             ("/tools/eligibility-matcher", "選校雷達", "30 秒交換選校雷達", "母校＋語檢＋GPA＋預算＋洲別即時篩選達標合作校"),
-            ("/tools/reverse-partner-search", "雙向反查", "海外姊妹校締約母校反查器", "輸入國外名校，反查全台 71 校哪幾所大學有簽約"),
+            ("/tools/reverse-partner-search", "雙向反查", "海外姊妹校締約母校反查器", "輸入國外名校，反查全台 80 校哪幾所大學有簽約"),
             ("/tools/partner-compare", "選校對決", "海外姊妹校並排 PK 比較器", "2～3 校並排比較門檻・名額・預算並匯出圖卡"),
             ("/tools/preference-ranker", "策略排序", "交換志願序風險配比檢查器", "夢幻・落點・保底排序檢查零名額與志願倒掛"),
             ("/tools/ects-credit-converter", "學分折抵", "ECTS 學分換算器", "歐洲・台灣・美加・日韓學分即時換算"),
             ("/tools/gpa-converter", "成績對照", "台灣大學 GPA 換算器", "百分制・4.3・4.0・德國巴伐利亞公式"),
-            ("/tools/language-score-converter", "71 校比對", "語言檢定換算與選校查詢", "輸入托福・雅思・多益・日檢查達標合作校"),
+            ("/tools/language-score-converter", "80 校比對", "語言檢定換算與選校查詢", "輸入托福・雅思・多益・日檢查達標合作校"),
             ("/tools/test-validity-checker", "效期把關", "語言檢定成績效期檢查器", "比對校內收件日與海外提名日之 2 年效期緩衝"),
             ("/tools/exchange-budget-calculator", "12 國模板", "交換學生預算試算器", "月生活費・機票簽證・±10% 匯率波動試算"),
             ("/tools/fx-budget-planner", "分批換匯", "外幣換匯分批成本與缺口計算機", "彙算已換外幣批次均價與待補外幣台幣需求"),
@@ -1341,7 +1341,7 @@ def register_tools_and_data_routes(
     def _render_tool_timeline_generator(school: str, term: str, deadline: str | None) -> HTMLResponse:
         spec = WAVE1_SPECS["/tools/timeline-generator"]
         plan = build_reverse_timeline(school_id=school, term_key=term, custom_deadline=deadline)
-        all_deadlines = build_all_71_school_deadlines()
+        all_deadlines = build_all_school_deadlines()
 
         school_opts = "".join(
             f'<option value="{escape(u.id)}"{" selected" if u.id == plan["school_id"] else ""}>{escape(u.school_name)}（{escape(u.short_name)}）</option>'
@@ -1478,8 +1478,8 @@ def register_tools_and_data_routes(
 
     def _render_data_hub() -> HTMLResponse:
         spec = WAVE1_SPECS["/data"]
-        overview = get_cached_71_overview()
-        deadlines = get_cached_71_deadlines()
+        overview = get_cached_school_overview()
+        deadlines = get_cached_school_deadlines()
 
         top5_schools = sorted(overview["schools"], key=lambda r: (-r["partner_page_count"], r["school_id"]))[:5]
         top5_rows = "".join(
@@ -1517,8 +1517,8 @@ def register_tools_and_data_routes(
 <ul class="uw-hub-grid">
   <li class="uw-hub-card">
     <div>
-      <span class="uw-card-tag">71 校完整比較</span>
-      <h2><a href="/data/taiwan-exchange-overview">全台 71 所大學交換資源總覽表</a></h2>
+      <span class="uw-card-tag">80 校完整比較</span>
+      <h2><a href="/data/taiwan-exchange-overview">全台 80 所大學交換資源總覽表</a></h2>
       <p>合作校規模排行、涵蓋國家數、托福／雅思／多益／日檢門檻統計與官方來源。</p>
     </div>
     <a class="uw-card-cta" href="/data/taiwan-exchange-overview">開啟數據表 <span aria-hidden="true">→</span></a>
@@ -1526,7 +1526,7 @@ def register_tools_and_data_routes(
   <li class="uw-hub-card">
     <div>
       <span class="uw-card-tag">依月份查詢</span>
-      <h2><a href="/data/deadlines">全台 71 校交換申請截止日總表</a></h2>
+      <h2><a href="/data/deadlines">全台 80 校交換申請截止日總表</a></h2>
       <p>各校線上收件期限、受理狀態與國際處簡章連結，支援一鍵建立倒推時程。</p>
     </div>
     <a class="uw-card-cta" href="/data/deadlines">開啟截止日表 <span aria-hidden="true">→</span></a>
@@ -1551,7 +1551,7 @@ def register_tools_and_data_routes(
     <div>
       <span class="uw-card-tag">多益選校</span>
       <h2><a href="/data/toeic-friendly-partners">採計多益（TOEIC）交換合作校清單</a></h2>
-      <p>篩選全台 71 校資料庫中明確列載 TOEIC 分數門檻之海外合作大學與國家統計。</p>
+      <p>篩選全台 80 校資料庫中明確列載 TOEIC 分數門檻之海外合作大學與國家統計。</p>
     </div>
     <a class="uw-card-cta" href="/data/toeic-friendly-partners">開啟多益清單 <span aria-hidden="true">→</span></a>
   </li>
@@ -1575,7 +1575,7 @@ def register_tools_and_data_routes(
     <div>
       <span class="uw-card-tag">獎助總覽</span>
       <h2><a href="/data/scholarships-taiwan">台灣交換學生獎學金與各國補助總表</a></h2>
-      <p>整理學海飛颺、學海惜珠、外國政府機構及全台 71 校校內交換獎助資訊與官方入口。</p>
+      <p>整理學海飛颺、學海惜珠、外國政府機構及全台 80 校校內交換獎助資訊與官方入口。</p>
     </div>
     <a class="uw-card-cta" href="/data/scholarships-taiwan">開啟獎學金總表 <span aria-hidden="true">→</span></a>
   </li>
@@ -1604,9 +1604,9 @@ def register_tools_and_data_routes(
   </details>
 
   {render_methodology_drawer(
-      "全台 71 校公開數據統計口徑與收錄方法",
+      "全台 80 校公開數據統計口徑與收錄方法",
       (
-          "資料來源範圍：彙整全台 71 所公私立大學與科技大學國際處公開之海外交換簡章、姊妹校清單與校內甄選時程表。",
+          "資料來源範圍：彙整全台 80 所公私立大學與科技大學國際處公開之海外交換簡章、姊妹校清單與校內甄選時程表。",
           "去重與歸併口徑：單一母校頁內以「國家＋標準化校名」去重計為合作校頁面數；跨校總表則進一步歸併相同海外機構，統計締約台灣母校數，合作關係不等於當期可申請名額。",
           "零推測原則：凡簡章未公告語言門檻、名額或期限之欄位均標示待確認或未列載，不以歷史紀錄或鄰校標準自行補填。",
       ),
@@ -1638,7 +1638,7 @@ def register_tools_and_data_routes(
 
     def _render_data_taiwan_exchange_overview(sector: str, sort: str, q: str) -> HTMLResponse:
         spec = WAVE1_SPECS["/data/taiwan-exchange-overview"]
-        overview = get_cached_71_overview()
+        overview = get_cached_school_overview()
         rows = list(overview["schools"])
 
         q_clean = q.strip()
@@ -1746,7 +1746,7 @@ def register_tools_and_data_routes(
     </div>
   </form>
 
-  <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 71 所大學交換資源總覽表">
+  <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 80 所大學交換資源總覽表">
     <table class="uw-data-table" id="overview-data-table">
       <caption class="uw-sr-only">全台 {overview['university_count']} 所大學海外交換合作規模與語檢門檻統計</caption>
       <thead>
@@ -1781,10 +1781,10 @@ def register_tools_and_data_routes(
         return render_data_page(
             spec,
             body,
-            [("首頁", "/"), ("年度公開數據", "/data"), ("全台 71 校交換資源總覽表", spec.path)],
+            [("首頁", "/"), ("年度公開數據", "/data"), ("全台 80 校交換資源總覽表", spec.path)],
             FAQS_OVERVIEW_DATA,
             variables=("合作校頁面數", "交換方案總筆數", "涵蓋國家地區數", "當期名單列載數", "語檢門檻列載分布"),
-            keywords=("全台大學交換學生比較", "71校姊妹校數量排名", "大學出國交換資源總表", "多益日檢交換統計"),
+            keywords=("全台大學交換學生比較", "80校姊妹校數量排名", "大學出國交換資源總表", "多益日檢交換統計"),
             date_modified=latest_mod,
         )
 
@@ -1802,7 +1802,7 @@ def register_tools_and_data_routes(
 
     def _render_data_deadlines(month: str, status: str, q: str) -> HTMLResponse:
         spec = WAVE1_SPECS["/data/deadlines"]
-        all_rows = get_cached_71_deadlines()
+        all_rows = get_cached_school_deadlines()
 
         month_counts: dict[int, int] = {m: 0 for m in range(1, 13)}
         pending_count = 0
@@ -1854,7 +1854,7 @@ def register_tools_and_data_routes(
             )
         )
 
-        month_pills = f'<a class="uw-month-pill{" is-active" if month_clean == "all" else ""}" href="/data/deadlines">全部（71）</a>'
+        month_pills = f'<a class="uw-month-pill{" is-active" if month_clean == "all" else ""}" href="/data/deadlines">全部（80）</a>'
         for m in range(1, 13):
             if month_counts[m] or selected_month_int == m:
                 active_cls = " is-active" if selected_month_int == m else ""
@@ -1940,7 +1940,7 @@ def register_tools_and_data_routes(
     </div>
   </form>
 
-  <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 71 校交換校內申請截止日總表">
+  <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 80 校交換校內申請截止日總表">
     <table class="uw-data-table" id="deadlines-data-table">
       <caption class="uw-sr-only">全台 {len(all_rows)} 所大學出國交換校內甄選期限一覽表</caption>
       <thead>
@@ -1977,10 +1977,10 @@ def register_tools_and_data_routes(
         return render_data_page(
             spec,
             body,
-            [("首頁", "/"), ("年度公開數據", "/data"), ("全台 71 校交換截止日總表", spec.path)],
+            [("首頁", "/"), ("年度公開數據", "/data"), ("全台 80 校交換截止日總表", spec.path)],
             FAQS_DEADLINES_DATA,
             variables=("校內線上報名截止日", "甄選梯次狀態", "日期核實狀態", "國際處官方公告網址"),
-            keywords=("大學交換申請截止日", "出國交換行事曆", "全台71校交換簡章時間", "交換生報名期限"),
+            keywords=("大學交換申請截止日", "出國交換行事曆", "全台80校交換簡章時間", "交換生報名期限"),
             date_modified=latest_checked,
         )
 

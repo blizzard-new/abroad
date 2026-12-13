@@ -53,7 +53,7 @@ def test_public_openapi_31_spec_and_cors(client):
 
 def test_all_five_public_readonly_endpoints_return_real_data(client):
     ov = client.get("/api/public/stats/overview").json()
-    assert ov["university_count"] == 71
+    assert ov["university_count"] == 80
     assert ov["unique_foreign_institutions"] > 500
     assert ov["disclaimer"] == MANDATORY_DISCLAIMER
 

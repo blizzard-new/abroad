@@ -19,7 +19,7 @@ from exchange_info.partner_research import apply_partner_research
 from exchange_info.school_content import complete_destination_profile
 from exchange_info.school_identity import public_catalogue_name, school_program_identity_key
 from exchange_info.university_locations import load_university_locations
-from exchange_info.university_registry import SUPPORTED_UNIVERSITIES
+from exchange_info.university_registry import CATALOG_IDS, SUPPORTED_UNIVERSITIES
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "src/exchange_info/official_data"
@@ -47,7 +47,7 @@ def partner_rows(university, reference):
         return validate_snapshot(json.loads(BUNDLED_SNAPSHOT.read_text(encoding="utf-8")))
     module = importlib.import_module(f"exchange_info.{university.id}_student_view")
     fetch = getattr(module, f"fetch_{university.id}_partner_universities")
-    return fetch(reference_time=reference) if university.id in {"ncu", "tku"} else fetch()
+    return fetch(reference_time=reference) if university.id in {"ncu", "tku", *CATALOG_IDS} else fetch()
 
 
 def gap_evidence(partner, profile, fields, home):

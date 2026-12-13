@@ -110,7 +110,7 @@ def build_og_image(logo: Image.Image, box: tuple[int, int, int, int]) -> Image.I
     draw.text((x_left + 20, 110), eyebrow_txt, font=f_eyebrow, fill=(24, 92, 148, 255))
 
     draw.text((x_left, 168), "UniWay", font=f_brand, fill=(16, 40, 55, 255))
-    draw.text((x_left, 256), "全台 71 校合作名單・申請時程", font=f_sub, fill=(16, 40, 55, 255))
+    draw.text((x_left, 256), "全台 80 校合作名單・申請時程", font=f_sub, fill=(16, 40, 55, 255))
     draw.text((x_left, 306), "免登入換算工具與公開數據庫", font=f_sub, fill=(24, 92, 148, 255))
 
     draw.text((x_left, 372), "依母校查詢海外姊妹校門檻、名額狀態、預算與官方來源", font=f_desc, fill=(75, 99, 114, 255))
@@ -138,7 +138,7 @@ def build_og_image(logo: Image.Image, box: tuple[int, int, int, int]) -> Image.I
     # Compact stat badge below logo tile
     stat_box = (rx1, 412, rx2, 480)
     draw.rounded_rectangle(stat_box, radius=20, fill=(16, 40, 55, 255))
-    stat_txt = "71 所母校 · 4,000+ 合作校"
+    stat_txt = "80 所母校 · 4,000+ 合作校"
     sb = draw.textbbox((0, 0), stat_txt, font=f_pill)
     draw.text((rx1 + (rw - (sb[2] - sb[0])) // 2, 433), stat_txt, font=f_pill, fill=(255, 255, 255, 255))
 

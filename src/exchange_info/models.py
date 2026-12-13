@@ -1193,6 +1193,8 @@ class StudentExperienceSource(BaseModel):
     country: str | None = None
     title: str
     source_url: str
+    # Several school portals list multiple reports behind one public address.
+    report_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{20}$")
     source_type: ExperienceSourceType
     platform: str
     author_name: str | None = None
@@ -1200,7 +1202,7 @@ class StudentExperienceSource(BaseModel):
     summary: str
     themes: list[str] = Field(default_factory=list)
     theme_summaries: dict[str, str] = Field(default_factory=dict)
-    content_status: Literal["full_text", "metadata_only", "unavailable"] = "metadata_only"
+    content_status: Literal["full_text", "metadata_only", "unavailable", "video_excerpt"] = "metadata_only"
     perspective: str = "independent"
     published_at: str | None = None
     discovered_at: datetime = Field(default_factory=utc_now)
@@ -1251,6 +1253,7 @@ class StudentExperienceDigest(BaseModel):
 class ApplicationSourceRole(str, Enum):
     HOME_UNIVERSITY = "home_university"
     PARTNER_UNIVERSITY = "partner_university"
+    GOVERNMENT = "government"
 
 
 class ApplicationSourceAuthority(str, Enum):
@@ -1258,6 +1261,7 @@ class ApplicationSourceAuthority(str, Enum):
     HOME_ACADEMIC_UNIT = "home_academic_unit"
     NOMINATION_NOTICE = "nomination_notice"
     PARTNER_OFFICIAL = "partner_official"
+    GOVERNMENT_ADVISORY = "government_advisory"
     COMMUNITY_EXPERIENCE = "community_experience"
 
 

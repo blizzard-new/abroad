@@ -25,6 +25,7 @@ from .public_translation import cached_translation, needs_translation, translate
 from .school_content import school_field_addition
 from .school_identity import school_identity_key
 from .university_locations import UniversityLocation
+from .university_registry import CATALOG_UNIVERSITIES
 from .web_search import search_text
 
 REFERENCE_DATA = Path(__file__).parent / "official_data" / "life_reference_data.json"
@@ -134,7 +135,7 @@ def reference_record(partner: PartnerUniversity) -> dict:
 @lru_cache(maxsize=1)
 def _bundled_ntnu_student_experiences() -> dict[tuple[str, str], tuple[StudentExperienceSource, ...]]:
     by_key: dict[tuple[str, str], list[StudentExperienceSource]] = {}
-    for school_code in ("ntnu", "cycu", "ntust", "yzu", "fcu", "nsysu", "nchu", "ntut", "nccu", "ncku", "nycu", "nthu", "pccu", "wzu", "nkust", "yuntech", "ntou", "ncue", "nknu", "tmu", "csmu", "cmu", "kmu", "mcu", "ntub", "ncnu", "ndhu", "thu", "shu", "pu", "usc", "nuk", "ncyu", "nutc", "nfu", "utaipei", "ntcu", "tnua", "ntua", "ntue", "ncut", "npust", "cjcu", "nqu", "isu", "fgu", "nkuht", "nuu", "tnnua", "tpcu", "au", "knu", "nutn", "niu", "nptu", "npu", "ntunhs", "nttu", "asia", "ttu", "tcu", "mcut", "cyut"):
+    for school_code in ("ntnu", "cycu", "ntust", "yzu", "fcu", "nsysu", "nchu", "ntut", "nccu", "ncku", "nycu", "nthu", "pccu", "wzu", "nkust", "yuntech", "ntou", "ncue", "nknu", "tmu", "csmu", "cmu", "kmu", "mcu", "ntub", "ncnu", "ndhu", "thu", "shu", "pu", "usc", "nuk", "ncyu", "nutc", "nfu", "utaipei", "ntcu", "tnua", "ntua", "ntue", "ncut", "npust", "cjcu", "nqu", "isu", "fgu", "nkuht", "nuu", "tnnua", "tpcu", "au", "knu", "nutn", "niu", "nptu", "npu", "ntunhs", "nttu", "asia", "ttu", "tcu", "mcut", "cyut", *(home.id for home in CATALOG_UNIVERSITIES)):
         exp_path = Path(__file__).parent / "official_data" / school_code / "student_experiences.jsonl"
         if exp_path.exists():
             with exp_path.open(encoding="utf-8") as handle:
@@ -150,16 +151,30 @@ def _bundled_ntnu_student_experiences() -> dict[tuple[str, str], tuple[StudentEx
     return {k: tuple(v) for k, v in by_key.items()}
 
 
+def append_student_sources(target, additional):
+    """Keep distinct indexed reports without publishing personal file names."""
+    existing = {(row.source_url, row.report_id) for row in target}
+    for row in additional:
+        key = (row.source_url, row.report_id)
+        if key not in existing:
+            existing.add(key)
+            target.append(row)
+
+
 def reference_student_sources(partner: PartnerUniversity) -> list[StudentExperienceSource]:
     base = [
         StudentExperienceSource.model_validate({**row, "school_name": partner.school_name, "country": partner.country})
         for row in reference_record(partner).get("student_sources", [])
     ]
-    seen_urls = {row.source_url for row in base}
-    for row in _bundled_ntnu_student_experiences().get((school_identity_key(partner.school_name), partner.country or ""), ()):
-        if row.source_url not in seen_urls:
-            seen_urls.add(row.source_url)
-            base.append(row.model_copy(update={"school_name": partner.school_name, "country": partner.country}))
+    rows = _bundled_ntnu_student_experiences().get(_identity(partner), ())
+    home = next((u.school_name for u in CATALOG_UNIVERSITIES
+                 if u.id == partner.reference_data.get("catalogue_home")), None)
+    if home:
+        rows = sorted(rows, key=lambda row: row.platform != home)
+    append_student_sources(base, (
+        row.model_copy(update={"school_name": partner.school_name, "country": partner.country})
+        for row in rows
+    ))
     return base
 
 
@@ -291,6 +306,7 @@ def _bundled_extra_research() -> Mapping[tuple[str, str], LifeResearchSnapshot]:
         Path(__file__).parent / "official_data" / "tcu" / "student_life.jsonl",
         Path(__file__).parent / "official_data" / "mcut" / "student_life.jsonl",
         Path(__file__).parent / "official_data" / "cyut" / "student_life.jsonl",
+        *(Path(__file__).parent / "official_data" / home.id / "student_life.jsonl" for home in CATALOG_UNIVERSITIES),
     )
     for life_path in bundled_files:
         if life_path.exists():

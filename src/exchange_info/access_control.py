@@ -94,6 +94,15 @@ SCHOOL_EMAIL_DOMAINS: dict[str, tuple[str, ...]] = {
     "tcu": ("tcu.edu.tw", "gms.tcu.edu.tw", "mail.tcu.edu.tw", "tcust.edu.tw"),
     "mcut": ("mcut.edu.tw", "mail.mcut.edu.tw", "gm.mcut.edu.tw", "live.mcut.edu.tw", "o365.mcut.edu.tw"),
     "cyut": ("cyut.edu.tw", "gm.cyut.edu.tw", "o365.cyut.edu.tw", "mail.cyut.edu.tw", "student.cyut.edu.tw"),
+    "ntus": ("ntus.edu.tw",),
+    "ntsu": ("ntsu.edu.tw",),
+    "nhu": ("nhu.edu.tw",),
+    "stust": ("stust.edu.tw",),
+    "hk": ("hk.edu.tw",),
+    "tut": ("tut.edu.tw",),
+    "ksu": ("ksu.edu.tw",),
+    "cgust": ("cgust.edu.tw",),
+    "fy": ("fy.edu.tw",),
 }
 
 SchoolBasis = Literal["student_verified", "school_email", "self_declared"]

@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from ..school_identity import school_identity_key
-from ..university_registry import SUPPORTED_UNIVERSITIES
+from ..university_registry import CATALOG_UNIVERSITIES, SUPPORTED_UNIVERSITIES
 from .contracts import (
     CycleSpec,
     DataFreshnessStatus,
@@ -124,6 +124,15 @@ HOME_APPROVED_DOMAINS: dict[str, list[str]] = {
     "tcu": ["oga.tcu.edu.tw", "oia.tcu.edu.tw", "academic.tcu.edu.tw", "law.tcu.edu.tw", "www.tcu.edu.tw", "tcu.edu.tw"],
     "mcut": ["ciae.mcut.edu.tw", "www.mcut.edu.tw", "mcut.edu.tw"],
     "cyut": ["icsc.cyut.edu.tw", "acad.cyut.edu.tw", "staf.cyut.edu.tw", "lsc.cyut.edu.tw", "www.cyut.edu.tw", "cyut.edu.tw"],
+    "ntus": ["news.ntus.edu.tw", "www.ntus.edu.tw", "ntus.edu.tw"],
+    "ntsu": ["iec.ntsu.edu.tw", "www.ntsu.edu.tw", "ntsu.edu.tw"],
+    "nhu": ["iica3.nhu.edu.tw", "www.nhu.edu.tw", "nhu.edu.tw"],
+    "stust": ["oia.stust.edu.tw", "www.stust.edu.tw", "stust.edu.tw"],
+    "hk": ["csc.hk.edu.tw", "www.hk.edu.tw", "hk.edu.tw"],
+    "tut": ["oiss-rd.tut.edu.tw", "www.tut.edu.tw", "tut.edu.tw"],
+    "ksu": ["web.ksu.edu.tw", "www.ksu.edu.tw", "ksu.edu.tw"],
+    "cgust": ["iaaec.cgust.edu.tw", "www.cgust.edu.tw", "cgust.edu.tw"],
+    "fy": ["eic.fy.edu.tw", "www.fy.edu.tw", "fy.edu.tw"],
 }
 
 
@@ -2165,6 +2174,16 @@ def load_six_school_shadow_summary(official_data_root: Path, store: MaintenanceS
         school_reports["cyut"] = import_legacy_partner_rows_to_shadow_store(
             store, home_id="cyut", partner_rows=cyut_rows, default_cycle_label="114"
         )
+
+    # Keep the source year and publication status of each individual offering.
+    for home in CATALOG_UNIVERSITIES:
+        roster = official_data_root / home.id / "partners.jsonl"
+        if roster.is_file():
+            with roster.open(encoding="utf-8") as source:
+                rows = [json.loads(line) for line in source if line.strip()]
+            school_reports[home.id] = import_legacy_partner_rows_to_shadow_store(
+                store, home_id=home.id, partner_rows=rows
+            )
 
     if store.current_release_id is None:
         store.create_initial_release(actor_id="system_bootstrap", reason="six_school_shadow_baseline")

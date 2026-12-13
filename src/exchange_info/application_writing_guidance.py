@@ -12,6 +12,7 @@ Two layers, deliberately kept apart so students never mistake advice for a rule:
 
 from __future__ import annotations
 
+from .bundle_documents import bundle_writing_rules
 from .models import (
     ApplicationDocumentTemplate,
     ApplicationFieldGuidance,
@@ -387,6 +388,7 @@ _NARRATIVE_TEMPLATES = {"study-plan", "return-report"}
 # ``evidence``). A school or document without an entry here has not been
 # checked, and the form says so instead of guessing.
 WRITING_RULES: dict[tuple[str, str], ApplicationWritingRules] = {
+    **bundle_writing_rules(),
     ("ntpu", "study-plan"): _rules(
         (
             "計畫書以 A4 紙直式橫書，合計 5,000 字以內，格式自訂。",

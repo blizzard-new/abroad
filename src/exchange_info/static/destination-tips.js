@@ -58,14 +58,29 @@ window.UniWayDestinationTips = (() => {
     });
   }
 
+  function safetyMarkup(item) {
+    const ref = item.reference_data || {};
+    const url = safeUrl(ref.safety_source_url);
+    if (!ref.catalogue_home || !ref.safety_note || !url) return "";
+    const blocked = ref.safety_level === "4";
+    return `<aside class="tips-banner${Number(ref.safety_level) >= 3 ? " is-draft" : ""}">
+      <strong>${escapeHtml(ref.safety_authority || "旅遊警示")}</strong>
+      <p>${escapeHtml(ref.safety_note)}</p>
+      ${blocked ? `<p>${escapeHtml(item.application_info)}</p>` : ""}
+      <a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">查看主管機關公告</a>
+    </aside>`;
+  }
+
   function paint(item, guide) {
     const host = document.querySelector("#prep-content");
     if (!host || state.activeSchool !== item.school_name) return;
     bindTopicNav(host);
     host.setAttribute("aria-busy", "false");
-    host.innerHTML = guide ? guideMarkup(guide) : emptyMarkup(item);
+    const safety = safetyMarkup(item);
+    const blocked = item.reference_data?.safety_level === "4";
+    host.innerHTML = safety + (blocked ? "" : guide ? guideMarkup(guide) : emptyMarkup(item));
     const title = document.querySelector("#destination-prep-title");
-    if (title) title.textContent = guide ? `${guide.display_name}　出發前提醒` : "出發前提醒";
+    if (title) title.textContent = blocked ? "旅遊警示與替代方案" : guide ? `${guide.display_name}　出發前提醒` : "出發前提醒";
     initIcons();
   }
 
@@ -73,6 +88,7 @@ window.UniWayDestinationTips = (() => {
     const host = document.querySelector("#prep-content");
     if (!host || !item) return;
     const country = (item.country || "").trim();
+    if (item.reference_data?.safety_level === "4") { paint(item, null); return; }
     if (!country) { paint(item, null); return; }
     if (guides.has(country)) { paint(item, guides.get(country)); return; }
     host.setAttribute("aria-busy", "true");

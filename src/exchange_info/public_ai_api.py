@@ -20,12 +20,14 @@ from .cross_school_partners import build_cross_school_entity_index
 from .models import CatalogueSourceStatus, PartnerUniversity
 from .tools_and_data_core import (
     MANDATORY_DISCLAIMER,
-    build_all_71_school_deadlines,
-    summarize_71_schools_overview,
+    build_all_school_deadlines,
+    summarize_schools_overview,
 )
 from .tools_wave3 import match_eligibility_radar, search_reverse_partners
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, resolve_university
 
+
+SCHOOL_COUNT = len(SUPPORTED_UNIVERSITIES)
 
 PUBLIC_API_HEADERS: dict[str, str] = {
     "Cache-Control": "public, max-age=120",
@@ -47,9 +49,9 @@ def build_public_openapi_31_spec(origin: str) -> dict[str, Any]:
         "info": {
             "title": "UniWay Taiwan Student Exchange Public Read-Only API",
             "version": "1.0.0",
-            "summary": "全台 71 所大學出國交換合作校、語言門檻與校內截止日公開唯讀 API",
+            "summary": "全台 80 所大學出國交換合作校、語言門檻與校內截止日公開唯讀 API",
             "description": (
-                "提供外部 AI 助理（如 ChatGPT Custom GPT Actions、Claude MCP 等）查詢台灣 71 所大專校院公開交換學生合作校、"
+                "提供外部 AI 助理（如 ChatGPT Custom GPT Actions、Claude MCP 等）查詢台灣 80 所大專校院公開交換學生合作校、"
                 "跨校海外名校反查、語言檢定門檻初篩與校內申請截止日。本 API 僅提供公開校務整理資料，不涉及任何個人帳號或隱私資訊。"
                 f"{MANDATORY_DISCLAIMER}"
             ),
@@ -65,7 +67,7 @@ def build_public_openapi_31_spec(origin: str) -> dict[str, Any]:
             "/api/public/stats/overview": {
                 "get": {
                     "operationId": "getExchangeOverview",
-                    "summary": "取得全台 71 所大學交換資料庫總體統計摘要",
+                    "summary": "取得全台 80 所大學交換資料庫總體統計摘要",
                     "description": "回傳收錄之台灣大學總數、去重海外合作大學數、涵蓋國家地區數與引用規範。",
                     "responses": {
                         "200": {
@@ -78,12 +80,12 @@ def build_public_openapi_31_spec(origin: str) -> dict[str, Any]:
             "/api/public/schools": {
                 "get": {
                     "operationId": "searchTaiwaneseSchools",
-                    "summary": "搜尋或列出台灣 71 所支援母校與交換資源規模",
+                    "summary": "搜尋或列出台灣 80 所支援母校與交換資源規模",
                     "description": "依中英文校名、縮寫（如 ntu, nccu）或公私立屬性查詢台灣母校的合作校數、國家數與國際處官方連結。",
                     "parameters": [
                         {"name": "q", "in": "query", "required": False, "description": "校名或代碼關鍵字（如：臺大、政大、ntu、nccu）", "schema": {"type": "string"}},
                         {"name": "sector", "in": "query", "required": False, "description": "公私立篩選：all / public / private", "schema": {"type": "string", "enum": ["all", "public", "private"], "default": "all"}},
-                        {"name": "limit", "in": "query", "required": False, "description": "回傳筆數上限（1–71）", "schema": {"type": "integer", "minimum": 1, "maximum": 71, "default": 71}},
+                        {"name": "limit", "in": "query", "required": False, "description": f"回傳筆數上限（1–{SCHOOL_COUNT}）", "schema": {"type": "integer", "minimum": 1, "maximum": SCHOOL_COUNT, "default": SCHOOL_COUNT}},
                     ],
                     "responses": {
                         "200": {
@@ -119,7 +121,7 @@ def build_public_openapi_31_spec(origin: str) -> dict[str, Any]:
             "/api/public/partners/reverse-lookup": {
                 "get": {
                     "operationId": "reverseLookupPartnerUniversity",
-                    "summary": "輸入海外大學名稱，反查全台 71 校有哪些台灣母校與其締約",
+                    "summary": "輸入海外大學名稱，反查全台 80 校有哪些台灣母校與其締約",
                     "description": "依海外大學中英文名稱（如：早稻田、慕尼黑、Waseda、TUM）與國家代碼反查台灣締約大學名單、開放狀態與語言門檻。",
                     "parameters": [
                         {"name": "q", "in": "query", "required": False, "description": "海外大學中英文關鍵字", "schema": {"type": "string", "default": "早稻田"}},
@@ -143,7 +145,7 @@ def build_public_openapi_31_spec(origin: str) -> dict[str, Any]:
                         {"name": "school", "in": "query", "required": False, "description": "台灣母校代碼或名稱關鍵字", "schema": {"type": "string"}},
                         {"name": "month", "in": "query", "required": False, "description": "月份（all、1..12 或 pending）", "schema": {"type": "string", "default": "all"}},
                         {"name": "status", "in": "query", "required": False, "description": "狀態篩選（all / active / pending / closed）", "schema": {"type": "string", "enum": ["all", "active", "pending", "closed"], "default": "all"}},
-                        {"name": "limit", "in": "query", "required": False, "description": "回傳筆數上限（1–71）", "schema": {"type": "integer", "minimum": 1, "maximum": 71, "default": 71}},
+                        {"name": "limit", "in": "query", "required": False, "description": f"回傳筆數上限（1–{SCHOOL_COUNT}）", "schema": {"type": "integer", "minimum": 1, "maximum": SCHOOL_COUNT, "default": SCHOOL_COUNT}},
                     ],
                     "responses": {
                         "200": {
@@ -240,7 +242,7 @@ def register_public_ai_api_routes(
         with lock:
             if cache_state["ov"] is not None and monotonic() - cache_state["ov_at"] < 60.0:
                 return cache_state["ov"]
-            d = summarize_71_schools_overview(catalogue_loader)
+            d = summarize_schools_overview(catalogue_loader)
             cache_state["ov"] = d
             cache_state["ov_at"] = monotonic()
             return d
@@ -281,7 +283,7 @@ def register_public_ai_api_routes(
     def public_schools_list(
         q: str = Query(default=""),
         sector: str = Query(default="all"),
-        limit: int = Query(default=71, ge=1, le=71),
+        limit: int = Query(default=SCHOOL_COUNT, ge=1, le=SCHOOL_COUNT),
     ) -> JSONResponse:
         ov = get_overview()
         rows = list(ov["schools"])
@@ -422,9 +424,9 @@ def register_public_ai_api_routes(
         school: str = Query(default=""),
         month: str = Query(default="all"),
         status: str = Query(default="all"),
-        limit: int = Query(default=71, ge=1, le=71),
+        limit: int = Query(default=SCHOOL_COUNT, ge=1, le=SCHOOL_COUNT),
     ) -> JSONResponse:
-        rows = list(build_all_71_school_deadlines())
+        rows = list(build_all_school_deadlines())
         m_clean = month.strip().lower()
         if m_clean == "pending":
             rows = [r for r in rows if not r["all_months"]]

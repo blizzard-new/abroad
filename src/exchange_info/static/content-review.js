@@ -1,7 +1,7 @@
 "use strict";
 
 const initialQueryParams = new URLSearchParams(window.location.search);
-const destinationReviewHomeUniversities = ["長庚大學", "國立臺北大學", "淡江大學", "天主教輔仁大學", "東吳大學", "國立臺灣師範大學", "中原大學", "國立臺灣科技大學", "元智大學", "逢甲大學", "國立中山大學", "國立中興大學", "國立臺北科技大學", "國立政治大學", "國立成功大學", "國立陽明交通大學", "國立清華大學", "中國文化大學", "文藻外語大學", "國立高雄科技大學", "國立雲林科技大學", "國立臺灣海洋大學", "國立彰化師範大學", "國立高雄師範大學", "臺北醫學大學", "中山醫學大學", "中國醫藥大學", "高雄醫學大學", "銘傳大學", "國立臺北商業大學", "國立暨南國際大學", "國立東華大學", "東海大學", "世新大學", "靜宜大學", "實踐大學", "國立高雄大學", "國立嘉義大學", "國立臺中科技大學", "國立虎尾科技大學", "臺北市立大學", "國立臺中教育大學", "國立臺北藝術大學", "國立臺灣藝術大學", "國立臺北教育大學", "國立勤益科技大學", "國立屏東科技大學", "長榮大學", "國立金門大學", "義守大學", "佛光大學", "國立高雄餐旅大學", "國立聯合大學", "國立臺南藝術大學", "臺北城市科技大學", "真理大學", "開南大學", "國立臺南大學", "國立宜蘭大學", "國立屏東大學", "國立澎湖科技大學", "國立臺北護理健康大學", "國立臺東大學", "亞洲大學", "大同大學", "慈濟大學", "明志科技大學", "朝陽科技大學"];
+const destinationReviewHomeUniversities = ["長庚大學", "國立臺北大學", "淡江大學", "天主教輔仁大學", "東吳大學", "國立臺灣師範大學", "中原大學", "國立臺灣科技大學", "元智大學", "逢甲大學", "國立中山大學", "國立中興大學", "國立臺北科技大學", "國立政治大學", "國立成功大學", "國立陽明交通大學", "國立清華大學", "中國文化大學", "文藻外語大學", "國立高雄科技大學", "國立雲林科技大學", "國立臺灣海洋大學", "國立彰化師範大學", "國立高雄師範大學", "臺北醫學大學", "中山醫學大學", "中國醫藥大學", "高雄醫學大學", "銘傳大學", "國立臺北商業大學", "國立暨南國際大學", "國立東華大學", "東海大學", "世新大學", "靜宜大學", "實踐大學", "國立高雄大學", "國立嘉義大學", "國立臺中科技大學", "國立虎尾科技大學", "臺北市立大學", "國立臺中教育大學", "國立臺北藝術大學", "國立臺灣藝術大學", "國立臺北教育大學", "國立勤益科技大學", "國立屏東科技大學", "長榮大學", "國立金門大學", "義守大學", "佛光大學", "國立高雄餐旅大學", "國立聯合大學", "國立臺南藝術大學", "臺北城市科技大學", "真理大學", "開南大學", "國立臺南大學", "國立宜蘭大學", "國立屏東大學", "國立澎湖科技大學", "國立臺北護理健康大學", "國立臺東大學", "亞洲大學", "大同大學", "慈濟大學", "明志科技大學", "朝陽科技大學", "國立臺灣體育運動大學", "國立體育大學", "南華大學", "南臺科技大學", "弘光科技大學", "台南應用科技大學", "崑山科技大學", "長庚科技大學", "輔英科技大學"];
 const requestedDestinationReviewHome = initialQueryParams.get("destination_home") || "";
 const destinationReviewDraftStoragePrefix = "exchange.destination-review-draft.v1";
 const workflowReviewDraftStoragePrefix = "exchange.workflow-review-draft.v1";
@@ -468,13 +468,14 @@ function loadWorkflowApplicabilityDraft(revision) {
       return null;
     }
     const knownSourceUrls = new Set(sourceRows(revision.workflow || {}).map((row) => row.url));
-    const validRoles = new Set(["", "home_university", "partner_university"]);
+    const validRoles = new Set(["", "home_university", "partner_university", "government"]);
     const validAuthorities = new Set([
       "",
       "home_official_notice",
       "home_academic_unit",
       "nomination_notice",
       "partner_official",
+      "government_advisory",
     ]);
     const seenSourceUrls = new Set();
     const sourceDrafts = [];
@@ -984,8 +985,8 @@ function renderApplicabilityEditor(revision) {
         <div class="applicability-source-fields">
           ${needsMetadata ? `
             <label for="${escapeHtml(titleId)}"><span>來源名稱</span><input id="${escapeHtml(titleId)}" data-source-title maxlength="240" value="${escapeHtml(draftSource ? draftSource.title : (metadata.title || ""))}" placeholder="請依頁面正式標題填寫"></label>
-            <label for="${escapeHtml(roleId)}"><span>來源角色</span><select id="${escapeHtml(roleId)}" data-source-role><option value="">請選擇</option><option value="home_university" ${(draftSource ? draftSource.role : metadata.role) === "home_university" ? "selected" : ""}>本校來源</option><option value="partner_university" ${(draftSource ? draftSource.role : metadata.role) === "partner_university" ? "selected" : ""}>合作校來源</option></select></label>
-            <label for="${escapeHtml(authorityId)}"><span>權威層級</span><select id="${escapeHtml(authorityId)}" data-source-authority><option value="">請選擇</option><option value="home_official_notice" ${(draftSource ? draftSource.authority : metadata.authority) === "home_official_notice" ? "selected" : ""}>本校正式公告</option><option value="home_academic_unit" ${(draftSource ? draftSource.authority : metadata.authority) === "home_academic_unit" ? "selected" : ""}>本校院系公告</option><option value="nomination_notice" ${(draftSource ? draftSource.authority : metadata.authority) === "nomination_notice" ? "selected" : ""}>提名通知</option><option value="partner_official" ${(draftSource ? draftSource.authority : metadata.authority) === "partner_official" ? "selected" : ""}>合作校官方頁</option></select></label>` : ""}
+            <label for="${escapeHtml(roleId)}"><span>來源角色</span><select id="${escapeHtml(roleId)}" data-source-role><option value="">請選擇</option><option value="home_university" ${(draftSource ? draftSource.role : metadata.role) === "home_university" ? "selected" : ""}>本校來源</option><option value="partner_university" ${(draftSource ? draftSource.role : metadata.role) === "partner_university" ? "selected" : ""}>合作校來源</option><option value="government" ${(draftSource ? draftSource.role : metadata.role) === "government" ? "selected" : ""}>政府來源</option></select></label>
+            <label for="${escapeHtml(authorityId)}"><span>權威層級</span><select id="${escapeHtml(authorityId)}" data-source-authority><option value="">請選擇</option><option value="home_official_notice" ${(draftSource ? draftSource.authority : metadata.authority) === "home_official_notice" ? "selected" : ""}>本校正式公告</option><option value="home_academic_unit" ${(draftSource ? draftSource.authority : metadata.authority) === "home_academic_unit" ? "selected" : ""}>本校院系公告</option><option value="nomination_notice" ${(draftSource ? draftSource.authority : metadata.authority) === "nomination_notice" ? "selected" : ""}>提名通知</option><option value="partner_official" ${(draftSource ? draftSource.authority : metadata.authority) === "partner_official" ? "selected" : ""}>合作校官方頁</option><option value="government_advisory" ${(draftSource ? draftSource.authority : metadata.authority) === "government_advisory" ? "selected" : ""}>政府旅遊警示</option></select></label>` : ""}
           <label for="${escapeHtml(yearId)}"><span>來源適用學年度</span><input id="${escapeHtml(yearId)}" data-source-academic-year inputmode="numeric" pattern="[0-9]{3}" maxlength="3" value="${escapeHtml(draftSource ? draftSource.effective_academic_year : (metadata.effective_academic_year || ""))}" placeholder="例如 115"></label>
           <label for="${escapeHtml(roundId)}"><span>來源適用梯次（選填）</span><input id="${escapeHtml(roundId)}" data-source-application-round maxlength="80" value="${escapeHtml(draftSource ? draftSource.application_round : (metadata.application_round || ""))}" placeholder="例如 第 2 學期"></label>
           ${source.tracked || !secure ? `<label for="${escapeHtml(replacementId)}" class="source-replacement-field"><span>安全替代網址（選填）</span><input id="${escapeHtml(replacementId)}" data-source-replacement-url type="url" maxlength="2000" value="${escapeHtml(draftSource?.replacement_source_url || "")}" placeholder="https://學校官方頁面" aria-describedby="${escapeHtml(replacementId)}-help"><small id="${escapeHtml(replacementId)}-help">只有親自確認相同官方內容的新網址後才填；儲存時會同步更新步驟、期限、表單與文件引用。</small></label>` : ""}

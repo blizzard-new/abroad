@@ -96,7 +96,12 @@ def test_schools_without_custom_writing_tips_get_their_own_official_rules():
         assert payload.pitfalls[0].detail_zh == rule.value_text
         assert payload.pitfalls[0].source_url == rule.source_url
         assert uni.short_name in payload.dcard_launch_draft.dcard_board_name
-        assert "長庚" not in payload.dcard_launch_draft.post_title
+        title = payload.dcard_launch_draft.post_title
+        assert uni.short_name in title
+        # 長庚科大 (CGUST) is a separate school from 長庚大學 (CGU).
+        assert "長庚" not in title.replace(uni.short_name, "")
+        if uni.id == "cgust":
+            assert "長庚科大" in title and "長庚大學" not in title
 
 
 def test_study_plan_workbench_catalog_tracks_10_week_window_and_all_supported_universities() -> None:

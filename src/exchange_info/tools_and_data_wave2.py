@@ -98,8 +98,8 @@ WAVE2_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換語言門檻大調查",
         title="台灣交換學生語言門檻大調查｜多益・雅思・托福・日檢各分數段可申請校數｜UniWay",
         h1="交換語言門檻各分數段統計",
-        description="讀取全台 71 所大學海外合作校真實紀錄，統計多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確列載可達標之合作校規模與國家分布。",
-        core_conclusion="統計全台 71 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
+        description="讀取全台 80 所大學海外合作校真實紀錄，統計多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確列載可達標之合作校規模與國家分布。",
+        core_conclusion="統計全台 80 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
     ),
     "/data/top-partner-universities": PageMetaSpec(
         path="/data/top-partner-universities",
@@ -108,8 +108,8 @@ WAVE2_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台締約海外名校 Top 50",
         title="全台最多台灣大學簽約的海外名校 Top 50｜跨校合作排行與母校連結｜UniWay",
         h1="全台締約最多海外姊妹校 Top 50",
-        description="依全台 71 所公私立大學公開交換合作名單自動歸併統計，揭曉最多台灣大學締約之海外姊妹校前 50 名排行、國家分布與各台灣母校直達連結。",
-        core_conclusion="依全台 71 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
+        description="依全台 80 所公私立大學公開交換合作名單自動歸併統計，揭曉最多台灣大學締約之海外姊妹校前 50 名排行、國家分布與各台灣母校直達連結。",
+        core_conclusion="依全台 80 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
     ),
 }
 
@@ -992,7 +992,7 @@ FAQS_LANGUAGE_SURVEY: tuple[tuple[str, str], ...] = (
 FAQS_TOP_PARTNERS: tuple[tuple[str, str], ...] = (
     (
         "全台最多台灣大學簽約的海外名校排行是怎麼計算的？",
-        "系統將全台 71 所公私立大學公開合作校名單依「國家＋標準化外國機構名稱」歸併為單一跨校實體，統計共有多少所台灣母校將該海外大學列入合作名單，並依締約母校數量由高至低排序。",
+        "系統將全台 80 所公私立大學公開合作校名單依「國家＋標準化外國機構名稱」歸併為單一跨校實體，統計共有多少所台灣母校將該海外大學列入合作名單，並依締約母校數量由高至低排序。",
     ),
     (
         "締約台灣母校數量越多，代表名額越多或越容易申請嗎？",
@@ -1831,7 +1831,7 @@ def register_wave2_routes(
 
   <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台最多台灣大學簽約之海外名校 Top 50 排行表">
     <table class="uw-data-table" id="top-partners-table">
-      <caption class="uw-sr-only">依全台 71 所大學公開交換名單統計之締約母校數前 50 大海外合作大學</caption>
+      <caption class="uw-sr-only">依全台 80 所大學公開交換名單統計之締約母校數前 50 大海外合作大學</caption>
       <thead>
         <tr>
           <th scope="col">#</th>
@@ -1852,7 +1852,7 @@ def register_wave2_routes(
     <summary>跨校機構歸併方法與閱讀提醒</summary>
     <div class="uw-drawer-body">
       <ul>
-        <li><strong>歸併基準：</strong>依目的地國家與標準化中英文校名將 71 校公開合作名單歸併為同一外國教育機構，同校多學程或分校區依來源定義保留連結。</li>
+        <li><strong>歸併基準：</strong>依目的地國家與標準化中英文校名將 80 校公開合作名單歸併為同一外國教育機構，同校多學程或分校區依來源定義保留連結。</li>
         <li><strong>非開放名額保證：</strong>締約母校數包含「當期名單列載」「締約合作參考」與「院系級合作參考」，請點擊對應母校簡稱確認自身學校當期是否開放申請。</li>
       </ul>
     </div>

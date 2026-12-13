@@ -1,16 +1,16 @@
-# 台灣大學生交換申請資訊整理系統 MVP
+# UniWay 台灣大學生交換申請資訊整理系統
 
-目前 Web 版支援長庚大學、國立臺北大學與國立臺灣大學。長庚資料入口為國際事務處公開網站；臺北大學版接入 116 學年度赴外交換簡章（2026-09-24 公告）與英語、日語、中文三組官方名額表（115 學年度資料保留），並補上現行合作資料庫中具交換合約、但尚未列入 116 學年度名額表的 37 所合作校。畫面會區分「本期開放」與「合作備查」，不會把合作合約誤當成當期可申請名額：
+Web、共用 API 與 Flutter 母校選單支援 **80 所臺灣大專院校**。2026 年 12 月新增臺體大、國體大、南華、南臺科大、弘光科大、南應大、崑山科大、長庚科大及輔英科大，涵蓋 384 組母校與接待校配對、404 筆方案。查詢時請分開看校內申請期、接待校名額及合作紀錄。各校公告、查核限制和離線重建方式見[九校資料說明](docs/universities-2026-12.md)。
 
-https://www.cgu.edu.tw/oia-ch
+## 早期整合紀錄
 
-https://new.ntpu.edu.tw/oia
+初期整合的來源包括[長庚大學國際事務處](https://www.cgu.edu.tw/oia-ch)及[國立臺北大學國際事務處](https://new.ntpu.edu.tw/oia)。臺北大學版接入 116 學年度赴外交換簡章（2026-09-24 公告）與英語、日語、中文三組官方名額表，保留 115 學年度資料，並補上當時合作資料庫中具交換合約但尚未列入 116 學年度名額表的 37 所合作校。
 
 這個 MVP 會抓公開頁面，整理成 JSONL 與 FastAPI API，供未來 APP 查詢來源索引、摘要、附件與結構化交換資訊。爬蟲不登入任何系統、不蒐集公開頁面中的個資，也不把整篇原文設計成前端回傳格式。申請文件工作台只處理學生主動輸入的資料，產生 PDF 後不會替學生送件。
 
 臺大版接入116-1校級甄選時程、資格、文件、希望出航獎學金與288項合作校參考資料。2026-10-08重查官方名單仍有282項本期名額待公布、6項零名額，維持待確認及未開放標示。學士生使用學年GPA至少2.44或班排前50%的擇一規則，研究生無校內成績門檻。來源、限制與匯入方式見 [`docs/ntu-integration.md`](docs/ntu-integration.md)。
 
-目前採 Web-first 開發流程：先在網頁版確認資訊架構、內容與操作，再由使用者明確確認後同步到 Flutter 的 iOS 與 Android 版本。國立臺北大學與臺大這一輪加入 Web 與共用 API；Flutter 的校別表單尚未同步。
+專案採 Web-first 開發流程。先在網頁版確認資訊架構、內容與操作，再由使用者明確確認後同步到 Flutter 的 iOS 與 Android 版本。12 月的 Flutter 更新涵蓋母校清單與搜尋資料。
 
 目前階段暫不串接任何雲端 AI API，也不要求設定 AI 金鑰。選校、資格、文件與期限先使用已查核的結構化規則；等本機 AI 執行環境準備完成後，再透過既有 provider 邊界接入本地模型。
 
@@ -66,7 +66,7 @@ data/
   processed/user_accounts.jsonl
   processed/account_sessions.jsonl
 tests/
-mobile_flutter/          # 統一 iOS / Android 跨平台 Flutter App（對齊 18 所支援大學與公開 API）
+mobile_flutter/          # iOS 與 Android 共用的 Flutter App，母校選單與公開 API 同步
 archive/legacy_native/   # 封存之早期單校 SwiftUI (ios/ExchangeGuide) 與 Kotlin Compose (android/ExchangeGuideAndroid) 原型
 docs/design/
   apple-design-system.md # Web/iOS 共用設計 token、46 個元件與無障礙規格
@@ -288,7 +288,7 @@ uvicorn exchange_info.api:app --reload
 
 ## 啟動行動端 Flutter App（iOS ／ Android 共用工程線）
 
-行動端已統一收斂至 [`mobile_flutter/`](mobile_flutter/README.md)，同時支援 Android 與 iOS，並與後端 `GET /universities` 的 18 所台灣大學註冊表、公開交換看板、申請文件工作台、合作校詳情、申請流程與社群 API 對齊。
+行動端使用 [`mobile_flutter/`](mobile_flutter/README.md)，支援 Android 與 iOS。離線母校選單與後端 `GET /universities` 的 80 所學校同步。合作校詳情、申請流程、文件工作台與社群功能使用共用 API。
 
 早期獨立的單校 SwiftUI 與 Kotlin Compose 原生雛形已封存至 [`archive/legacy_native/`](archive/legacy_native/README.md)（`archive/legacy_native/ios/ExchangeGuide` 與 `archive/legacy_native/android/ExchangeGuideAndroid`），僅保留作為歷史遷移參照，不再作為現行開發目錄。
 

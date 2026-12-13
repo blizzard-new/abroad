@@ -1,0 +1,420 @@
+{
+  "school_id": "ntus",
+  "school_name": "國立臺灣體育運動大學",
+  "checked_at": "2026-12-12T23:26:50.043268+00:00",
+  "generated_at": "2026-12-12T23:26:50.043268+00:00",
+  "active_cycle_note": "116-1 校內 2027 年 3 月 4 日 16 時截止。",
+  "sources": [
+    {
+      "file": "sources/ntus/catalog.json",
+      "sha256": "1f7d57ab32e39565230cb74cfd704350d772b9588d77fce51aceb0905ac37f71"
+    },
+    {
+      "file": "sources/ntus/reports.json",
+      "sha256": "1c50087293c74275ad064885d0933c2bf85868f6b9d22a0186e7b0bc6c89a125"
+    },
+    {
+      "file": "sources/outbound-2026-12/hosts.json",
+      "sha256": "36087cbacd2a7346dc2d451cdf1a0b856f58c3d6a3ddbd07848e5c4c46ed2622"
+    },
+    {
+      "file": "sources/outbound-2026-12/budgets.json",
+      "sha256": "edf172ca91dcf670fa09b15179c43dddff7941789d0e4b21bb4a68b28f98bc8a"
+    },
+    {
+      "file": "sources/outbound-2026-12/advisories.json",
+      "sha256": "bdf6f5e8792a5e1e4b97f84456f49473b149beb8801fb719b6ff2052b2d5adfd"
+    },
+    {
+      "title": "116 學年度第 1 學期國際及兩岸交換學生甄選",
+      "url": "https://news.ntus.edu.tw/index.php?act=article&code=detail&ids=3860",
+      "format": "html",
+      "checked_at": "2026-12-12T18:11:07.420893+00:00",
+      "original_sha256": "7a10bb495f8552b890d6edb9691e74fbdc61c09e03a60aa131bfbba6d62d53ae",
+      "file": "sources/ntus/evidence/call.json",
+      "sha256": "ba8b97224703cd20a304a67e661c73d5db70ac89526604e022899d668f7964e5"
+    },
+    {
+      "title": "116-1 筑波大學與日本體育大學簡章及表件",
+      "url": "https://news.ntus.edu.tw/index.php?act=download&ids=3956",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:11:36.976344+00:00",
+      "original_sha256": "ca456dd3ddadb32814fe2d51a6f106338d794428f56119e894b604eed64652e7",
+      "file": "sources/ntus/evidence/jp.json",
+      "sha256": "9169908c44d3c1c6aacda2209497bbfced3e47807d8af01bd1e100faefcf73c7"
+    },
+    {
+      "title": "116-1 水原大學與忠北大學簡章及表件",
+      "url": "https://news.ntus.edu.tw/index.php?act=download&ids=3955",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:11:36.967392+00:00",
+      "original_sha256": "4f0030622f80612eb4d83da5ac0a7768206ef8dc8a2f082e89f7ae8f529ad610",
+      "file": "sources/ntus/evidence/kr.json",
+      "sha256": "1a7e0c2c4724c156e918d6aba72a1d425cc06349e404276120f47d8dc92f2761"
+    },
+    {
+      "title": "116-1 伍斯特大學簡章及表件",
+      "url": "https://news.ntus.edu.tw/index.php?act=download&ids=3954",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:11:36.663080+00:00",
+      "original_sha256": "7505a2b2be8cb23bd7bf9b4874a8d34fafd9aaf5bcbf450de1c1f4fc86734484",
+      "file": "sources/ntus/evidence/uk.json",
+      "sha256": "336d3f08b40b7569e1e1383a57eff01b9e3ba3954cd780ddafb41ed6a20c2e97"
+    },
+    {
+      "title": "116-1 胡志明市科技大學簡章及表件",
+      "url": "https://news.ntus.edu.tw/index.php?act=download&ids=3957",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:11:37.002604+00:00",
+      "original_sha256": "e8a81e92033db60a3a1dae17dbeca8e8be93e943e2cbf73cfaf568dc42b765b5",
+      "file": "sources/ntus/evidence/vn.json",
+      "sha256": "f6bb7d5181b573ce2f2b9c103d2b46e13df2e0c324d3e23a2aa4aa250d1c7f69"
+    },
+    {
+      "title": "116-1 北京體育大學與武漢體育學院簡章及表件",
+      "url": "https://news.ntus.edu.tw/index.php?act=download&ids=3958",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:11:37.039880+00:00",
+      "original_sha256": "5494b2bb2312d98800ac3e59596fecb9b5ef40837889f5d167a59c5211951475",
+      "file": "sources/ntus/evidence/cn.json",
+      "sha256": "50a3af3614e1b474988efd9c3ebaa7dc429a2b1f3f567759540c2c4837fd26c8"
+    },
+    {
+      "title": "辦理國際及兩岸交換學生實施要點與附件一至五",
+      "url": "https://rd.ntus.edu.tw/upload/rad/attachment/fce90cf31abff0f2dff5e97a47184142.odt",
+      "format": "odt",
+      "checked_at": "2026-12-12T18:22:45.095651+00:00",
+      "original_sha256": "3eb5c097afa15d8e13e8ded0e80003904d6639d115d8c136b1fac8045df6b3e2",
+      "file": "sources/ntus/evidence/guidelines.json",
+      "sha256": "b5ce32cc551f86f1b7fb704e7c3df12e0daefc416b190b4814b0a669a526880f"
+    },
+    {
+      "title": "研發處姊妹校締約資料",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&ids=1105",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:14.186819+00:00",
+      "original_sha256": "1445cb64decc4b024ba204f79328a9e48c3b7b28c7d2ea91603d0888db956cbb",
+      "file": "sources/ntus/evidence/partner.json",
+      "sha256": "1282248aab429194b67e8ccb661ab9ea9d363547a6b92610a09699794556edfe"
+    },
+    {
+      "title": "國際事務組聯絡資料與分工",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&ids=1079",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:15.039105+00:00",
+      "original_sha256": "43771dd1e3affb0be2237254372f9c902afcdb525ece0fb8e9a66dde76004eea",
+      "file": "sources/ntus/evidence/info.json",
+      "sha256": "1c53f4e97b9452c5d1fa51b90ef3f455e298c297f91af9780aef5585f7b25b63"
+    },
+    {
+      "title": "海外學習獎學金設置要點",
+      "url": "https://rd.ntus.edu.tw/upload/rad/attachment/1f59401aceec0772acff025b29843913.pdf",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:22:45.039347+00:00",
+      "original_sha256": "90625505e8fc1191006d296d5238f4f258110cb8c15b639cb0a569c6843fabee",
+      "file": "sources/ntus/evidence/fund.json",
+      "sha256": "58ca8bf832413130a8acfcbd8ee1e863199a5aabee11a074aa36d7b9ad195032"
+    },
+    {
+      "title": "學海計畫說明及適用地區",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&ids=1119",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:14.403534+00:00",
+      "original_sha256": "90845a51c180b66529a8c65859e37e38c4a3fa662e4823d9af3b6f3c4b1b0bf9",
+      "file": "sources/ntus/evidence/aid.json",
+      "sha256": "1e10c7e31e56d1ab4edba2efcd3b1434d7f188c885e63e259d53d6f36e072f5e"
+    },
+    {
+      "title": "交換學生專區",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&ids=1121",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:14.386677+00:00",
+      "original_sha256": "dee64dcd63b5f436594c55caace1d4cfb65c84e25d65fddd33893c3af1926de7",
+      "file": "sources/ntus/evidence/ex.json",
+      "sha256": "5e3087f209969fad78d68b8809fef8b0867beea90d480c24a25b8b7c9bb3e086"
+    },
+    {
+      "title": "筑波大學短期交換申請",
+      "url": "https://www.tsukuba.ac.jp/en/study-tsukuba/exchange-students/",
+      "format": "html",
+      "checked_at": "2026-12-12T18:29:35.481393+00:00",
+      "original_sha256": "98fb03ed58bcd73063921ee2281ded0297a346075a1819ea21528c54a83d1d88",
+      "file": "sources/ntus/evidence/jph.json",
+      "sha256": "2246baa61696a3e06405e0335f04a1bf4f89e7a8bf0d78d7b0a2e95bc9a80409"
+    },
+    {
+      "title": "忠北大學接待交換生提名及申請",
+      "url": "https://oia.cbnu.ac.kr/home/sub.do?menukey=7793",
+      "format": "html",
+      "checked_at": "2026-12-12T18:22:51.258127+00:00",
+      "original_sha256": "e2fad792c8a93b49b39082a2c9c16da71af934eba58d686fab029bf3c17a4e5e",
+      "file": "sources/ntus/evidence/kr2.json",
+      "sha256": "60a91d09a87c426353349abc74218a0cfe545333bf05989f89fc813d25ced813"
+    },
+    {
+      "title": "水原大學宿舍資訊",
+      "url": "https://swudorm.suwon.ac.kr",
+      "format": "html",
+      "checked_at": "2026-12-12T18:27:49.554601+00:00",
+      "original_sha256": "5535d54b739ee0e1b62c16de76b914171b48169913142b34ab9c2b519c8ba2a0",
+      "file": "sources/ntus/evidence/krd.json",
+      "sha256": "57ec69ee33613c0635c99e8e252427a6a240e2eda725c54ef9168bb84b0823e5"
+    },
+    {
+      "title": "伍斯特大學交換生申請及時程",
+      "url": "https://www.worcester.ac.uk/study/International/study-abroad/study-abroad-incoming-students.aspx",
+      "format": "html",
+      "checked_at": "2026-12-12T18:53:54.379906+00:00",
+      "original_sha256": "2ecba8e46a531399b8c0f32978657736302b3206ac7f3417407e151e0d85e71a",
+      "file": "sources/ntus/evidence/woin.json",
+      "sha256": "074afb6bdd9c37b9dccf1a9819d5305886651b0e16d5d6c815a419b2e3ee1a9f"
+    },
+    {
+      "title": "伍斯特大學 2027–28 各房型住宿費",
+      "url": "https://www.worcester.ac.uk/life/accommodation/living-in-halls/accommodation-rates.aspx",
+      "format": "html",
+      "checked_at": "2026-12-12T18:53:54.986221+00:00",
+      "original_sha256": "75fdf0185941a4944480256216a8ddb63f697d4205e07b726a17ccacebfe4671",
+      "file": "sources/ntus/evidence/wofee.json",
+      "sha256": "09ed740e545c0090e450feb14852d6038aa50fd43863487822920b17c8ae3edb"
+    },
+    {
+      "title": "伍斯特大學宿舍設備與行李清單",
+      "url": "https://www.worcester.ac.uk/life/accommodation/living-in-halls/what-is-provided-in-your-accommodation.aspx",
+      "format": "html",
+      "checked_at": "2026-12-12T18:53:54.474029+00:00",
+      "original_sha256": "6752a48df6c2a20e06291f99d7dc83ef981fd2e72f79afa8eed2bc768b493db1",
+      "file": "sources/ntus/evidence/woincl.json",
+      "sha256": "445630616fed9717a48119ba2e42105face4e09d712ab06515354c67c8683cb3"
+    },
+    {
+      "title": "胡志明市科技大學來校交換說明",
+      "url": "https://hutech.edu.vn/english/inbound-outbound-programs/14635362-call-for-nomination-spring-2024-semester-exchange-at-hutech",
+      "format": "html",
+      "checked_at": "2026-12-12T18:35:02.457011+00:00",
+      "original_sha256": "d92d70c69eb60bae50a11f41a86cacab5767e2c36efd85548ed9e4609ea3283e",
+      "file": "sources/ntus/evidence/hutech.json",
+      "sha256": "554b957f22d8887a0298868e8c798858bbb3be9ad22e4d128c2b127d076c08fb"
+    },
+    {
+      "title": "胡志明市科技大學校區",
+      "url": "https://hutech.edu.vn/homepage/gioi-thieu-hutech",
+      "format": "html",
+      "checked_at": "2026-12-12T18:52:47.502229+00:00",
+      "original_sha256": "62e5e6bff7462de2c3cad13aafce54e9199c01dc41d7f5a41881c315a947f358",
+      "file": "sources/ntus/evidence/hutechloc.json",
+      "sha256": "6fe63cd3acafbe5a992a4f6482a0cb9bc68c5157d711369011b78a1fea8e172e"
+    },
+    {
+      "title": "水原大學國際處業務及聯絡方式",
+      "url": "https://oia.suwon.ac.kr/eng/index.html?menuno=491",
+      "format": "html",
+      "checked_at": "2026-12-12T18:22:45.500240+00:00",
+      "original_sha256": "e430f516900bd0029ea02f4a7173fc24bf29a76af848c12479f6c1f06f92ae1b",
+      "file": "sources/ntus/evidence/kr1.json",
+      "sha256": "41da67fdbca0e21d0e6c573b77b55df39687195230966c2be9c9fd11370457b4"
+    },
+    {
+      "title": "103 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=14677",
+      "format": "html",
+      "checked_at": "2026-12-12T18:22:09.841743+00:00",
+      "original_sha256": "a7fbf9405e0d53f0a6c96d0e685ea264b78077d3041a83724a21c45bfd4de63c",
+      "file": "sources/ntus/evidence/e103.json",
+      "sha256": "2db79c53d4d53fdad79098d815faabf0300109f4abefd1362369c69edadfdaa5"
+    },
+    {
+      "title": "104 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=14678",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:39.037342+00:00",
+      "original_sha256": "3c947c097545eb77d4c0b203490c6271ab6f0d20f9beb9d27e88560e10ca5260",
+      "file": "sources/ntus/evidence/e104.json",
+      "sha256": "841391acb1f0d5bb25fe8317ccf460e11283007eccae0e2842783d1d424fdbb0"
+    },
+    {
+      "title": "105 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=14679",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:38.203876+00:00",
+      "original_sha256": "576d431ffdab4998a8f839855d4410bc60f04c1bff7022c0dda904fb2b3ba00f",
+      "file": "sources/ntus/evidence/e105.json",
+      "sha256": "fe8d6587ad8eb5f250bdece18846042c0898ef03b6d412adfd8b02cd7dc9f213"
+    },
+    {
+      "title": "106 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=14680",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:37.553238+00:00",
+      "original_sha256": "5c0dd2aa2221c4540fb0c48c7d51d5c68b73c70423fd8e715e8573eaaeee6230",
+      "file": "sources/ntus/evidence/e106.json",
+      "sha256": "0356dee5366993dafe50c5338d0d63485d6d2f10ee941a5f470b365eb6bf9c63"
+    },
+    {
+      "title": "107 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=14681",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:36.813563+00:00",
+      "original_sha256": "9c782f6964293ee0b9bee5cb7b1a5c952ea48022b6f33736ec9ba1ea38cb1322",
+      "file": "sources/ntus/evidence/e107.json",
+      "sha256": "4545bea7c056e1e8a46f587f7202c7ab51cca1cf13ac15277887ba53c0a8dca2"
+    },
+    {
+      "title": "108 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=18578",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:36.677553+00:00",
+      "original_sha256": "81a5f117fc6caca308fa44730b2b5d53473d804bd441f5f91d88b89612e7816f",
+      "file": "sources/ntus/evidence/e108.json",
+      "sha256": "4dda5219bb37fe0d5fa2666f1b0a66757926af4d4f67b15b714d28173e063997"
+    },
+    {
+      "title": "109 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=22790",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:35.238742+00:00",
+      "original_sha256": "aa857a8f9c2ffee600481d9a5d4112ad9e9d280ac871f3cb172fcae0d554577a",
+      "file": "sources/ntus/evidence/e109.json",
+      "sha256": "f7634758628233a7a98281325de51150b908b9c035510b3ad4a24313bee43e83"
+    },
+    {
+      "title": "110 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=26739",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:35.370357+00:00",
+      "original_sha256": "43a4325c6c8cd2196780a4acaca25c8b1771e081f8d854ec4c1cb51ca4f683f1",
+      "file": "sources/ntus/evidence/e110.json",
+      "sha256": "478793271715188595b2ec73400053bdf81aa055d5c80e8e9faa640fb940a929"
+    },
+    {
+      "title": "111 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=28610",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:34.559304+00:00",
+      "original_sha256": "25f7969d2d6bc38f47bfc4961a7964fdccf3049e0a116010f634ee860c582ce4",
+      "file": "sources/ntus/evidence/e111.json",
+      "sha256": "b957adf71a62006bb593c5a5b4142d1a29771e31d093105e3ffac7611dd73ef2"
+    },
+    {
+      "title": "112 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=39343",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:34.434635+00:00",
+      "original_sha256": "d49f9c0b881fc89c735ba5b1a63c3039671ccf172cb1485417081ba16c60fa96",
+      "file": "sources/ntus/evidence/e112.json",
+      "sha256": "1285a2b8dc8b372c4cb717c8d3ea2b6e17d67bea5cc0da1d5238abfeb8888242"
+    },
+    {
+      "title": "113 學年度臺體大海外交換心得",
+      "url": "https://rd.ntus.edu.tw/index.php?code=list&flag=detail&ids=1122&article_id=39350",
+      "format": "html",
+      "checked_at": "2026-12-12T18:18:31.604079+00:00",
+      "original_sha256": "9aa6e361d35bf9ddfe1a10862d330257f7b080087f9e466cf84a88a1d4a1b02d",
+      "file": "sources/ntus/evidence/e113.json",
+      "sha256": "d230a07e3110a48923a5da99dc2f0caf7b4d930bfe3cb432387147b4c4e760ef"
+    },
+    {
+      "title": "教育部 112 年度學海飛颺精選心得（札幌國際大學）",
+      "url": "https://www.studyabroad.moe.gov.tw/new/upload/selected_file/000675.pdf",
+      "format": "pdf",
+      "checked_at": "2026-12-12T20:29:08.321891+00:00",
+      "original_sha256": "9de806b58c736e22dd6f9ca67d4b3309d104ebb9385f5e0a70886993e41900fa",
+      "file": "sources/ntus/evidence/moe675.json",
+      "sha256": "fafc4432834ae6fc275d891eda2835c6ab21f2c639bf73d1eb48f5d4f6826edd"
+    },
+    {
+      "title": "國立臺灣體育運動大學學院與系所",
+      "url": "https://www.ntus.edu.tw/",
+      "format": "html",
+      "checked_at": "2026-12-12T18:10:34.089949+00:00",
+      "original_sha256": "06839907a732cfbbeb101617070e9e57cb0506a849fd3ed44e20548b991dd599",
+      "file": "sources/ntus/evidence/start.json",
+      "sha256": "e29ea07309f8aaaaaa805a3951c89fc28d07bec93c79ac4962c5710468b6f9cf"
+    },
+    {
+      "title": "筑波大學校級協定名錄與適用領域",
+      "url": "https://www.bgi.sec.tsukuba.ac.jp/en/partner-organizations/",
+      "format": "html",
+      "checked_at": "2026-12-12T20:53:20.005248+00:00",
+      "original_sha256": "2e3ffe5a95dfe8e13a22088ff86abe46f24460127fe75700ab4ecb806ecbf9c3",
+      "file": "sources/ntus/evidence/tsufields.json",
+      "sha256": "f4aad188385673e51f353f7a773e04c07153c7ea4c2785a7273a346aa0b8b166"
+    },
+    {
+      "title": "筑波大學體育系國際交流協議期間",
+      "url": "https://taiiku.tsukuba.ac.jp/jp/about/inter.html",
+      "format": "html",
+      "checked_at": "2026-12-12T20:53:17.829578+00:00",
+      "original_sha256": "83a85b62f08f63a1729f7138f19c384290ea57343f30acf61f5a63460c147867",
+      "file": "sources/ntus/evidence/tsuend.json",
+      "sha256": "5238e995d59adc13f1af13a40e22135f757a15b1c99535e6e96e1ba1a627e3aa"
+    },
+    {
+      "title": "筑波大學來校生資格及學分採認",
+      "url": "https://www.tsukuba.ac.jp/en/academics/international-exchange-students/",
+      "format": "html",
+      "checked_at": "2026-12-12T20:49:32.882985+00:00",
+      "original_sha256": "98fb03ed58bcd73063921ee2281ded0297a346075a1819ea21528c54a83d1d88",
+      "file": "sources/ntus/evidence/tsuapply.json",
+      "sha256": "f97ea9cbd9321b934bb3a5bb5ff7a4c920bb238fa1b237fc2c11b11ce0281d16"
+    },
+    {
+      "title": "日本體育大學體育學部課程介紹",
+      "url": "https://www.nittai.ac.jp/eng/gakubu/univ",
+      "format": "html",
+      "checked_at": "2026-12-12T20:50:45.318858+00:00",
+      "original_sha256": "ea361be5b39ada228eff641b47c8d81c985ce6afa4e83584a427abc160bd06f4",
+      "file": "sources/ntus/evidence/nssuclass.json",
+      "sha256": "30805be98c578145ff7fa9e8e9dfa843e2115c6243fb7c51a8b6c1a6c4e75a20"
+    },
+    {
+      "title": "水原大學運動科學學部體育專業",
+      "url": "https://www.suwon.ac.kr/eng/index.html?menuno=1167",
+      "format": "html",
+      "checked_at": "2026-12-12T20:53:17.954627+00:00",
+      "original_sha256": "fd25191751086d4b9aa503548aacf6f85d301631f4265f835f42fc66d67934e3",
+      "file": "sources/ntus/evidence/suwonclass.json",
+      "sha256": "e6cdcf3a943a1aa0102faa6c4735435c13b89049acb585a65331485bed8c79c7"
+    },
+    {
+      "title": "伍斯特大學 2025–26 歷年交換課程手冊",
+      "url": "https://www.worcester.ac.uk/documents/international-documents/2025-2026-Modules-for-incoming-exchange-and-study-abroad-student.pdf",
+      "format": "pdf",
+      "checked_at": "2026-12-12T20:49:38.194480+00:00",
+      "original_sha256": "c443bba6ebd7582bef9eaa33e9d1f475c8a0eff78810d5a3ea3707c485a671fb",
+      "file": "sources/ntus/evidence/woclass.json",
+      "sha256": "077cf1723bad958a6ffcc74560799a2798a5cc2e54334f4c1a50f599f06f1aa0"
+    },
+    {
+      "title": "日本體育大學國際中心 境外學生支援",
+      "url": "https://www.nittai.ac.jp/eng/campuslife/international/",
+      "format": "html",
+      "checked_at": "2026-12-12T22:31:57.779035+00:00",
+      "original_sha256": "2157aa53efab78f366d0218519bec4e9f0b6f12da1b1653a2c48cf9f6a8f9ce3",
+      "role": "partner_university",
+      "file": "sources/ntus/evidence/nssuoffice.json",
+      "sha256": "b20aeed6d076356644b5d06a3d8adee4a4a359ca61b7f39df4e28cb49039c842"
+    },
+    {
+      "title": "日本體育大學 海外合作校名錄",
+      "url": "https://www.nittai.ac.jp/eng/campuslife/international/ryugaku.html",
+      "format": "html",
+      "checked_at": "2026-12-12T22:30:16.004131+00:00",
+      "original_sha256": "73511bd1b12f783711b40398286ee41691e2f2bf849fdf15a24198236e17ba21",
+      "role": "partner_university",
+      "file": "sources/ntus/evidence/nssulist.json",
+      "sha256": "f5a173bddc2e94ef64a7fcc2a627f5aac2c4aca68c0725c9889879865501aac2"
+    },
+    {
+      "title": "運動事業管理學系東南亞博士班核定公告",
+      "url": "https://sportmanagement.ntus.edu.tw/index.php?code=list&flag=detail&ids=138&article_id=13577",
+      "format": "html",
+      "checked_at": "2026-12-12T23:01:14.072565+00:00",
+      "original_sha256": "e44d4735e10b5862e052a9bcc5f2e85b210db9f065d5f8fec6ed3550ca6550ef",
+      "file": "sources/ntus/evidence/sportphd.json",
+      "sha256": "5a8a2bf80b9b701aac261f81436af551032ee27634680297a744b85ba92f6ad3"
+    }
+  ],
+  "build_command": "python scripts/build_school_bundles.py",
+  "source_url": "https://news.ntus.edu.tw/index.php?act=article&code=detail&ids=3860"
+}

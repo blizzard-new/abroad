@@ -1,0 +1,405 @@
+{
+  "school_id": "ntsu",
+  "school_name": "國立體育大學",
+  "checked_at": "2026-12-12T23:26:50.043268+00:00",
+  "generated_at": "2026-12-12T23:26:50.043268+00:00",
+  "active_cycle_note": "2026 年 10 月 1 日 16 時前送達行政大樓 214 室。",
+  "sources": [
+    {
+      "file": "sources/ntsu/catalog.json",
+      "sha256": "2752443fdf313b6e0ce3c4f0a05bf3aef3cad1d10ae6f5fba5cb772a50e4c913"
+    },
+    {
+      "file": "sources/ntsu/reports.json",
+      "sha256": "fa691ba52e1a9410c258ab442a9a59fb19805768989e4912607d28005b947d8f"
+    },
+    {
+      "file": "sources/outbound-2026-12/hosts.json",
+      "sha256": "36087cbacd2a7346dc2d451cdf1a0b856f58c3d6a3ddbd07848e5c4c46ed2622"
+    },
+    {
+      "file": "sources/outbound-2026-12/budgets.json",
+      "sha256": "edf172ca91dcf670fa09b15179c43dddff7941789d0e4b21bb4a68b28f98bc8a"
+    },
+    {
+      "file": "sources/outbound-2026-12/advisories.json",
+      "sha256": "bdf6f5e8792a5e1e4b97f84456f49473b149beb8801fb719b6ff2052b2d5adfd"
+    },
+    {
+      "title": "國際事務暨華語文中心最新消息",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-31.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:11.089483+00:00",
+      "original_sha256": "4ed1278b4d752cdfb3373d8baddd7f228ffed6338954199f7110da41cafdb295",
+      "file": "sources/ntsu/evidence/news.json",
+      "sha256": "7ab123cfdebbaf47382d3bb019b94a1992e2e2e63a93924a407ffcae71c8add5"
+    },
+    {
+      "title": "115 學年度第 2 學期交換學生甄選公告",
+      "url": "https://iec.ntsu.edu.tw/p/405-1017-65814,c31.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:13:14.734639+00:00",
+      "original_sha256": "a1ec5391c2f47613f7a5583b9600de6dbfa37b0a7f38fe0d712f4a35727e52fc",
+      "file": "sources/ntsu/evidence/call.json",
+      "sha256": "9b7b5aa9ba9c8710c04eea61e29a56863a57e04a822640c18f7615580952575c"
+    },
+    {
+      "title": "115-2 赴海外姊妹校甄選簡章",
+      "url": "https://iec.ntsu.edu.tw/app/index.php?Action=downloadfile&file=VWJZZ1JxeS8zQmh0MUtsemIyYVFwK2NlK3lXZ2VFdGtjenhoUkVQckd1LzIrenZSWUI3TTlvR2VxRXRXWDV2ZUN1UmladHkxdkQ5S05oZERlVStlc2pMcHdWVnQxbTNyamZBbkNUZHhsMVk9&fname=L0RZQXltbUpGWTNkNzdDLytOSlo1eG5BTE5vekFZTEVIZi9aMFh3RDRoc29md2dFT3IyOU1VSndKM0FrSkJKZ1hWTk1uTUtVNjNEeXRvd1V1UkR2MHlsVUgrSVRZWEE2WlBKeEFISDFaQms9&cg=31",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:15:09.789787+00:00",
+      "original_sha256": "c3d45941ab7e01f7367ee6e5975f4ff4d56033d752fbdb9aa0d7f04bd99eb775",
+      "file": "sources/ntsu/evidence/guide.json",
+      "sha256": "0435e8328082de7c2e3a0f6b694de678f9134ada675a285b7b3e96618133f554"
+    },
+    {
+      "title": "115-2 校內交換學生申請表",
+      "url": "https://iec.ntsu.edu.tw/app/index.php?Action=downloadfile&file=VWJZZ1JxeS8zQmh0MUtsemIyYVFwK2NlK3lXZ2VFdGtjenhoUkVQckd1OE5xem42Q2hyb2MwS1RtZ29ERVlnQ3N2TDAyZXlnS0V3dnJFYTZrQ2Vyc0NsVUgrSVRZWEE2WlBKeEFISDFaQms9&fname=L0RZQXltbUpGWTNkNzdDLytOSlo1eG5BTE5vekFZTEVIZi9aMFh3RDRodGtXM29FZkc3TE1GVW1hTXJDTU1EcEx2WmhXbWNQaENyUzhaSHhxb1Y2ekE9PQ==&cg=31",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:15:07.693796+00:00",
+      "original_sha256": "66628bab4fed7b74487b3262e20f4012ba45060d22504485559c4998a5935a50",
+      "file": "sources/ntsu/evidence/app.json",
+      "sha256": "dc1113ced6c2f1319344d725c77ac7efc5cb7bcc5a32819f0c530d1a826e3c5f"
+    },
+    {
+      "title": "國際交換學生處理要點",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-93.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:12.104213+00:00",
+      "original_sha256": "d3a54c860dfdb9b55368a90a051750d3ea1ae1a2aadf82565b710bd087c1aee3",
+      "file": "sources/ntsu/evidence/law.json",
+      "sha256": "2ae451f669c3dca259ee7524b8db222a8ff5373c7fe090236e1c27bd9e808667"
+    },
+    {
+      "title": "交換學校常設名單及合作條件",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-21.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:13:15.054534+00:00",
+      "original_sha256": "2befdad4f64bdef0c5556b174a8746263dcb58d4e7e521544b3b19ed3d620318",
+      "file": "sources/ntsu/evidence/list.json",
+      "sha256": "d37486620d31187ba2084225e9d03ae0c20fea9f4fb0604700ddae831b56d30d"
+    },
+    {
+      "title": "各交換學校申請表與校內表單",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-74.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:13:15.266752+00:00",
+      "original_sha256": "a79758fad3124de16020b8a15f845f7f845996a35decff07618ca03f481224a4",
+      "file": "sources/ntsu/evidence/forms.json",
+      "sha256": "34fc63e73c402c11df9f288e8ec0dc3ec7415215f2d9892c3319e5a2647e9585"
+    },
+    {
+      "title": "交換學生心得報告格式",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/766/181778771.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:15:08.140265+00:00",
+      "original_sha256": "c996d09d00200c16476da03e761672a7977ba0f1e31e7a106d9d88c9edf01c20",
+      "file": "sources/ntsu/evidence/report.json",
+      "sha256": "7f6680b37dfa14e43facab9968619e039f0bb9bfa93fb670522a375801304f67"
+    },
+    {
+      "title": "國立體育大學申請交換學生家長同意書",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/121900458.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:15:09.156537+00:00",
+      "original_sha256": "dbae4d43fc0061928ec0f707d41b31d8b9052edb66df947a37ddc5381da0ba45",
+      "file": "sources/ntsu/evidence/guardian.json",
+      "sha256": "53ab09351a55bf2c0b56bc85ddd35b5b66b4bc61ff17323260325ddc21b223fc"
+    },
+    {
+      "title": "交換學生棄權聲明書",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/496066820.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:15:09.778095+00:00",
+      "original_sha256": "f399bfbe255503bcbcf09cb97e9524d1d0877772a36d6a2af16a3807785b5ab6",
+      "file": "sources/ntsu/evidence/waive.json",
+      "sha256": "ad84c2d4fe84f03c3192e0417650a0fcb5e94257b5bc1127f79f72512949ed8c"
+    },
+    {
+      "title": "歷年交換學生研修心得",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-72.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:13:14.997406+00:00",
+      "original_sha256": "629d2951a24a49f2dc5b7e08c70993e53aef243e595ee06b48f131061f247483",
+      "file": "sources/ntsu/evidence/exp.json",
+      "sha256": "c6551e270bf3206634df48b7e010d4cfc7e31c216f7788555600b0872137af5a"
+    },
+    {
+      "title": "115 年度第 2 期教育部學海計畫補助",
+      "url": "https://rad.ntsu.edu.tw/p/404-1009-57577.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:27:41.223201+00:00",
+      "original_sha256": "ac975a0c49061a7296b93c4247056e75819eb02c348dd304c6d1cae911dd99fd",
+      "file": "sources/ntsu/evidence/fund.json",
+      "sha256": "beebb3c3987df9484059f637deff3073542edc8d543090293ab592513b2f9ffd"
+    },
+    {
+      "title": "國際姊妹校及簽約紀錄",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-15.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:12:11.992111+00:00",
+      "original_sha256": "4af60dac3074557e52f411b49fd111636d3ef76563745deb3234e6d5c2b37cc4",
+      "file": "sources/ntsu/evidence/partner.json",
+      "sha256": "af89a3d93b65e6b585a1c15fb762389fef8d896b2debbaee1205bcc77fd72222"
+    },
+    {
+      "title": "雙聯學制相關規定",
+      "url": "https://iec.ntsu.edu.tw/p/412-1017-94.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:13:15.491026+00:00",
+      "original_sha256": "9ded1764b10f4ee84c4ed4e54f2f351c417fe4d28a854d001eb7c997267506cc",
+      "file": "sources/ntsu/evidence/dual.json",
+      "sha256": "a2626d8ff9eb91700bbb6ba6df10f1f7253d6b88bb84cf47afe7d0926ba99d81"
+    },
+    {
+      "title": "香港浸會大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/409267079.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:52:54.206623+00:00",
+      "original_sha256": "b3e0693ddc08f925065b830854fbd4c33383cd4e05ac4e74f1672cbaab29f1ae",
+      "file": "sources/ntsu/evidence/hku.json",
+      "sha256": "9c985e9aaaa772067d6d7ff0cff72bde7fe195067185c0b9398832e01d4fc883"
+    },
+    {
+      "title": "北京體育大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/168036913.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:53:15.831116+00:00",
+      "original_sha256": "81fdbffe0f441cec134dc952e44662fcf3e54bab1af05c6d62deb1fec9cdf8e4",
+      "file": "sources/ntsu/evidence/bsu.json",
+      "sha256": "d52d077d2e79954e894cd1b64b19ae85ae329b0d4c888bbf613ee342f94bbb09"
+    },
+    {
+      "title": "上海體育大學（原上海體育學院）申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/839362894.rar",
+      "format": "rar",
+      "checked_at": "2026-12-12T18:53:05.936718+00:00",
+      "original_sha256": "43069825472fcb1ca57010e0d3b108df8ff4e1e074c0e970c2771cd0d0ed1ac9",
+      "file": "sources/ntsu/evidence/sh.json",
+      "sha256": "171c1e9361317856bb3d50e11cce8d8bcba28e9a7f5faf28c6bafe67e801a54a"
+    },
+    {
+      "title": "吉林體育學院申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/221232364.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:52:53.470986+00:00",
+      "original_sha256": "6ddd62ffef61f74ae1466df073697aab80e287cfc7224171bb00ab703f888a0d",
+      "file": "sources/ntsu/evidence/jilin.json",
+      "sha256": "9bb621684160293952b655a34c5b6867927194b8ea455d1f19c4269915b39f17"
+    },
+    {
+      "title": "首都體育學院申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/321421313.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:53:15.342229+00:00",
+      "original_sha256": "69c004d2eaf5197655a02862dc0fca50c39a4a0a886c6d66feb93d4a0177eeb8",
+      "file": "sources/ntsu/evidence/capital.json",
+      "sha256": "a36eaf7ea00d6fa5f4668d801cbbd8159a1881124fbb1e926be22507702a01c6"
+    },
+    {
+      "title": "成都體育學院申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/223806771.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:53:04.037133+00:00",
+      "original_sha256": "589efacc856b51a273263d504cec847d58c060330e0ef5c5f5b95e6f57829a55",
+      "file": "sources/ntsu/evidence/cdu.json",
+      "sha256": "6ad340da98973d0e21f2c36b38e33e4bc9797731dc30555f162ab8d7d4f8b1d3"
+    },
+    {
+      "title": "日本體育大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/812/181025133.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:53:13.598023+00:00",
+      "original_sha256": "af5f965850ff7a0ef7d2020293504d5b4101c8d477bbdaa6b1ab28a80bf28783",
+      "file": "sources/ntsu/evidence/nssu.json",
+      "sha256": "adfa05b3c3dfb5eba62ea110157b7aaa976a4dac07736a8c8966bc872d26a718"
+    },
+    {
+      "title": "琵琶湖成蹊體育大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/exchangestudentapplication.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:53:16.066280+00:00",
+      "original_sha256": "98f92bbb849a865a03bce2f373a3ed57f8b56a60926826f7ca9d24fc169c8013",
+      "file": "sources/ntsu/evidence/biwako.json",
+      "sha256": "70789d68e36f7f77d30101fce78ad7195d38d284e9cb71bdfebf6db2dbb4798b"
+    },
+    {
+      "title": "鹿屋體育大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/173948422.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:53:10.785616+00:00",
+      "original_sha256": "53e7973749fe30357cda8706b6ded019d2846b4294f226e9c2264509652a5299",
+      "file": "sources/ntsu/evidence/kanoya.json",
+      "sha256": "32887f1a673189506b88e583da9814b80edda2cbb857433eeeb80c7d47c4262b"
+    },
+    {
+      "title": "國際武道大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/36222917.xls",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:53:19.224000+00:00",
+      "original_sha256": "6d22e4ba264b48d0b68caeaa9758edf9c758c2214fda318b588657703ac65928",
+      "file": "sources/ntsu/evidence/budo.json",
+      "sha256": "8ba8cc3d138a36155e4a8f3aa76241ac7f9a14bc827fadba2734a8b63c78180c"
+    },
+    {
+      "title": "橫濱國立大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/124554985.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:53:18.176551+00:00",
+      "original_sha256": "d1f2d467b330be174dc007a82d2adf43704d5ff0259f7ecd2c864f5e11f82422",
+      "file": "sources/ntsu/evidence/ynu.json",
+      "sha256": "4400667afdfa9170fe4e6e4f17aff63fcfd7c05354f991b30d13ec8d911bebc1"
+    },
+    {
+      "title": "龍仁大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/applicationform.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:53:08.263764+00:00",
+      "original_sha256": "fa735429880eea2c09c31110e11289d45d01acb7e0cedf772ac1f3f9e2af73df",
+      "file": "sources/ntsu/evidence/yongin.json",
+      "sha256": "805163b4b3fb005ea6b2b3a2622555e6e79d9d696ef4f68e8893205b79abc41e"
+    },
+    {
+      "title": "慶雲大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/81787629.gif",
+      "format": "gif",
+      "checked_at": "2026-12-12T18:53:10.423606+00:00",
+      "original_sha256": "bba01f466481eaef3bfa312b97ce62c09143295b4bdfd95838b813096d6804c6",
+      "file": "sources/ntsu/evidence/ikw.json",
+      "sha256": "60f908214491d893e605274fa8c0a5f866bebb23fc2d5909de402b6b84a668f8"
+    },
+    {
+      "title": "武康大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/187182241.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:52:51.577765+00:00",
+      "original_sha256": "fd0fd2115b4354abfe795e231fbff2965af4943400d713ac848410522d38d150",
+      "file": "sources/ntsu/evidence/spain.json",
+      "sha256": "e02fbaa4207b8044f3a459a45244e536f6b3fb95356c2e65c3ec74453144587e"
+    },
+    {
+      "title": "舊金山州立大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/117128311.zip",
+      "format": "zip",
+      "checked_at": "2026-12-12T18:53:18.698783+00:00",
+      "original_sha256": "8b12f3df47357f4118228d5ad28046d5161ef8e82c40cfff5c4eb3f8c03e29d4",
+      "file": "sources/ntsu/evidence/sf.json",
+      "sha256": "42be9d5d00cc30323c9549bac941824fc42bd7c92b92f04f25e37179d2f2cdb7"
+    },
+    {
+      "title": "慕尼黑商學院申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/948874205.pdf",
+      "format": "pdf",
+      "checked_at": "2026-12-12T18:53:13.662788+00:00",
+      "original_sha256": "c44b6b280110d7ed00cd72595ed0ed659a68dc564822d438e9bf5da5a28eedaa",
+      "file": "sources/ntsu/evidence/mbs.json",
+      "sha256": "1c8b135b105cc20cf83da9984850e527308e488c8b059915ad5455b6d9b39dbc"
+    },
+    {
+      "title": "韓國體育大學申請表件（常設下載區版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/KNSU2022.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T18:53:06.723342+00:00",
+      "original_sha256": "da62994415fe934a343819d2eb16f77ead95277772b0c31db24ab614c1e7de70",
+      "file": "sources/ntsu/evidence/knsu.json",
+      "sha256": "2516409289a649f399941e57b2cb2492b71532eaa59ec011c89f7ead90fa0574"
+    },
+    {
+      "title": "慶雲大學申請所需文件（下載區）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/179753991.doc",
+      "format": "doc",
+      "checked_at": "2026-12-12T19:19:13.064732+00:00",
+      "original_sha256": "cda3bfef8ae115bd7115597778ba7e77265bd705bd836232e529d551401d580f",
+      "file": "sources/ntsu/evidence/ikwdocs.json",
+      "sha256": "684cf32d086a671d0369d76ba7eab5bd5f96a75d4d68b717806713f4f6546b9e"
+    },
+    {
+      "title": "韓國體育大學所需文件（歷年版本）",
+      "url": "https://iec.ntsu.edu.tw/var/file/17/1017/img/768/1910508922.docx",
+      "format": "docx",
+      "checked_at": "2026-12-12T19:19:13.043810+00:00",
+      "original_sha256": "26ff273a373e809ca6a897bf956fb6219603f3cf5bffaed23ac106c53c103bba",
+      "file": "sources/ntsu/evidence/knsudocs.json",
+      "sha256": "d4bde00d38427570482d61b5ac31f2f55c8d434dba04bcf9efac2bed410f604b"
+    },
+    {
+      "title": "國立體育大學學院與系所",
+      "url": "https://www.ntsu.edu.tw/p/412-1000-3.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T18:13:16.156391+00:00",
+      "original_sha256": "2220bfb3843059f355db371ac1675013c731b68eaf115cbb35df76019e0d6939",
+      "file": "sources/ntsu/evidence/college.json",
+      "sha256": "09f4e7d69495a2ad55006e085777eed2af385edd00576fd036d5f8a65ecf9983"
+    },
+    {
+      "url": "https://www.dshs-koeln.de/en/studium/vor-dem-studium/study-at-spoho",
+      "checked_at": "2026-12-12T21:49:58.105707+00:00",
+      "original_sha256": "b159c8d56261e751a7881c7aadd9f6173c7f4e3c064cf6ef6cd0eea3dc387f16",
+      "title": "德國體育大學（科隆）交換生課程及費用概算",
+      "format": "html",
+      "role": "partner_university",
+      "file": "sources/ntsu/evidence/gsu.json",
+      "sha256": "7d95ec2f17de1f349849fd52518a9cba04c9ffde69f75b72259ef7858b9e5555"
+    },
+    {
+      "url": "https://www.sfsu.edu/departments/international-education/get-started/new-international-and-exchange-students",
+      "checked_at": "2026-12-12T21:49:58.175385+00:00",
+      "original_sha256": "d98842d0995030476353a2b3ad3c7ddb0676744b88f7a044bb1811bfb1f76764",
+      "title": "舊金山州立大學 國際新生及交換生到校程序",
+      "format": "html",
+      "role": "partner_university",
+      "file": "sources/ntsu/evidence/sfsu.json",
+      "sha256": "cb0624dd645f44a2f6ffa8b7e008c50d425c6d8045777c57443f695b7018d7b4"
+    },
+    {
+      "url": "https://sc.edu/about/offices_and_divisions/international_student_and_scholar_support/iss/incoming-exchange-students/",
+      "checked_at": "2026-12-12T21:49:58.711485+00:00",
+      "original_sha256": "f991e7205c73d9cd48174f79484a2f6206169c64b3a929f6c4bfdc32494e1034",
+      "title": "南卡羅來納大學 ISSS 交換生申請與在校修課",
+      "format": "html",
+      "role": "partner_university",
+      "file": "sources/ntsu/evidence/usciss.json",
+      "sha256": "e1181e2b3121dc5503b11d06fbcdc190f4ad37ca93f1b45c7a545a2634b8e2da"
+    },
+    {
+      "url": "https://sc.edu/about/offices_and_divisions/education_abroad/incoming_exchange_students_and_partners/",
+      "checked_at": "2026-12-12T21:49:58.985259+00:00",
+      "original_sha256": "d2eb66713cc3c76b84d3336727bb4412164ccbaf9c7c1095dbfa4c63675f5e78",
+      "title": "南卡羅來納大學 Education Abroad 交換生時程",
+      "format": "html",
+      "role": "partner_university",
+      "file": "sources/ntsu/evidence/uscea.json",
+      "sha256": "4b07f2142cc5b7c8481c676fddf9dd1bb77836baf590b8517e4e36d5dabfa39e"
+    },
+    {
+      "url": "https://www.munich-business-school.de/en/mbs/international/incoming-exchange",
+      "checked_at": "2026-12-12T22:04:15.008385+00:00",
+      "original_sha256": "1bf3f8886cc38141dbfa9fe970089c27b5659d963e5d2e9d265f57402a7450b9",
+      "title": "慕尼黑商學院 UES 學士交換資格及送件",
+      "format": "html",
+      "role": "partner_university",
+      "file": "sources/ntsu/evidence/mbsues.json",
+      "sha256": "384d2b49472aa2b4de95937ffc606d8a4690ca1eac1d7b002e01bbd5a11ee4a4"
+    },
+    {
+      "title": "國立體育大學教務處各學制課程地圖",
+      "url": "https://aca.ntsu.edu.tw/p/412-1004-3028.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-12T23:01:10.809990+00:00",
+      "original_sha256": "fe6d324e1ce4a54c5084571329e6d5f76ff0c6d62c8fa669c946441bf3440c04",
+      "file": "sources/ntsu/evidence/coursemap.json",
+      "sha256": "b5e77cee68dae50f89576a42a2ad487074ffd182b3c89655e47490d039ba9c8a"
+    },
+    {
+      "title": "國立體育大學 115 學年度碩士在職專班招生簡章",
+      "url": "https://aca.ntsu.edu.tw/var/file/4/1004/img/181/571497420.pdf",
+      "format": "pdf",
+      "checked_at": "2026-12-12T23:01:13.828380+00:00",
+      "original_sha256": "a988f76b9ae4b97886701a2eb36f638408418815f60281f00bfa0a25faf215f7",
+      "file": "sources/ntsu/evidence/inservice115.json",
+      "sha256": "61e115a7ce1801b28ccba4102c3c64d8be8f4df437b147eaa5b9b3dc746e1234"
+    }
+  ],
+  "build_command": "python scripts/build_school_bundles.py",
+  "source_url": "https://iec.ntsu.edu.tw/p/405-1017-65814,c31.php?Lang=zh-tw"
+}

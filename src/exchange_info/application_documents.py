@@ -4076,6 +4076,10 @@ def _templates_for_school(school_name: str) -> list[ApplicationDocumentTemplate]
 
 def _school_templates(school_name: str) -> list[ApplicationDocumentTemplate]:
     university = require_university(school_name)
+    from .university_registry import CATALOG_IDS
+    if university.id in CATALOG_IDS:
+        from .bundle_documents import bundle_templates
+        return bundle_templates(university.id, APPLICATION_TEMPLATES)
     if university.id == "ccu":
         from .ccu_application_documents import ccu_application_templates
 
@@ -4253,7 +4257,11 @@ def build_application_document_catalog(
 ) -> ApplicationDocumentCatalog:
     """Build a source-backed document catalog without guessing missing fields."""
 
-    contact_unit = f"{context.school_name}國際事務處／所屬系所"
+    from .school_bundle import BUNDLES
+    university = resolve_university(context.school_name)
+    bundle = BUNDLES.get(university.id) if university else None
+    contact_unit = (bundle.payload("home_rules.json")["contact"] if bundle
+                    else f"{context.school_name}國際事務處／所屬系所")
     workflow = select_application_workflow(
         workflows,
         ApplicationRuleContext(

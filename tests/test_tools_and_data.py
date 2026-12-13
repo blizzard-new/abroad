@@ -164,29 +164,29 @@ def test_timeline_generator_and_valid_ics_export(client):
     assert "實際資格、名額與期限以各校最新官方公告為準" in raw
 
 
-def test_data_pages_reflect_all_71_universities_and_filters(client):
+def test_data_pages_reflect_all_supported_universities_and_filters(client):
     overview = client.get("/data/taiwan-exchange-overview")
     assert overview.status_code == 200
     soup = BeautifulSoup(overview.text, "html.parser")
     rows = soup.select("#overview-tbody tr[data-row-name]")
-    assert len(rows) == len(SUPPORTED_UNIVERSITIES) == 71
+    assert len(rows) == len(SUPPORTED_UNIVERSITIES) == 80
 
     pub = client.get("/data/taiwan-exchange-overview?sector=public&sort=countries")
     pub_soup = BeautifulSoup(pub.text, "html.parser")
     pub_rows = pub_soup.select("#overview-tbody tr[data-row-name]")
-    assert 0 < len(pub_rows) < 71
+    assert 0 < len(pub_rows) < 80
     assert all(r["data-row-sector"] == "公立" for r in pub_rows)
 
     deadlines = client.get("/data/deadlines")
     assert deadlines.status_code == 200
     dl_soup = BeautifulSoup(deadlines.text, "html.parser")
     dl_rows = dl_soup.select("#deadlines-tbody tr[data-dl-name]")
-    assert len(dl_rows) == 71
+    assert len(dl_rows) == 80
 
     nov = client.get("/data/deadlines?month=11")
     nov_soup = BeautifulSoup(nov.text, "html.parser")
     nov_rows = nov_soup.select("#deadlines-tbody tr[data-dl-name]")
-    assert 1 <= len(nov_rows) < 71
+    assert 1 <= len(nov_rows) < 80
     assert all("11" in r["data-dl-months"].split(",") for r in nov_rows)
 
 
@@ -367,7 +367,7 @@ def test_wave3_all_10_tools_4_data_pages_and_compact_switcher(client):
     assert len(et_page.select("#et-tbody tr[data-et-country]")) >= 20
 
     st_page = BeautifulSoup(client.get("/data/scholarships-taiwan").text, "html.parser")
-    assert len(st_page.select("#st-school-tbody tr[data-st-school]")) == 71
+    assert len(st_page.select("#st-school-tbody tr[data-st-school]")) == 80
 
 
 

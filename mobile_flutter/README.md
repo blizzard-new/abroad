@@ -4,7 +4,7 @@
 
 ## 核心產品與設計原則（UniWay Metro 指標系統）
 
-- **完整同步全台 71 所大專院校**：離線內建並同步後端 [`university_registry.py`](../src/exchange_info/university_registry.py) 全部 **71 所**台灣大專院校，底部彈出選單支援校名、簡稱、英文縮寫與「台／臺」即時搜尋，並將目前就讀大學置頂。
+- **80 所母校**的離線選單與後端 [`university_registry.py`](../src/exchange_info/university_registry.py) 同步，可用校名、簡稱、英文縮寫與「台／臺」即時搜尋。目前就讀的大學會置頂。方案來源及適用梯次見[九校資料說明](../docs/universities-2026-12.md)。
 - **誠實去 AI 化（Deterministic Truth）**：遵循 [`../PRODUCT.md`](../PRODUCT.md) 與 [`../DESIGN.md`](../DESIGN.md)，移除所有失效或誤導性的雲端／本地 AI 改寫與對話端點；「格式與字數檢查」改接穩定運作的 `POST /document-check`（`consent=true`、`use_ai=false`），精確回報頁數、字數、字元數與版面規則檢查。
 - **UniWay Metro 站體指標視覺**：採用高對比白底 `#FFFFFF`、輔助灰階 `#F3F4F6`、`1px solid #D6DAE1` 俐落邊框、頂部 `3px` 五色捷運指標線（`MetroLineBar`）與固定式底部導覽列（`旅程`、`學校`、`申請`、`論壇`、`我的`），全面支援 `2x` 系統字體放大與等寬數字（`tabularFigures`）。
 - **開放狀態優先於個人配對**：合作校卡片明確區分 `本期開放`、`合作備查`、`名額未定`、`暫不開放` 與 `自費研修`；非本期開放學校絕不顯示誤導性的配對推薦標籤。

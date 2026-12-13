@@ -54,10 +54,10 @@ WAVE3_DATA_SPECS: dict[str, PageMetaSpec] = {
         slug="toeic-friendly-partners",
         kind="data",
         short_title="多益友善交換學校清單",
-        title="只考多益也能申請的交換學校清單｜全台 71 校列載 TOEIC 門檻合作校｜UniWay",
+        title="只考多益也能申請的交換學校清單｜全台 80 校列載 TOEIC 門檻合作校｜UniWay",
         h1="採計多益（TOEIC）交換合作校公開清單",
-        description="從全台 71 所公私立大學交換合作校資料庫自動篩選明確列載多益（TOEIC）分數門檻之海外大學，支援依母校、多益分數上限與國家查詢。",
-        core_conclusion="篩選全台 71 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
+        description="從全台 80 所公私立大學交換合作校資料庫自動篩選明確列載多益（TOEIC）分數門檻之海外大學，支援依母校、多益分數上限與國家查詢。",
+        core_conclusion="篩選全台 80 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
     ),
     "/data/destination-costs": PageMetaSpec(
         path="/data/destination-costs",
@@ -84,10 +84,10 @@ WAVE3_DATA_SPECS: dict[str, PageMetaSpec] = {
         slug="scholarships-taiwan",
         kind="data",
         short_title="台灣交換獎學金總表",
-        title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 71 校補助｜UniWay",
+        title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 80 校補助｜UniWay",
         h1="台灣交換學生獎學金與各國補助總表",
-        description="完整整理教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 及全台 71 所大學校內交換獎助資訊與官方連結。",
-        core_conclusion="彙整教育部學海系列、各國政府與全台 71 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
+        description="完整整理教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 及全台 80 所大學校內交換獎助資訊與官方連結。",
+        core_conclusion="彙整教育部學海系列、各國政府與全台 80 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
     ),
 }
 
@@ -391,7 +391,7 @@ def build_english_taught_dataset(
 
 
 # ---------------------------------------------------------------------------
-# 4. Taiwan Scholarships & 71-School Grants Directory
+# 4. Taiwan Scholarships & 80-School Grants Directory
 # ---------------------------------------------------------------------------
 
 EXTRA_SCHOLARSHIP_ENTRIES: tuple[dict[str, str], ...] = (
@@ -546,7 +546,7 @@ FAQS_ENG_TAUGHT: tuple[tuple[str, str], ...] = (
     ),
     (
         "資料庫如何判定一所非英語系大學提供英語交換機會？",
-        "系統掃描全台 71 所大學公開合作校資料，僅收錄「明確列載 IELTS／TOEFL／TOEIC／CEFR 英語門檻」或「方案名稱／限制欄註明英語授課」之紀錄，不臆測未標示校系。",
+        "系統掃描全台 80 所大學公開合作校資料，僅收錄「明確列載 IELTS／TOEFL／TOEIC／CEFR 英語門檻」或「方案名稱／限制欄註明英語授課」之紀錄，不臆測未標示校系。",
     ),
 )
 
@@ -713,7 +713,7 @@ def register_wave3_data_routes(
                 or ql in r["country_zh"].casefold()
             ]
 
-        home_opts = '<option value="all">全部 71 所台灣母校</option>' + "".join(
+        home_opts = '<option value="all">全部 80 所台灣母校</option>' + "".join(
             f'<option value="{escape(u.id)}"{" selected" if target_uni and u.id == target_uni.id else ""}>{escape(u.school_name)}（{escape(u.short_name)}）</option>'
             for u in SUPPORTED_UNIVERSITIES
         )
@@ -778,7 +778,7 @@ def register_wave3_data_routes(
 
   <div class="uw-table-wrap" tabindex="0" role="region" aria-label="採計多益 TOEIC 交換合作校清單">
     <table class="uw-data-table" id="toeic-data-table">
-      <caption class="uw-sr-only">全台 71 所大學交換資料庫明確列載 TOEIC 多益門檻合作校清單</caption>
+      <caption class="uw-sr-only">全台 80 所大學交換資料庫明確列載 TOEIC 多益門檻合作校清單</caption>
       <thead>
         <tr><th scope="col">海外合作大學</th><th scope="col">台灣母校</th><th scope="col">列載最低多益</th><th scope="col">門檻標示型態</th><th scope="col">詳情與官方來源</th></tr>
       </thead>
@@ -909,7 +909,7 @@ def register_wave3_data_routes(
       (
           "基準總支出公式：一學期台幣基準總支出 ＝（當地每月住宿＋伙食＋交通與日常雜支）× 基準月數 × 參考匯率 ＋ 行前一次性費用（來回機票、簽證規費與海外醫療保險）。",
           "匯率緩衝口徑：額外列示＋10% 匯率波動情境總額，反映出發前外幣升值或當地宿舍調整對自備款的影響。",
-          f"資料來源與更新：匯率採用系統記錄之參考匯率快照（基準日 {ds['fx_date']}），各國締約海外大學數由全台 71 所大學公開名單即時去重彙算，不代表當期開放名額。",
+          f"資料來源與更新：匯率採用系統記錄之參考匯率快照（基準日 {ds['fx_date']}），各國締約海外大學數由全台 80 所大學公開名單即時去重彙算，不代表當期開放名額。",
       ),
   )}
   {render_faq_section(FAQS_DEST_COSTS)}
@@ -1039,8 +1039,8 @@ def register_wave3_data_routes(
       "非英語系英語授課合作校判定口徑與篩選規則",
       (
           "國家範圍排除規則：先排除美國、英國、加拿大、澳洲、紐西蘭與愛爾蘭六個英語系國家，聚焦日、韓、歐陸等非英語系目的地。",
-          "英語授課判定口徑：僅收錄在全台 71 校公開簡章中明確列載英語檢定門檻（IELTS／TOEFL iBT／TOEIC／CEFR）或明示「英語授課／English-taught／英語組」字樣之合作校，未列載者不自行推測。",
-          "跨校歸併統計：依國家與標準化海外大學名稱跨 71 所台灣母校去重計數，並保留各締約母校原始簡章連結以便逐校核對選課與語言單科限制。",
+          "英語授課判定口徑：僅收錄在全台 80 校公開簡章中明確列載英語檢定門檻（IELTS／TOEFL iBT／TOEIC／CEFR）或明示「英語授課／English-taught／英語組」字樣之合作校，未列載者不自行推測。",
+          "跨校歸併統計：依國家與標準化海外大學名稱跨 80 所台灣母校去重計數，並保留各締約母校原始簡章連結以便逐校核對選課與語言單科限制。",
       ),
   )}
   {render_faq_section(FAQS_ENG_TAUGHT)}
@@ -1126,7 +1126,7 @@ def register_wave3_data_routes(
   </div>
   <form method="get" action="/data/scholarships-taiwan" class="uw-form-grid" data-data-filter="schol-taiwan">
     <label class="uw-field"><span>獎助計畫類別</span><select name="category" id="st-cat">{cat_opts}</select></label>
-    <label class="uw-field"><span>搜尋下方 71 校校內獎助</span><input type="search" name="q" id="st-q" value="{escape(q_clean)}" placeholder="臺大、政大、清大、輔大…"></label>
+    <label class="uw-field"><span>搜尋下方 80 校校內獎助</span><input type="search" name="q" id="st-q" value="{escape(q_clean)}" placeholder="臺大、政大、清大、輔大…"></label>
     <div class="uw-form-actions uw-nojs-only"><button type="submit" class="uw-btn uw-btn-primary">套用篩選</button></div>
   </form>
 
@@ -1143,11 +1143,11 @@ def register_wave3_data_routes(
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology open>
-    <summary>全台 71 所大學校內交換獎助資訊與國際處入口總表（顯示 <span id="st-school-count">{len(sch_rows)}</span> 校）</summary>
+    <summary>全台 80 所大學校內交換獎助資訊與國際處入口總表（顯示 <span id="st-school-count">{len(sch_rows)}</span> 校）</summary>
     <div class="uw-drawer-body">
-      <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 71 所大學校內交換獎助入口總表">
+      <div class="uw-table-wrap" tabindex="0" role="region" aria-label="全台 80 所大學校內交換獎助入口總表">
         <table class="uw-data-table" id="st-school-table">
-          <caption class="uw-sr-only">全台 71 所大學校內出國交換生獎助摘要與官方入口表</caption>
+          <caption class="uw-sr-only">全台 80 所大學校內出國交換生獎助摘要與官方入口表</caption>
           <thead>
             <tr><th scope="col">台灣母校</th><th scope="col">資料庫收錄校內交換獎助規定摘要</th><th scope="col">國際處與快篩連結</th></tr>
           </thead>
@@ -1165,7 +1165,7 @@ def register_wave3_data_routes(
             body,
             [("首頁", "/"), ("年度公開數據", "/data"), (spec.short_title, spec.path)],
             FAQS_SCHOLARSHIPS_TW,
-            variables=("獎學金名稱", "主辦機構", "國籍與學籍條件", "補助項目與兼領限制", "71校國際處連結"),
+            variables=("獎學金名稱", "主辦機構", "國籍與學籍條件", "補助項目與兼領限制", "80校國際處連結"),
             keywords=("交換學生獎學金總表", "學海飛颺金額", "學海惜珠資格", "日本JASSO獎學金", "出國交換補助"),
             date_modified=CATALOG_LAST_CHECKED_AT,
         )

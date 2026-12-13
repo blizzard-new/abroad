@@ -1,4 +1,4 @@
-"""Regression tests for 71-school department directories, custom department fallback, and 4.0/4.3 GPA scale support."""
+"""Regression tests for 80-school department directories, custom department fallback, and 4.0/4.3 GPA scale support."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from exchange_info.advisor import build_advisor_plan
 from exchange_info.api import create_app
 from exchange_info.models import AdvisorProfile
-from exchange_info.university_registry import SUPPORTED_UNIVERSITIES
+from exchange_info.university_registry import CATALOG_IDS, SUPPORTED_UNIVERSITIES
 
 STATIC_DIR = Path(__file__).parents[1] / "src" / "exchange_info" / "static"
 
@@ -35,9 +35,30 @@ def _load_academic_units() -> dict:
     return json.loads(out)
 
 
+def test_bundled_department_choices_match_reviewed_sources() -> None:
+    units = _load_academic_units()
+    for key in CATALOG_IDS:
+        catalogue = Path(__file__).parents[1] / "sources" / key / "catalog.json"
+        data = json.loads(catalogue.read_text(encoding="utf-8"))
+        home = data["home"]
+        departments = home["academic_units"]
+        assert units[home["school_name"]]["colleges"] == departments
+        choices = [name for group in departments.values() for name in group]
+        assert len(choices) == len(set(choices))
+        assert set(home.get("unit_sources", {})) <= set(choices)
+        assert set(home.get("unit_notes", {})) <= set(choices)
+        for name in choices:
+            source = home.get("unit_sources", {}).get(name, home["unit_source"])
+            assert data["refs"][source]["url"].startswith(("http://", "https://"))
+    nhu = units["南華大學"]["colleges"]
+    assert "人間佛教數位學習碩士在職專班" in nhu["人文學院"]
+    assert {"應用社會學系", "社會工作學系"} <= set(nhu["社會科學院"])
+    assert "半導體應用學士學位學程" in nhu["科技學院"]
+
+
 def test_all_directory_universities_cover_every_registered_college_and_source_url() -> None:
     units = _load_academic_units()
-    assert len(SUPPORTED_UNIVERSITIES) == 71
+    assert len(SUPPORTED_UNIVERSITIES) == 80
 
     for university in SUPPORTED_UNIVERSITIES:
         entry = units.get(university.school_name)
