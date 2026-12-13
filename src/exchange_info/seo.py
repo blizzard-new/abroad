@@ -245,14 +245,6 @@ def organization(settings: SeoSettings) -> dict:
 STATIC_ASSETS_DIR = Path(__file__).resolve().parent / "static"
 
 
-def _static_file_version(filename: str) -> str:
-    path = STATIC_ASSETS_DIR / filename
-    try:
-        return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
-    except OSError:
-        return "20261213-w1a-1"
-
-
 def render_home_schools_directory_section(universities: Sequence[UniversityProfile]) -> str:
     """Render static crawlable links for all supported Taiwan universities and core SEO hubs on `/`."""
     items = "".join(
@@ -336,12 +328,6 @@ def build_homepage_bundle(
         '<section id="home-landing" class="page-section pr-home" data-university-page="home" aria-labelledby="home-landing-title">',
         1,
     )
-    # Bump platform-redesign.css query version so browsers pick up #home-taiwan-schools styling.
-    html_doc = html_doc.replace(
-        '/static/platform-redesign.css?v=20261209-search-ux-1',
-        f'/static/platform-redesign.css?v={_static_file_version("platform-redesign.css")}',
-        1,
-    )
 
     # 3. Inject static crawlable 80-university directory and hub links inside #home-landing.
     schools_dir_html = render_home_schools_directory_section(universities)
@@ -414,31 +400,17 @@ def build_homepage_bundle(
             and (STATIC_ASSETS_DIR / "home-post-home.bundle.js").exists()
             and (STATIC_ASSETS_DIR / "home-post-views.bundle.js").exists()
         ):
-            pre_v = _static_file_version("home-pre-app.bundle.js")
-            home_v = _static_file_version("home-post-home.bundle.js")
-            views_v = _static_file_version("home-post-views.bundle.js")
-            app_v = _static_file_version("app.js")
-            app_tag = f'<script src="/static/app.js?v={app_v}" defer></script>'
             consolidated_scripts = "\n    ".join((
                 lucide_marker,
                 picker_match.group(0),
-                f'<script src="/static/home-pre-app.bundle.js?v={pre_v}" defer></script>',
-                app_tag,
+                '<script src="/static/home-pre-app.bundle.js?v=20261213-wave1a-1" defer></script>',
+                app_match.group(0),
                 '<script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>',
-                f'<script src="/static/home-post-home.bundle.js?v={home_v}" defer></script>',
+                '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',
                 motion_match.group(0),
-                f'<script src="/static/home-post-views.bundle.js?v={views_v}" defer></script>',
+                '<script src="/static/home-post-views.bundle.js?v=20261213-wave1a-1" defer></script>',
             ))
             html_doc = html_doc[:lucide_start] + consolidated_scripts + "\n  " + html_doc[body_close:]
-
-    # Also bump mascot.js cache token if modified so browsers receive dynamic splash text population.
-    mascot_v = _static_file_version("mascot.js")
-    html_doc = re.sub(
-        r'<script src="/static/mascot\.js\?v=[^"]+"></script>',
-        f'<script src="/static/mascot.js?v={mascot_v}"></script>',
-        html_doc,
-        count=1,
-    )
 
     panels_html = "\n".join(deferred_slots)
     if panels_html:
@@ -683,7 +655,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 {metadata(settings, title, description, path, article, robots=robots)}{structured_data(schema)}
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/static/brand-tokens.css?v=20261029-midnight-1">
 <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1">
-<link rel="stylesheet" href="/static/seo.css?v=20261210-cwv-1">{article_head}
+<link rel="stylesheet" href="/static/seo.css?v=20261213-wave1a-1">{article_head}
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261029-1">
 {select_assets}
 <script src="/static/reading-theme.js?v=20261020-1"></script></head>
@@ -1194,7 +1166,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         body = render_cross_school_partner_page_body(data)
         faqs = build_cross_school_partner_faqs(data)
-        extra_script = '<script src="/static/partner-page.js?v=20261213-seo-1" defer></script>'
+        extra_script = '<script src="/static/partner-page.js?v=20261213-wave1a-1" defer></script>'
         resp = page(
             settings,
             title,

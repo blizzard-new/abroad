@@ -29,7 +29,9 @@ def current() -> dict:
     for path, tags in sorted(found.items()):
         file = STATIC / path
         if file.is_file():
-            state[path] = {"v": sorted(tags), "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
+            # Normalize CRLF to LF so Windows checkouts compute the exact same hash as Linux CI.
+            digest = hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            state[path] = {"v": sorted(tags), "sha256": digest}
     return state
 
 
