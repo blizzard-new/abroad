@@ -667,7 +667,7 @@ PR #402 已建立（OPEN、非 draft），初始內容 head `73dfd3437971546ba38
 
 | 題目 | Slug | 狀態 |
 | --- | --- | --- |
-| 銘傳大學碩士生可以申請出國交換嗎？9 所海外校、35 所陸校與 1+1 雙碩士核對表 | `mcu-exchange-master-schools-application` | 已選，本日待審 PR（後續排除） |
-| 法國勃艮第商學院交換怎麼選？BSB 第戎與里昂校區、英語課軌道與 2026 簽證財力試算 | `bsb-exchange-dijon-lyon-courses-housing` | 已選，同一個本日待審 PR（後續排除） |
+| 銘傳大學碩士生可以申請出國交換嗎？9 所海外校、35 所陸校與 1+1 雙碩士核對表 | `mcu-exchange-master-schools-application` | 已選，[PR #444](https://github.com/blizzard-new/abroad/pull/444) 待審，後續排除 |
+| 法國勃艮第商學院交換怎麼選？BSB 第戎與里昂校區、英語課軌道與 2026 簽證財力試算 | `bsb-exchange-dijon-lyon-courses-housing` | 已選，同一 [PR #444](https://github.com/blizzard-new/abroad/pull/444) 待審，後續排除 |
 
 兩題方向參考 2026-12-14 每週 Google & Bing SEO 追蹤報告之「銘傳碩士交換學校」（Bing #3.0、2 曝 0 點，並呼應週報 P1 建議優先補強碩士交換申請條件）與 `/partners/france/burgundy-school-of-business`（Bing AI Performance 第 5 名、4 次引用、近 5 日第 1 名），兩個具體問句採編輯判斷；查重涵蓋最新 `origin/main` 既有 105 篇指南與唯一待審 PR #443（2026-12-14 文藻學分抵免、比利時蒙斯大學英語課，兩題視為已選並排除；法國單校指南為全站首篇）。銘傳篇處理 66 所海外交換校中 9 所明確開放碩士生、富山大學 2/24 與 8/19 提早截件、名古屋外語碩士 N1／大學部 N2 分級、115.6.8 新修作業辦法應屆畢業生專案離校條款與網頁差異、僑陸組 42 校中 35 校開放碩士（10% 總量與每校 2 人上限、深圳大學不能抵免學分）、3 項 1+1 雙碩士兩校收費試算、116 學海飛颺／惜珠 30 萬與 80 分雙軌門檻及單面不釘書針 20 頁送件規範；勃艮第商學院篇處理第戎主校區（29 rue Sambin）與里昂新址（99 rue Professeur Beauvisage）5 學制單軌不可混修、MSc 課冊明示雅思 6.5／多益 785 與 CV 面試門檻、MiM M1 12 人開課與選修週／免費 FLE 2 ECTS 課表、20 分制 10 分及格與碩士隔年補考、2027 春季 B3 87 天簽證邊界、Studapart／限量 CROUS 與首週強制房屋險，以及 2026/12/1 法國財力每月 €891.80、EEF 臨櫃匯款 NT$8,000、交換免繳 €105 CVEC 與 4 個月三情境歐元預算試算。來源、授權、試算與驗收見[本批驗收](seo-editorial-validation-2026-12-15.md)。
