@@ -222,6 +222,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "vienna-exchange-course-waitlist": (("/partners/austria/university-of-vienna", "維也納大學跨校申請頁"), ("/tools/ects-credit-converter", "ECTS 學分換算工具")),
     "tum-exchange-deutschlandticket": (("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"), ("/destinations/germany", "德國交換專頁")),
     "exchange-exam-registration": (("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"), ("/guides/ects-exchange-course-load", "ECTS 學分與修課負荷")),
+    "shu-exchange-master-schools-application": (("/schools/shu", "世新大學交換專頁"), ("/tools/scholarship-finder", "交換獎學金篩選器"), ("/data/deadlines", "80 校申請截止日總表")),
+    "unsw-exchange-application-terms-budget": (("/partners/australia/university-of-new-south-wales", "新南威爾斯大學跨校申請頁"), ("/partners/australia", "澳洲合作校總覽"), ("/tools/exchange-budget-calculator", "交換預算試算工具")),
 }
 
 
