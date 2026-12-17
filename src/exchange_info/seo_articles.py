@@ -222,6 +222,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "vienna-exchange-course-waitlist": (("/partners/austria/university-of-vienna", "維也納大學跨校申請頁"), ("/tools/ects-credit-converter", "ECTS 學分換算工具")),
     "tum-exchange-deutschlandticket": (("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"), ("/destinations/germany", "德國交換專頁")),
     "exchange-exam-registration": (("/partners/germany/technical-university-of-munich", "慕尼黑工業大學跨校申請頁"), ("/guides/ects-exchange-course-load", "ECTS 學分與修課負荷")),
+    "wzu-exchange-credit-grade-conversion": (("/schools/wzu", "文藻外語大學交換專頁"), ("/tools/ects-credit-converter", "ECTS 學分換算工具")),
+    "umons-exchange-english-courses-housing": (("/partners/belgium/universite-de-mons", "蒙斯大學跨校申請頁"), ("/tools/exchange-budget-calculator", "交換預算試算工具"), ("/data/english-taught-partners", "英語授課合作校庫")),
     "mcu-exchange-master-schools-application": (("/schools/mcu", "銘傳大學交換專頁"), ("/tools/scholarship-finder", "交換獎學金篩選器"), ("/data/deadlines", "80 校申請截止日總表")),
     "bsb-exchange-dijon-lyon-courses-housing": (("/partners/france/burgundy-school-of-business", "勃艮第商學院跨校申請頁"), ("/guides/france-exchange-caf-housing-aid", "法國交換 CAF 住房補助與新制試算"), ("/tools/exchange-budget-calculator", "交換預算試算工具")),
 }
