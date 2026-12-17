@@ -143,6 +143,50 @@
       "sha256": "7e38265cb0fb253f9e038614e1d4b042c6aa22dc26134cf7e75625063321190a",
       "bytes": 134316,
       "fetched_at": "2026-10-16T13:55:00Z"
+    },
+    {
+      "file": "sources/ntnu/2026-12-17/oe_schedule_20261217.json",
+      "source_url": "https://bds.oia.ntnu.edu.tw/api/v1/oe/getSchoolSchedule",
+      "sha256": "5497cd79613827eb096e4c37a6486c43881cbc98d11502176cb3707a1b93521a",
+      "bytes": 608,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "國立臺灣師範大學 116-1 赴外交換生申請系統即時時程 API（2026-12-17 查核）"
+    },
+    {
+      "file": "sources/ntnu/2026-12-17/oe_news_20261217.json",
+      "source_url": "https://bds.oia.ntnu.edu.tw/api/v1/oe/getNews",
+      "sha256": "e3fba2c246c50f3ae80021cb44cba61ed38c262cfb3fc520fc132d2f9d6c9c8a",
+      "bytes": 67534,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "國立臺灣師範大學赴外交換系統最新公告 API（含 2026/12/15 一階分發後缺額 86 校 128 名、11/18 獎學金補件說明、11/02 學海與補助公告、10/22 文學院院級交換）"
+    },
+    {
+      "file": "sources/ntnu/2026-12-17/school_lack_list_20261217.json",
+      "source_url": "https://bds.oia.ntnu.edu.tw/api/v1/oe/getSchoolLackList",
+      "sha256": "1a13d78d77bd1b5c653de70b8500f5462e428506d6a367d4e0b61316f6104210",
+      "bytes": 38529,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "國立臺灣師範大學 116-1 第一階段分發後四語組缺額列表 API（2026-12-17 查核）"
+    },
+    {
+      "file": "sources/ntnu/2026-12-17/news_exvs_20261217.html",
+      "source_url": "https://bds.oia.ntnu.edu.tw/bds/web/news-exvs",
+      "sha256": "3ae0cd93480a64b49b1064462e4db48494d53ee3c312262fee1dbcb556f77910",
+      "bytes": 131500,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "國立臺灣師範大學國際事務處「交換/訪問學生計畫」最新公告頁（含 11/15 申請延長至 11/16 公告）"
+    },
+    {
+      "file": "sources/ntnu/2026-12-17/outgoing_subsidy_20261217.html",
+      "source_url": "https://bds.oia.ntnu.edu.tw/bds/web/outgoing-subsidy",
+      "sha256": "318751c878008e20622a687157ea835cd0ba4bc2b2f3b0965d3a23b171d0c719",
+      "bytes": 233381,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "國立臺灣師範大學國際事務處「赴外獎學金」最新公告頁（含 116 學海飛颺/惜珠、學海築夢、鼓勵赴境外進修補助與晨光圓夢計畫）"
     }
-  ]
+  ],
+  "live_audit_20261217": {
+    "checked_at": "2026-12-17T01:55:00Z",
+    "summary": "2026-12-17 實地查核確認：116-1 校級初申請已延期至 11/16 並截止，12/15 公告一階分發後 86 校 128 名缺額、二階志願更換開放至 12/21；運休學院（12/18）與文學院（12/25）院級交換開放中；116 學海與 116-1 校內補助院系雙聯通道開放至 2027/02/25 與 2027/05/07；116-2 尚無公告。"
+  }
 }

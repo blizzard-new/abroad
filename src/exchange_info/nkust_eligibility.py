@@ -11,8 +11,10 @@ NKUST_SHORT_TERM_PAGE_URL = "https://oia.nkust.edu.tw/unit-4-352-39.html"
 NKUST_GS_PORTAL_URL = "https://sites.google.com/nkust.edu.tw/exchange-student/"
 NKUST_115_GUIDELINES_URL = "https://oia.nkust.edu.tw/images/upload/files/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E6%A0%A1%E7%B4%9A%E4%BA%A4%E6%8F%9B%E7%94%9F%E7%94%84%E9%81%B8%E7%B0%A1%E7%AB%A02025_12_02(1).pdf"
 NKUST_115_PREF_FORM_URL = "https://oia.nkust.edu.tw/images/upload/files/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E6%A0%A1%E7%B4%9A%E4%BA%A4%E6%8F%9B%E7%A0%94%E4%BF%AE%E5%BF%97%E9%A1%98%E8%A1%A8(2).docx"
-NKUST_115_UNI_SHEET_URL = "https://docs.google.com/spreadsheets/d/1ZdfUgev-p_N35eh2mD-vF7rH7iH8zJ3O/edit?gid=142150725#gid=142150725"
-NKUST_COLLEGE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1ZdfUgev-p_N35eh2mD-vF7rH7iH8zJ3O/edit?gid=1014746314#gid=1014746314"
+NKUST_116_GUIDELINES_URL = "https://oia.nkust.edu.tw/images/upload/files/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E6%A0%A1%E7%B4%9A%E4%BA%A4%E6%8F%9B%E7%94%9F%E7%94%84%E9%81%B8%E7%B0%A1%E7%AB%A02026_09_14%20final(6).pdf"
+NKUST_116_UNI_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSexeD1pWkOvFY0nfUmcGCpxYATMslg9UrUMTnwazyfY-Hbl-q4dVsjJgkwtG1CLRysW20FRWjbXpK/pubhtml?gid=1602110846&single=true"
+NKUST_115_UNI_SHEET_URL = NKUST_116_UNI_SHEET_URL
+NKUST_COLLEGE_SHEET_URL = NKUST_116_UNI_SHEET_URL
 NKUST_REGULATIONS_URL = "https://oia.nkust.edu.tw/images/upload/files/%E5%9C%8B%EF%A7%97%E9%AB%98%E9%9B%84%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%E5%AD%B8%E7%94%9F%E8%B5%B4%E5%A2%83%E5%A4%96%E5%A4%A7%E5%AD%B8%E6%A0%A1%E9%99%A2%E4%BA%A4%E6%8F%9B%E7%A0%94%E4%BF%AE%E4%BD%9C%E6%A5%AD%E8%A6%81%E9%BB%9E.pdf"
 NKUST_SCHOLARSHIP_REG_URL = "https://oia.nkust.edu.tw/images/upload/files/%E5%9C%8B%E7%AB%8B%E9%AB%98%E9%9B%84%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%E7%8D%8E%E5%8A%A9%E5%AD%B8%E7%94%9F%E8%B5%B4%E5%A2%83%E5%A4%96%E5%A4%A7%E5%AD%B8%E6%A0%A1%E9%99%A2%E7%A0%94%E4%BF%AE%E8%A6%81%E9%BB%9E(4).pdf"
 NKUST_FLEC_CEF_URL = "https://flec.nkust.edu.tw/var/file/46/1046/img/581/277450219.pdf"

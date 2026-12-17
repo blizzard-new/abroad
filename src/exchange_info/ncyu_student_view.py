@@ -18,7 +18,7 @@ from .student_view import _application_period_status
 NCYU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "ncyu"
 )
-NCYU_INTRO_URL = "https://www.ncyu.edu.tw/oia/Contents?nodeId=57877"
+NCYU_INTRO_URL = "https://www.ncyu.edu.tw/oia/Contents?nodeId=60179"
 NCYU_PARTNER_LIST_URL = "https://www.ncyu.edu.tw/oia/Contents?nodeId=58434"
 
 

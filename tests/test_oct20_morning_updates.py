@@ -257,7 +257,7 @@ def test_fju_oct20_116_1_announcement_and_idempotency(tmp_path: Path) -> None:
         p for p in dashboard.application_periods if p.academic_year == "116" and "說明會" not in (p.application_round or "")
     )
     assert round_116.date_status == "verified_exact"
-    assert round_116.opens_at is None
+    assert round_116.opens_at is not None and round_116.opens_at.date().isoformat() == "2026-11-01"
     assert round_116.deadline_at.isoformat() == "2026-12-24T16:30:00+08:00"
     assert round_116.source.source_url == NEWS_1062_URL
     assert any(ONLINE_PORTAL_URL in d for d in round_116.details)
@@ -286,7 +286,7 @@ def test_fju_oct20_116_1_announcement_and_idempotency(tmp_path: Path) -> None:
     assert fju_study_plan_rule.last_checked_at == "2026-10-20"
 
     fju_card = get_verified_school_window_card("fju")
-    assert fju_card.window_status == "upcoming"
+    assert fju_card.window_status == "open"
     assert fju_card.primary_deadline_date == "2026-12-24"
     assert fju_card.online_deadline.exact_deadline_at.isoformat() == "2026-12-24T16:30:00+08:00"
     assert fju_card.study_plan_limit.min_chars == 500

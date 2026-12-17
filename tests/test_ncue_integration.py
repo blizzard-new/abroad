@@ -168,7 +168,7 @@ def test_ncue_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     provenance = json.loads(
         (BUNDLE / "import_provenance.json").read_text(encoding="utf-8")
     )
-    assert len(provenance["sources"]) == 22
+    assert len(provenance["sources"]) == 25
     for src in provenance["sources"]:
         path = ROOT / src["file"]
         assert path.is_file(), f"Missing archived source: {src['file']}"

@@ -18,7 +18,7 @@ from .student_view import _application_period_status
 CSMU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "csmu"
 )
-CSMU_INTRO_URL = "https://oia.csmu.edu.tw/p/412-1004-3228.php?Lang=zh-tw"
+CSMU_INTRO_URL = "https://oia.csmu.edu.tw/p/412-1004-81.php?Lang=zh-tw"
 CSMU_PARTNER_LIST_URL = "https://oia.csmu.edu.tw/p/412-1004-75.php?Lang=zh-tw"
 
 

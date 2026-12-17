@@ -120,13 +120,13 @@ def test_npust_language_checks() -> None:
 
 def test_npust_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
   partners = fetch_npust_partner_universities()
-  assert len(partners) == 309
-  assert sum(1 for p in partners if p.availability_status == "open") == 30
+  assert len(partners) == 310
+  assert sum(1 for p in partners if p.availability_status == "open") == 31
   assert (
       sum(1 for p in partners if p.availability_status == "reference_only")
       == 279
   )
-  assert sum(1 for p in partners if p.application_window_status == "open") == 30
+  assert sum(1 for p in partners if p.application_window_status == "open") == 31
   assert (
       sum(1 for p in partners if p.application_window_status == "closed") == 279
   )
@@ -138,7 +138,7 @@ def test_npust_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
 
   dashboard = build_npust_student_dashboard()
   assert dashboard.school_name == NPUST.school_name
-  assert len(dashboard.partner_universities) == 309
+  assert len(dashboard.partner_universities) == 310
   assert len(dashboard.application_periods) >= 2
   assert len(dashboard.document_explanations) >= 1
   assert len(dashboard.rule_explanations) >= 1
@@ -150,7 +150,7 @@ def test_npust_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
       for w in storage.load_bundled_application_workflows()
       if w.home_university == NPUST.school_name
   ]
-  assert len(workflows) == 309
+  assert len(workflows) == 310
   assert all(w.review_status == "published" for w in workflows)
   assert all(w.applicability_status == "verified" for w in workflows)
 
@@ -161,7 +161,7 @@ def test_npust_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
       )
       if d.home_university == NPUST.school_name
   ]
-  assert len(destinations) == 309
+  assert len(destinations) == 310
   for dest in destinations:
     est = primary_estimate(extract_monthly_estimates(dest))
     assert (
@@ -248,16 +248,16 @@ def test_npust_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
   r_unis = client.get("/universities")
   assert r_unis.status_code == 200
   npust_entry = next(u for u in r_unis.json() if u["id"] == "npust")
-  assert npust_entry["partner_count"] == 309
+  assert npust_entry["partner_count"] == NPUST.partner_count_hint
   assert len(npust_entry["colleges"]) == 7
 
   r_cov = client.get("/coverage?school=npust")
   assert r_cov.status_code == 200
   cov = r_cov.json()
-  assert cov["total_partner_schools"] == 309
-  assert cov["image_count"] == 192
-  assert cov["official_website_count"] == 309
-  assert cov["workflow_school_count"] == 309
-  assert cov["destination_profile_count"] == 309
+  assert cov["total_partner_schools"] == 310
+  assert cov["image_count"] == 193
+  assert cov["official_website_count"] == 310
+  assert cov["workflow_school_count"] == 310
+  assert cov["destination_profile_count"] == 310
   assert cov["experience_school_count"] >= 32
   assert cov["experience_source_count"] >= 37

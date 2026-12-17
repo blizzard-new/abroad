@@ -120,10 +120,10 @@ def test_nknu_language_checks() -> None:
 def test_nknu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_nknu_partner_universities()
     assert len(partners) == 143
-    assert sum(1 for p in partners if p.availability_status == "open") == 36
-    assert sum(1 for p in partners if p.availability_status == "reference_only") == 107
-    assert sum(1 for p in partners if p.application_window_status == "open") == 36
-    assert sum(1 for p in partners if p.application_window_status == "closed") == 107
+    assert sum(1 for p in partners if p.availability_status == "open") == 28
+    assert sum(1 for p in partners if p.availability_status == "reference_only") == 115
+    assert sum(1 for p in partners if p.application_window_status == "open") == 28
+    assert sum(1 for p in partners if p.application_window_status == "closed") == 115
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
     )
@@ -170,7 +170,7 @@ def test_nknu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     provenance = json.loads(
         (BUNDLE / "import_provenance.json").read_text(encoding="utf-8")
     )
-    assert len(provenance["sources"]) == 20
+    assert len(provenance["sources"]) == 24
     for src in provenance["sources"]:
         path = ROOT / src["file"]
         assert path.is_file(), f"Missing archived source: {src['file']}"

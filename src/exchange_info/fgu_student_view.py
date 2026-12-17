@@ -18,7 +18,7 @@ from .student_view import _application_period_status
 FGU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "fgu"
 )
-FGU_INTRO_URL = "https://oica.fgu.edu.tw/zh_tw/exchange/20"
+FGU_INTRO_URL = "https://oica.fgu.edu.tw/zh_tw/announcement"
 FGU_PARTNER_LIST_URL = "https://oica.fgu.edu.tw/zh_tw/exchange/exchangeStats"
 
 

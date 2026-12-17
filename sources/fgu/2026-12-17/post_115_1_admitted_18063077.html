@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh_tw" class="orbit">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link rel="stylesheet" media="all" href="/assets/frontend_extend-ce468bf8b09cf2f594d1a6b833a099eb1755b2fa40a63fc8802aaaf09cd66900.css">
+<link rel="stylesheet" media="all" href="/assets/front_end-356e454b2d19e86291266709954b9e46858a4194e92c4ce48e9d379bffb5c9c4.css">
+<meta property="og:title" content="【公告】115學年度第1學期 海外交換校內甄選錄取公告">
+<meta property="og:site_name" content="佛光大學 國際暨兩岸事務處">
+<meta property="og:url" content="/zh_tw/announcement/-18063077">
+<meta property="og:description" content=" 
+">
+<meta property="og:type" content="Article">
+<meta property="og:image" content="https://oica.fgu.edu.tw/uploads/site/site_logo/59e838bb02dcf01c9f000018/logo.png">
+<meta property="og:image:width" content="320">
+<meta property="og:image:height" content="46">
+  <script type="text/javascript">
+    if (self != top){
+        try{
+            if(self.location.origin != top.location.origin){
+                top.location=self.location;
+            }
+        }catch(e){
+            console.log("Cannot fetch location!")
+        }
+    }
+</script>
+<script src="/assets/jquery-2a83d06853bd343c7bfc2e5d4539814cfa934676e2948ed348311435eca862f5.js"></script>
+<script src="/assets/jquery_prefix-5c5a0bbb9dfff7d410703a0565bc948dca28ec736d1a0e725050111c330805d3.js"></script>
+<script src="/assets/jquery_ujs_custom-a76b6cd8d652c18d24ed38d1f7a4d18f51d1f594a88a0f2ade82afec33966e2b.js"></script>
+<script src="/assets/jquery.cycle2.min-ec60b272289a05b845d7613d074237d008c08a069dc283c2e4c62dfc513242db.js"></script>
+<script src="/assets/jquery.cycle2.carousel.min-3d226d0713bcf58909be7c7e753fa1eef4409eee278299adfe70ff4ea646d65f.js"></script>
+<script src="/assets/jquery.cycle2.scrollVert.min-ce8da4c3f5e336753d998c9f02e64cc8b7e3977f5f6988133faf24a44c90b427.js"></script>
+<script src="/assets/jquery.cycle2.tile.min-83b4b0c4c2604b9c9acb20199a740f4b9e83c227ae46c1a430aa67bf97ff5457.js"></script>
+<link rel="stylesheet" media="all" href="/assets/datatables.min-7446416dca719e42fb55ff5fbf69879ccebe1ab56c6bb6833e2db781eccfddf9.css">
+<script src="/assets/datatables.min-598993c579b423583458a17773ed1e86103dc54e60eae7ab6c27b426af16df6f.js"></script>
+<meta name="csrf-param" content="authenticity_token">
+<meta name="csrf-token" content="r90l4sNqZ9vnyWFwSTHHRuxEYhld8senvR63gv1zMgcYZT2Ht6tR1Pjk43ie3BIRg6LVqn0n4mcLwxrfo8jwRA==">
+<script>
+    $.fn.dataTable.defaults.initComplete = function(settings) {
+        $(this).find('td:first-child').trigger('click');
+    };
+
+function fixLoginFormA11y() {
+// 當頁面沒有 .sign-in 則不執行
+  if ($('.sign-in').length === 0) return;
+  // === Step 1: 修正 label for="user_email" 內只有圖示沒有文字 ===
+  var $emailLabel = $('label[for="user_email"]');
+  if ($emailLabel.length) {
+    $emailLabel.find('i').attr('aria-hidden', 'true');
+    if ($emailLabel.find('.visually-hidden').length === 0) {
+      $emailLabel.append('<span class="visually-hidden">使用者帳號</span>');
+    }
+  }
+
+  // === Step 2: 修正 label for="user_password" 內只有圖示沒有文字 ===
+  var $pwLabel = $('label[for="user_password"]');
+  if ($pwLabel.length) {
+    $pwLabel.find('i').attr('aria-hidden', 'true');
+    if ($pwLabel.find('.visually-hidden').length === 0) {
+      $pwLabel.append('<span class="visually-hidden">密碼</span>');
+    }
+  }
+
+  // === Step 3: 密碼欄補上 title（placeholder 是圓點無意義）===
+  var $pwInput = $('#user_password');
+  if ($pwInput.length) {
+    if (!$pwInput.attr('title')) {
+      $pwInput.attr('title', '密碼');
+    }
+    if (!$pwInput.attr('aria-label')) {
+      $pwInput.attr('aria-label', '密碼');
+    }
+    // placeholder 換成有意義的文字
+    $pwInput.attr('placeholder', '請輸入密碼');
+  }
+
+  // === Step 4: 修正 remember_me 外層 label 包住 checkbox 又有子 label（巢狀 label 問題）===
+  // 外層 label 改為 div，避免巢狀 label
+  var $outerLabel = $('label.checkbox');
+  if ($outerLabel.length) {
+    var outerHtml = $outerLabel.html();
+    $outerLabel.replaceWith('<div class="checkbox">' + outerHtml + '</div>');
+  }
+
+  // === Step 5: 忘記密碼連結補上有意義的 title ===
+  $('a[href="#forgot_password"]').each(function () {
+    if (!$(this).attr('title')) {
+      $(this).attr('title', '忘記密碼');
+    }
+    // 確保連結文字清楚（移除 <small> 包覆不影響語意，但補 aria-label 保險）
+    if (!$(this).attr('aria-label')) {
+      $(this).attr('aria-label', '忘記密碼');
+    }
+  });
+}
+
+$(document).ready(function () {
+  setTimeout(fixLoginFormA11y, 300);
+});
+function fixLoginFormLabelA11y() {
+
+  // === 1. 確保 user_email input 的 label 關聯正確 ===
+  var $emailInput = $('#user_email');
+  var $emailLabel = $('label[for="user_email"]');
+  if ($emailInput.length && $emailLabel.length) {
+    // label 已有 visually-hidden 文字，確保 input 也有 aria-label 備援
+    if (!$emailInput.attr('aria-label')) {
+      $emailInput.attr('aria-label', '使用者帳號');
+    }
+  }
+
+  // === 2. 確保 user_password input 的 label 關聯正確 ===
+  var $pwInput = $('#user_password');
+  var $pwLabel = $('label[for="user_password"]');
+  if ($pwInput.length && $pwLabel.length) {
+    if (!$pwInput.attr('aria-label')) {
+      $pwInput.attr('aria-label', '密碼');
+    }
+  }
+
+  // === 3. 修正 remember_me：label 被包在 small 裡，移出來 ===
+  var $rememberCheckbox = $('#remember_me');
+  if ($rememberCheckbox.length) {
+    var $small = $rememberCheckbox.closest('.checkbox').find('small');
+    var $labelInSmall = $small.find('label[for="remember_me"]');
+
+    if ($labelInSmall.length && $small.length) {
+      // 把 label 從 small 裡移出來，直接放在 checkbox 旁邊
+      var labelHtml = $labelInSmall.prop('outerHTML');
+      $small.replaceWith(labelHtml);
+    }
+  }
+
+  // === 4. 確保 submit button 有可識別名稱 ===
+  $('button[type="submit"]').each(function () {
+    var $btn = $(this);
+    var btnText = $btn.text().trim();
+    if (btnText && !$btn.attr('aria-label')) {
+      $btn.attr('aria-label', btnText);
+    }
+  });
+
+  // === 5. 全站：找出所有沒有對應 label 的 input，補上 aria-label ===
+  $('input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"])').each(function () {
+    var $input = $(this);
+    var inputId = $input.attr('id');
+
+    // 已有 aria-label 或 aria-labelledby 就跳過
+    if ($input.attr('aria-label') || $input.attr('aria-labelledby')) return;
+
+    // 有對應 label[for] 就跳過
+    if (inputId && $('label[for="' + inputId + '"]').length) return;
+
+    // 從 placeholder 或 title 補上 aria-label
+    var label = $input.attr('placeholder') || $input.attr('title') || '';
+    if (label) {
+      $input.attr('aria-label', label);
+    }
+  });
+}
+
+$(document).ready(function () {
+  setTimeout(fixLoginFormLabelA11y, 300);
+});
+</script>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/x-icon" href="/uploads/site/favicon/59e838bb02dcf01c9f000018/189_991d5d4a_s.gif">
+  <title>佛光大學 國際暨兩岸事務處</title>
+  <link rel="stylesheet" media="all" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.3.0/css/font-awesome.min.css">
+  <link rel="stylesheet" media="all" href="/assets/bootstrap/bootstrap.min-f151bd29e00349ff4ee018618682b20377a72be26546bb336fac22954b2aafcb.css">
+  <link rel="stylesheet" media="all" href="/assets/template/template-51852419d171428e592ba42ca6981e5013cc97cb73a74dc1cbfe568563090337.css">
+  <link rel="stylesheet" media="all" href="//cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.10/css/perfect-scrollbar.min.css">
+  <link rel="stylesheet" media="print" type="text/css" href="/assets/template/print.css">
+  <script src="/assets/plugin/modernizr-d5770395993b83f1cd01c625a62f0cc2a8f2536f7288ef3a45f2863f2e20a9c1.js"></script>
+  <script src="/assets/plugin/picturefill.min-1e1f7d4e867ad1ec3d5886ad5e69512b6692509c939a89634ffcf63ba17b6b7d.js"></script>
+  <script src="/assets/plugin/jquery.mobile.custom.min-94832de9dd3faaf354dabd20e980b49bfe549a3750d73e5855bc4104b53afe9d.js"></script>
+  <script src="/assets/bootstrap.min-18024db0d6a0bc75ca740863a3b491b7f9b9cbd080ba3ee25e22265801d0b0c9.js"></script>
+  <script src="/assets/plugin/jquery.cycle2.video.min-384b34504c43f5962ffa3295b0b28947fd8a4498968853be0477a5dc664bd9b9.js"></script>
+  <script src="/assets/plugin/jquery-bullseye-min-8149d6adb748bd9561e9f1fd822e59337a75d065e017c7891699d50d69414bc2.js"></script>
+  <script src="//cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.10/js/min/perfect-scrollbar.jquery.min.js"></script>
+  <script src="//cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.10/js/min/perfect-scrollbar.min.js"></script>
+  <script src="/assets/plugin/jquery.mobile.custom.min-94832de9dd3faaf354dabd20e980b49bfe549a3750d73e5855bc4104b53afe9d.js"></script>
+  <script src="/assets/app-c97c06b4886bcdb7f4709c1368c9c92436bdc17c3e28ac7a7bf80d2912c3a479.js"></script>
+  <script src="/assets/template-6c441466a0229614c163c8be80d962f98b890d68def12811dfc43b9d671562f4.js"></script>
+  <script src="/assets/frontend-121b87925d20c2b21764d1c5053c911976bcf14ba23128fed1904f6b7a19033d.js"></script>
+  <script src="https://apis.google.com/js/platform.js" async defer></script>
+  
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/respond.js/1.4.2/respond.min.js"></script>
+  <![endif]-->
+
+
+<link rel="stylesheet" media="all" href="/assets/basic/icon-25f6a89d6786b31e5805ec90e7ba18610228db5085ba6610e43f9e488a81ce60.css">
+<link rel="stylesheet" media="all" href="/assets/lib/orbit_bar/orbit-bar-f866e856ce2eeae4af8ef65e11a4902b41e62426531422b4059f24eec4576845.css">
+<script src="/assets/frontend_extend-999decf38e68d49ef81c07f7c8ed615fffdbf532aa93c37e6a6ff279894d38d2.js"></script>
+</head>
+<body class="internal-page prohibit_proxy_feature banner_height_setting_0" data-module="announcement">
+  <noscript style="color: #333333;"><p style="text-align: center;">此網頁需要支援 JavaScript 才能正確運行，請先至你的瀏覽器設定中開啟 JavaScript。</p></noscript>
+<link rel="stylesheet" media="all" href="/assets/fontawesome-6.2.1.min-8aec0118643d34254cb9f5c27b931239c9de8008c849c9800d8651a5da1abcb2.css">
+<link rel="stylesheet" media="all" href="/assets/fontawesome-6.7.2-fix.min-3fb9119cdcb8e12393eaf44554308981843df0135e5ff33f7a0716ef44de2983.css">
+<link rel="stylesheet" media="all" href="/assets/lib/jquery-ui-1.13.2/jquery-ui.min-bc39b4e583177d1bfb4d31e880558d84fd307a5b3c87a91f2fadaf0bc4f1cc96.css">
+<link rel="stylesheet" media="all" href="/assets/jquery-ui-timepicker-addon-ee91708eac547223792975e0d9a9aae62127da4b28a58d40c0634927f19665f0.css">
+  <script src="/assets/lib/jquery-ui-1.13.2/jquery-ui.min-b88d0b98b7b90a20cae0fc32eaf0845ac1ffdc0e4b3176c501e353d45c975064.js"></script>
+  <script src="/assets/jquery.ui.datepicker.monthyearpicker-6126b863aa1c4b399bf657869bbc51389d83ff5101b069ff7e1d0b02793c67e1.js"></script>
+<style type="text/css">
+  .ui-dialog {
+    z-index: 2000000000000 !important;
+  }
+  .ui-datepicker {z-index:1000000 !important}
+    @media screen and (min-width:768px){
+      html body #orbit-bar .orbit-bar-inner,html body #orbit-bar .orbit-bar-inner form,html body #orbit-bar .orbit-bar-search-sign-language{
+        background-color: #005480 !important;
+      }
+    }
+    html body #orbit-bar .orbit-bar-inner,html body #orbit-bar .orbit-bar-inner form,html body #orbit-bar .orbit-bar-search-sign-language{
+      background-color: #005480 !important;
+    }
+    html body #orbit-bar .orbit-bar-inner>ul>li:hover>span, html body #orbit-bar .orbit-bar-inner>ul>li:hover>a, html body #orbit-bar .orbit-bar-inner>ul>li:hover #language, html body #orbit-bar .orbit-bar-inner>ul>li>ul li:hover, html body #orbit-bar .orbit-bar-inner>ul>li>ul li.active,.orbit-bar-search-sign-language li:hover form,.orbit-bar-search-sign-language li:hover label
+    {
+        background-color: #999999 !important;
+        color: #ffffff !important;
+    }
+    html body #orbit-bar .orbit-bar-inner>ul>li span:hover,html body #orbit-bar .orbit-bar-inner>ul>li:hover>span#user, html body #orbit-bar .orbit-bar-inner>ul>li>ul li a:hover,html body #orbit-bar .orbit-bar-inner>ul>li:hover #language,html body #orbit-bar .orbit-bar-menu .showlist:hover .orbit-bar-home, html body #orbit-bar .orbit-bar-inner>ul>li:hover label
+    {
+        color: #ffffff !important;
+    }
+    html body #orbit-bar .orbit-bar-inner > ul > li > ul
+    {
+      background-color: #ffffff !important;
+    }
+    @media screen and (max-width:767px){
+      html body #orbit-bar .orbit-bar-inner > ul
+      {
+        background-color: #ffffff !important;
+      }
+      html body #orbit-bar .orbit-bar-inner form{
+        background-color: #ffffff !important;
+      }
+    }
+    @media screen and (min-width:768px){
+      html body #orbit-bar .orbit-bar-search-sign-language #language, html body #orbit-bar .orbit-bar-menu .orbit-bar-home,html body #orbit-bar .orbit-bar-search-sign-language #user,html body #orbit-bar .orbit-bar-inner>ul>li>a,html body #orbit-bar .orbit-bar-inner>ul>li label {
+        color: #ffffff !important;
+      }
+    }
+    @media screen and (max-width:767px){
+      #orbit-bar .orbit-bar-title a{
+        color: #ffffff !important;
+      }
+      label[for="open-orbit-nav"]{
+        border-color: #ffffff !important;
+        color: #ffffff !important;
+      }
+    }
+    html body #orbit-bar .orbit-bar-inner > ul > li > ul a,html body #orbit-bar .orbit-bar-inner > ul > li > ul .active{
+      color: #666666 !important;
+    }
+    html body #orbit-bar .orbit-bar-inner > ul > li > ul:before{
+      border-color: transparent transparent #666666 transparent !important;
+    }
+    @media screen and (max-width:767px){
+      html body #orbit-bar .orbit-bar-search-sign-language #language, html body #orbit-bar .orbit-bar-menu .orbit-bar-home,html body #orbit-bar .orbit-bar-search-sign-language #user,html body #orbit-bar .orbit-bar-inner>ul>li>a,html body #orbit-bar .orbit-bar-inner>ul>li label {
+        color: #666666 !important;
+      }
+    }
+</style>
+  <div id="orbit-bar">
+      <label for="open-orbit-login" style="display:none;">Open login</label>
+      <input type="checkbox" title="open login" id="open-orbit-login">
+      <label for="open-orbit-login" class="cover" title="Close login"><p style="display: none;">Close login</p></label>
+      <div class="login-window">
+        <div class="login-header">
+          <label tabindex="0" for="open-orbit-login" class="close">close</label>
+          <p>登入 佛光大學 國際暨兩岸事務處</p>
+        </div>
+        <div class="login-body">
+          <form class="container" action="/zh_tw/sessions" accept-charset="UTF-8" method="post">
+<input name="utf8" type="hidden" value="✓"><input type="hidden" name="authenticity_token" value="15FscwE0L1ZaLmwlDJmEzZO7XFrpGyHA3FbJBPW43d1gKXQWdfUZWUUD7i3bdFGa/F3r6cnOBABqi2RZqwMfng==">
+            <div class="prepend input-group">
+              <span class="add input-group-addon"><i class="icon-user"></i></span>
+              <label for="user_user_id" style="display:none;">Username</label>
+              <input class="input" id="user_user_id" title="username" name="user_name" placeholder="使用者帳號" size="30" type="text">
+            </div>
+            <div class="prepend input-group">
+              <span class="add input-group-addon"><i class="icon-lock"></i></span>
+              <label for="user_password" style="display:none;">Password</label>
+              <input class="input" id="user_password" name="password" placeholder="密碼" title="password" size="30" type="password">
+            </div>
+            <div class="login-submit-wrap">
+              <div class="submit">
+                <button class="login-btn" type="submit">登入</button>
+              </div>
+                <div class="pull-right">
+                  <input type="checkbox" name="sso_login" checked id="sso_login"> <label for="sso_login"> SSO Login</label>
+                </div>
+            </div>
+            <script>
+              function forgot_password(){
+                if(document.getElementById('user_user_id').value !='')
+                  var post_data = $.post('/sessions/forgot_password',{ user_name: document.getElementById('user_user_id').value });
+                if(document.getElementById('user_user_id').value != ''){
+                  post_data.fail(function(){ alert(I18n.locale == 'en' ? 'Too many requests, please try again later.' : '請求過於頻繁，請稍後再試。'); });
+                  post_data.done(function(){
+                    var alert_texts = (I18n.locale == 'en') ? 'If this user name or email is registered, a password reset email has been sent to the registered address. If you do not receive it, please contact customer service.' : '若該使用者名稱或 email 已註冊，系統已將密碼重設信寄至註冊信箱；若未收到，請聯絡客服協助處理。';
+                    $('.alert-error').text(alert_texts);
+                    alert(alert_texts);
+                  });
+                }else{
+                  if(I18n.locale == 'en')
+                    var alert_texts = 'Please fill-in your user id without password, click “Forgot your password?“, and check you email for updated password.';
+                  else
+                    var alert_texts = '請輸入您的使用者帳號無需輸入密碼，點選「忘記密碼」後至您的信箱檢查密碼更新郵件！';
+                  alert(alert_texts);
+                };
+              };
+              document.addEventListener('DOMContentLoaded', function () {
+                var forgotPasswordLink = document.getElementById('forgot-password-link');
+                if (forgotPasswordLink) {
+                  forgotPasswordLink.addEventListener('click', forgot_password);
+                }
+              });
+            </script>
+            <a id="forgot-password-link" style="float: left;font-size: 0.813em;margin-left: 1em;" href="#forgot_password">忘記密碼?</a>
+            <div style="clear: both;"></div>
+</form>        </div>
+
+      </div>
+    <input type="checkbox" id="open-orbit-nav" title="orbitbar">
+    <div class="orbit-bar-inner">
+      <label for="open-orbit-nav">
+        <i class="icons-list-2"></i>
+      </label>
+      <ul class="orbit-bar-menu">
+        <li>
+          <a href="javascript:;" class="orbit-bar-logo" title="請登入以管理網站,按下開啟登入視窗">
+            <img src="/uploads/site/default_image/59e838bb02dcf01c9f000018/189_991d5d4a_s.gif" alt="奧博科技商標">
+            <p style="display: none;">請登入以管理網站,按下開啟登入視窗</p>
+          </a>
+        </li>
+        <li>
+          <a href="/" class="orbit-bar-home" title="首頁" tabindex="0"><i class="icons-house"></i><p>home</p></a>
+        </li>
+      </ul>
+      <h1 class="orbit-bar-title">
+        <a href="/" title="佛光大學 國際暨兩岸事務處">佛光大學 國際暨兩岸事務處</a>
+      </h1>
+      <ul class="orbit-bar-search-sign-language">
+        <li style="background-color:transparent;">
+          <form id="search" method="get" action="https://www.google.com/custom" target="_blank" style="border: 0 !important;">
+            <input type="hidden" name="client" value="pub-&amp;amp">
+            <input type="hidden" name="ie" id="ie" value="utf-8">
+            <input type="hidden" name="oe" id="oe" value="utf-8">
+            <input type="hidden" name="cof" id="cof" value="AH:center;AWFID:03de271f1940eea3;">
+            <input type="hidden" name="domains" value="oica.fgu.edu.tw">
+            <input type="hidden" name="sitesearch" value="oica.fgu.edu.tw">
+            <label style="display:none;" for="q" accesskey="S">Google Search</label>
+            <input type="search" name="q" id="q" value="" placeholder="全站搜尋" x-webkit-speech="" title="search">
+          </form>
+        </li>
+        <li id="language-li" style="background-color:transparent;" class="mobile_login_bar">
+            <a id="languagebutton" href="javascript:;" title="按下關閉語言選單"><span id="language"><i class="icons-earth orbit-bar-language-icon"></i><span class="orbit-bar-language-text">Language</span></span></a>
+            <ul>
+                  <li class="active">
+                    繁體中文
+                  </li>
+                  <li>
+                    <a accesskey="s" href="/zh_cn/announcement/-18063077">
+                      简体中文
+                    </a>
+                  </li>
+                  <li>
+                    <a accesskey="e" href="/en/announcement/-18063077">
+                      English
+                    </a>
+                  </li>
+            </ul>
+        </li>
+        <li style="margin-right:-1em;" class="mobile_login_bar">
+          <a id="loginbutton" title="按下開啟登入視窗" href="javascript:;">
+            <label for="open-orbit-login">
+              <i style="font-style: inherit;font-size: 0.8rem;width: 2.875em;text-align: right;vertical-align: middle;">登入</i>
+              <i class="icons-login" style="font-size: 1.4em;width: 1.875em;text-align: left;vertical-align: middle;"></i>
+            </label>
+          </a>
+        </li>
+        <style>
+          @media screen and (min-width:768px){
+            .orbit-bar-search-sign-language{
+              max-height:100%;
+            }
+          }
+        </style>
+      </ul>
+      <ul id="language-li-ul" class="orbit-bar-mobile-sign-language" style="background-color: #005480 !important;">
+        <li>
+            <span id="language" class="mobile-button"><i class="icons-earth orbit-bar-language-icon" style="color: #ffffff !important;"></i><span class="orbit-bar-language-text">Language</span></span>
+            <ul>
+                  <li class="active">
+                    繁體中文
+                  </li>
+                  <li>
+                    <a accesskey="s" href="/zh_cn/announcement/-18063077">
+                      简体中文
+                    </a>
+                  </li>
+                  <li>
+                    <a accesskey="e" href="/en/announcement/-18063077">
+                      English
+                    </a>
+                  </li>
+            </ul>
+        </li>
+        <li>
+          <label for="open-orbit-login">
+            <i class="icons-login" style="color: #ffffff !important;"></i>
+            <p style="display: none;">Open login</p>
+          </label>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <style>
+  @media (max-width: 767px) {#orbit-bar ul.orbit-bar-search-sign-language > li + li{width:33.3333%;}}
+  </style>
+      <script>$('.orbit-bar-logo').off('click').on('click',function(){window.orbit_login_button = $(this);$("#open-orbit-login").click()});</script>
+  <script type="text/javascript">
+    var lang_opentitle = '按下開啟語言選單';
+    var lang_closetitle = '按下關閉語言選單';
+    $('#languagebutton').off('click').on('click',function(){
+      if ($(this).parent().find('>ul').hasClass('show')) {
+        $(this).attr('title', lang_opentitle);
+      } else {
+        $(this).attr('title', lang_closetitle);
+      }
+    });
+    $('#languagebutton').focus(function(){
+      if ($(this).parent().find('>ul').hasClass('show')) {
+        $(this).attr('title', lang_closetitle);
+      } else {
+        $(this).attr('title', lang_opentitle);
+      }
+    });
+    /* when tab key choose close,press enter to close login window start */
+    function closelabel(e){
+      var keynum;
+      if(window.event) // IE
+      {
+        keynum = e.keyCode
+      }
+      else if(e.which) // Netscape/Firefox/Opera/chrome
+      {
+        keynum = e.which
+      }
+      if( keynum == 13 ){
+        $(".orbit-bar-logo").one("focusin",function(){
+          window.orbit_login_button.focus();
+        })
+        $("#open-orbit-login").click();
+      };
+    }
+    $('label.close').attr('onkeydown','closelabel(event)');
+    /* when tab key choose  close,press enter to close login window end   */
+    $('#loginbutton >label').off('click').on('click',function(){window.orbit_login_button = $('#loginbutton');$("#open-orbit-login").click()});
+    $('#loginbutton').off('click').on('click',function(){window.orbit_login_button = $('#loginbutton');$("#open-orbit-login").click()});
+    /* press esc to close login window start */
+    function esc_close_login_window(event){
+      var e = event;
+      var keynum;
+      if(window.event) // IE
+      {
+        keynum = e.keyCode;
+      }
+      else if(e.which) // Netscape/Firefox/Opera/chrome
+      {
+        keynum = e.which;
+      }
+      if( keynum == 27 ){
+        $(".orbit-bar-logo").one("focusin",function(){
+          window.orbit_login_button.focus();
+        })
+        $("#open-orbit-login").click();
+      };
+    }
+    /* press esc to close login window end   */
+    $("#open-orbit-login").on("change",function(){
+      if($(this).is(":checked")){
+        $(window).off('keydown', esc_close_login_window).on('keydown', esc_close_login_window);
+        $("#user_user_id").focus(); //when open login window,focus on the username
+      }else{
+        $(window).off('keydown', esc_close_login_window);
+      }
+    })
+    $(".login-body form").on("submit",function(){
+      $(this).append("<input type='hidden' name='referer_url' value='/zh_tw/announcement/-18063077'/>");
+    })
+    var I18n = {};
+    Object.defineProperty(I18n,"locale",{
+      value: "zh_tw"
+    });
+    Object.defineProperty(I18n,"validLocales",{
+      value: ["zh_tw","zh_cn","en"]
+    });
+  </script>
+  <style>
+    #language-li ul li a{
+      margin-left: 0;
+      position: relative;
+    }
+    @media screen and (min-width:768px){
+        .sub_orbit_bar{
+          background-color:#ffffff!important;
+        }
+        .orbit-bar-menu{
+          background-color:transparent!important;
+        }
+        .sub_orbit_bar_text{
+          color:#666666!important;
+        }
+    }
+    @media screen and (max-width:767px){
+        .sub_orbit_bar{
+          background-color:#005480!important;
+        }
+        .orbit-bar-menu{
+          background-color:#005480!important;
+        }
+        .sub_orbit_bar_text{
+          color:#ffffff!important;
+        }
+      .mobile_login_bar{
+        width: 50%!important;
+      }
+    }
+      @media screen and (max-width: 767px){
+        #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language {
+            background: #333;
+            display: block;
+            margin: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+      }
+    .orbit-bar-mobile-sign-language {
+        display: none;
+    }
+    @media screen and (max-width: 767px){
+      #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language > li ul.show {
+        display: block;
+      }
+      #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language > li > span > span {
+        display: none;
+      }
+      #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language > li {
+        color: #fff;
+        float: left;
+        position: relative;
+      }
+      #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language > li > span , #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language > li > label{
+        cursor: pointer;
+        display: block;
+        height: 40px;
+        line-height: 43px;
+        width: 40px;
+        text-align: center;
+        margin-bottom: 0;
+      }
+      #orbit-bar .orbit-bar-inner .orbit-bar-mobile-sign-language > li ul {
+          background: #333 none repeat scroll 0 0;
+          border-radius: 0;
+          display: none;
+          position: fixed;
+          right: 0;
+          top: 40px;
+          width: 100%;
+      }
+    }
+  </style>
+  <style type="text/css">
+    .orbit-bar-inner .custom_widget{
+      flex:  1;
+    }
+  </style>
+  <script>
+    $(document).ready(function(){
+      $(".orbit-bar-inner").css("overflow","visible");
+      if($(window).outerWidth(true) <= 767){
+        $('.orbit-bar-menu').before($('.orbit-bar-title'));
+      }else{
+        $(".orbit-bar-search-sign-language").before($('.orbit-bar-title'));
+      }
+    })
+    $(window).resize(function(){
+      if($(window).outerWidth(true) <= 767){
+        $('.orbit-bar-menu').before($('.orbit-bar-title'));
+      }else{
+        $(".orbit-bar-search-sign-language").before($('.orbit-bar-title'));
+      }
+    })
+  </script>
+
+  
+
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/zh_TW/sdk.js#xfbml=1&version=v2.0";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+
+<script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="https://platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
+
+<div class="block-header" role="navigation">
+  <div class="block-title">
+    <div class="page-container clear">
+      
+      <div class="site-nav">
+        <a id="accesskey_top" accesskey="Q" href="/zh_tw/accesskey" title="Toolbar">:::</a>
+        <div style="text-align: right;">
+<a href="#">回首頁</a>|</div>
+<a href="/zh_tw/sitemap">Sitemap</a>
+      </div>
+
+      <div class="site-title">
+        <script>$(document).ready(function(){var url =$('.site-logo').eq(0).attr('src');if(url == "/assets/default-site-logo.png"){if($('.navbar-brand').length != 0){$('.navbar-brand').eq(0).remove();}else{$('.site-title >a').eq(0).remove();}};if($('.navbar-brand').length == 2 || $('.site-title >a').length == 2){$('.site-logo').css('height','auto')};$('.site-logo').eq(0).css('margin-right',0);$('.navbar-brand').css('padding-right',0)})</script><a title="主頁" class="" href="/"><h2 class="default_site_h1">
+<img class="site-logo" src="/uploads/site/site_logo/59e838bb02dcf01c9f000018/logo.png" alt="佛光大學 國際暨兩岸事務處的Logo"> <span style="display: none;">佛光大學 國際暨兩岸事務處</span>
+</h2></a>
+      </div>
+
+
+    </div>
+  </div>
+
+  <div class="block-menu">
+    <div class="page-container clear">
+      <div class="site-menu" id="layout-navigation">
+        <a id="accesskey_menu" accesskey="M" href="/zh_tw/accesskey" title="Main menu">:::</a>
+        <div class="menu-toggle">
+<span>MENU</span><i class="fa fa-bars"></i>
+</div>
+        <ul class="site-menu-0" data-menu-level="0">
+<li>
+    <a href="/zh_tw/announcement" data-menu-link="true" class="dropdown-toggle" target="_self"><span>最新消息</span></a>
+    
+  </li>
+<li>
+    <a href="/zh_tw/intro1" data-menu-link="true" class="dropdown-toggle" target="_self"><span>單位簡介</span></a>
+    <ul class="site-menu-1" data-menu-level="1">
+<li>
+        <a href="/zh_tw/intro1/0" data-menu-link="true" target="_self"><span>關於我們</span></a>
+        <ul class="site-menu-2" data-menu-level="2">
+<li>
+            <a href="/zh_tw/intro1/0/2" data-menu-link="true" target="_self">關於我們</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/0/3" data-menu-link="true" target="_self">About Us</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/0/1" data-menu-link="true" target="_self">Versión en español de FGU OICA</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/0/4" data-menu-link="true" target="_self">เกี่ยวกับเรา</a>
+          </li>
+</ul>
+      </li>
+<li>
+        <a href="/zh_tw/intro1/intro2" data-menu-link="true" target="_self"><span>工作職掌</span></a>
+        <ul class="site-menu-2" data-menu-level="2">
+<li>
+            <a href="/zh_tw/intro1/intro2/HO" data-menu-link="true" target="_self">國際處本部</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/intro2/ICEC" data-menu-link="true" target="_self">國際暨兩岸合作組</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/intro2/IAC" data-menu-link="true" target="_self">國際招生組</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/intro2/CLIC" data-menu-link="true" target="_self">華語教學中心</a>
+          </li>
+<li>
+            <a href="/zh_tw/intro1/intro2/IFG" data-menu-link="true" target="_self">國際專修部</a>
+          </li>
+</ul>
+      </li>
+<li>
+        <a href="/zh_tw/intro1/intro3" data-menu-link="true" target="_self"><span>組織架構</span></a>
+        
+      </li>
+</ul>
+  </li>
+<li>
+    <a href="/zh_tw/admission" data-menu-link="true" class="dropdown-toggle" target="_self"><span>招生訊息 (Admission)</span></a>
+    <ul class="site-menu-1" data-menu-level="1">
+<li>
+        <a href="/zh_tw/admission/IP" data-menu-link="true" target="_self"><span>115學年度國際學程 (2026-2027 International Programs)</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/04" data-menu-link="true" target="_self"><span>外國學生申請入學</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/transfer" data-menu-link="true" target="_self"><span>外國學生轉學申請</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/05" data-menu-link="true" target="_self"><span>僑生及港澳生申請入學</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/%E9%A6%99%E6%B8%AF%E5%A2%83%E5%A4%96%E7%A2%A9%E5%A3%AB%E5%B0%88%E7%8F%AD%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8" data-menu-link="true" target="_self"><span>香港境外碩士專班申請入學</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/INTENSEProgram" data-menu-link="true" target="_self"><span>新型專班申請入學</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/InternationalFoundationProgram" data-menu-link="true" target="_self"><span>國際專修部</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/admission/Admissionresult" data-menu-link="true" target="_self"><span>放榜專區</span></a>
+        
+      </li>
+</ul>
+  </li>
+<li>
+    <a href="#" data-menu-link="true" class="dropdown-toggle" target="_self"><span>交流成果</span></a>
+    <ul class="site-menu-1" data-menu-level="1">
+<li>
+        <a href="/zh_tw/exchange/exchangeStats" data-menu-link="true" target="_self"><span>交流統計</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/exchange/20" data-menu-link="true" target="_self"><span>如何申請成為交換生？(他校來本校)</span></a>
+        
+      </li>
+</ul>
+  </li>
+<li>
+    <a href="/zh_tw/archive" data-menu-link="true" class="dropdown-toggle" target="_self"><span>下載專區</span></a>
+    <ul class="site-menu-1" data-menu-level="1">
+<li>
+        <a href="/zh_tw/archive/Download_page_relative_laws" data-menu-link="true" target="_self"><span>相關法規</span></a>
+        
+      </li>
+<li>
+        <a href="/zh_tw/archive/otherform" data-menu-link="true" target="_self"><span>其他表單</span></a>
+        
+      </li>
+</ul>
+  </li>
+<li>
+    <a href="/zh_tw/link" data-menu-link="true" class="dropdown-toggle" target="_self"><span>網路資源</span></a>
+    
+  </li>
+<li>
+    <a href="/zh_tw/21" data-menu-link="true" class="dropdown-toggle" target="_self"><span>獎學金資訊</span></a>
+    
+  </li>
+<li>
+    <a href="/zh_tw/Q&amp;A_Chinese" data-menu-link="true" class="dropdown-toggle" target="_self"><span>僑生及港澳生版 FAQ</span></a>
+    
+  </li>
+</ul>
+      </div>
+    </div>
+  </div>
+  
+  
+
+  <div class="block-banner page-banner">
+  <div class="page-container clear">
+
+    <div class="site-banner">
+      <div data-pp="400"></div>
+    </div>
+
+  </div>
+  </div>
+  
+</div>
+
+
+
+  <div class="block-main">
+    <a id="accesskey_content" accesskey="C" href="/zh_tw/accesskey" title="Content">:::</a>
+    <div class="page-container row">
+
+    <div class="box-bread" data-pp="500"><div class="widget-breadcrumb widget1 no-print" data-subpart-id="5a27a63802dcf03e1300005e">
+  <ul class="list-inline breadcrumb" data-list="crumbs" data-level="0">
+  	<li data-category="" data-tags="">
+  		<a href="/?locale=zh_tw">首頁</a>
+  	</li>
+  
+  	<li data-category="" data-tags="">
+  		<a href="/zh_tw/announcement">單位公告</a>
+  	</li>
+  </ul>
+</div></div>
+    <!-- <div class="box-side">
+      <div class="box-submenu" data-pp="410"></div>
+    </div> -->
+    
+    <div class="box-main col-md-9">
+
+      <div class="box-content" data-content="true"><div>
+
+
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<style type="text/css">
+  .full-size-img img {
+    width: 100%;
+  }
+  .full-size-img {
+      width: 100%;
+  }
+  .s-annc__sub-img.pull-right {
+    margin-left: 2em;
+  }
+  .s-annc__sub-img.pull-left {
+    margin-right: 2em;
+  }
+</style>
+<article class="s-annc show-announcement">
+  <h1 class="s-annc__show-title">【公告】115學年度第1學期 海外交換校內甄選錄取公告</h1>
+  
+  <ul class="s-annc__meta-wrap list-unstyled no-print">
+    <li class="s-annc__date-wrap s-annc__meta--item">
+      <i class="fa fa-calendar-o"></i>
+      <span class="s-annc__date" date-format="%Y-%m-%d"> 2026-10-22</span>
+    </li>
+    <li class="s-annc__author-wrap s-annc__meta--item">
+      <i class="fa fa-male"></i>
+      <span class="s-annc__author">oica</span>
+    </li>
+    <li class="s-annc__tag-wrap s-annc__meta--item ">
+      <i class="fa fa-tags"></i>
+      <span data-list="tags" data-level="0">
+        <a href="/zh_tw/announcement?tags%5B%5D=5ab2fd23e718596f4e000ef8"><span class="s-annc__tag label label-default">首頁校園活動</span></a>
+      
+        <a href="/zh_tw/announcement?tags%5B%5D=6731fecbb326572b9c8c95b8"><span class="s-annc__tag label label-default">海外學習</span></a>
+      </span>
+    </li>
+  </ul>
+
+  <section class="s-annc__post-wrap">
+    <div class="s-annc__sub-img  hide">
+    <img src="" alt="">
+    <span class="s-annc__img_description"></span>
+    </div>
+    <div class="s-annc__subtitle"></div>
+    <div class="s-annc__post-body">
+<div style="text-align: center;">
+<span style="font-size:12pt"><span style="line-height:18pt"><b style='font-family: "Times New Roman", serif;'><span lang="EN-US" style="font-size:16.0pt"><span style="background:whitesmoke"><span style="color:#333333">115</span></span></span></b><b style=""><span style="font-size: 16pt;"><span style="background: whitesmoke;"><span style="color: rgb(51, 51, 51);"><font face="標楷體">學年度第</font><font face="Times New Roman, serif"><i>1</i></font></span></span></span></b><b style='font-family: "Times New Roman", serif;'><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333">學期海外交換甄選錄取公告</span></span></span></span></b><span lang="EN-US" style='font-family: "Times New Roman", serif; font-size: 16pt;'><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+<b style='font-family: "Times New Roman", serif; box-sizing: border-box;'><span lang="EN-US" style="font-size:16.0pt"><span style="background:whitesmoke"><span style="color:#333333"><span style="box-sizing:border-box"><span style="box-sizing:border-box"><span style="font-variant-ligatures:normal"><span style="text-decoration-thickness:initial"><span style="text-decoration-style:initial"><span style="text-decoration-color:initial"><span style="box-sizing:border-box">(</span></span></span></span></span></span></span></span></span></span></b><b style='font-family: "Times New Roman", serif;'><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333">於</span></span></span></span></b></span></span><span style="font-size:1.438em;"><span style="text-align:center;"><span style="line-height:18pt;"><b style='box-sizing:border-box;font-family:"Times New Roman",serif;'><span style="background:whitesmoke;"><span style="font-family:標楷體;"><span style="color:#333333;">1</span></span></span></b></span></span><span style="text-align:center;"><span style="line-height:18pt;"><b style='box-sizing:border-box;font-family:"Times New Roman",serif;'><span style="background:whitesmoke;"><span style="font-family:標楷體;"><span style="color:#333333;">15學年</span></span></span></b></span></span></span><span style="font-size:12pt"><span style="line-height:18pt"><b style='font-family: "Times New Roman", serif; box-sizing: border-box;'><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"><span style="font-size:1em;">度</span>第</span></span></span></span></b><b style='font-family: "Times New Roman", serif; box-sizing: border-box;'><span style="box-sizing:border-box"><span lang="EN-US" style="font-size:16.0pt"><span style="background:whitesmoke"><span style="color:#333333">2</span></span></span></span></b><b style='font-family: "Times New Roman", serif;'><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333">學期赴海外交換研修</span></span></span></span></b><b style='font-family: "Times New Roman", serif;'><span lang="EN-US" style="font-size:16.0pt"><span style="background:whitesmoke"><span style="color:#333333">)</span></span></span></b></span></span><br>
+<span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333">【赴韓國交換學生甄選名單】</span></span></span></span></b></span></span></span><br>
+<img alt="這是一張圖片" src="/uploads/asset/data/6ad9ac18b3265731e1419c45/image.png" title="這是一張圖片" width="100%"><br>
+<br>
+<span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333">【赴日本交換學生甄選名單】</span></span></span></span></b></span></span></span><br>
+<img alt="這是一張圖片" src="/uploads/asset/data/6ad9ac27b3265731e1419c48/image.png" title="這是一張圖片" width="100%"><br>
+<br>
+<span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b><span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333">【赴美國西來大學交換學生甄選名單】</span></span></span></span></b></span></span></span><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b><br>
+<b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b><img alt="這是一張圖片" src="/uploads/asset/data/6ad9ac3fb3265731e1419c5b/image.png" title="這是一張圖片" width="100%"><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b><br>
+<span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"><br>
+【赴德國漢堡大學交換學生甄選名單】</span></span></span></span></b><br>
+<img alt="這是一張圖片" src="/uploads/asset/data/6ad9ac6db3265731e1419c68/image.png" title="這是一張圖片" width="100%"><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b></span></span></span></span></span></span><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b><br>
+<span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><span style="font-size:12pt"><span style="line-height:normal"><span style='font-family:"Times New Roman",serif'><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"><br>
+【赴紐西蘭奧塔哥大學交換學生甄選名單】</span></span></span></span></b></span></span></span></span></span></span></span></span></span><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span></b><br>
+<img alt="這是一張圖片" src="/uploads/asset/data/6ad9ac8eb3265731e1419c71/image.png" title="這是一張圖片" width="100%"><b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"><br>
+<br>
+【赴中國交換學生甄選名單】</span></span></span></span></b><br>
+<img alt="這是一張圖片" src="/uploads/asset/data/6ad9acecb3265731e1419c79/image.png" title="這是一張圖片" width="100%"><br>
+<b><span style="font-size:16.0pt"><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"></span></span></span></span><br>
+<span lang="EN-US" style="font-size:16.0pt"><span style="background:whitesmoke"><span style="color:#333333"></span></span></span></b></span></span></span>
+<div style="text-align: left;">
+<span style="font-size:12pt"><span style="line-height:18.0pt"><span style='font-family:"Times New Roman",serif'><b><span style="background:whitesmoke"><span style="font-family:標楷體"><span style="color:#333333"><br>
+<br>
+注意事項：</span></span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box">
+<span style="font-family:標楷體;"><span style="box-sizing:border-box; text-align:start"><span style="font-variant-ligatures:normal"><span style="text-decoration-thickness:initial"><span style="text-decoration-style:initial"><span style="text-decoration-color:initial"><span style="box-sizing:border-box"><span style="box-sizing:border-box"><span style="box-sizing:border-box">1</span></span></span></span></span></span></span></span></span></b><span style="font-family:標楷體;"><b><span style="background:whitesmoke"><span style="color:#333333">、錄取之同學將於</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">2026</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">年</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">11</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">月06</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">日（週五）前陸續收到國際處以電子郵件寄出相關資料，請依電子郵件中規定之日期繳交下列資料至國際處。</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+ </b><b><span style="background:whitesmoke"><span style="color:#333333">◆</span></span></b><b> </b><b><span style="background:whitesmoke"><span style="color:#333333">錄取資格確認書</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+ </b><b><span style="background:whitesmoke"><span style="color:#333333">◆</span></span></b><b> </b><b><span style="background:whitesmoke"><span style="color:#333333"></span></span>切結書暨家長同意書</b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+ </b><b><span style="background:whitesmoke"><span style="color:#333333">◆</span></span></b><b> </b><b><span style="background:whitesmoke"><span style="color:#333333"></span></span>大陸交換生補助申請表（大陸交換生需填之表格）</b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+ </b><b><span style="background:whitesmoke"><span style="color:#333333">◆</span></span></b><b> </b><b><span style="background:whitesmoke"><span style="color:#333333"></span></span>學海飛颺行政契約書（大陸以外國家之交換生需繳交，大陸交換生免填）</b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+<span style="box-sizing:border-box; text-align:start"><span style="font-variant-ligatures:normal"><span style="text-decoration-thickness:initial"><span style="text-decoration-style:initial"><span style="text-decoration-color:initial"><span style="box-sizing:border-box"><span style="box-sizing:border-box">2</span></span></span></span></span></span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">、</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">115</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">學年度第<i>1</i></span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">學期錄取之交換生，實際將於</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">115-2</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">學期（</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">2027</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">年春季）赴海外姊妹校交換</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">/<span style="box-sizing:border-box"></span></span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">研修。</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+<br clear="all" style="box-sizing:border-box">
+<span style="box-sizing:border-box; text-align:start"><span style="font-variant-ligatures:normal"><span style="text-decoration-thickness:initial"><span style="text-decoration-style:initial"><span style="text-decoration-color:initial"><span style="box-sizing:border-box"><span style="box-sizing:border-box"><span style="box-sizing:border-box"></span></span></span></span></span></span></span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">※※若有任何問題請洽國際暨兩岸事務處</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333"></span></span></b><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+<b><span style="background:whitesmoke"><span style="color:#333333"><span style="box-sizing:border-box"><span style="box-sizing:border-box; text-align:start"><span style="font-variant-ligatures:normal"><span style="text-decoration-thickness:initial"><span style="text-decoration-style:initial"><span style="text-decoration-color:initial"><span style="box-sizing:border-box"><span style="box-sizing:border-box">楊庭峰老師，分機：</span></span></span></span></span></span></span></span></span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">12522</span></span></b><b><span style="background:whitesmoke"><span style="color:#333333">，信箱：tyong</span></span></b><b><span lang="EN-US" style="background:whitesmoke"><span style="color:#333333">@mail.fgu.edu.tw</span></span></b></span></span></span></span><br clear="all" style="box-sizing:border-box; font-variant-ligatures:normal; text-align:start; text-decoration-thickness:initial; text-decoration-style:initial; text-decoration-color:initial">
+ </div>
+</div>
+</div>
+  </section>
+  <div id="sub_anncs_list"></div>
+  <ul class="s-annc__related-wrap list-unstyled no-print">
+    <li class="s-annc__related-file">
+      <i class="fa fa-fw fa-paperclip"></i>
+      <div class="s-annc__related-file-list" data-list="bulletin_files" data-level="0"></div>
+    </li>
+
+    <li class="s-annc__related-link">
+      <i class="fa fa-fw fa-link"></i>
+      <div class="s-annc__related-link-list" data-list="bulletin_links" data-level="0"></div>
+    </li>
+  </ul>
+
+</article>
+
+<p>
+
+
+<script>
+  (function($) {
+
+    function hideEmptyEl(el, elParent) {
+      if( el.length === 0) {
+        elParent.addClass('hide');
+      }
+    }
+
+    // Hiding parent element when children elements are not present
+    // Tags
+    hideEmptyEl($('.s-annc__tag'), $('.s-annc__tag-wrap'));
+    
+    // Attachments
+    hideEmptyEl($('.s-annc__flie-title'), $('.s-annc__related-file'));
+    
+    // Links
+    hideEmptyEl($('.s-annc__link-title'), $('.s-annc__related-link'));
+    $("img[src='']").remove();
+  }(jQuery));
+</script></p>
+
+
+<style type="text/css">
+  div[contentEditable=true]:empty:before{
+    content: attr(data-ph);
+    color: #001e2d;
+    padding-left: 3%;
+    font-weight: bold;
+    font-family: serif;
+  }
+  .announcement-comment {
+    margin-top: 1em;
+    border: solid 0.2em #00324c;
+    background: #fffffa;
+    color: #00324c;
+    font-size: 1.15em;
+    padding: 0.3em 0 0.3em 3%;
+    border-radius: 0.7em;
+    display: inline-block;
+    width: 80%;
+    outline: 0;
+  }
+  .annc-comment-div,.annc-comments{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-comment{
+    margin-top: 1em;
+    margin-left: 3%;
+    color: #fffffa;
+    font-size: 1em;
+    background: #00324c;
+    margin-left: 3%;
+  }
+  .btn.btn-comment:focus{
+    color: #fffffa;
+  }
+  .btn-comment:hover{
+    color: #fffffa;
+    background-color: #999999;
+  }
+  .annc-comments-nickname {
+    margin-top: 1em;
+    margin-left: 3%;
+    color: #00324c;
+  }
+  .comment-time{
+    padding-left: 1em;
+    width: 100%;
+    color: #00324c;
+  }
+  .annc-comments{
+    margin: 1.5em 0;
+  }
+  @media (max-width: 767px) {
+    .annc-comment-div,.annc-comments{
+      justify-content: center;
+    }
+    .announcement-comment {
+      width: 100%;
+    }
+  }
+</style>
+<script type="text/javascript">
+  $(function(){
+    $('.annc-comment-div .btn-comment').click(function(){
+      $.ajax({
+        url: "/xhr/announcements/-18063077-18063077/comment",
+        data : {"comment" : $(this).parents('.annc-comment-div').find('.announcement-comment').html()},
+        dataType : "json",
+        type : "get",
+        success : function(data){
+          window.location.href = window.location.href
+        }
+      })
+    })
+  })
+</script>
+</div></div>      
+      
+      <div class="box-social-share no-print">
+<!-- Load Facebook SDK for JavaScript -->
+								<div id="fb-root"></div>
+								<script style="display: none !important;;">(function(d, s, id) {
+									var js, fjs = d.getElementsByTagName(s)[0];
+									if (d.getElementById(id)) return;
+									js = d.createElement(s); js.id = id;
+									js.src = "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v3.0";
+									fjs.parentNode.insertBefore(js, fjs);
+								}(document, 'script', 'facebook-jssdk'));</script>
+								<div class="fb-share-button" data-type="button"></div>
+<div class="tw-share-button"><a href="https://twitter.com/share" class="twitter-share-button" data-dnt="true" data-count="none">Tweet</a></div>
+<div class="print-button"><a href="#" title="print" onclick="window.print();return false;"><i class="fa fa-print"></i><span class="print-txt">Print this page</span></a></div>
+</div>
+
+      <div class="box-additional  col-md-3" data-pp="600"></div>
+      
+    </div> 
+    <div class="box-side2">
+      <div class="box-right" data-pp="700"></div>
+    </div>
+
+    </div>
+  </div>
+
+            
+  
+<div class="block-footer">
+  <div class="page-container clear">
+
+    <div class="footer-info">
+      
+      <div class="site-info">
+        <p><span style="font-size:0.875em;">本網站著作權屬於佛光大學 國際暨兩岸事務處，請詳見<a href="http://oica.fgu.edu.tw/doc/termofuse.php">使用規則</a>。</span></p>
+
+<p><span style="font-size:0.875em;">聯絡我們 Contact Us<br>
+地址：26247宜蘭縣礁溪鄉林美村林尾路160號 <br>
+<em>Address: Room 305, Yun Qi Building. No. 160, Linwei Rd., Jiaoxi Township, Yilan County 262307,Taiwan,ROC</em></span><br>
+<span style="font-size:0.875em;"><span style="font-size:0.875em;">*</span></span><span style="font-size:0.875em;">處本部/Office of International and Cross-Strait Affairs<br>
+<span style="font-size:0.875em;">  </span></span><span style="font-size:0.875em;">Tel: +886-3-9871000  Ext.12500,12501,12502        </span><span style="font-size:0.875em;">        </span><span style="font-size:0.875em;">*華語教學中心/Chinese Language Instruction Center<br>
+  Fax:+886-3-9875531                                                          Tel: +886-3-9313343  Ext.301,402,304<br>
+  Email: <a href="mailto:oica@mail.fgu.edu.tw">oica@mail.fgu.edu.tw</a>                                              Email: fguclic@gmail.com<br>
+*國際招生組/International Admission Division                   *國際專修部/International Foundation Program<br>
+ Tel: +886-3-9871000 Ext.12510,12512,12513                   Tel: +886-3-9871000  Ext.12540,12541<br>
+  Email: admission@gm.fgu.edu.tw                                       Email: <a href="mailto:oica@mail.fgu.edu.tw">oica@mail.fgu.edu.tw</a>      </span><span style="font-size:0.875em;">      </span><span style="font-size:0.875em;"><span style="font-size:0.875em;">     </span></span><br>
+<span style="font-size:0.875em;"><em>*</em></span><span style="font-size:0.875em;">國際暨兩岸合作組</span><span style="font-size:0.875em;">/International and Cross-Strait Cooperation Division</span><span style="font-size:0.875em;"><br>
+<em>  Tel: +886-3-9871000  Ext.12520,12521,12522<br>
+  Email: <a href="mailto:oica@mail.fgu.edu.tw">oica@mail.fgu.edu.tw</a>、 </em>ind999888@gmail.com</span></p>
+
+      </div>
+      <div class="site-data">
+        <a href="http://www.rulingcom.com/" target="_blank" rel="noopener noreferrer">
+          <img src="/assets/icon-ruling.png" alt="RulingDigital">
+          <span>Powered by RulingDigital</span>
+        </a>
+        <div class="box-counter">造訪人次 : 3970941</div>  
+
+        <div class="footer-updated-date"></div>
+      </div>
+
+    </div>
+    
+  </div>
+</div>
+
+<script>document.addEventListener('click',function(e){var el=e.target.closest('[data-track-click-url]');if(!el){var a=e.target.closest('a');if(a){el=a.querySelector('[data-track-click-url]');}}if(!el){var s=e.target.closest('.w-ad-banner__slide');if(s&&!s.querySelector('a')&&s.getAttribute('data-link')&&!s.classList.contains('youtube')){el=s.querySelector('[data-track-click-url]');}}if(el&&navigator.sendBeacon){navigator.sendBeacon(el.getAttribute('data-track-click-url'));}});</script></body>
+</html>

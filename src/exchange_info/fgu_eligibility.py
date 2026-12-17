@@ -5,7 +5,7 @@ import re
 from .university_registry import FGU, resolve_university
 
 FGU_OICA_HOME_URL = "https://oica.fgu.edu.tw/"
-FGU_EXCHANGE_OVERVIEW_URL = "https://oica.fgu.edu.tw/zh_tw/exchange/20"
+FGU_EXCHANGE_OVERVIEW_URL = "https://oica.fgu.edu.tw/zh_tw/announcement"
 FGU_EXCHANGE_STATS_URL = "https://oica.fgu.edu.tw/zh_tw/exchange/exchangeStats"
 FGU_SCHOLARSHIPS_URL = "https://oica.fgu.edu.tw/zh_tw/21"
 FGU_REGULATIONS_URL = (

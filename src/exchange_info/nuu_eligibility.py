@@ -5,32 +5,32 @@ import re
 from .university_registry import NUU, resolve_university
 
 NUU_OIA_HOME_URL = "https://oia.nuu.edu.tw/"
-NUU_OUTBOUND_OVERVIEW_URL = "https://oia.nuu.edu.tw/p/412-1068-1242.php"
-NUU_REGULATIONS_URL = "https://oia.nuu.edu.tw/p/412-1068-4274.php"
-NUU_PARTNER_LIST_URL = "https://oia.nuu.edu.tw/p/412-1068-5201.php"
-NUU_EXCHANGE_ANNOUNCEMENTS_URL = "https://oia.nuu.edu.tw/p/412-1068-5616.php"
-NUU_EXCHANGE_FORMS_URL = "https://oia.nuu.edu.tw/p/412-1068-5617.php"
-NUU_EXCHANGE_REPORTS_URL = "https://oia.nuu.edu.tw/p/412-1068-6601.php"
-NUU_XUEHAI_OVERVIEW_URL = "https://oia.nuu.edu.tw/p/412-1068-5605.php"
-NUU_XUEHAI_FEIYANG_URL = "https://oia.nuu.edu.tw/p/412-1068-5608.php"
-NUU_XUEHAI_XIZHU_URL = "https://oia.nuu.edu.tw/p/412-1068-5609.php"
-NUU_XUEHAI_ZHUMENG_URL = "https://oia.nuu.edu.tw/p/412-1068-5610.php"
-NUU_DUAL_DEGREE_URL = "https://oia.nuu.edu.tw/p/405-1068-53495,c10935.php?Lang=zh-tw"
-NUU_NIT_SUMMER_2026_URL = "https://oia.nuu.edu.tw/p/405-1068-54408,c10935.php?Lang=zh-tw"
+NUU_OUTBOUND_OVERVIEW_URL = "https://oia.nuu.edu.tw/p/412-1068-1242.php?Lang=zh-tw"
+NUU_REGULATIONS_URL = "https://oia.nuu.edu.tw/p/412-1068-4274.php?Lang=zh-tw"
+NUU_PARTNER_LIST_URL = "https://oia.nuu.edu.tw/p/405-1068-4278,c1249.php?Lang=zh-tw"
+NUU_EXCHANGE_ANNOUNCEMENTS_URL = "https://oia.nuu.edu.tw/p/412-1068-1249.php?Lang=zh-tw"
+NUU_EXCHANGE_FORMS_URL = "https://oia.nuu.edu.tw/p/412-1068-1249.php?Lang=zh-tw"
+NUU_EXCHANGE_REPORTS_URL = "https://oia.nuu.edu.tw/p/403-1068-316-1.php?Lang=zh-tw"
+NUU_XUEHAI_OVERVIEW_URL = "https://oia.nuu.edu.tw/p/412-1068-1251.php?Lang=zh-tw"
+NUU_XUEHAI_FEIYANG_URL = "https://oia.nuu.edu.tw/p/412-1068-1251.php?Lang=zh-tw"
+NUU_XUEHAI_XIZHU_URL = "https://oia.nuu.edu.tw/p/412-1068-1251.php?Lang=zh-tw"
+NUU_XUEHAI_ZHUMENG_URL = "https://oia.nuu.edu.tw/p/412-1068-1251.php?Lang=zh-tw"
+NUU_DUAL_DEGREE_URL = "https://oia.nuu.edu.tw/p/412-1068-1250.php?Lang=zh-tw"
+NUU_NIT_SUMMER_2026_URL = "https://oia.nuu.edu.tw/p/406-1068-77696,r320.php?Lang=zh-tw"
 NUU_EXCHANGE_RULES_PDF_URL = (
-    "https://oia.nuu.edu.tw/var/file/68/1068/img/2871/409353423.pdf"
+    "https://oia.nuu.edu.tw/var/file/68/1068/img/229/409353423.pdf"
 )
 NUU_INTL_EXCHANGE_RULES_PDF_URL = (
-    "https://oia.nuu.edu.tw/var/file/68/1068/img/2871/480880843.pdf"
+    "https://oia.nuu.edu.tw/var/file/68/1068/img/229/409353423.pdf"
 )
 NUU_DUAL_DEGREE_RULES_PDF_URL = (
-    "https://oia.nuu.edu.tw/var/file/68/1068/img/2871/905555154.pdf"
+    "https://oia.nuu.edu.tw/p/412-1068-1250.php?Lang=zh-tw"
 )
 NUU_LANGUAGE_STANDARDS_PDF_URL = (
-    "https://oia.nuu.edu.tw/var/file/68/1068/img/3121/266944988.pdf"
+    "https://oia.nuu.edu.tw/p/412-1068-1249.php?Lang=zh-tw"
 )
 NUU_OVERSEAS_GRANT_PDF_URL = (
-    "https://oia.nuu.edu.tw/var/file/68/1068/img/2871/686071848.pdf"
+    "https://oia.nuu.edu.tw/var/file/68/1068/img/395/597344242.pdf"
 )
 NUU_XUEHAI_SELECTION_RULES_PDF_URL = (
     "https://oia.nuu.edu.tw/p/405-1068-42099,c4274.php?Lang=zh-tw"

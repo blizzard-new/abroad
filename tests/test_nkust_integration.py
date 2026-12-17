@@ -176,7 +176,7 @@ def test_nkust_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
         ApplicationRuleContext(
             home_university=NKUST.school_name,
             partner_university=sample.school_name,
-            academic_year="115",
+            academic_year=sample.academic_year or "116",
             application_round=sample.application_round,
         ),
     )
@@ -194,7 +194,7 @@ def test_nkust_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
     plan = build_personal_application_plan(
         PersonalApplicationPlanRequest(
             home_school=NKUST.school_name,
-            academic_year="115",
+            academic_year=sample.academic_year or "116",
             application_round=sample.application_round,
             degree_level="學士班",
             current_year="大二",

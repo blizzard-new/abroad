@@ -15,6 +15,8 @@ NKNU_SSO_APPLY_URL = "https://sso.nknu.edu.tw/InternationalAdmissions/StudentAbo
 NKNU_116_XUEHAI_INFO_URL = "https://oia.nknu.edu.tw/news-detail.php?id=496"
 NKNU_2027_SPRING_MAINLAND_URL = "https://oia.nknu.edu.tw/news-detail.php?id=460"
 NKNU_2026_FALL_MAINLAND_URL = "https://oia.nknu.edu.tw/news-detail.php?id=377"
+NKNU_116_XUEHAI_BRIEFING_PDF_URL = "https://oia.nknu.edu.tw/uploads/files/116%E5%B9%B4%E9%81%B8%E9%80%81%E5%AD%B8%E7%94%9F%E5%87%BA%E5%9C%8B%E8%AA%AA%E6%98%8E%E6%9C%83%E7%B0%A1%E5%A0%B1.pdf"
+NKNU_116_OUTBOUND_HANDBOOK_PDF_URL = "https://oia.nknu.edu.tw/uploads/files/116%E5%B9%B4%E9%81%B8%E9%80%81%E5%AD%B8%E7%94%9F%E5%87%BA%E5%9C%8B%E8%AA%AA%E6%98%8E%E6%9C%83%E6%89%8B%E5%86%8A.pdf"
 NKNU_115_XUEHAI_BRIEFING_PDF_URL = "https://oia.nknu.edu.tw/uploads/files/%E5%AD%B8%E6%B5%B7%E8%AA%AA%E6%98%8E%E6%9C%83115%E5%B9%B4%E7%B0%A1%E5%A0%B1_final%20version_20251029.pdf"
 NKNU_115_OUTBOUND_HANDBOOK_PDF_URL = "https://oia.nknu.edu.tw/uploads/files/115%E5%B9%B4%E9%81%B8%E9%80%81%E5%AD%B8%E7%94%9F%E5%87%BA%E5%9C%8B%E8%AA%AA%E6%98%8E%E6%9C%83%E6%89%8B%E5%86%8A%EF%BC%BF%E5%9C%8B%E9%9A%9B%E8%99%95final%20version_20251027.pdf"
 NKNU_SELECTION_GUIDELINES_PDF_URL = "https://oia.nknu.edu.tw/uploads/files/20251007113315_68e489fb6d963.pdf"

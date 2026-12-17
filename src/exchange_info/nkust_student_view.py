@@ -19,7 +19,7 @@ NKUST_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nkust"
 )
 NKUST_INTRO_URL = "https://oia.nkust.edu.tw/unit-4-374-21.html"
-NKUST_PARTNER_LIST_URL = "https://docs.google.com/spreadsheets/d/1ZdfUgev-p_N35eh2mD-vF7rH7iH8zJ3O/edit?gid=142150725#gid=142150725"
+NKUST_PARTNER_LIST_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSexeD1pWkOvFY0nfUmcGCpxYATMslg9UrUMTnwazyfY-Hbl-q4dVsjJgkwtG1CLRysW20FRWjbXpK/pubhtml?gid=1602110846&single=true"
 
 
 def _payload(filename: str):

@@ -18,6 +18,15 @@ from .tku_oct22_updates import (
     tku_oct22_program_overview_item,
     tku_oct22_sources,
 )
+from .tku_dec17_updates import (
+    DEC17_CHECKED_AT,
+    tku_dec17_documents_item,
+    tku_dec17_eligibility_item,
+    tku_dec17_language_item,
+    tku_dec17_processed_pages,
+    tku_dec17_program_overview_item,
+    tku_dec17_sources,
+)
 
 
 def _source(source_id: str, summary: str | None = None) -> SourceReference:
@@ -117,38 +126,55 @@ def build_tku_student_dashboard(*, partner_universities=None, reference_time: da
         deadline = datetime.fromisoformat(row["deadline_at"]) if verified else None
         opens = datetime.fromisoformat(row["opens_at"]) if verified else None
         status = ("closed" if now > deadline else "upcoming" if now < opens else "open") if verified else "reference_only"
-        periods.append(ApplicationPeriodItem(title=row["title"], details=row["details"], source=source,
+        title = row["title"]
+        status_note = row["status_note"]
+        details = list(row["details"])
+        checked_at = CHECKED_AT
+        if row.get("id") == "english-european-115":
+            title = "2027–2028 英歐（法、德、西、俄）語組聯合甄選（11/25 申請已截止，12/21、12/28 面試；附 115 舊期參考）"
+            status_note = "2026/11/04 已正式公告 2027–2028 英歐語組簡章與 89 筆 Excel 名額表（11/11–11/25 申請已截止，12/21、12/28 面試，預計 12 月下旬放榜）；歷史 115 舊期條目仍列參考。"
+            details.insert(
+                0,
+                "2026/12/17 核實更新：2027–2028 英歐語組已於 2026/11/04 公告簡章及 89 筆名額（英語 70、法德 10、西俄 9），11/11 09:00–11/25 17:00 線上申請已截止，12/21 及 12/28 於 T1005 舉行 92 名考生團體面試。",
+            )
+            checked_at = DEC17_CHECKED_AT
+        periods.append(ApplicationPeriodItem(title=title, details=details, source=source,
             scope="home_application" if verified else "recurring_reference", program_types=["exchange"],
             academic_year=row["academic_year"], application_round=row["application_round"],
             opens_at=opens, deadline_at=deadline, date_status="verified_exact" if verified else "reference_only",
-            status=status, status_note=row["status_note"], reminder_eligible=False, checked_at=CHECKED_AT))
+            status=status, status_note=status_note, reminder_eligible=False, checked_at=checked_at))
     guide = _source("jp-revision-attachment-1", "2027–2028日語第二次甄選簡章；p.2資格、p.3–4文件、p.8–10費用住宿、p.14–15表格；2026-10-08核對全文。")
-    return StudentDashboard(school_name=HOME, last_checked=CHECKED_AT,
+    return StudentDashboard(school_name=HOME, last_checked=DEC17_CHECKED_AT,
         academic_score_minimum=75,
-        academic_score_rule="僅2027–2028日語二甄：正文總平均75分；附錄Q&A另載系前40%替代條件，適用性待確認。甄試總成績70分為錄取標準，不能作學業平均門檻。",
+        academic_score_rule="2027–2028日語二甄正文總平均75分（附錄Q&A另載系前40%待確認）；2027–2028英歐語組簡章明訂總平均75分以上或系成績百分比前40%。甄試總成績70分為錄取標準，不能作學業平均門檻。",
         language_score_minimums={}, application_periods=periods,
         program_overview=[StudentInfoItem(title="目前資料範圍", details=[
             "最新校級日語二甄4校合計7名，已截止；只有已獲推薦者可依外校期限續辦。",
-            "英歐及中文組2027–2028新版尚未核實，不能稱官方明示尚未公告。124筆115舊期計畫另存參考資料。",
+            "2027–2028英歐（法、德、西、俄）語組已於 2026/11/04 正式公告簡章與 89 筆 Excel 名額表（11/11–11/25 申請已截止，12/21、12/28 面試）；116 中文／大陸組截至 2026/12/17 尚未公告。",
             "大三出國由外語學院六系、國企、資工、觀光、政經等系辦理，與國際處互惠交換的學費及流程不同；不納入校級交換名單。",
         ], source=_source("jp-revision-attachment-1", "PDF p.17 Q&A3區分大三出國與國際處交換；並核對首頁、公告索引及赴外頁。")),
+        tku_dec17_program_overview_item(),
         tku_oct20_program_overview_item(),
         tku_oct22_program_overview_item()],
         eligibility=[StudentInfoItem(title="日語第二次甄選資格與矛盾", details=[
             "正文限在學大三及研究所一、二年級；須系所院初選推薦。研究所一新生附大學四年成績單。",
             "正文要求在校學業總平均75；附錄Q&A另有系前40%替代條件，先標待確認，不能自行採較寬條件。",
             "電氣通信JUSST另要求平均80、GPA3.0；電機與資工系所優先；學制及專業須核對外校。",
-        ],source=guide)],
+        ],source=guide),
+        tku_dec17_eligibility_item()],
         language_requirements=[StudentInfoItem(title="依學制、外校及課程判斷語言", details=[
             "大學部日語課程JLPT N2以上；研究所N1；立命館表列N1。不能將JLPT級別當可直接遞增的數字成績。",
             "電氣通信是英語JUSST；淡江表寫iBT67及IELTS6.0，外校一般頁可選等值證明，連接條件及2027適用性待確認。研究所英語授課是否豁免N1須確認。",
             "成蹊外校較低日語入門條件不能取代淡江校內N2/N1甄選條件。",
-        ],source=guide)],
+        ],source=guide),
+        tku_dec17_language_item()],
         required_documents=[StudentInfoItem(title="2027–2028日語二甄文件", details=[
-            "線上申請表列印後申請人及系主任簽名；中文歷年成績單正本；語文證明；授課老師推薦函一封；中文及日文自傳、研習計畫；切結書；有則附其他證明。",
+            "線上申請表列印後申請人及系主任簽名；中文歷年成績單正本；語文證明；授課老師推薦函一封；中文及日文自傳與研習計畫；切結書；有則附其他證明。",
             "A4單面最多16頁，不裝訂，以L型套依序送系所；面試攜語文原本驗核；至多5個志願。",
             "切結書在官方PDF第14頁；修正申請表第15頁仍載9/17舊期日期，截止時間須向承辦人確認。",
-        ],source=guide), StudentInfoItem(title="立命館2027春季外校期限",details=[
+        ],source=guide),
+        tku_dec17_documents_item(),
+        StudentInfoItem(title="立命館2027春季外校期限",details=[
             "僅已獲推薦者：外校申請2026/10/2 10:00開始、11/2 09:00 JST截止；COE另辦。",
         ],source=_source("ritsumeikan-2027-guide","PDF p.2時程，p.20–22 COE與健康；2027 Spring；2026-10-08核對。")),
         StudentInfoItem(title="成蹊2027春季外校期限",details=[
@@ -174,18 +200,21 @@ def build_tku_student_dashboard(*, partner_universities=None, reference_time: da
         ],source=_source("nagasaki-nics-2027","2027春NICS：費用、住宿、保險及餐費段；2026-10-08核對。")),
         tku_oct20_scholarship_item()],
         partner_universities=partner_universities if partner_universities is not None else fetch_tku_partner_universities(reference_time=now),
-        sources=[_source(s) for s in ["jp-revision","jp-revision-attachment-1","jp-revision-attachment-2","ritsumeikan-2027-guide","seikei-2027-sheet","nagasaki-nics-2027","nagasaki-partners","nagasaki-form-a-online","nagasaki-pledge","uec-application-recheck","uec-costs","tku-news-recheck","tku-outbound-recheck"]] + _notice_audit_sources() + tku_oct20_sources() + tku_oct22_sources())
+        sources=[_source(s) for s in ["jp-revision","jp-revision-attachment-1","jp-revision-attachment-2","ritsumeikan-2027-guide","seikei-2027-sheet","nagasaki-nics-2027","nagasaki-partners","nagasaki-form-a-online","nagasaki-pledge","uec-application-recheck","uec-costs","tku-news-recheck","tku-outbound-recheck"]] + _notice_audit_sources() + tku_oct20_sources() + tku_oct22_sources() + tku_dec17_sources())
 
 
 def tku_exchange_info(partners=None) -> ExchangeInfo:
     dashboard = build_tku_student_dashboard(partner_universities=partners)
-    return ExchangeInfo(school_name=HOME, program_type=["校級互惠交換（日語第二次甄選）"], academic_year=["2027-2028"],
-        application_period=["2026/9/23 09:00–9/30 12:00（台北時間；已截止）"],
+    return ExchangeInfo(school_name=HOME, program_type=["校級互惠交換（日語第二次甄選）", "校級互惠交換（英歐語組聯合甄選）"], academic_year=["2027-2028"],
+        application_period=[
+            "2027-2028 英歐（法、德、西、俄）語組聯合甄選：2026/11/11 09:00–11/25 17:00（已截止；面試 2026/12/21、12/28，預計 12 月下旬公告結果）",
+            "2027-2028 日語組第二次甄選：2026/9/23 09:00–9/30 12:00（台北時間；已截止）",
+        ],
         eligibility=[s for item in dashboard.eligibility for s in item.details],
         language_requirement=[s for item in dashboard.language_requirements for s in item.details],
         required_documents=[s for item in dashboard.required_documents for s in item.details],
         partner_universities=[p.school_name for p in dashboard.partner_universities],
-        source_urls=[s.source_url for s in dashboard.sources], last_checked=CHECKED_AT)
+        source_urls=[s.source_url for s in dashboard.sources], last_checked=DEC17_CHECKED_AT)
 
 
 def tku_processed_pages() -> list[ProcessedPage]:
@@ -212,6 +241,7 @@ def tku_processed_pages() -> list[ProcessedPage]:
             category='exchange_application',crawled_at=CHECKED_AT,content_hash=row['sha256']))
     result.extend(tku_oct20_processed_pages())
     result.extend(tku_oct22_processed_pages())
+    result.extend(tku_dec17_processed_pages())
     return result
 
 

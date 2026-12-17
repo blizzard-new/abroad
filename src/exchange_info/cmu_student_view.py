@@ -18,7 +18,7 @@ from .student_view import _application_period_status
 CMU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "cmu"
 )
-CMU_INTRO_URL = "https://cmucia.cmu.edu.tw/s_exchange_o.php"
+CMU_INTRO_URL = "https://cmucia.cmu.edu.tw/s_exchange.html"
 CMU_PARTNER_LIST_URL = "https://cmucia.cmu.edu.tw/a_partner.php"
 
 

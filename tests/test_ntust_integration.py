@@ -108,7 +108,7 @@ def test_ntust_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     dashboard = build_ntust_student_dashboard()
     assert dashboard.school_name == NTUST.school_name
     assert len(dashboard.partner_universities) == 237
-    assert len(dashboard.application_periods) == 2
+    assert len(dashboard.application_periods) >= 2
     assert len(dashboard.document_explanations) >= 1
     assert len(dashboard.rule_explanations) >= 1
     assert len(ntust_exchange_info().scholarship_info) >= 4

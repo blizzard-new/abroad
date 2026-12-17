@@ -127,8 +127,8 @@ def test_ntcu_language_checks() -> None:
 def test_ntcu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_ntcu_partner_universities()
     assert len(partners) == 263
-    assert sum(1 for p in partners if p.availability_status == "open") == 87
-    assert sum(1 for p in partners if p.availability_status == "reference_only") == 176
+    assert sum(1 for p in partners if p.availability_status == "open") == 88
+    assert sum(1 for p in partners if p.availability_status == "reference_only") == 175
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
     )

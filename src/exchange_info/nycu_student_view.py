@@ -19,7 +19,7 @@ NYCU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nycu"
 )
 NYCU_INTRO_URL = "https://oia.nycu.edu.tw/oia/ch/app/artwebsite/view?module=artwebsite&id=1170&serno=f2dc9dee-6110-4c93-a952-2eeef32fd49c"
-NYCU_PARTNER_LIST_URL = "https://docs.google.com/spreadsheets/d/1MjFpOfI77e4-yQWc3dHuukoR9MJB6ZndldtSFfXiyj4/edit?gid=114872685"
+NYCU_PARTNER_LIST_URL = "https://docs.google.com/spreadsheets/d/1-9a9HY6j1FBA-JOSrJ6beosAUy_pHMezVzq_n3r0TNo/edit"
 
 
 def _payload(filename: str):

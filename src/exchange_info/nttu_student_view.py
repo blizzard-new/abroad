@@ -18,7 +18,7 @@ from .student_view import _application_period_status
 NTTU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nttu"
 )
-NTTU_INTRO_URL = "https://rd.nttu.edu.tw/p/412-1007-9902.php?Lang=zh-tw"
+NTTU_INTRO_URL = "https://rd.nttu.edu.tw/p/412-1007-8954.php?Lang=zh-tw"
 NTTU_PARTNER_LIST_URL = "https://rd.nttu.edu.tw/p/412-1007-3264.php?Lang=zh-tw"
 
 

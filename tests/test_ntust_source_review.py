@@ -26,13 +26,19 @@ def test_rank_needs_the_required_semester_and_allows_department_exception():
 def test_upcoming_round_and_paperless_advisory_limits():
     card = get_verified_school_window_card("ntust")
     assert card.primary_deadline_at == datetime.fromisoformat("2026-12-07T15:00:00+08:00")
-    assert card.window_status == "upcoming"
+    assert card.window_status == "closed_current_round"
     assert card.paper_deadline.submission_mode == "paperless"
     assert card.paper_deadline.exact_deadline_at is None
     assert card.study_plan_limit.max_pages is None
     dashboard = build_ntust_student_dashboard(reference_time=datetime.fromisoformat("2026-10-21T12:00:00+08:00"))
-    current, mainland = dashboard.application_periods
+    current, mainland, round2 = dashboard.application_periods
     assert current.status == "upcoming"
-    assert mainland.deadline_at == datetime.fromisoformat("2026-07-03T17:00:00+08:00")
-    assert mainland.status == "closed"
-    assert not mainland.reminder_eligible
+    assert mainland.deadline_at == datetime.fromisoformat("2026-12-07T15:00:00+08:00")
+    assert mainland.status == "upcoming"
+    assert round2.opens_at == datetime.fromisoformat("2026-12-30T10:00:00+08:00")
+    assert round2.deadline_at == datetime.fromisoformat("2027-01-11T12:00:00+08:00")
+    assert round2.status == "upcoming"
+    dashboard_dec17 = build_ntust_student_dashboard(reference_time=datetime.fromisoformat("2026-12-17T10:00:00+08:00"))
+    assert dashboard_dec17.application_periods[0].status == "closed"
+    assert dashboard_dec17.application_periods[1].status == "closed"
+    assert dashboard_dec17.application_periods[2].status == "upcoming"

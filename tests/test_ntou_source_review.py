@@ -19,7 +19,11 @@ def test_previous_semester_and_chosen_program_are_not_inferred_from_cumulative_i
 def test_two_closed_windows_do_not_create_next_year_reminders():
     d = build_ntou_student_dashboard()
     deadlines = {p.deadline_at.isoformat() for p in d.application_periods if p.deadline_at}
-    assert deadlines == {"2026-05-08T12:00:00+08:00", "2026-09-30T12:00:00+08:00"}
+    assert deadlines == {
+        "2026-05-08T12:00:00+08:00",
+        "2026-09-30T12:00:00+08:00",
+        "2026-12-31T17:00:00+08:00",
+    }
     assert not any(p.availability_status == "open" for p in d.partner_universities)
     assert sum(p.availability_status == "reference_only" for p in d.partner_universities) == 45
     card = next(c for c in build_verified_window_deadline_catalog().items if c.school_id == "ntou")

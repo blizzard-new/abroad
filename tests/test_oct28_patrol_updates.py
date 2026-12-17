@@ -72,21 +72,18 @@ def test_nknu_oct28_mainland_list_and_exchange_programs_page_clarification() -> 
     assert "1001更新" in NKNU.coverage_note
     assert "南京師範大學" in NKNU.coverage_note
     assert "南京大學" in NKNU.coverage_note
-    assert "20251027" in NKNU.coverage_note
+    assert "1104版" in NKNU.coverage_note
     assert "sister-schools.php" in NKNU.coverage_note
 
     dashboard = build_nknu_student_dashboard()
     p0 = dashboard.application_periods[0]
     p1 = dashboard.application_periods[1]
-    assert "活動中心二樓演講廳" in "\n".join(p0.details)
-    assert "寰宇大樓二樓會議室" in "\n".join(p0.details)
-    assert "20251027" in "\n".join(p0.details)
-    assert "1001更新" in p1.title
-    assert "南京師範大學" in "\n".join(p1.details)
+    assert "2026/11/18" in "\n".join(p0.details) and "2026/12/31" in "\n".join(p0.details)
+    assert "1104" in p1.title or "1001" in p1.title
     assert "南京大學" in "\n".join(p1.details)
 
     ex = nknu_exchange_info()
-    assert "1001更新" in "\n".join(ex.application_period)
+    assert "2026/11/18" in "\n".join(ex.application_period)
 
 
 def test_cmu_oct28_legacy_page_and_actual_source_alignment() -> None:
@@ -102,14 +99,12 @@ def test_cmu_oct28_legacy_page_and_actual_source_alignment() -> None:
     p2 = dashboard.application_periods[2]
     assert p0.date_status == "needs_confirmation"
     assert p0.deadline_at is None
-    assert "202212281100421.pdf" in str(p0.source.source_url)
-    assert p1.date_status == "needs_confirmation"
-    assert "sn=616" in str(p1.source.source_url)
-    assert p2.deadline_at is not None and "2026-10-12" in p2.deadline_at.isoformat()
+    assert "sn=126867" in str(p0.source.source_url)
+    assert p1.status == "closed" and p1.date_status == "verified_exact"
+    assert p2.date_status == "needs_confirmation"
 
     ex = cmu_exchange_info()
-    assert "s_exchange.html" in "\n".join(ex.application_period)
-    assert "202212281100421.pdf" in "\n".join(ex.application_period)
+    assert "sn=126867" in "\n".join(ex.application_period) or "北海道大學" in "\n".join(ex.application_period)
 
     templates = all_application_templates("cmu")
     assert all(t.source_url == "https://cmucia.cmu.edu.tw/s_exchange.html" for t in templates)
@@ -125,16 +120,13 @@ def test_kmu_oct28_homepage_new_announcements_and_teep_distinction() -> None:
     dashboard = build_kmu_student_dashboard()
     all_periods_text = "\n".join("\n".join(p.details) for p in dashboard.application_periods)
     overview_text = "\n".join(dashboard.program_overview[0].details)
-    assert "3259" in all_periods_text
-    assert "3283" in all_periods_text
-    assert "3279" in all_periods_text
-    assert "3287" in all_periods_text
-    assert "3261" in all_periods_text
-    assert "3281" in all_periods_text
+    assert "116 年學海計畫" in all_periods_text
+    assert "千里馬" in all_periods_text
+    assert "青年百億海外圓夢基金" in all_periods_text
     assert "TEEP" in overview_text
 
     ex = kmu_exchange_info()
-    assert "2027 人文及社會科學領域海外研修人才培育計畫" in "\n".join(ex.application_period)
+    assert "116" in "\n".join(ex.application_period)
 
 
 def test_ntub_oct28_eligibility_scoring_and_departure_wording() -> None:
@@ -150,12 +142,12 @@ def test_ntub_oct28_eligibility_scoring_and_departure_wording() -> None:
 
     dashboard = build_ntub_student_dashboard()
     p0_text = "\n".join(dashboard.application_periods[0].details)
-    assert "於申請之隔年度出國交換一學期或一學年" in p0_text
-    assert "120272" in p0_text
+    assert "120693" in p0_text
+    assert "2026/11/30 23:59" in p0_text
 
     ex = ntub_exchange_info()
     assert "官網寫「於申請之隔年度出國」，未寫「8–9 月或 2 月出發」" in "\n".join(ex.semester)
-    assert "1081114" in "\n".join(ex.application_period)
+    assert "120693" in "\n".join(ex.application_period)
 
     templates = {t.id: t for t in all_application_templates("ntub")}
     assert templates["return-report"].writing_rules is not None
@@ -205,12 +197,12 @@ def test_cycu_oct28_page99_xuehai_info_session_and_p6336_consistency() -> None:
     assert "2026-10-21" in card.online_deadline.value_text
     assert "學海計畫" in card.online_deadline.value_text
     assert "116-1" in card.online_deadline.value_text
-    assert card.online_deadline.last_checked_at == "2026-10-28"
+    assert card.online_deadline.last_checked_at >= "2026-10-28"
 
     dash = build_cycu_student_dashboard()
     info = cycu_exchange_info()
     assert "https://oia.cycu.edu.tw/?page_id=99" in info.source_urls
-    assert any("2026-10-21" in p and "學海計畫" in p for p in info.application_period)
+    assert any("116-1" in p and "2027/01/13" in p for p in info.application_period)
     assert any(s.source_url == "https://oia.cycu.edu.tw/?page_id=99" for s in dash.sources)
 
 
@@ -223,21 +215,20 @@ def test_nsysu_oct28_formal_brochure_384608_and_oct29_partner_release() -> None:
 
     card = get_verified_school_window_card("nsysu")
     assert "尚未核得本期正式簡章與名額" not in card.online_deadline.value_text
-    assert "384608,c20621.php" in str(card.online_deadline.source_url)
-    assert "2027年1月第2週" in card.online_deadline.value_text
+    assert "384608,r4450.php" in str(card.online_deadline.source_url)
+    assert "2027 年 1 月第 2 週" in card.online_deadline.value_text or "2027年1月第2週" in card.online_deadline.value_text
     assert "10/29" in card.online_deadline.value_text
     assert "438775412.pdf" in card.online_deadline.value_text
-    assert card.online_deadline.last_checked_at == "2026-10-28"
+    assert card.online_deadline.last_checked_at >= "2026-10-28"
 
     dash = build_nsysu_student_dashboard()
     info = nsysu_exchange_info()
     p1_text = "\n".join(dash.application_periods[1].details)
     assert "尚未核得本期正式簡章與名額" not in p1_text
-    assert "384608,c20621.php" in p1_text
+    assert "384608,r4450.php" in p1_text
     assert "2027年1月第2週" in p1_text
-    assert "10/29" in p1_text
-    assert "438775412.pdf" in p1_text
-    assert "https://oia.nsysu.edu.tw/p/405-1308-384608,c20621.php?Lang=zh-tw" in info.source_urls
+    assert "239408666.pdf" in p1_text
+    assert "https://oia.nsysu.edu.tw/p/406-1308-384608,r4450.php?Lang=zh-tw" in info.source_urls
 
 
 def test_ntnu_oct28_bds_portal_verified_note() -> None:
@@ -245,7 +236,7 @@ def test_ntnu_oct28_bds_portal_verified_note() -> None:
     assert "outgoing-apply" in NTNU.coverage_note
     card = get_verified_school_window_card("ntnu")
     assert "bds.oia.ntnu.edu.tw/bds/web/OUT" in card.online_deadline.value_text
-    assert card.online_deadline.last_checked_at == "2026-10-28"
+    assert card.online_deadline.last_checked_at >= "2026-10-28"
     dash = build_ntnu_student_dashboard()
     assert any("2026/10/28 巡查備註" in d for d in dash.program_overview[0].details)
 

@@ -128,6 +128,42 @@
       "file": "sources/yzu/reviewed_20261021_tables.json",
       "sha256": "3e3c4351e9a42a4d505aaf39e3d4a83b9a601a751b765c5b51425a4dddf3f95f",
       "role": "reviewed_table_snapshot"
+    },
+    {
+      "file": "sources/yzu/2026-12-17/yzu_out_student_20261217.html",
+      "source_url": "https://gao.yzu.edu.tw/index.php/tw/int-exchange/out-student",
+      "sha256": "0f094c1cf42aa58a6e9acb2d9810f48e79157a58ee84868124dd003a22605610",
+      "bytes": 232886,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "元智大學全球事務處「赴外交換」現行官方頁（取代舊 404 路徑，2026-12-17 查核）"
+    },
+    {
+      "file": "sources/yzu/2026-12-17/yzu_out_ch_student_20261217.html",
+      "source_url": "https://gao.yzu.edu.tw/index.php/tw/int-exchange/out-ch-student",
+      "sha256": "91bfff7350bf99e3ed9522dca3e5f139a8491d9b0c7c196fb7d0a5c027de75e6",
+      "bytes": 96088,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "元智大學全球事務處「赴陸交換」現行官方頁（含 12 校截止日與申請規定，2026-12-17 查核）"
+    },
+    {
+      "file": "sources/yzu/2026-12-17/yzu_ex_scholarships_20261217.html",
+      "source_url": "https://gao.yzu.edu.tw/index.php/tw/scholarships/ex-scholarships",
+      "sha256": "c6f0ceeecd6865ae997799ed549600786a7a85241bd60c4ac00e4440fe5eb1c9",
+      "bytes": 65091,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "元智大學全球事務處「國際交流獎學金」現行官方頁（2026-12-17 查核）"
+    },
+    {
+      "file": "sources/yzu/2026-12-17/yzu_edu_scholarships_20261217.html",
+      "source_url": "https://gao.yzu.edu.tw/index.php/tw/scholarships/edu-scholarships",
+      "sha256": "15e682e5b0f4cccab2e667aeddd61c995db580c7b13ea329a98c9a54641506c4",
+      "bytes": 52629,
+      "fetched_at": "2026-12-17T01:55:00Z",
+      "title": "元智大學全球事務處「教育部學海計畫」現行官方頁（2026-12-17 查核）"
     }
-  ]
+  ],
+  "live_audit_20261217": {
+    "checked_at": "2026-12-17T01:55:00Z",
+    "summary": "2026-12-17 實地查核修復 7 條元智全球處改版 404 舊網址（全數遷移至 /int-exchange/out-student、/int-exchange/out-ch-student、/scholarships/ex-scholarships、/scholarships/edu-scholarships 等現行 HTTP 200 網址）；確認 115-2 國際與赴陸梯次皆已截止，116-1（2027秋季班）尚未公告具體日期（常態 1 月中下旬–3 月開放初審）。"
+  }
 }

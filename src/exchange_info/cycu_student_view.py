@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,6 +19,7 @@ CYCU_OFFICIAL_DATA_DIR = Path(__file__).resolve().parent / "official_data" / "cy
 CYCU_INTRO_URL = "https://oia.cycu.edu.tw/?p=6336"
 CYCU_ROUND2_URL = "https://oia.cycu.edu.tw/?p=9903"
 CYCU_PARTNER_LIST_URL = "https://oia.cycu.edu.tw/?page_id=10128&lang=zh"
+CYCU_1161_EARLY_OPEN_DATE = date(2026, 12, 23)
 
 
 def _payload(filename: str):
@@ -58,6 +59,16 @@ def build_cycu_student_dashboard(
             continue
         if period.opens_at is not None:
             status = _application_period_status(now, opens_at=period.opens_at, deadline_at=period.deadline_at)
+        elif period.academic_year == "116" and "提前梯次" in period.title:
+            local_now = now.astimezone(period.deadline_at.tzinfo)
+            if local_now > period.deadline_at:
+                status = ApplicationPeriodStatus.CLOSED
+            elif local_now.date() < CYCU_1161_EARLY_OPEN_DATE:
+                status = ApplicationPeriodStatus.UPCOMING
+            elif local_now.date() == CYCU_1161_EARLY_OPEN_DATE:
+                status = ApplicationPeriodStatus.NEEDS_CONFIRMATION
+            else:
+                status = ApplicationPeriodStatus.OPEN
         else:
             status = (
                 ApplicationPeriodStatus.CLOSED
@@ -68,7 +79,7 @@ def build_cycu_student_dashboard(
             period.model_copy(
                 update={
                     "status": status,
-                    "status_note": period.status_note or "依中原大學國際暨兩岸教育處公告之 115-2（2027 春季班）出國交換生甄選時程辦理。",
+                    "status_note": period.status_note or "依中原大學國際暨兩岸教育處公告之 116-1（2027 秋季班）及 115-2（2027 春季班）出國交換生甄選時程辦理。",
                 }
             )
         )

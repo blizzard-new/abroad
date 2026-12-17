@@ -22,7 +22,7 @@ ISU_INTRO_URL = (
     "https://oica.isu.edu.tw/page/%E5%87%BA%E5%9C%8B%E4%BA%A4%E6%8F%9B-NlHq3RuLdDcK"
 )
 ISU_PARTNER_LIST_URL = (
-    "https://oica.isu.edu.tw/page/%E4%BA%A4%E6%8F%9B%E5%A7%90%E5%A6%B9%E6%A0%A1-X2088kX30A7R"
+    "https://oica.isu.edu.tw/page/%E5%A7%8A%E5%A6%B9%E6%A0%A1-73M288Jz5G8D"
 )
 
 

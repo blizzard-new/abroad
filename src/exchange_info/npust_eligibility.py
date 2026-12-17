@@ -9,22 +9,17 @@ NPUST_OUTBOUND_EXCHANGE_URL = (
     "https://oia2.npust.edu.tw/zh/cooperation/%e4%ba%a4%e6%8f%9b%e5%ad%b8%e7%94%9f-2/"
 )
 NPUST_OUTBOUND_EXCHANGE_EN_URL = (
-    "https://oia2.npust.edu.tw/en/outbound-student-exchange-program/"
+    "https://oia2.npust.edu.tw/zh/cooperation/%e4%ba%a4%e6%8f%9b%e5%ad%b8%e7%94%9f-2/"
 )
 NPUST_SISTER_SCHOOLS_URL = "https://oia2.npust.edu.tw/zh/sister-schools/"
-NPUST_SISTER_SCHOOLS_EN_URL = "https://oia2.npust.edu.tw/en/sister-schools/"
-NPUST_DOUBLE_DEGREE_URL = "https://oia2.npust.edu.tw/en/double-degree-programs/"
-NPUST_EXCHANGE_SHARING_2026_URL = "https://oia2.npust.edu.tw/zh/2026/03/02/20260326/"
-NPUST_EXCHANGE_SHARING_2023_URL = (
-    "https://oia2.npust.edu.tw/zh/2023/02/15/%e3%80%90%e6%b4%bb%e5%8b%95%e8%a8%8a%e6%81%af%e3%80%9120230302%e3%80%8a%e5%ad%b8%e7%94%9f%e8%b5%b4%e5%a4%96%e4%ba%a4%e6%8f%9b%e7%a0%94%e7%bf%92%e7%b6%93%e9%a9%97%e5%88%86%e4%ba%ab%e6%9c%83%e3%80%8b/"
-)
-NPUST_RMUTI_3PLUS3_URL = (
-    "https://oia2.npust.edu.tw/zh/2026/03/24/rmuti%e7%b7%9a%e4%b8%8a%e8%aa%aa%e6%98%8e%e6%9c%83/"
-)
-NPUST_SCHOLARSHIPS_URL = (
-    "https://oia2.npust.edu.tw/zh/about-npust-2/%e7%8d%8e%e5%ad%b8%e9%87%91/"
-)
-NPUST_XUEHAI_URL = "https://aa.npust.edu.tw/%e5%ad%b8%e6%b5%b7%e5%90%84%e9%a0%85%e8%a8%88%e7%95%ab/"
+NPUST_SISTER_SCHOOLS_EN_URL = "https://oia2.npust.edu.tw/sister-schools/"
+NPUST_DOUBLE_DEGREE_URL = "https://oia2.npust.edu.tw/zh/cooperation/%e4%ba%a4%e6%8f%9b%e5%ad%b8%e7%94%9f-2/"
+NPUST_AGROPARISTECH_2027_URL = "https://www.npust.edu.tw/news1/content.aspx?id=117692"
+NPUST_EXCHANGE_SHARING_2026_URL = "https://oia2.npust.edu.tw/zh/latest-news/"
+NPUST_EXCHANGE_SHARING_2023_URL = "https://oia2.npust.edu.tw/zh/latest-news/"
+NPUST_RMUTI_3PLUS3_URL = "https://oia2.npust.edu.tw/zh/latest-news/"
+NPUST_SCHOLARSHIPS_URL = "https://aa.npust.edu.tw/doc/7/%E6%B5%B7%E5%A4%96%E5%AF%A6%E7%BF%92/studyabroad.htm"
+NPUST_XUEHAI_URL = "https://aa.npust.edu.tw/doc/7/%E6%B5%B7%E5%A4%96%E5%AF%A6%E7%BF%92/studyabroad.htm"
 NPUST_OUTBOUND_GUIDELINES_PDF_URL = (
     "https://oia2.npust.edu.tw/wp-content/uploads/2025/05/04.%E5%9C%8B%E7%AB%8B%E5%B1%8F%E6%9D%B1%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%E4%BA%A4%E6%8F%9B%E5%AD%B8%E7%94%9F%E5%87%BA%E5%9C%8B%E8%A8%88%E7%95%AB%E5%AF%A6%E6%96%BD%E8%A6%81%E9%BB%9E_1140410.pdf"
 )

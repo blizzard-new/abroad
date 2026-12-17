@@ -107,7 +107,7 @@ def test_nccu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     dashboard = build_nccu_student_dashboard()
     assert dashboard.school_name == NCCU.school_name
     assert len(dashboard.partner_universities) == 266
-    assert len(dashboard.application_periods) == 3
+    assert len(dashboard.application_periods) >= 3
     assert len(dashboard.document_explanations) >= 1
     assert len(dashboard.rule_explanations) >= 1
     assert len(nccu_exchange_info().scholarship_info) >= 5

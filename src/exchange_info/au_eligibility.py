@@ -9,35 +9,38 @@ AU_CIA_HOME_URL = "https://cia.au.edu.tw/"
 AU_OUTBOUND_OVERVIEW_URL = (
     "https://cia.au.edu.tw/p/403-1022-109353.php?Lang=zh-tw"
 )
+AU_2027_2028_JAPAN_EXCHANGE_URL = (
+    "https://cia.au.edu.tw/p/406-1022-118972,r109353.php?Lang=zh-tw"
+)
 AU_EXCHANGE_PROGRAMS_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111632.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-109353.php?Lang=zh-tw"
 )
 AU_DUAL_DEGREE_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111695.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-111264.php?Lang=zh-tw"
 )
 AU_SHORT_TERM_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111633.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-113358.php?Lang=zh-tw"
 )
 AU_STUDY_ABROAD_GALLERY_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111634.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-109349.php?Lang=zh-tw"
 )
 AU_STUDENT_EXPERIENCES_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111635.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-112799.php?Lang=zh-tw"
 )
 AU_SISTER_SCHOOLS_URL = (
-    "https://cia.au.edu.tw/p/403-1022-109350.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-111687.php?Lang=zh-tw"
 )
 AU_REGULATIONS_URL = (
     "https://cia.au.edu.tw/p/403-1022-109356.php?Lang=zh-tw"
 )
 AU_OUTBOUND_REGULATIONS_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111641.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-111268.php?Lang=zh-tw"
 )
 AU_SCHOLARSHIP_REGULATIONS_URL = (
-    "https://cia.au.edu.tw/p/403-1022-111640.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-112385-1.php?Lang=zh-tw"
 )
 AU_XUEHAI_OVERVIEW_URL = (
-    "https://cia.au.edu.tw/p/403-1022-112299.php?Lang=zh-tw"
+    "https://cia.au.edu.tw/p/403-1022-112385-1.php?Lang=zh-tw"
 )
 AU_XUEHAI_FEIYANG_URL = (
     "https://cia.au.edu.tw/p/403-1022-112300.php?Lang=zh-tw"

@@ -7,7 +7,7 @@ from .university_registry import NTNU, resolve_university
 NTNU_OUTBOUND_URL = "https://bds.oia.ntnu.edu.tw/bds/web/OUT"
 NTNU_APPLY_PORTAL_URL = "https://bds.oia.ntnu.edu.tw/bds/OE"
 NTNU_QUOTALIST_URL = "https://bds.oia.ntnu.edu.tw/bds/web/OUT-QUOTALIST"
-NTNU_GUIDELINE_1161_URL = "https://bds.oia.ntnu.edu.tw/api/v1/pt/dl?f=/pt/contents/2014100104/doc_OE116-1%20SPRING2027-1013.pdf"
+NTNU_GUIDELINE_1161_URL = "https://bds.oia.ntnu.edu.tw/bds/web/news-exvs"
 NTNU_REGULATION_URL = "https://bds.oia.ntnu.edu.tw/api/v1/pt/dl?f=/pt/contents/2014100104/doc_%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E5%B8%AB%E7%AF%84%E5%A4%A7%E5%AD%B8%E8%B5%B4%E5%A4%96%E4%BA%A4%E6%8F%9B%E7%94%9F%E7%94%84%E9%81%B8%E4%BD%9C%E6%A5%AD%E8%A6%81%E9%BB%9E20190903.pdf"
 
 # Official rules defer language thresholds to each host and programme.

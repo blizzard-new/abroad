@@ -1,0 +1,460 @@
+
+<html>
+
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=BIG5">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>慈大公告</title>
+	<link rel='shortcut icon' type='image/x-icon' href='/favicon.ico' />
+	<link rel="icon" sizes="16x16 32x32 64x64" href="/favicon.ico">
+	<link rel="icon" type="image/png" sizes="196x196" href="/favicon-192.png">
+	<link rel="icon" type="image/png" sizes="160x160" href="/favicon-160.png">
+	<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+	<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+</head>
+<LINK rel="stylesheet" href="link2.css" type="text/css">
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6f4;
+    color: #253c34;
+    font: 16px/1.8 "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+}
+
+a {
+    color: #176b55;
+    text-underline-offset: 4px;
+}
+
+a:focus-visible {
+    outline: 3px solid #176b55;
+    outline-offset: 4px;
+}
+
+/* 頁首 */
+.top {
+    background: #123f35;
+    color: #fff;
+}
+
+.top-in {
+    max-width: 1000px;
+    margin: auto;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.brand {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: #c6ddd1;
+}
+
+.top strong {
+    display: block;
+    font-size: 20px;
+    letter-spacing: 0.05em;
+}
+
+.top a {
+    color: #fff;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+/* 主要容器 */
+.shell {
+    max-width: 1000px;
+    margin: 30px auto 48px;
+    padding: 0 24px;
+}
+
+.breadcrumb {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: #64756c;
+}
+
+.breadcrumb span {
+    padding: 0 10px;
+}
+
+/* 文章卡片 */
+.article {
+    padding: 42px 48px;
+    background: #fff;
+    border: 1px solid #e0e8e2;
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(25, 60, 44, 0.035);
+}
+
+/* 文章資訊 */
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    color: #60736a;
+}
+
+.dept {
+    padding: 4px 12px;
+    background: #e8f3ed;
+    color: #176b55;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+/* 標題 */
+h1 {
+    margin: 0;
+    font-size: clamp(23px, 3vw, 30px);
+    line-height: 1.55;
+    letter-spacing: 0.015em;
+    color: #18382c;
+    overflow-wrap: anywhere;
+}
+
+.en-title {
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #69766f;
+    overflow-wrap: anywhere;
+}
+
+.article-head {
+    padding-bottom: 28px;
+    border-bottom: 1px solid #e2e9e4;
+}
+
+/* 文章內容 */
+.body {
+    padding: 26px 0 22px;
+    line-height: 1.95;
+    overflow-wrap: anywhere;
+}
+
+.body p {
+    margin: 0 0 18px;
+}
+
+.body p:last-child {
+    margin-bottom: 0;
+}
+
+.notice-language {
+    border-left: 3px solid #739c80;
+    padding: 10px 16px;
+    background: #f5f8f5;
+    color: #4b6556;
+    font-size: 14px;
+}
+
+/* 次標題 */
+h2 {
+    font-size: 17px;
+    margin: 0 0 16px;
+    color: #264536;
+}
+
+/* 相關資源 */
+.resources {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 24px 0;
+    border-top: 1px solid #e2e9e4;
+    border-bottom: 1px solid #e2e9e4;
+}
+
+.resources h2 {
+    margin-bottom: 6px;
+}
+
+.resources p {
+    font-size: 14px;
+    color: #718076;
+    margin: 0;
+}
+
+/* 詳細資訊 */
+.details {
+    padding-top: 26px;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
+    margin: 0;
+}
+
+dl div {
+    min-width: 0;
+}
+
+dt {
+    font-size: 12px;
+    color: #718076;
+    margin-bottom: 3px;
+}
+
+dd {
+    margin: 0;
+    font-size: 14px;
+    color: #385044;
+}
+
+/* 頁尾 */
+.foot {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #77867d;
+}
+
+.back {
+    display: inline-flex;
+    padding: 10px 18px;
+    border: 1px solid #c4d5c8;
+    border-radius: 8px;
+    background: #fff;
+    color: #245e43;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.back:hover {
+    background: #eaf2ec;
+}
+
+/* 手機版 */
+@media (max-width: 600px) {
+    .top-in {
+        padding: 18px 20px;
+    }
+
+    .brand {
+        font-size: 10px;
+    }
+
+    .top a {
+        font-size: 12px;
+    }
+
+    .shell {
+        padding: 0 12px;
+        margin-top: 20px;
+    }
+
+    .article {
+        padding: 26px 20px;
+        border-radius: 12px;
+    }
+
+    .en-title {
+        font-size: 14px;
+    }
+
+    .body {
+        font-size: 16px;
+    }
+
+    .resources {
+        gap: 16px;
+    }
+
+    dl {
+        grid-template-columns: 1fr;
+    }
+
+    .foot {
+        padding: 0 6px;
+    }
+}
+
+/* 列印版 */
+@media print {
+    body {
+        background: #fff;
+    }
+
+    .top,
+    .breadcrumb,
+    .foot {
+        display: none;
+    }
+
+    .shell {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .article {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .article-head {
+        break-after: avoid;
+    }
+}
+.top{background-color:#123f35;background-image:linear-gradient(90deg,rgba(9,48,38,.90),rgba(9,48,38,.60) 65%,rgba(9,48,38,.78)),url("campus-welcome-banner.jpg");
+}
+.top-in{min-height:160px;padding-top:30px;padding-bottom:30px;}
+.top strong{font-size:26px;margin-top:5px;}
+.top a{padding:8px 14px;border:1px solid rgba(255,255,255,.5);border-radius:8px;background:rgba(9,48,38,.35);}
+.top a:hover{background:rgba(9,48,38,.65);}
+@media(max-width:600px){.top-in{min-height:140px;padding:24px 20px;}.top strong{font-size:23px;}.top a{padding:7px 10px;}}
+
+</style>
+
+<body>
+
+
+
+<header class="top"><div class="top-in"><div><span class="brand">TZU CHI UNIVERSITY</span><strong>最新消息公告</strong></div><a href="https://myinfo.tcu.edu.tw/paging3.asp">所有公告 ↗</a></div></header>
+<main class="shell"><nav class="breadcrumb" aria-label="導覽路徑"><a href="https://myinfo.tcu.edu.tw/paging3.asp">最新消息</a><span aria-hidden="true">/</span>公告內容</nav>
+<article class="article"><header class="article-head"><div class="meta"><span class="dept">　交流組</span><span>發布日期 <time datetime="2026/11/5">2026/11/5</time></span></div><h1>
+    【再次公告】2027年(116學年度)姊妹校交換學生甄選，收件截止至2026年11月27日 (五)下午5:00止！</h1><p class="en-title" lang="en">[Re-announcement] 2027 (Academic Year 116) Sister University Exchange Program Selection – Application Deadline: Friday, November 27, 2026, 5:00 PM!</p></header>
+	<div class="body">
+        <tr valign=top>
+          <td width="60"></td>
+          <td>想挑戰自我、拓展國際視野，開啟一段不一樣的大學生活嗎？<br>
+<br>
+成為交換生，走出熟悉的校園，前往海外姊妹校學習與生活，認識不同文化、累積國際經驗，讓自己在學習之外，也收穫更多成長與可能！<br>
+<br>
+一、申請收件日期：<br>
+2026年10月27日（星期二）起至 2026年11月27日（星期五）當日下午5:00止。<br>
+<br>
+二、交換生申請說明會：<br>
+中央校區場 11501333 (請至活動系統報名) <br>
+活動名稱：【中央場次】2027年 姊妹校交換甄選說明會暨海外經驗分享<br>
+活動日期：2026.10.27 （星期二）<br>
+時間：12:20~13:20<br>
+活動地點：中央校區-A210教室<br>
+<br>
+建國校區場 11501339 (請至活動系統報名) <br>
+活動名稱：【建國場次】2027年 姊妹校交換甄選說明會暨海外經驗分享<br>
+活動日期：2026.10.28 （星期三）<br>
+時間：12:20~13:20<br>
+活動地點：建國校區-A306第一會議室<br>
+<br>
+介仁校區場 11501339 (請至活動系統報名) <br>
+活動名稱：【介仁場次】2027年 姊妹校交換甄選說明會暨海外經驗分享<br>
+活動日期：2026.10.29 （星期四）<br>
+時間：12:20~13:20<br>
+活動地點：介仁校區-2C107教室<br>
+<br>
+<br>
+三、2026年姐妹校交換學生甄選簡章及申請表<br>
+請參閱附件。<br>
+<br>
+四、申請流程：<br>
+1. 申請表單https://forms.gle/8GJ9FJreRe69pAf88<br>
+2. 甄選面試：2026年12月23日（星期三）<br>
+3. 公布入取名單：2027年01月25日（星期一）<br>
+<br>
+五、備註：<br>
+若有相關問題，歡迎詢問全球處交流組！<br>
+辦公室位置：中央校區 OGA<br>
+電話：03-8565301 分機 11016<br>
+E-mail：ss544@gms.tcu.edu.tw, xyzonei9@gms.tcu.edu.tw <br>
+<br>
+簡章：https://docs.google.com/document/d/1Hx0nE4nihi2FVJrSmdONfFVq2CQnlV7i/edit?usp=drive_link&ouid=109420420154480374968&rtpof=true&sd=true　<br>
+<br>
+現在就出發，走向更大的世界，為自己的大學生活寫下精彩新篇章！ <br>
+<br></td>
+        </tr>
+  <p class="notice-language" lang="en">**Looking to challenge yourself, broaden your global perspective, and experience university life in a whole new way?**
+
+Become an exchange student and step beyond the familiar campus to study and live at one of our overseas partner universities. Experience different cultures, gain valuable international experience, and open yourself up to new opportunities and personal growth beyond the classroom!
+
+The application period for the 2027 (Academic Year 116) Sister University Exchange Student Selection is now open!
+
+**I. Application Period:**
+From October 27, 2026 (Tuesday) until November 27, 2026 (Friday) 5:00 p.m. 
+
+**II. Exchange Student Information Session:(Central Campus Session)**
+- **Date:** October 27, 2026 (Tuesday)
+- **Time:** 12:20 PM – 1:20 PM
+- **Venue:** Central Campus – Room A210
+- **Event Name:** Overseas Exchange, Exchange Student, and Internship Information Session (Central Campus Session)
+
+**II. Exchange Student Information Session:(Jianguo Campus Session)**
+- **Date:** October 28, 2026 (Wednesday)
+- **Time:** 12:20 PM – 1:20 PM
+- **Venue:** Jianguo Campus – Room A306, First Conference Hall
+- **Event Name:** Overseas Exchange, Exchange Student, and Internship Information Session (Jianguo Campus Session)
+
+**II. Exchange Student Information Session:(Jianguo Campus Session)**
+- **Date:** October 29, 2026 (Thursday)
+- **Time:** 12:20 PM – 1:20 PM
+- **Venue:** Jieren Campus – Room 2C107 
+- **Event Name:** Overseas Exchange, Exchange Student, and Internship Information Session (Jianguo Campus Session)
+
+**III. Application Guidelines and Forms for the 2027 Sister University Exchange Student Selection:**
+Please refer to the attachments.
+
+**IV. Application Process:**
+1. Online Application Form: [https://forms.gle/8GJ9FJreRe69pAf88]
+2. Interview Date: December 23, 2026
+3. Announcement of Selected Candidates: January 25, 2027
+
+**V. Notes:**
+For any inquiries regarding the application process, please contact the International Exchange Section of the Office of International Affairs.
+- **Office Location:** Central Campus – Room A207
+- **Phone:** Ext. 11016, (03) 856-5301
+- **Email:**ss544@gms.tcu.edu.tw, xyzonei9@gms.tcu.edu.tw **
+
+Fact Sheet:　https://docs.google.com/document/d/1Hx0nE4nihi2FVJrSmdONfFVq2CQnlV7i/edit?usp=drive_link&ouid=109420420154480374968&rtpof=true&sd=true
+ 
+Start your journey today, step into a bigger world, and make your university experience truly unforgettable! 
+</p></div>
+
+<section class='resources' aria-label='附件與相關連結'><div><h2>附件下載</h2><p> 本公告無附件
+</p></div><div>
+<h2>相關連結</h2><p>
+
+<a href="https://forms.gle/8GJ9FJreRe69pAf88" class="special" target="new_win">https://forms.gle/8GJ9FJreRe69pAf88</a>
+
+</p></div></section>
+
+<section class="details"><h2>公告資訊</h2><dl><div><dt>公告期間</dt><dd><time datetime="2026/11/5">2026/11/5</time> — <time datetime="2026/12/19">2026/12/19</time></dd></div>
+
+<div><dt>主辦單位</dt>
+<dd>
+未提供
+</dd></div>
+
+<div><dt>協辦單位</dt>
+<dd>
+未提供
+</dd></div>
+
+<div><dt>活動地點</dt>
+<dd>
+未提供
+</dd></div>
+</dl></section></article>
+<footer class="foot"><a class="back" href="https://myinfo.tcu.edu.tw/paging3.asp">← 返回公告列表</a><span>慈濟大學 · 最新消息公告</span></footer></main></body></html>
+
+

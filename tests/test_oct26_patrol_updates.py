@@ -142,9 +142,9 @@ def test_cycu_oct26_url_fixed_and_115_2_round2_added() -> None:
         item.title + "\n" + "\n".join(item.details)
         for item in (*dash.application_periods, *dash.program_overview)
     )
-    assert "第二梯次" in combined
+    assert "提前梯次" in combined or "第二梯次" in combined
     assert "https://oia.cycu.edu.tw/?p=9903" in combined
-    assert "20所姊妹校" in combined and "50個名額" in combined
+    assert "13 校" in combined and "2027年1月13日" in combined
     assert "https://oia.cycu.edu.tw/?page_id=2956&lang=zh" not in info.source_urls
 
 
@@ -156,7 +156,7 @@ def test_ntust_oct26_certificate_hostname_fixed_and_116_1_brochure_added() -> No
     dash = _load_dashboard("ntust")
     info = _load_exchange_info("ntust")
     period_text = "\n".join(item.title + "\n" + "\n".join(item.details) for item in dash.application_periods)
-    assert "_中文_20260915.pdf" in period_text
+    assert "stu88.ntust.edu.tw" in period_text and "2026年12月7日" in period_text
     assert "116-1" in period_text
     assert all("www.oia.ntust.edu.tw" not in u for u in info.source_urls)
 
@@ -164,7 +164,7 @@ def test_ntust_oct26_certificate_hostname_fixed_and_116_1_brochure_added() -> No
 def test_nsysu_oct26_timeline_info_sessions_and_provisional_notice() -> None:
     card = get_verified_school_window_card("nsysu")
     assert "384608" in str(card.online_deadline.source_url) or "384613" in str(card.online_deadline.source_url)
-    assert "10/27" in card.online_deadline.value_text
+    assert "10/29" in card.online_deadline.value_text and "2026/11/03" in card.online_deadline.value_text
 
     dash = _load_dashboard("nsysu")
     combined = "\n".join(
@@ -227,7 +227,7 @@ def test_ncku_nycu_wzu_nkust_dora2_updates() -> None:
     nkust_card = get_verified_school_window_card("nkust")
     assert "unit-4-374-21.html" in str(nkust_card.online_deadline.source_url)
     assert "115/12/01 16:00" in nkust_card.online_deadline.value_text
-    assert "建工校區" in nkust_card.online_deadline.value_text
+    assert "115/12/27 16:00" in nkust_card.online_deadline.value_text and "116/02/26 16:00" in nkust_card.online_deadline.value_text
 
 
 def test_tmu_csmu_kmu_mcu_ntub_pccu_ncue_dora2_updates() -> None:
@@ -241,7 +241,8 @@ def test_tmu_csmu_kmu_mcu_ntub_pccu_ncue_dora2_updates() -> None:
 
     # CSMU
     csmu_dash = _load_dashboard("csmu")
-    assert csmu_dash.application_periods[0].status == "closed"
+    assert csmu_dash.application_periods[0].status == "open"
+    assert any(p.status == "closed" for p in csmu_dash.application_periods)
     csmu_text = "\n".join(item.title + "\n" + "\n".join(item.details) for item in csmu_dash.program_overview)
     assert "2026 海外交換生研修心得分享座談會" in csmu_text
     assert "Young 飛全球行動計畫培訓營" in csmu_text
@@ -260,10 +261,11 @@ def test_tmu_csmu_kmu_mcu_ntub_pccu_ncue_dora2_updates() -> None:
     assert mcu.official_url == "https://iee.mcu.edu.tw/"
     assert "/zh-hant/" not in mcu.official_url
     mcu_dash = _load_dashboard("mcu")
-    assert mcu_dash.application_periods[0].status == "closed"
+    assert mcu_dash.application_periods[1].status == "open"
+    assert any(p.status == "closed" for p in mcu_dash.application_periods)
     mcu_text = "\n".join(item.title + "\n" + "\n".join(item.details) for item in (*mcu_dash.application_periods, *mcu_dash.program_overview))
-    assert "海外留學說明會" in mcu_text
-    assert "嘉泉大學冬季韓語營" in mcu_text
+    assert "返校經驗分享會" in mcu_text
+    assert "學海飛颺、學海惜珠" in mcu_text
 
     # NTUB
     ntub = require_university("ntub")

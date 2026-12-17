@@ -44,6 +44,13 @@ def _cached_ntu_dashboard_shell(path: Path, sig: tuple[int, int] | None) -> Stud
     return StudentDashboard.model_validate(raw)
 
 
+from .ntu_dec17_updates import (
+    apply_ntu_dec17_dashboard_overlay,
+    apply_ntu_dec17_exchange_info_overlay,
+    ntu_dec17_processed_pages,
+)
+
+
 def build_ntu_student_dashboard(
     *, partner_universities: list[PartnerUniversity] | None = None,
     reference_time: datetime | None = None,
@@ -65,12 +72,13 @@ def build_ntu_student_dashboard(
             "status_note": "已公告的校內甄選時程；是否適用此階段須依申請及錄取狀態確認。",
             "reminder_eligible": False,
         }))
-    return dashboard.model_copy(update={
+    updated = dashboard.model_copy(update={
         "selection_rules": ntu_selection_rules(),
         "language_score_minimums": ntu_home_rules()["language_score_minimums"],
         "application_periods": periods,
         "partner_universities": [with_ntu_partner_summary(p) for p in partner_universities] if partner_universities is not None else fetch_ntu_partner_universities(),
     })
+    return apply_ntu_dec17_dashboard_overlay(updated)
 
 
 @lru_cache(maxsize=2)
@@ -81,7 +89,8 @@ def _cached_ntu_exchange_info(path: Path, sig: tuple[int, int] | None) -> Exchan
 def ntu_exchange_info(partners: list[PartnerUniversity] | None = None) -> ExchangeInfo:
     path = NTU_OFFICIAL_DATA_DIR / "exchange_info.json"
     info = _cached_ntu_exchange_info(path, file_signature(path))
-    return info.model_copy(update={"partner_universities": [p.school_name for p in (partners if partners is not None else fetch_ntu_partner_universities())]})
+    updated = info.model_copy(update={"partner_universities": [p.school_name for p in (partners if partners is not None else fetch_ntu_partner_universities())]})
+    return apply_ntu_dec17_exchange_info_overlay(updated)
 
 
 @lru_cache(maxsize=2)
@@ -91,4 +100,4 @@ def _cached_ntu_pages(path: Path, sig: tuple[int, int] | None) -> tuple[Processe
 
 def ntu_processed_pages() -> list[ProcessedPage]:
     path = NTU_OFFICIAL_DATA_DIR / "pages.jsonl"
-    return list(_cached_ntu_pages(path, file_signature(path)))
+    return [*ntu_dec17_processed_pages(), *_cached_ntu_pages(path, file_signature(path))]

@@ -121,15 +121,15 @@ def test_nptu_language_checks() -> None:
 
 def test_nptu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_nptu_partner_universities()
-    assert len(partners) == 172
-    assert sum(1 for p in partners if p.availability_status == "open") == 41
+    assert len(partners) == 173
+    assert sum(1 for p in partners if p.availability_status == "open") == 43
     assert (
         sum(1 for p in partners if p.availability_status == "reference_only")
-        == 131
+        == 130
     )
-    assert sum(1 for p in partners if p.application_window_status == "open") == 41
+    assert sum(1 for p in partners if p.application_window_status == "open") == 43
     assert (
-        sum(1 for p in partners if p.application_window_status == "closed") == 131
+        sum(1 for p in partners if p.application_window_status == "closed") == 130
     )
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
@@ -139,7 +139,7 @@ def test_nptu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
 
     dashboard = build_nptu_student_dashboard()
     assert dashboard.school_name == NPTU.school_name
-    assert len(dashboard.partner_universities) == 172
+    assert len(dashboard.partner_universities) == 173
     assert len(dashboard.application_periods) >= 2
     assert len(dashboard.document_explanations) >= 1
     assert len(dashboard.rule_explanations) >= 1
@@ -151,7 +151,7 @@ def test_nptu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         for w in storage.load_bundled_application_workflows()
         if w.home_university == NPTU.school_name
     ]
-    assert len(workflows) == 172
+    assert len(workflows) == 173
     assert all(w.review_status == "published" for w in workflows)
     assert all(w.applicability_status == "verified" for w in workflows)
 
@@ -162,7 +162,7 @@ def test_nptu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         )
         if d.home_university == NPTU.school_name
     ]
-    assert len(destinations) == 172
+    assert len(destinations) == 173
     for dest in destinations:
         est = primary_estimate(extract_monthly_estimates(dest))
         assert (
@@ -249,16 +249,16 @@ def test_nptu_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
     r_unis = client.get("/universities")
     assert r_unis.status_code == 200
     nptu_entry = next(u for u in r_unis.json() if u["id"] == "nptu")
-    assert nptu_entry["partner_count"] == 172
+    assert nptu_entry["partner_count"] == NPTU.partner_count_hint
     assert len(nptu_entry["colleges"]) == 7
 
     r_cov = client.get("/coverage?school=nptu")
     assert r_cov.status_code == 200
     cov = r_cov.json()
-    assert cov["total_partner_schools"] == 172
+    assert cov["total_partner_schools"] == 173
     assert cov["image_count"] == 120
-    assert cov["official_website_count"] == 172
-    assert cov["workflow_school_count"] == 172
-    assert cov["destination_profile_count"] == 172
+    assert cov["official_website_count"] == 173
+    assert cov["workflow_school_count"] == 173
+    assert cov["destination_profile_count"] == 173
     assert cov["experience_school_count"] >= 20
     assert cov["experience_source_count"] >= 61

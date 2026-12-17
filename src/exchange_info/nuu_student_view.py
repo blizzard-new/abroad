@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 NUU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nuu"
 )
-NUU_INTRO_URL = "https://oia.nuu.edu.tw/p/412-1068-1242.php"
-NUU_PARTNER_LIST_URL = "https://oia.nuu.edu.tw/p/412-1068-5201.php"
+NUU_INTRO_URL = "https://oia.nuu.edu.tw/p/412-1068-1242.php?Lang=zh-tw"
+NUU_PARTNER_LIST_URL = "https://oia.nuu.edu.tw/p/405-1068-4278,c1249.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

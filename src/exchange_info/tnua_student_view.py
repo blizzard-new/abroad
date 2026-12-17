@@ -18,10 +18,8 @@ from .student_view import _application_period_status
 TNUA_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "tnua"
 )
-TNUA_INTRO_URL = (
-    "https://oia.tnua.edu.tw/student-out/%e4%ba%a4%e6%8f%9b%e7%94%9f/"
-)
-TNUA_PARTNER_LIST_URL = "https://oia.tnua.edu.tw/%e5%a7%8a%e5%a6%b9%e6%a0%a1/"
+TNUA_INTRO_URL = "https://oia.tnua.edu.tw/outgoing-exchange-student-application"
+TNUA_PARTNER_LIST_URL = "https://oia.tnua.edu.tw/outgoing-exchange-student-partners"
 
 
 def _payload(filename: str):
