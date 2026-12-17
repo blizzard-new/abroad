@@ -1149,7 +1149,7 @@ def _ntnu_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "分「英歐語組、日語組、韓語組、中文組」四組擇一報名（語言能力占總成績 30%），須符合目標姊妹校於《116-1 赴外交換學校一覽表》所列標準，且不採計 TOEFL MyBest Scores 拼分成績。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://bds.oia.ntnu.edu.tw/api/v1/pt/dl?f=/pt/contents/2014100104/doc_OE116-1%20SPRING2027-1013.pdf",
+        source_url="https://bds.oia.ntnu.edu.tw/bds/web/news-exvs",
         source_checked_at=NTNU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number=None,
@@ -1287,12 +1287,12 @@ def _yzu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
             field["help_text"] = "校級第一階段校內評比以英文檢定成績占 50%（基本門檻：TOEIC 550 / TOEFL iBT 57 / IELTS 4.5 / JLPT N4 / TOPIK 1級，且須符合各姊妹校申請門檻；管理學院院級為 TOEFL iBT 79 / IELTS 6.0 / TOEIC 750；赴大陸交換免附外語檢定）。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://www.yzu.edu.tw/admin/ao/index.php/tw/2016-03-28-08-35-08/2016-05-06-03-07-02/1319-2026-09-09-02-40-50",
+        source_url="https://gao.yzu.edu.tw/index.php/tw/guo-ji-jiao-liu2/fu-wai-jiao-huan",
         source_checked_at=YZU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="CF-01-R1" if template.id == "exchange-application-data" else ("1-51" if template.id == "course-preapproval" else None),
         official_file_name=None,
-        official_download_url="https://www.yzu.edu.tw/admin/ao/index.php/tw/2016-03-28-08-35-08/2016-04-21-01-33-53",
+        official_download_url="https://gao.yzu.edu.tw/files/Outgoing_Students/IA-CP-05-CF02R3.pdf",
         default_copies=1,
         signatures=["申請學生簽名", "家長／監護人簽章", "導師／指導教授簽章", "系所主管簽章"] if template.id == "exchange-application-data" else [],
         stamps=[],
@@ -2043,12 +2043,12 @@ def _csmu_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依中山醫《辦理學生境外學習及跨校修讀雙聯學位實施辦法》、《獎勵學生出國研修辦法》與各專案簡章規定：申請非華語區姊妹校交換、雙聯或學海計畫須檢附有效外語能力證明（如奧克蘭雙聯 TOEFL 79 / IELTS 6.5 / Duolingo 105、安德魯 MBA TOEFL 80 / IELTS 6.5、日本姊妹校 JLPT N2–N3）。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.csmu.edu.tw/p/412-1017-105.php?Lang=zh-tw",
+        source_url="https://oia.csmu.edu.tw/p/412-1004-81.php?Lang=zh-tw",
         source_checked_at=CSMU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="出國交換／雙聯學位／學海計畫申請表" if template.id == "exchange-application-data" else ("出國讀書計畫書與自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.csmu.edu.tw/p/412-1017-6339.php?Lang=zh-tw",
+        official_download_url="https://oia.csmu.edu.tw/p/412-1004-3757.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師或指導教授簽章", "所屬系所主管簽章", "所屬學院院長簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室核章", "所屬學院辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2178,12 +2178,12 @@ def _mcu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
             field["help_text"] = "依銘傳大學《辦理學生出國研修實施細則》與《2027-2028 交換學校資料庫一覽表》規定：申請英語組須具 TOEFL iBT 61、IELTS 5.5 或 TOEIC 550 以上（歐美名校與雙聯學位多要求 TOEFL iBT 79–80 或 IELTS 6.0–6.5），日語組須具 JLPT N2 或 N3 以上，韓語組須具 TOPIK 2–3 級或英語檢定。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://iee.mcu.edu.tw/%e7%94%b3%e8%ab%8b%e8%a6%81%e9%bb%9e/",
+        source_url="https://iee.mcu.edu.tw/%E5%87%BA%E5%9C%8B%E7%95%99%E5%AD%B8%E8%A8%88%E7%95%AB%E8%AA%AA%E6%98%8E/",
         source_checked_at=MCU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="出國研習交換生／雙聯學位／學海計畫申請表" if template.id == "exchange-application-data" else ("出國讀書計畫書與中英文自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://iee.mcu.edu.tw/wp-content/uploads/sites/11/2026/02/MCU_Exchange_University_Database_Template_2027-2028.pdf",
+        official_download_url="https://iee.mcu.edu.tw/%E5%87%BA%E5%9C%8B%E7%95%99%E5%AD%B8%E8%A8%88%E7%95%AB%E8%AA%AA%E6%98%8E-%E8%B3%87%E6%96%99%E4%B8%8B%E8%BC%89/",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師或指導教授簽章", "所屬系所主管簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2268,12 +2268,12 @@ def _ncnu_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依暨大《選送學生出國研修辦法》及《115-2 出國交換學生申請簡章》規定：英語組姊妹校一般要求 TOEFL iBT 79、IELTS 6.0、TOEIC 750 或全民英檢中高級以上（實際依各姊妹校門檻為準），日語組要求 JLPT N2 或 N3 以上，韓語組要求 TOPIK 2–4 級以上。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.ncnu.edu.tw/p/412-1017-269.php?Lang=zh-tw",
+        source_url="https://oia.ncnu.edu.tw/p/405-1017-8117,c1207.php",
         source_checked_at=NCNU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="出國交換學生申請表、家長同意書與錄取確認書" if template.id == "exchange-application-data" else ("中／英文出國研修計畫書與自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.ncnu.edu.tw/p/412-1017-273.php?Lang=zh-tw",
+        official_download_url="https://oia.ncnu.edu.tw/p/412-1017-1207.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師或指導教授簽章", "所屬系所主管簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2358,12 +2358,12 @@ def _thu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
             field["help_text"] = "依東海《赴全球姊妹校交換甄試簡章》外語能力計分表（佔甄試總分 30%，擇最優單一成績採計）：採認 TOEFL ITP、TOEFL iBT、IELTS、CEFR 歐語檢定、JLPT 及 TOPIK（培力英檢 BESTEP 可於學行優良表現加 5 分；一般交換不採計 TOEIC）。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oir.thu.edu.tw/front/301_ex_overview/302_Out_EX_Prog/302_1_Qualifica?lang=tw",
+        source_url="https://oir.thu.edu.tw/redirect.php?ID=302_Out_EX_Prog",
         source_checked_at=THU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="赴全球姊妹校交換甄試申請表、家長同意書與學行優良表現證明" if template.id == "exchange-application-data" else ("出國學習計畫書" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oir.thu.edu.tw/upload/ck/files/2027%E5%B9%B4%E6%98%A5%E5%AD%B8%E6%9C%9F%E6%9D%B1%E6%B5%B7%E5%A4%A7%E5%AD%B8%E8%B5%B4%E5%85%A8%E7%90%83%E5%A7%8A%E5%A6%B9%E6%A0%A1%E4%BA%A4%E6%8F%9B%E7%94%84%E8%A9%A6%E7%B0%A1%E7%AB%A01012%E6%9B%B4.pdf",
+        official_download_url="https://oir.thu.edu.tw/download.php?dir=news&filename=951c88a81acdb83eee35f316076d09cd.pdf&title=2027%E5%B9%B4%E6%98%A5%E5%A2%83%E5%A4%96%E5%A7%8A%E5%A6%B9%E6%A0%A1%E4%BA%A4%E6%8F%9B%E8%A8%88%E7%95%AB%E7%94%84%E9%81%B8%E7%B0%A1%E7%AB%A0_1012",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "所屬系所主任或指導教授簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2403,12 +2403,12 @@ def _shu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
             field["help_text"] = "依世新《赴國外姊妹校交換學生甄選簡章》規定：英語組採認 TOEFL iBT、IELTS、TOEIC 或全民英檢中高級；日語組採認 JLPT N1–N3；韓語組採認 TOPIK 2–6 級；赴大陸及港澳地區交換免外語檢定。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://global.web.shu.edu.tw/%e5%ad%b8%e7%94%9f%e4%ba%a4%e6%b5%81-%e8%b5%b4%e5%a4%96%e7%a0%94%e4%bf%ae/",
+        source_url="https://global.web.shu.edu.tw/exchange-c1/",
         source_checked_at=SHU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="交換學生甄選申請表、家長同意書與自傳讀書計畫" if template.id == "exchange-application-data" else ("出國研修讀書計畫書" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://global.web.shu.edu.tw/wp-content/uploads/sites/46/2026/09/2027%E6%98%A5%E5%AD%A3%E7%8F%AD%E8%B5%B4%E5%A4%96%E4%BA%A4%E6%8F%9B%E7%94%84%E9%81%B8%E7%B0%A1%E7%AB%A0.pdf",
+        official_download_url="https://global.web.shu.edu.tw/exchange-c1/",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "所屬系所主任或指導教授簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2448,12 +2448,12 @@ def _pu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentTe
             field["help_text"] = "依靜宜 411 遊留學中心甄選規定：英語組採認 TOEFL iBT、IELTS、TOEIC 或全民英檢中高級；日語組採認 JLPT N1–N4；韓語組採認 TOPIK 2–6 級；西語組採認 DELE A2–B2；赴大陸地區交換免外語檢定。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://411.pu.edu.tw/p/426-1073-4.php?Lang=zh-tw",
+        source_url="https://411.pu.edu.tw/p/426-1073-5.php?Lang=zh-tw",
         source_checked_at=PU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="411出國研修申請表、家長同意書與自傳讀書計畫" if template.id == "exchange-application-data" else ("出國研修讀書計畫書" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://411.pu.edu.tw/var/file/73/1073/img/1593/827651153.pdf",
+        official_download_url="https://411.pu.edu.tw/p/426-1073-11.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "所屬系所主任或指導教授簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2538,12 +2538,12 @@ def _nuk_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
             field["help_text"] = "依《國立高雄大學選送優秀學生出國研修之語文能力證明標準》：兩年內有效之英語組採認 TOEFL iBT 64+、TOEFL ITP 510+、IELTS 5.0+、TOEIC 590+ 或全民英檢中高級初試／中級複試；日語組 JLPT N3+；韓語組 TOPIK 3 級+；法德西語 A1+；越南語 B／B1+；赴大陸地區交換免附外語檢定。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://dia.nuk.edu.tw/p/404-1034-54746.php?Lang=zh-tw",
+        source_url="https://dia.nuk.edu.tw/p/406-1034-94206,r1482.php?Lang=zh-tw",
         source_checked_at=NUK_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="出國交換學生申請表與家長同意書" if template.id == "exchange-application-data" else ("中英文讀書計畫及履歷表" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://dia.nuk.edu.tw/var/file/34/1034/img/397/939423886.docx",
+        official_download_url="https://dia.nuk.edu.tw/p/412-1034-4130.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "所屬學系（所）主任或指導教授簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2628,12 +2628,12 @@ def _nutc_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依《國立臺中科技大學學生申請教育部學海系列計畫審查要點》第四點第（十）款及各姊妹校交換留學簡章填報有效期限內之外語檢定成績。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.nutc.edu.tw/p/412-1026-8451.php?Lang=zh-tw",
+        source_url="https://oia.nutc.edu.tw/p/404-1042-30099.php",
         source_checked_at=NUTC_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="國立臺中科技大學交換留學申請表與家長同意書" if template.id == "exchange-application-data" else ("中外文自傳與讀書計畫" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.nutc.edu.tw/var/file/26/1026/attach/98/pta_96597_1136748_50891.pdf",
+        official_download_url="https://oia.nutc.edu.tw/p/404-1042-30099.php",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽名蓋章", "導師或指導教授簽章", "系（所、科）主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系（所、科）及學院辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2718,12 +2718,12 @@ def _utaipei_template(template: ApplicationDocumentTemplate) -> ApplicationDocum
             field["help_text"] = "依臺北市立大學《境外姊妹校申請門檻與名額一覽表》及當期交換生甄選簡章填報有效期限內之外語能力檢定證明。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://intl.utaipei.edu.tw/p/412-1080-9549.php?Lang=zh-tw",
+        source_url="https://international.utaipei.edu.tw/p/412-1006-6853.php?Lang=zh-tw",
         source_checked_at=UTAIPEI_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="出國交換學生甄選申請表（含家長同意書與應繳文件檢核表）" if template.id == "exchange-application-data" else ("自傳與出國研修讀書計畫" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://intl.utaipei.edu.tw/var/file/80/1080/img/1534/247824614.docx",
+        official_download_url="https://international.utaipei.edu.tw/p/412-1006-6853.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長（或監護人）親筆簽名蓋章", "導師（或指導教授）簽章", "系（所）主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -2808,7 +2808,7 @@ def _tnua_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依國立臺北藝術大學《116學年度姊妹校交換學生甄選簡章》及《四大洲姊妹校申請資訊表》填報有效語言能力證明。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.tnua.edu.tw/outgoing-application/",
+        source_url="https://oia.tnua.edu.tw/outgoing-exchange-student-application",
         source_checked_at=TNUA_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="國立臺北藝術大學交換學生申請表（中、英文）暨選送學生赴外交換行政契約書" if template.id == "exchange-application-data" else ("中文及外文出國研習計畫書（Study Plan）" if template.id == "study-plan" else None),
@@ -3048,12 +3048,12 @@ def _cjcu_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依長榮大學《115學年度校級國際交換生甄選簡章》四大語組（英韓組／英語組／中文組／日語組）及各姊妹校申請標準填報有效語言能力證明（佔書審 10%）。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://dweb.cjcu.edu.tw/oia/article/3030",
+        source_url="https://dweb.cjcu.edu.tw/intl/article/1552",
         source_checked_at=CJCU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="校級國際交換生甄選報名表（含申請資料檢核表、家長同意書、自傳、讀書計畫及師長推薦函）" if template.id == "exchange-application-data" else ("自傳及讀書計畫（中文及外文）" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://dweb.cjcu.edu.tw/ShepherdFiles/B0602/File/20250915165529463.pdf",
+        official_download_url="https://dweb.cjcu.edu.tw/intl/files/370",
         default_copies=1,
         signatures=["申請人親筆簽名", "家長或監護人親筆簽名蓋章", "導師簽名", "系主任簽名"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -3150,7 +3150,7 @@ def _isu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
         official_layout=False,
         official_form_number="義守大學學生赴境外交換研修申請表與交換生具結書" if template.id == "exchange-application-data" else ("中英文讀書計畫與自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oica.isu.edu.tw/page/%E8%A1%A8%E5%96%AE%E4%B8%8B%E8%BC%89-6s203nK125P9",
+        official_download_url="https://oica.isu.edu.tw/page/%E8%A1%A8%E5%96%AE%E4%B8%8B%E8%BC%89-ENXKLt1JIBAu",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或法定監護人親筆簽章", "所屬學系（所）主任及學院院長簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）辦公室及學院核章"] if template.id == "exchange-application-data" else [],
@@ -3235,12 +3235,12 @@ def _nkuht_template(template: ApplicationDocumentTemplate) -> ApplicationDocumen
             field["help_text"] = "依國立高雄餐旅大學《海外留學交換平台簡章》及《相當於 CEFR 語言參考架構 B2 級之各項英檢對照表》填報有效期限內之外語能力檢定證明。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://iao.nkuht.edu.tw/p/412-1005-857.php?Lang=zh-tw",
+        source_url="https://iao.nkuht.edu.tw/p/403-1008-857.php?Lang=zh-tw",
         source_checked_at=NKUHT_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="海外留學交換生／雙聯學位申請表與家長同意書" if template.id == "exchange-application-data" else ("中英文出國研修計畫書與自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://iao.nkuht.edu.tw/var/file/5/1005/img/153/837557577.pdf",
+        official_download_url="https://iao.nkuht.edu.tw/p/412-1008-1059.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師及系所主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系（所、學位學程）辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -3295,7 +3295,7 @@ def _nuu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
         official_layout=False,
         official_form_number="出國交換研修申請表、家長同意書與切結書" if template.id == "exchange-application-data" else ("中外文讀書計畫與自傳（A4兩頁為原則）" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.nuu.edu.tw/var/file/68/1068/img/1538/348573573.pdf",
+        official_download_url="https://oia.nuu.edu.tw/p/412-1068-1249.php",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師或指導教授簽章", "所屬系所主管簽章", "所屬學院院長簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系所辦公室及學院核章"] if template.id == "exchange-application-data" else [],
@@ -3335,12 +3335,12 @@ def _tnnua_template(template: ApplicationDocumentTemplate) -> ApplicationDocumen
             field["help_text"] = "依國立臺南藝術大學《選送學生出國研修與交流甄選辦法》附表《外國語文能力對照表》及各姊妹校申請門檻填報有效外語檢定證明；第二階段校內口試複審須進行 1–2 分鐘擬赴國家語言自我介紹。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.tnnua.edu.tw/p/412-1007-1052.php?Lang=zh-tw",
+        source_url="https://oia.tnnua.edu.tw/p/412-1024-2494.php?Lang=zh-tw",
         source_checked_at=TNNUA_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="出國研修申請表暨系所初審考評表（含行政契約書與家長同意書）" if template.id == "exchange-application-data" else ("中外文出國研修計畫書與專業作品集說明" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.tnnua.edu.tw/p/412-1007-1090.php?Lang=zh-tw",
+        official_download_url="https://oia.tnnua.edu.tw/p/412-1024-2494.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長（或監護人）親筆簽名蓋章", "導師（或指導教授）簽章", "系（所）主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）會議初審核章"] if template.id == "exchange-application-data" else [],
@@ -3437,7 +3437,7 @@ def _au_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentTe
         official_layout=False,
         official_form_number="真理大學交換學生出國計畫申請表與家長同意書" if template.id == "exchange-application-data" else ("讀書計畫與自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://cia.au.edu.tw/p/403-1022-111632.php?Lang=zh-tw",
+        official_download_url="https://cia.au.edu.tw/p/403-1022-109353.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師及學系主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -3536,12 +3536,12 @@ def _nutn_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依國立臺南大學《116學年度出國交換學生甄選簡章》及《選送優秀學生出國研修獎學金審查作業要點》填報有效語言能力檢定證明。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.nutn.edu.tw/?page_id=971",
+        source_url="https://oia.nutn.edu.tw/%e7%9b%b8%e9%97%9c%e8%b3%87%e8%a8%8a/",
         source_checked_at=NUTN_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="國立臺南大學海外教育計畫網站（ESA）線上申請表與保證人同意書" if template.id == "exchange-application-data" else ("中文自傳與中文讀書計畫（各 1,000–1,500 字）" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.nutn.edu.tw/?page_id=830",
+        official_download_url="https://oia.nutn.edu.tw/%e8%be%a6%e6%b3%95%e8%a1%a8%e6%a0%bc/",
         default_copies=1,
         signatures=["申請學生親筆簽章", "家長或監護人親筆簽章", "導師簽章", "系所主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）辦公室核章"] if template.id == "exchange-application-data" else [],
@@ -3743,12 +3743,12 @@ def _ntunhs_template(template: ApplicationDocumentTemplate) -> ApplicationDocume
             field["help_text"] = "依國立臺北護理健康大學國際及兩岸教育中心《選送學生出國研修及實習辦法》、跨國雙聯學位協議及教育部學海系列計畫簡章填報有效語言能力檢定證明。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://icsed-rnd.ntunhs.edu.tw/p/412-1035-2523.php?Lang=zh-tw",
+        source_url="https://international-rnd.ntunhs.edu.tw/p/412-1037-4213.php?Lang=zh-tw",
         source_checked_at=NTUNHS_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="國立臺北護理健康大學學生出國研修／跨國雙學位申請表（含家長同意書、研修計畫書、自傳及推薦信）" if template.id == "exchange-application-data" else ("中、英文出國研修／實習計畫書及自傳" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://icsed-rnd.ntunhs.edu.tw/var/file/35/1035/img/639/469092837.pdf",
+        official_download_url="https://international-rnd.ntunhs.edu.tw/p/412-1037-4213.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽章", "導師及系（所、學位學程）主管簽章", "學院院長簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬系（所、學位學程）辦公室及學院核章"] if template.id == "exchange-application-data" else [],
@@ -3794,12 +3794,12 @@ def _nttu_template(template: ApplicationDocumentTemplate) -> ApplicationDocument
             field["help_text"] = "依《國立臺東大學辦理學生申請出國進修或交換作業要點》、《學生出國進修獎助學金要點》及當期交換生甄選簡章填報有效語言能力證明。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://rd.nttu.edu.tw/p/412-1007-9902.php?Lang=zh-tw",
+        source_url="https://rd.nttu.edu.tw/p/412-1007-8954.php?Lang=zh-tw",
         source_checked_at=NTTU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="國立臺東大學學生申請出國進修交換申請表（含家長同意書、出國進修交換計畫書及獎助學金申請表）" if template.id == "exchange-application-data" else ("國立臺東大學學生出國進修交換計畫書（含自傳、讀書修課計畫、預期成果）" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://rd.nttu.edu.tw/var/file/7/1007/img/1704/339798359.docx" if template.id != "study-plan" else "https://rd.nttu.edu.tw/var/file/7/1007/img/1704/488363506.docx",
+        official_download_url="https://rd.nttu.edu.tw/p/412-1007-8954.php?Lang=zh-tw",
         default_copies=3 if template.id in {"exchange-application-data", "study-plan"} else 1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽名蓋章", "導師／指導教授、系（所）主任及院長簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）及學院核章"] if template.id == "exchange-application-data" else [],
@@ -3896,12 +3896,12 @@ def _ttu_template(template: ApplicationDocumentTemplate) -> ApplicationDocumentT
             field["help_text"] = "依《大同大學學生申請出國進修辦法》及當期《交換生申請及審查表》填報有效語言能力證明（語文能力占審查總分 40%）。"
     payload.update(
         description=descriptions[template.id],
-        source_url="https://oia.ttu.edu.tw/p/406-1071-44122,r568.php?Lang=zh-tw",
+        source_url="https://oia.ttu.edu.tw/p/405-1076-44122,c2959.php?Lang=zh-tw",
         source_checked_at=TTU_SOURCE_CHECKED_AT,
         official_layout=False,
         official_form_number="大同大學交換生申請及審查表（含讀書計畫及家長同意書）" if template.id == "exchange-application-data" else ("大同大學交換生申請及審查表—讀書計畫欄" if template.id == "study-plan" else None),
         official_file_name=None,
-        official_download_url="https://oia.ttu.edu.tw/var/file/71/1071/img/1271/862997280.zip",
+        official_download_url="https://oia.ttu.edu.tw/p/405-1076-44122,c2959.php?Lang=zh-tw",
         default_copies=1,
         signatures=["申請學生親筆簽名", "家長或監護人親筆簽名蓋章", "導師／指導教授及系（所）主任簽章"] if template.id == "exchange-application-data" else [],
         stamps=["所屬學系（所）核章"] if template.id == "exchange-application-data" else [],

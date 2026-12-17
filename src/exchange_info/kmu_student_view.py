@@ -19,7 +19,7 @@ KMU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "kmu"
 )
 KMU_INTRO_URL = "https://ciae2.kmu.edu.tw/index.php/zh-tw"
-KMU_PARTNER_LIST_URL = "https://ciae2.kmu.edu.tw/index.php/zh-tw/%E5%9C%8B%E9%9A%9B%E5%90%88%E4%BD%9C/%E5%A7%8A%E5%A6%B9%E6%A0%A1%E7%B7%A0%E7%B4%84%E6%83%85%E5%BD%A2"
+KMU_PARTNER_LIST_URL = "https://ciae2.kmu.edu.tw/index.php/zh-tw/%E5%9C%8B%E9%9A%9B%E4%BA%A4%EF%A7%8A/%E5%A7%8A%E5%A6%B9%E6%A0%A1%EF%A6%9C%E8%A1%A8"
 
 
 def _payload(filename: str):

@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 NTUNHS_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "ntunhs"
 )
-NTUNHS_INTRO_URL = "https://icsed-rnd.ntunhs.edu.tw/p/412-1037-3251.php?Lang=zh-tw"
-NTUNHS_PARTNER_LIST_URL = "https://icsed-rnd.ntunhs.edu.tw/p/412-1037-3250.php?Lang=zh-tw"
+NTUNHS_INTRO_URL = "https://international-rnd.ntunhs.edu.tw/p/412-1037-4213.php?Lang=zh-tw"
+NTUNHS_PARTNER_LIST_URL = "https://international-rnd.ntunhs.edu.tw/p/412-1037-3787.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

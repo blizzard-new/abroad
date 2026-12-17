@@ -124,15 +124,15 @@ def test_tcu_language_checks() -> None:
 
 def test_tcu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_tcu_partner_universities()
-    assert len(partners) == 50
-    assert sum(1 for p in partners if p.availability_status == "open") == 25
+    assert len(partners) == 51
+    assert sum(1 for p in partners if p.availability_status == "open") == 27
     assert (
         sum(1 for p in partners if p.availability_status == "reference_only")
-        == 25
+        == 24
     )
-    assert sum(1 for p in partners if p.application_window_status == "open") == 25
+    assert sum(1 for p in partners if p.application_window_status == "open") == 27
     assert (
-        sum(1 for p in partners if p.application_window_status == "closed") == 25
+        sum(1 for p in partners if p.application_window_status == "closed") == 24
     )
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
@@ -142,7 +142,7 @@ def test_tcu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
 
     dashboard = build_tcu_student_dashboard()
     assert dashboard.school_name == TCU.school_name
-    assert len(dashboard.partner_universities) == 50
+    assert len(dashboard.partner_universities) == 51
     assert len(dashboard.application_periods) >= 2
     assert len(dashboard.document_explanations) >= 1
     assert len(dashboard.rule_explanations) >= 1
@@ -154,7 +154,7 @@ def test_tcu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         for w in storage.load_bundled_application_workflows()
         if w.home_university == TCU.school_name
     ]
-    assert len(workflows) == 50
+    assert len(workflows) == 51
     assert all(w.review_status == "published" for w in workflows)
     assert all(w.applicability_status == "verified" for w in workflows)
 
@@ -165,7 +165,7 @@ def test_tcu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         )
         if d.home_university == TCU.school_name
     ]
-    assert len(destinations) == 50
+    assert len(destinations) == 51
     for dest in destinations:
         est = primary_estimate(extract_monthly_estimates(dest))
         assert (
@@ -252,16 +252,16 @@ def test_tcu_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
     r_unis = client.get("/universities")
     assert r_unis.status_code == 200
     tcu_entry = next(u for u in r_unis.json() if u["id"] == "tcu")
-    assert tcu_entry["partner_count"] == 50
+    assert tcu_entry["partner_count"] == TCU.partner_count_hint
     assert len(tcu_entry["colleges"]) == 6
 
     r_cov = client.get("/coverage?school=tcu")
     assert r_cov.status_code == 200
     cov = r_cov.json()
-    assert cov["total_partner_schools"] == 50
+    assert cov["total_partner_schools"] == 51
     assert cov["image_count"] == 42
-    assert cov["official_website_count"] == 50
-    assert cov["workflow_school_count"] == 50
-    assert cov["destination_profile_count"] == 50
+    assert cov["official_website_count"] == 51
+    assert cov["workflow_school_count"] == 51
+    assert cov["destination_profile_count"] == 51
     assert cov["experience_school_count"] >= 15
     assert cov["experience_source_count"] >= 16

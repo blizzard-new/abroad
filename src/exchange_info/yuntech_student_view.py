@@ -19,7 +19,7 @@ YUNTECH_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "yuntech"
 )
 YUNTECH_INTRO_URL = "https://tdx.yuntech.edu.tw/"
-YUNTECH_PARTNER_LIST_URL = "https://admissions-oia.yuntech.edu.tw/oe/index/intro/puid/115-2/lang/zh_TW"
+YUNTECH_PARTNER_LIST_URL = "https://tdx.yuntech.edu.tw/index.php/overseas/2023-08-31-07-55-36"
 
 
 def _payload(filename: str):

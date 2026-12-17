@@ -1,8 +1,8 @@
 {
   "school_id": "au",
   "school_name": "真理大學",
-  "generated_at": "2026-11-03T00:00:00Z",
-  "active_cycle_note": "真理大學國際事務中心（CIA）《全球姊妹校名錄》、《2027春季／2026秋季／2026~2027日本姐妹校交換學生實施計畫》、《雙聯學制專區（4 校 7 學程）》、《真理大學交換學生出國甄選辦法（教-P-806）》、《學生出境修習學分實施辦法》、《與境外大學辦理雙聯學制實施辦法》，以及教育部學海飛颺、學海惜珠、學海築夢與《真理大學國際交流交換學生獎學金（學 P-510）》同步整合；共完整收錄 80 所全球與兩岸有效締約交換及雙聯姊妹校（橫跨全球 14 個國家與地區，並收錄 14 所合作大學共 88 篇歷屆學長姐交換求學心得報告）。",
+  "generated_at": "2026-12-17T00:00:00Z",
+  "active_cycle_note": "2026-12-17 查核更新：納入《2027~2028 日本姐妹校交換學生實施計畫》（406-1022-118972，115/11/25 已截止），更新已過期期程狀態並修復 404 舊連結。",
   "sources": [
     {
       "file": "sources/au/au_catalog_source.json",
@@ -107,6 +107,38 @@
       "sha256": "e0b08ca0471fc5eef589b5bf7848d248a1223d5a54f0759923923e55e700c1ad",
       "bytes": 66109,
       "fetched_at": "2026-11-03T00:00:00Z"
+    },
+    {
+      "file": "sources/au/2026-12-17/cia_exchange_news_109353.html",
+      "source_url": "https://cia.au.edu.tw/p/403-1022-109353.php?Lang=zh-tw",
+      "title": "真理大學國際事務中心：交換生公告列表（2026-12-17 查核）",
+      "sha256": "aa356a0ee2b5e42a38528e6fd856e99992e260d9d11db4bac92a1225e044bdd5",
+      "bytes": 32183,
+      "fetched_at": "2026-12-17T00:00:00Z"
+    },
+    {
+      "file": "sources/au/2026-12-17/post_2027_2028_japan_exchange_118972.html",
+      "source_url": "https://cia.au.edu.tw/p/406-1022-118972,r109353.php?Lang=zh-tw",
+      "title": "2027~2028 日本姐妹校交換學生實施計畫公告（115/11/25 12:00 截止）",
+      "sha256": "72563ef8ac9bb87c27e75601a0b4c3c5267e7b29f0bd85b0daf9c2bfab18b726",
+      "bytes": 54695,
+      "fetched_at": "2026-12-17T00:00:00Z"
+    },
+    {
+      "file": "sources/au/2026-12-17/au_2027_2028_japan_exchange_plan.pdf",
+      "source_url": "https://cia.au.edu.tw/p/406-1022-118972,r109353.php?Lang=zh-tw",
+      "title": "2027~2028 日本姐妹校交換生實施計畫 PDF",
+      "sha256": "e4d4ad9b620f468535c6658b71747eb8c30bb438488acdc2d25da57d1840b008",
+      "bytes": 156250,
+      "fetched_at": "2026-12-17T00:00:00Z"
+    },
+    {
+      "file": "sources/au/2026-12-17/post_2027_spring_exchange_118696.html",
+      "source_url": "https://cia.au.edu.tw/p/406-1022-118696,r109353.php?Lang=zh-tw",
+      "title": "2027 春季國外姐妹校交換學生實施計畫公告",
+      "sha256": "afb6a7f3049d27e498f9655816a99fb9a442f3af7855be6bc1f7703df02f5879",
+      "bytes": 46450,
+      "fetched_at": "2026-12-17T00:00:00Z"
     }
   ]
 }

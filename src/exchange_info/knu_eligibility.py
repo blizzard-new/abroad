@@ -19,12 +19,14 @@ import re
 from .university_registry import KNU, resolve_university
 
 KNU_OICA_HOME_URL = "https://knuoica.knu.edu.tw/"
-KNU_DUAL_DEGREE_URL = "https://knuoica.knu.edu.tw/p/406-1004-59525,r30.php?Lang=zh-tw"
-KNU_JAPAN_EXCHANGE_URL = "https://knuoica.knu.edu.tw/p/406-1004-59716,r30.php?Lang=zh-tw"
-KNU_OVERSEAS_EXCHANGE_URL = "https://knuoica.knu.edu.tw/p/406-1004-59719,r30.php?Lang=zh-tw"
-KNU_MAINLAND_EXCHANGE_URL = "https://knuoica.knu.edu.tw/p/406-1004-59718,r30.php?Lang=zh-tw"
-KNU_SCHOLARSHIP_URL = "https://knuoica.knu.edu.tw/p/406-1004-59515,r30.php?Lang=zh-tw"
-KNU_PARTNER_LIST_URL = "https://www.knu.edu.tw/p/404-1000-46730.php?Lang=zh-tw"
+KNU_EXCHANGE_LIST_URL = "https://knuoica.knu.edu.tw/p/403-1004-30-1.php?Lang=zh-tw"
+KNU_116_INTERVIEW_NOTICE_URL = "https://knuoica.knu.edu.tw/p/406-1004-60071,r30.php?Lang=zh-tw"
+KNU_DUAL_DEGREE_URL = "https://knuoica.knu.edu.tw/p/404-1004-779.php?Lang=zh-tw"
+KNU_JAPAN_EXCHANGE_URL = "https://knuoica.knu.edu.tw/p/406-1004-59525,r30.php?Lang=zh-tw"
+KNU_OVERSEAS_EXCHANGE_URL = "https://knuoica.knu.edu.tw/p/406-1004-59372,r30.php?Lang=zh-tw"
+KNU_MAINLAND_EXCHANGE_URL = "https://knuoica.knu.edu.tw/p/406-1004-55608,r30.php?Lang=zh-tw"
+KNU_SCHOLARSHIP_URL = "https://knuoica.knu.edu.tw/p/403-1004-30-1.php?Lang=zh-tw"
+KNU_PARTNER_LIST_URL = "https://knuoica.knu.edu.tw/p/412-1004-5446.php?Lang=zh-tw"
 
 KNU_ENGLISH_MINIMUMS: dict[str, tuple[str, float]] = {
     "toefl": ("TOEFL iBT", 61.0),

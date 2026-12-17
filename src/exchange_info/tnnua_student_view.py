@@ -18,9 +18,9 @@ from .student_view import _application_period_status
 TNNUA_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "tnnua"
 )
-TNNUA_INTRO_URL = "https://oia.tnnua.edu.tw/p/412-1007-1052.php?Lang=zh-tw"
+TNNUA_INTRO_URL = "https://oia.tnnua.edu.tw/p/412-1024-2494.php?Lang=zh-tw"
 TNNUA_PARTNER_LIST_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1071.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/412-1024-119.php?Lang=zh-tw"
 )
 
 

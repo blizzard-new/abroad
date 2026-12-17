@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 ASIA_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "asia"
 )
-ASIA_INTRO_URL = "https://oia.asia.edu.tw/p/412-1008-258.php?Lang=zh-tw"
-ASIA_PARTNER_LIST_URL = "https://oia.asia.edu.tw/zh_tw/Map"
+ASIA_INTRO_URL = "https://oia.asia.edu.tw/p/412-1008-259.php?Lang=zh-tw"
+ASIA_PARTNER_LIST_URL = "https://oia.asia.edu.tw/p/412-1008-258.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

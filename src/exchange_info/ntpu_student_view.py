@@ -83,7 +83,16 @@ NTPU_LAW_COLLEGE_EXCHANGE_URL = "https://www.law.ntpu.edu.tw/news/j1p0rQCYhCHb"
 NTPU_SCHOOL_PREVIEW_BULLETIN_URL = (
     "https://bulletin.ntpu.edu.tw/bulletin_content.php?no=20260707133939366861"
 )
-NTPU_116_CHECKED_AT = datetime(2026, 10, 27, tzinfo=timezone.utc)
+NTPU_116_MOBILITY_GRANT_URL = (
+    "https://new.ntpu.edu.tw/oia/news/6b2246cf203d3f21734bf9f7"
+)
+NTPU_116_MOBILITY_GRANT_PDF_URL = (
+    "https://cms-carrier.ntpu.edu.tw/uploads/_afc131b490.pdf"
+)
+NTPU_1152_PREDEPARTURE_URL = (
+    "https://new.ntpu.edu.tw/oia/news/6b1f5ffa203d3f21734bf8cf"
+)
+NTPU_116_CHECKED_AT = datetime(2026, 12, 17, 2, 0, tzinfo=timezone.utc)
 
 
 NTPU_OFFICIAL_DATA_DIR = Path(__file__).resolve().parent / "official_data" / "ntpu"
@@ -630,6 +639,24 @@ def ntpu_document_explanations() -> list[RuleExplanation]:
             document_type="說明會公告",
             full_text_extracted=True,
         ),
+        RuleExplanation(
+            title="2026/12/16 公告：高教深耕 1-3.2「深化國際移動專業學習」補助計畫",
+            summary="國際處於 2026/12/16 公告受理 116 年度（1 至 12 月）出國參與國際專業學術競賽／研討會、國外學術機構營隊培訓或師長帶隊海外學術交流補助，截止日為 2027/02/26。",
+            key_points=[
+                "申請期程：自公告日起至 116 年 2 月 26 日（2027/02/26）截止，受理 116 年度 1 月至 12 月之出國計畫；紙本申請表用印後送交國際事務處辦公室。",
+                "適用對象：具正式學籍之本校學生及帶隊教師；與本校有長期合作關係之姊妹校將優先考量。",
+                "結果時程：預計 116 年 4 月以 email 通知初審結果、116 年 5 月核定補助；獲補助者須於返國後 20 日內完成核銷及成果報告。",
+            ],
+            applies_to=["高教深耕補助", "國際競賽研討會", "海外營隊研習", "深化國際移動專業學習"],
+            source=_reference(
+                "2026/12/16 高教深耕 1-3.2「深化國際移動專業學習」補助計畫公告",
+                NTPU_116_MOBILITY_GRANT_URL,
+                PageCategory.SCHOLARSHIP,
+            ),
+            document_url=NTPU_116_MOBILITY_GRANT_PDF_URL,
+            document_type="補助要點",
+            full_text_extracted=True,
+        ),
     ]
 
 
@@ -649,7 +676,7 @@ def _ntpu_116_period(reference_time: datetime | None = None) -> ApplicationPerio
             "簡章、英文版選送辦法與英語、日語、中文三組名額一覽表已隨公告發布。",
             "合作校名單與名額已更新為 116 學年度名額表（英語 133 列、日語 16 列、中文 21 列）；各校資格與限制仍以名額表原文為準。",
             "簡章載明：線上申請送出後，須於 2026/10/23 17:00 前將簽名申請表上傳至指定 Google 表單，逾期視為申請未完成。",
-            "公告時程載明：11 月中旬公布面試時間表，2026/11/23、11/25 舉行英語組面試，2026/11/27 舉行中、日語組面試，12 月下旬公告甄選結果。",
+            "公告時程載明：11 月中旬公布面試時間表，2026/11/23、11/25 舉行英語組面試，2026/11/27 舉行中、日語組面試，12 月下旬公告甄選結果（截至 2026/12/17 尚待正式放榜，116-2 春季班亦尚未公告）。",
         ],
         source=SourceReference(
             title="116學年度赴外交換簡章公告",
@@ -720,6 +747,18 @@ def build_ntpu_student_dashboard(
             _item("三個語組", ["英語組、日語組、中文組擇一申請。", "每梯次最多填列 5 個志願，依總成績與志願序分發。"], guidelines),
             _item("甄選與合作校複審", ["書審 30%、研修計畫 30%、面試 40%。", "校內總分低於 70 分不予推薦。", "校內推薦不等同合作校正式錄取。"], guidelines),
             _item(
+                "115-2 學期赴外研修行前說明會與 116 學年度甄選進度（2026/12/17 複查）",
+                [
+                    "國際處已於 2026/12/04 舉辦 115-2 學期赴外研修行前說明會（2026/12/14 發布紀要，115-2 共選薦 65 名同學赴各國交換）。",
+                    "116 學年度校級赴外交換甄選已於 11 月下旬完成面試，預計 2026 年 12 月下旬公告甄選結果；116-2 春季交換尚未公告，英語／日語／中文三組 116 學年度官方名額 PDF 經 2026/12/17 複查皆維持不變。",
+                ],
+                _reference(
+                    "115-2 學期赴外研修行前說明會公告（2026/12/14）",
+                    NTPU_1152_PREDEPARTURE_URL,
+                    PageCategory.EXCHANGE_APPLICATION,
+                ),
+            ),
+            _item(
                 "法國巴黎計算機電子工程師學院（EFREI）交換說明會（2026/10/12 公告）",
                 [
                     "國際處於 2026/10/12 公告舉辦法國姊妹校 EFREI 交換說明會（時間：2026/10/23 12:10–13:00，地點：三峽校區圖書館 2F 思巢）。",
@@ -760,6 +799,19 @@ def build_ntpu_student_dashboard(
         ],
         scholarship_info=[
             _item(
+                "2026/12/16 開放申請：高教深耕 1-3.2「深化國際移動專業學習」補助計畫（至 2027/02/26 止）",
+                [
+                    "受理期間：2026/12/16 起至 116 年 2 月 26 日（2027/02/26）截止，補助 116 年度 1 月至 12 月之海外學術競賽／研討會發表、國外學術機構營隊培訓（姊妹校優先）或師長帶隊海外學術交流。",
+                    "申請方式：將用印後紙本申請表、完整計畫書及相關證明文件（個人申請另附歷年成績單與彌封推薦信）於截止日前繳交至國際事務處辦公室（聯絡人：境外生事務組王小姐 #66218）。",
+                    "時程與義務：預計 116 年 4 月 email 通知初審、5 月核定補助；返國後 20 日內須完成經費核銷與成果報告。",
+                ],
+                _reference(
+                    "2026/12/16 高教深耕 1-3.2「深化國際移動專業學習」補助計畫公告",
+                    NTPU_116_MOBILITY_GRANT_URL,
+                    PageCategory.SCHOLARSHIP,
+                ),
+            ),
+            _item(
                 "2026/10/22 修正公告：學海飛颺與學海惜珠甄選辦法部分條文修正",
                 [
                     "國際處於 2026/10/22 公告修正「國立臺北大學辦理教育部補助選送學生出國研修學海飛颺與學海惜珠甄選辦法」（115/10/15 第 86 次行政會議通過）。",
@@ -773,7 +825,7 @@ def build_ntpu_student_dashboard(
                     PageCategory.SCHOLARSHIP,
                 ),
             ),
-            _item("教育部學海飛颺／惜珠（115 學年度梯次歷史參考）", ["115 學年度本梯次申請已於 2026 年 3 月 6 日 17:00 截止。", "學海惜珠另有弱勢資格與成績排名條件。", "下一年度申請日期、名額與文件須等待國際處新公告，並適用 2026/10/22 修正後甄選辦法。"], scholarship),
+            _item("教育部學海飛颺／惜珠（115 學年度梯次歷史參考）", ["115 學年度本梯次申請已於 2026 年 3 月 6 日 17:00 截止。", "學海惜珠另有弱勢資格與成績排名條件。", "截至 2026/12/17，116 學年度學海飛颺／惜珠正式開放申請公告尚未發布；待國際處新公告並適用 2026/10/22 修正後甄選辦法。"], scholarship),
         ],
         document_explanations=documents,
         rule_explanations=documents,
@@ -782,6 +834,16 @@ def build_ntpu_student_dashboard(
             guidelines,
             files,
             scholarship,
+            _reference(
+                "2026/12/16 高教深耕 1-3.2「深化國際移動專業學習」補助計畫公告",
+                NTPU_116_MOBILITY_GRANT_URL,
+                PageCategory.SCHOLARSHIP,
+            ),
+            _reference(
+                "115-2 學期赴外研修行前說明會公告（2026/12/14）",
+                NTPU_1152_PREDEPARTURE_URL,
+                PageCategory.EXCHANGE_APPLICATION,
+            ),
             _reference(
                 "2026/10/22 學海飛颺與學海惜珠甄選辦法修正公告",
                 NTPU_MOE_SCHOLARSHIP_AMENDMENT_URL,
@@ -805,21 +867,26 @@ def ntpu_exchange_info(partners: list[PartnerUniversity] | None = None) -> Excha
         academic_year=["116學年度"],
         semester=["秋季", "春季", "一學期", "一學年"],
         application_period=[
-            "116 學年度（秋季／全學年）：2026/10/01 至 2026/10/23 17:00（已截止）",
+            "116 學年度（秋季／全學年）：2026/10/01 至 2026/10/23 17:00（已截止；11 月下旬面試完成，預計 12 月下旬公告甄選結果）",
+            "高教深耕 1-3.2「深化國際移動專業學習」補助計畫（116 年度出國）：2026/12/16 起至 2027/02/26 截止（受理中）",
             "法律學院院級交換：2026/10/30 11:00 截止（僅適用法律學院，不可混為全校截止日；校級預告與商院公告讀取失敗時保留既有基準）",
             "法國巴黎計算機電子工程師學院（EFREI）交換說明會：2026/10/23 12:10–13:00（2026/10/12 公告）",
-            "春季：原則 4 月，確切期限依國際處當期公告",
+            "春季：原則 4 月，確切期限依國際處當期公告（116-2 尚未公告）",
         ],
         eligibility=["大學部二年級以上或研究生", "前一學年平均 75 分以上；大學部亦可用班排前 50%", "須符合合作校個別規定"],
         language_requirement=["同一梯次擇一語組", "英語組與日語組須檢附有效官方語言成績", "門檻依合作校名額表"],
         required_documents=["線上申請表", "有效語言證明", "交換研修計畫書", "歷年正式成績單"],
         scholarship_info=[
-            "教育部學海飛颺／惜珠：2026/10/22 公告修正甄選辦法（刪除未獲交換校獎學金限制、增訂第12條專業學分與排除暑修／純語言課程規定）；申請日期依當年度公告"
+            "高教深耕 1-3.2「深化國際移動專業學習」補助計畫（2026/12/16 公告）：受理 116 年度 1–12 月出國參與國際競賽／研討會、姊妹校營隊培訓或教師帶隊海外交流，至 2027/02/26 止",
+            "教育部學海飛颺／惜珠：2026/10/22 公告修正甄選辦法（刪除未獲交換校獎學金限制、增訂第12條專業學分與排除暑修／純語言課程規定）；申請日期依當年度公告",
         ],
         partner_universities=[row.school_name for row in partner_rows],
         source_urls=[
             NTPU_116_ANNOUNCEMENT_URL,
             NTPU_116_GUIDELINES_URL,
+            NTPU_116_MOBILITY_GRANT_URL,
+            NTPU_116_MOBILITY_GRANT_PDF_URL,
+            NTPU_1152_PREDEPARTURE_URL,
             NTPU_MOE_SCHOLARSHIP_AMENDMENT_URL,
             NTPU_MOE_SCHOLARSHIP_AMENDMENT_PDF_URL,
             NTPU_EFREI_INFO_SESSION_URL,
@@ -846,6 +913,12 @@ def ntpu_processed_pages() -> list[ProcessedPage]:
             "校內推薦不等同合作校錄取。獲推薦後須依期限繳交錄取確認書及家長同意書，再依合作校要求送件。出國前完成選課行前申請表與離校程序；抵達合作校一個月內回報當地聯絡資料；返國一個月內繳交交換心得，並憑正式成績單與課程大綱申請學分採認。",
         ),
         (
+            "2026/12/16 公告：高教深耕 1-3.2「深化國際移動專業學習」補助計畫",
+            NTPU_116_MOBILITY_GRANT_URL,
+            PageCategory.SCHOLARSHIP,
+            "國際處於2026年12月16日公告受理高教深耕1-3.2「深化國際移動專業學習」補助計畫，受理116年度1月至12月出國參與國際專業學術競賽／研討會發表、國外學術機構營隊培訓（姊妹校優先）或師長帶隊海外學術交流。申請自公告日起至116年2月26日（2027/02/26）截止，紙本用印申請表及計畫書繳交至國際事務處辦公室；預計116年4月email通知初審、5月核定補助，返國後20日內完成經費核銷及成果報告。",
+        ),
+        (
             "2026/10/22 修正公告：國立臺北大學辦理教育部補助選送學生出國研修學海飛颺與學海惜珠甄選辦法",
             NTPU_MOE_SCHOLARSHIP_AMENDMENT_URL,
             PageCategory.SCHOLARSHIP,
@@ -870,7 +943,7 @@ def ntpu_processed_pages() -> list[ProcessedPage]:
             ProcessedPage(
                 title=title,
                 source_url=url,
-                published_at="2026/09/24" if category == PageCategory.EXCHANGE_APPLICATION else "2026/03/03",
+                published_at="2026/12/16" if url == NTPU_116_MOBILITY_GRANT_URL else ("2026/09/24" if category == PageCategory.EXCHANGE_APPLICATION else "2026/03/03"),
                 text=text,
                 summary=text[:220],
                 category=category,

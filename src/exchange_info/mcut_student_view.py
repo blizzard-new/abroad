@@ -19,7 +19,7 @@ MCUT_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "mcut"
 )
 MCUT_INTRO_URL = "https://oia.mcut.edu.tw/?Lang=zh-tw"
-MCUT_PARTNER_LIST_URL = "https://oia.mcut.edu.tw/p/412-1012-7472.php?Lang=zh-tw"
+MCUT_PARTNER_LIST_URL = "https://oia.mcut.edu.tw/p/412-1036-7472.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

@@ -68,7 +68,7 @@ def build_ntnu_student_dashboard(
             period.model_copy(
                 update={
                     "status": status,
-                    "status_note": period.status_note or "依國立臺灣師範大學國際事務處公告之 116-1（2027 春季出國）赴外交換生甄選時程辦理。",
+                    "status_note": period.status_note or "依國立臺灣師範大學國際事務處公告之 116-1（2027 秋季出國）赴外交換生甄選時程辦理。",
                 }
             )
         )

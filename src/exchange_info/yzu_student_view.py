@@ -16,8 +16,8 @@ from .storage import file_signature
 from .student_view import _application_period_status
 
 YZU_OFFICIAL_DATA_DIR = Path(__file__).resolve().parent / "official_data" / "yzu"
-YZU_INTRO_URL = "https://gao.yzu.edu.tw/index.php/tw/2016-03-04-08-13-53/2016-03-07-08-51-28"
-YZU_PARTNER_LIST_URL = "https://gao.yzu.edu.tw/index.php/tw/2026-08-26-07-04-00"
+YZU_INTRO_URL = "https://gao.yzu.edu.tw/index.php/tw/int-exchange/out-student"
+YZU_PARTNER_LIST_URL = "https://gao.yzu.edu.tw/index.php/tw/int-exchange/out-student"
 
 
 def _payload(filename: str):

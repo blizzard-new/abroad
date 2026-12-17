@@ -1,13 +1,13 @@
 {
   "school_id": "ntsu",
   "school_name": "國立體育大學",
-  "checked_at": "2026-12-12T23:26:50.043268+00:00",
-  "generated_at": "2026-12-12T23:26:50.043268+00:00",
+  "checked_at": "2026-12-17T01:50:22+00:00",
+  "generated_at": "2026-12-17T01:50:22+00:00",
   "active_cycle_note": "2026 年 10 月 1 日 16 時前送達行政大樓 214 室。",
   "sources": [
     {
       "file": "sources/ntsu/catalog.json",
-      "sha256": "2752443fdf313b6e0ce3c4f0a05bf3aef3cad1d10ae6f5fba5cb772a50e4c913"
+      "sha256": "49be7c9b8c622888f49a8bc86c7638efbfd29a1f94c144d96412d092cb9af713"
     },
     {
       "file": "sources/ntsu/reports.json",
@@ -398,6 +398,24 @@
       "original_sha256": "a988f76b9ae4b97886701a2eb36f638408418815f60281f00bfa0a25faf215f7",
       "file": "sources/ntsu/evidence/inservice115.json",
       "sha256": "61e115a7ce1801b28ccba4102c3c64d8be8f4df437b147eaa5b9b3dc746e1234"
+    },
+    {
+      "title": "115 學年度「泰國姊妹校法政大學學術交流計畫」招募公告",
+      "url": "https://iec.ntsu.edu.tw/p/406-1017-67031,r1.php?Lang=zh-tw",
+      "format": "html",
+      "checked_at": "2026-12-17T01:50:22+00:00",
+      "original_sha256": "e068279af230e5e39c8ee0a2b4ab53e8c534ea043971d08455613e45acc9bf2b",
+      "file": "sources/ntsu/evidence/thammasat.json",
+      "sha256": "a10199e86f122703afe9bb04ba0bbc266a9f9568b6a1bead488b7e35b3faf62e"
+    },
+    {
+      "title": "115 學年度泰國法政大學學術交流計畫申請表（DOCX）",
+      "url": "https://iec.ntsu.edu.tw/app/index.php?Action=downloadfile&file=QjZpOWdtTGg4aFNpTWNXQnBhOUVoWUtUOGtyTVJodVVXb0dIYSsyS2RzdjBpWWt2OXZnZFUwcW5zTjROSWNkcDhrbGdqN2hFSXhWeGF2bTFaZkJoUVhCcmNpUFNaak9QaitVQVlzazRuZWc9&fname=eThDd1dGdkZ3NmtKSmUvWWdzeVpsdjIwdXRVT3BZWGNNaWZuQVd5NkZSbm5Zb0hRMitsYndTQXdVSVFudG1vcUoxRllwSnBXemZQRXozdkhCNU1yU0E5ZU9vUkNzNVBsbUs0MHZJa1FQRFA1MFg5R3FSbERFcW1uMjNZOHozWEc=&cg=883",
+      "format": "docx",
+      "checked_at": "2026-12-17T01:50:22+00:00",
+      "original_sha256": "6618b212953f4b50aa04d13ae51ddc50ec573b0939c97f7812e2afbc65dfae84",
+      "file": "sources/ntsu/evidence/thammasat_app.json",
+      "sha256": "19d38e214d58aebd90ddd296e9f887379c3f11c5a16537578ac9254fcf849ae1"
     }
   ],
   "build_command": "python scripts/build_school_bundles.py",

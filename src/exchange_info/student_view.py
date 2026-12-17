@@ -185,6 +185,11 @@ def build_student_dashboard(
                 source_url=CGU_1161_APPLICATION_NOTICE_URL,
                 category=PageCategory.DEADLINE,
             ),
+            SourceReference(
+                title="教育部116年學海系列計畫甄選（限本國學生）公告（2026/12/10）",
+                source_url=cgu_1161_intake.XUEHAI_116_NOTICE,
+                category=PageCategory.SCHOLARSHIP,
+            ),
             *sources,
             *(item.source for item in document_explanations),
         ]
@@ -1270,10 +1275,25 @@ def _scholarship_info(preparation: ProcessedPage | None, teep: ProcessedPage | N
     details = _extract_matching_lines(
         preparation, ["國際處同步為學生申請教育部補助", "實際補助名額與額度", "符合本校補助規定者"], limit=4,
     )
-    items = [_cgu_sourced_item("出國補助", preparation, details, [
-        "通過校內初審並獲合作校錄取後，國際處會將符合補助資格的學生送審，學生無須另外申請。",
-        "實際補助名額與額度由教育部核定經費、校方年度預算及申請人數決定。",
-    ], _selection_guide_source())]
+    items = [
+        _cgu_sourced_item("出國補助", preparation, details, [
+            "通過校內初審並獲合作校錄取後，國際處會將符合補助資格的學生送審，學生無須另外申請。",
+            "實際補助名額與額度由教育部核定經費、校方年度預算及申請人數決定。",
+        ], _selection_guide_source()),
+        StudentInfoItem(
+            title="教育部 116 年學海系列計畫甄選（限本國學生，2026/12/10 公告）",
+            details=[
+                "學海飛颺（不含大陸地區及港澳）：申請赴本校國外合作學校交換者由各學院及國際處初審辦理，無須另提申請；自行申請赴非本校國外合作校研修者須於 116 年 2 月 1 日（2027/02/01）前主動聯絡國際處林琬雯小姐（分機 2601、outbound@mail.cgu.edu.tw）。",
+                "學海惜珠（勵學優秀學生）：116 年度申請身分及資格證明沿用教育部 115 年度擴大修正後規定，請於 116 年 3 月 2 日（2027/03/02）17:00 前將申請資料送至國際事務處。",
+                "學海築夢及新南向學海築夢（國外職場實習，至少連續 28 天；赴印尼至少 25 天）：專任教師 1 月底前送系所／學院、學院 2 月底前送國際處，國際處於 116 年 3 月 10 日（2027/03/10）前完成校內複審及排序。",
+            ],
+            source=SourceReference(
+                title="教育部116年學海系列計畫甄選（限本國學生）公告（2026/12/10）",
+                source_url=cgu_1161_intake.XUEHAI_116_NOTICE,
+                category=PageCategory.SCHOLARSHIP,
+            ),
+        ),
+    ]
     if teep:
         items.append(
             StudentInfoItem(

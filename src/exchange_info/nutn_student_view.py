@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 NUTN_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nutn"
 )
-NUTN_INTRO_URL = "https://oia.nutn.edu.tw/?page_id=971"
-NUTN_PARTNER_LIST_URL = "https://oia.nutn.edu.tw/?page_id=1498"
+NUTN_INTRO_URL = "https://oia.nutn.edu.tw/%e7%9b%b8%e9%97%9c%e8%b3%87%e8%a8%8a/"
+NUTN_PARTNER_LIST_URL = "https://oia.nutn.edu.tw/category/%e5%9c%8b%e9%9a%9b%e5%90%88%e4%bd%9c/%e5%9c%8b%e9%9a%9b%e5%a7%8a%e5%a6%b9%e6%a0%a1/"
 
 
 def _payload(filename: str):

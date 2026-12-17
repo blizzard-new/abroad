@@ -111,10 +111,10 @@ def test_nthu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         sum(1 for p in partners if p.availability_status == "agreement_only")
         == 18
     )
-    assert sum(1 for p in partners if p.application_window_status == "open") == 5
+    assert sum(1 for p in partners if p.application_window_status == "open") == 17
     assert (
         sum(1 for p in partners if p.application_window_status == "closed")
-        == 171
+        == 159
     )
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners

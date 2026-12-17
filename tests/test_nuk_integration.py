@@ -121,8 +121,8 @@ def test_nuk_language_checks() -> None:
 def test_nuk_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_nuk_partner_universities()
     assert len(partners) == 280
-    assert sum(1 for p in partners if p.availability_status == "open") == 169
-    assert sum(1 for p in partners if p.availability_status == "reference_only") == 111
+    assert sum(1 for p in partners if p.availability_status == "open") == 167
+    assert sum(1 for p in partners if p.availability_status == "reference_only") == 113
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
     )

@@ -5,26 +5,28 @@ import re
 from .university_registry import resolve_university
 
 NKUHT_IAO_HOME_URL = "https://iao.nkuht.edu.tw/"
-NKUHT_STUDY_ABROAD_URL = "https://iao.nkuht.edu.tw/p/412-1007-7229.php?Lang=zh-tw"
-NKUHT_2027_28_PLATFORM_URL = "https://iao.nkuht.edu.tw/p/412-1007-7236.php?Lang=zh-tw"
-NKUHT_TUITION_FREE_URL = "https://iao.nkuht.edu.tw/p/403-1007-1052.php?Lang=zh-tw"
-NKUHT_FEE_BASED_URL = "https://iao.nkuht.edu.tw/p/403-1007-1051.php?Lang=zh-tw"
-NKUHT_APPLICATION_QUALIFICATIONS_URL = "https://iao.nkuht.edu.tw/p/412-1007-5693.php?Lang=zh-tw"
-NKUHT_APPLICATION_DOWNLOADS_URL = "https://iao.nkuht.edu.tw/p/412-1007-5714.php?Lang=zh-tw"
-NKUHT_XUEHAI_SCHOLARSHIP_URL = "https://iao.nkuht.edu.tw/p/412-1007-6527.php?Lang=zh-tw"
-NKUHT_VOYAGE_OF_DISCOVERY_URL = "https://iao.nkuht.edu.tw/p/412-1007-6272.php?Lang=zh-tw"
-NKUHT_EXPERIENCE_SHARING_URL = "https://iao.nkuht.edu.tw/p/404-1007-28830.php?Lang=zh-tw"
-NKUHT_KEY_PARTNERS_URL = "https://iao.nkuht.edu.tw/p/412-1007-6251.php?Lang=zh-tw"
-NKUHT_DUAL_DEGREE_URL = "https://iao.nkuht.edu.tw/p/412-1007-1495.php?Lang=zh-tw"
-NKUHT_REGULATIONS_URL = "https://iao.nkuht.edu.tw/p/412-1007-1554.php?Lang=zh-tw"
+NKUHT_STUDY_ABROAD_URL = "https://iao.nkuht.edu.tw/p/412-1008-6356.php?Lang=zh-tw"
+NKUHT_2027_28_PLATFORM_URL = "https://iao.nkuht.edu.tw/p/403-1008-857.php"
+NKUHT_TUITION_FREE_URL = "https://iao.nkuht.edu.tw/p/403-1008-854.php"
+NKUHT_FEE_BASED_URL = "https://iao.nkuht.edu.tw/p/403-1008-858.php"
+NKUHT_2027_28_RESULTS_URL = "https://iao.nkuht.edu.tw/p/403-1008-861.php"
+NKUHT_2027_28_ROUND2_URL = "https://iao.nkuht.edu.tw/p/406-1008-44590,r857.php"
+NKUHT_APPLICATION_QUALIFICATIONS_URL = "https://iao.nkuht.edu.tw/p/405-1008-43688,c6356.php"
+NKUHT_APPLICATION_DOWNLOADS_URL = "https://iao.nkuht.edu.tw/p/412-1008-1059.php?Lang=zh-tw"
+NKUHT_XUEHAI_SCHOLARSHIP_URL = "https://iao.nkuht.edu.tw/p/406-1008-40916,r696.php"
+NKUHT_VOYAGE_OF_DISCOVERY_URL = "https://iao.nkuht.edu.tw/p/406-1008-40918,r696.php"
+NKUHT_EXPERIENCE_SHARING_URL = "https://iao.nkuht.edu.tw/p/403-1008-695.php?Lang=zh-tw"
+NKUHT_KEY_PARTNERS_URL = "https://iao.nkuht.edu.tw/p/404-1008-28647.php?Lang=zh-tw"
+NKUHT_DUAL_DEGREE_URL = "https://iao.nkuht.edu.tw/p/412-1008-6356.php?Lang=zh-tw"
+NKUHT_REGULATIONS_URL = "https://iao.nkuht.edu.tw/p/412-1008-1059.php?Lang=zh-tw"
 NKUHT_OVERSEAS_INTERNSHIP_STUDY_SUPPLEMENT_PDF_URL = (
-    "https://iao.nkuht.edu.tw/var/file/7/1007/img/1554/525995679.pdf"
+    "https://iao.nkuht.edu.tw/var/file/8/1008/img/802/300990391.pdf"
 )
 NKUHT_IAO_SOP_PDF_URL = (
-    "https://iao.nkuht.edu.tw/var/file/7/1007/img/1554/180823920.pdf"
+    "https://iao.nkuht.edu.tw/p/412-1008-1059.php?Lang=zh-tw"
 )
 NKUHT_XUEHAI_115_BROCHURE_PDF_URL = (
-    "https://iao.nkuht.edu.tw/var/file/7/1007/img/6527/550985664.pdf"
+    "https://iao.nkuht.edu.tw/var/file/8/1008/img/819/550985664.pdf"
 )
 NKUHT_VOYAGE_RULES_PDF_URL = (
     "https://iao.nkuht.edu.tw/var/file/7/1007/img/6272/983135147.pdf"

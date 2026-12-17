@@ -6,24 +6,24 @@ from .university_registry import TNNUA, resolve_university
 
 TNNUA_OIA_HOME_URL = "https://oia.tnnua.edu.tw/"
 TNNUA_OUTBOUND_EXCHANGE_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1052.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/412-1024-2494.php?Lang=zh-tw"
 )
 TNNUA_MOU_PARTNERS_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1071.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/412-1024-119.php?Lang=zh-tw"
 )
 TNNUA_SCHOLARSHIPS_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1091.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/403-1024-1150-1.php?Lang=zh-tw"
 )
 TNNUA_REGULATIONS_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1089.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/412-1024-2463.php?Lang=zh-tw"
 )
 TNNUA_DOWNLOADS_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1090.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/412-1024-2783.php?Lang=zh-tw"
 )
 TNNUA_EXPERIENCE_SHARING_URL = (
-    "https://oia.tnnua.edu.tw/p/412-1007-1076.php?Lang=zh-tw"
+    "https://oia.tnnua.edu.tw/p/412-1024-2494.php?Lang=zh-tw"
 )
-TNNUA_FAQ_URL = "https://oia.tnnua.edu.tw/p/412-1007-1080.php?Lang=zh-tw"
+TNNUA_FAQ_URL = "https://oia.tnnua.edu.tw/p/412-1024-3980.php?Lang=zh-tw"
 
 TNNUA_EXCHANGE_REGULATION_PDF_URL = (
     "https://oia.tnnua.edu.tw/var/file/7/1007/img/2213/926164552.pdf"

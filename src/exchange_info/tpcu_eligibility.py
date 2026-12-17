@@ -16,11 +16,14 @@ TPCU_IEEC_XUEHAI_PAGE_URL = (
 TPCU_SISTER_SCHOOLS_PDF_URL = (
     "https://he.tpcu.edu.tw/var/file/3/1003/img/184/203215317.pdf"
 )
+TPCU_116_OUTBOUND_ANNOUNCEMENT_URL = (
+    "https://ieec.tpcu.edu.tw/p/406-1009-90769,r113.php?Lang=zh-tw"
+)
 TPCU_STUDY_ABROAD_RULES_PDF_URL = (
-    "https://ieec.tpcu.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MekF2Y0hSaFh6UTRPVFkxWHpnM01EazJPVE5mTURneU56WXVjR1Jt&fname=DGGGVWWX20XW11KKDGLKOKYWMK30WTRLFGB0MPWSQPJDLK40FCNKFDEGWSLKJGEGNO00EHZX2004ICXSFCNKTSMO34B0WSGCNPYTXWA034MKB001USSSTSRK40LK0430JDA0HGZWVWB4FCNP1130GDOOFCHDZXTSNOOK14A4IG01B5B5ROQP0011SWGCA4TSMPNOFC10US0101&cg=518"
+    "https://ieec.tpcu.edu.tw/var/file/9/1009/img/876973823.pdf"
 )
 TPCU_XUEHAI_FEIYANG_RULES_PDF_URL = (
-    "https://ieec.tpcu.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MelF2Y0hSaFh6UTRPVFk0WHpRNE9EZ3lNVEpmTURnMk16SXVjR1Jt&fname=DGGGVWWX20XW11KKDGLKOKYWMK30WTRLFGB0MPWSQPJDLK40FCNKFDEGWSLKJGEGNO00EHZX2004ICXSFCNKTSMO34B0WSGCNPYTXWA034MKB001USSSYWOK0044YTKKDGA0HGZWVWB4HCNP1434SWMKLPGDUTPOLKB4KOOK14A4CDUS44CC41JHDGVWIGGDOO14A4KK20RO40WSZTVX04CCXWB4LKA4YSSS01QKYW10015424JCNK24KOPKGDWSDGJCXSLKQPA1SW40NK30FDA4GGOKFCTTWW00EHYXTS04ROWWQO30MK35WSMOUSGCA1RLB0TSWSB0RKTWGGHGYWDCYWPOA115DGLK54WSPKOKA1HG14B0US10IHXTML44YSQOKOOKGG10STDC44CC21XXNOLKUW34STSWWTMOSTEGMKHCUTXTA0VSPOB4ZSB4PK54RP50WW400111IG10SWZWWWZWPK3514FGQL14UTJDXWA0FCFCGHDGSSOKHGXXSSTSXTMP44FGMOMKXSFG30MKOPROGDMKHDA1XWQPROB4XWUWECGCXXQKNOXWPLZXA4NOUWLOKKHCJG35PKRKQKGCVXNPWW4014QOJGOK20OO30542054XTKK2010UWLKQOOKRLYSDGEGWSHCVXRLSS5014B4VS45YS54YWA020LKTTKKCCB0RO3434MO4035WSJCYSNKGGYTQPMLSSMK11EC&cg=518"
+    "https://ieec.tpcu.edu.tw/var/file/9/1009/img/389482960.pdf"
 )
 TPCU_DUAL_DEGREE_PAGE_URL = (
     "https://ba.tpcu.edu.tw/p/405-1032-76724,c1300.php?Lang=zh-tw"
@@ -93,7 +96,7 @@ def tpcu_degree_check(
         return (
             "needs_confirmation",
             (
-                "尚未提供目前學制與年級；依《臺北城市科技大學學生出國研修辦法》第 2 條及《教育部獎助大專校院選送學生出國研修—學海飛颺、學海惜珠校內甄選辦法》第 2 條：申請出國交換研修者須為就讀本校滿一學年以上且非當學期畢業之在學學生（不含境外碩士專班）；申請教育部學海飛颺／惜珠／築夢者須具中華民國國籍且就讀本校滿一學期以上（不含國內及境外在職專班生）。"
+                "尚未提供目前學制與年級；依《臺北城市科技大學學生出國研修辦法》（115年11月30日修正通過）第 2 條及《教育部鼓勵國內大專校院選送學生出國研修－學海飛颺、學海惜珠校內甄選辦法》（115年11月30日修正通過）第 2 條：申請出國交換研修與教育部學海飛颺／惜珠均須為就讀本校滿一學年以上具正式學籍之在學學生（不含國內及境外在職專班；五專部須修讀四年級或五年級）。"
             ),
         )
     if any(
@@ -112,7 +115,7 @@ def tpcu_degree_check(
         return (
             "fail",
             (
-                f"已填報 {degree}{f'（{year}）' if year else ''}；依《臺北城市科技大學學生出國研修辦法》第 2 條及《學海飛颺、學海惜珠校內甄選辦法》第 2 條，境外碩士專班、國內及境外在職專班生、休學生或無正式一般生學籍者不得申請出國交換與教育部學海系列獎助。"
+                f"已填報 {degree}{f'（{year}）' if year else ''}；依《臺北城市科技大學學生出國研修辦法》（115年11月30日修訂）第 2 條及《學海飛颺、學海惜珠校內甄選辦法》（115年11月30日修訂）第 2 條，境外碩士專班、國內及境外在職專班生、休學生或無正式一般生學籍者不得申請出國交換與教育部學海系列獎助。"
             ),
         )
     is_grad = _is_graduate(degree)
@@ -127,7 +130,7 @@ def tpcu_degree_check(
         return (
             "fail",
             (
-                f"已填報 {degree}（{year}）；依《臺北城市科技大學學生出國研修辦法》第 2 條第 1 款規定，申請出國交換研修者須為「就讀本校滿一學年以上」之在學學生。建議於一年級期間修讀英日韓外語課程並考取檢定（如 JLPT N4–N2、TOEIC 550），於二年級起提出海外交換留學或 2+2 雙聯學位申請。"
+                f"已填報 {degree}（{year}）；依《臺北城市科技大學學生出國研修辦法》（115年11月30日修訂）第 2 條第 1 款規定，申請出國交換研修者須為「就讀本校滿一學年以上」之在學學生（五專部須為四年級或五年級）。建議於一年級期間修讀英日韓外語課程並考取檢定（如 JLPT N4–N2、TOEIC 550），於二年級起提出海外交換留學或 2+2 雙聯學位申請。"
             ),
         )
     grad_note = (
@@ -138,7 +141,7 @@ def tpcu_degree_check(
     return (
         "pass",
         (
-            f"已填報學制為 {degree}{f'（{year}）' if year else ''}；符合臺北城市科技大學《學生出國研修辦法》第 2 條（就讀本校滿一學年以上之在學學生）及雙聯學制之在學身分規定{grad_note}。"
+            f"已填報學制為 {degree}{f'（{year}）' if year else ''}；符合臺北城市科技大學《學生出國研修辦法》（115年11月30日修訂）第 2 條（就讀本校滿一學年以上之在學學生）及雙聯學制之在學身分規定{grad_note}。"
         ),
     )
 
@@ -149,8 +152,8 @@ def tpcu_academic_check(
     academic_gpa: float | None = None,
     class_rank_percent: float | None = None,
 ) -> tuple[str, str]:
-    score_min = 60.0
-    gpa_min = 2.0
+    score_min = 75.0
+    gpa_min = 2.5
     details: list[str] = []
     passes_general = False
     passes_competitive = False
@@ -159,17 +162,17 @@ def tpcu_academic_check(
         details.append(f"學業平均 {academic_score:g} 分")
         if academic_score >= score_min:
             passes_general = True
-        if academic_score >= 75.0:
+        if academic_score >= 80.0:
             passes_competitive = True
     if academic_gpa is not None:
         details.append(f"GPA {academic_gpa:g}")
-        if academic_gpa >= gpa_min:
+        if academic_score is None and academic_gpa >= gpa_min:
             passes_general = True
         if academic_gpa >= 3.0:
             passes_competitive = True
     if class_rank_percent is not None:
         details.append(f"班排名百分比前 {class_rank_percent:g}%")
-        if class_rank_percent <= 50.0:
+        if academic_score is None and academic_gpa is None and class_rank_percent <= 50.0:
             passes_general = True
         if class_rank_percent <= 30.0:
             passes_competitive = True
@@ -183,15 +186,15 @@ def tpcu_academic_check(
         return (
             "needs_confirmation",
             (
-                "尚未填寫歷年學業平均成績或 GPA；依《臺北城市科技大學學生出國研修辦法》（106年6月19日修訂）第 2 條第 4 款規定：申請學生在校期間須無小過以上處分紀錄，且前一學年之「學業平均總成績應達 60 分以上」、「操行平均總成績應達 75 分以上」；若同時申請日本國立大學（國立琉球大學、國立德島大學、國立宇都宮大學）、歐美雙聯學位或教育部《學海飛颺》獎助學金，建議學業平均達 70–75 分（GPA 2.5–3.0）以上。"
+                "尚未填寫歷年學業平均成績或 GPA；依《臺北城市科技大學學生出國研修辦法》（115年11月30日修正通過）第 2 條第 2 款及《學海飛颺、學海惜珠校內甄選辦法》（115年11月30日修正通過）第 2 條第 3 款規定：申請學生之「學業總平均成績須達 75 分（含）以上」、「各學期操行成績均須達 80 分（含）以上」，且「在校期間無任何懲處紀錄」。"
             ),
         )
 
     if passes_general:
         tier_note = (
-            "已達《學生出國研修辦法》第 2 條第 4 款學業平均 60 分以上門檻，且具備申請日本國立大學（琉球大學、德島大學、宇都宮大學）、歐美紐雙聯學位及教育部《學海飛颺》獎助學金之優良競爭力（另請確認操行平均達 75 分以上且無小過以上處分紀錄）"
+            "已達《學生出國研修辦法》（115年11月30日修訂）第 2 條第 2 款學業總平均 75 分（含）以上門檻，且具備申請日本國立大學（琉球大學、德島大學、宇都宮大學）、歐美紐雙聯學位及教育部《學海飛颺》獎助學金之優良競爭力（另請確認各學期操行均達 80 分以上且在校期間無任何懲處紀錄）"
             if passes_competitive
-            else "已達《學生出國研修辦法》第 2 條第 4 款規定之前一學年學業平均總成績 60 分（GPA 2.0）以上門檻（另須確認操行平均總成績達 75 分以上且無小過以上處分紀錄；若申請日本國立大學或歐美雙聯學位建議達 70–75 分以上）"
+            else "已達《學生出國研修辦法》（115年11月30日修訂）第 2 條第 2 款規定之學業總平均 75 分（含）以上門檻（另須確認各學期操行成績均達 80 分（含）以上且在校期間無任何懲處紀錄）"
         )
         return (
             "pass",
@@ -201,7 +204,7 @@ def tpcu_academic_check(
     return (
         "fail",
         (
-            f"已填報 {summary}；未達《臺北城市科技大學學生出國研修辦法》第 2 條第 4 款規定之「前一學年學業平均總成績應達 60 分以上（且操行平均總成績應達 75 分以上、無小過以上處分紀錄）」最低申請門檻。"
+            f"已填報 {summary}；未達《臺北城市科技大學學生出國研修辦法》（115年11月30日修訂）第 2 條第 2 款規定之「學業總平均成績須達 75 分（含）以上（且各學期操行成績均達 80 分以上、在校期間無任何懲處紀錄）」最低申請門檻。"
         ),
     )
 

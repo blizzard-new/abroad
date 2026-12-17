@@ -18,12 +18,8 @@ from .student_view import _application_period_status
 THU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "thu"
 )
-THU_INTRO_URL = (
-    "https://oir.thu.edu.tw/front/301_ex_overview/302_Out_EX_Prog/302_1_Qualifica?lang=tw"
-)
-THU_PARTNER_LIST_URL = (
-    "https://oir.thu.edu.tw/front/200_exchange/201_Partnership/201_1_Asia?lang=tw"
-)
+THU_INTRO_URL = "https://oir.thu.edu.tw/redirect.php?ID=302_Out_EX_Prog"
+THU_PARTNER_LIST_URL = "https://oir.thu.edu.tw/redirect.php?ID=201_Partnership"
 
 
 def _payload(filename: str):

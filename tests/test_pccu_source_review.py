@@ -27,17 +27,21 @@ def test_first_year_and_graduate_conditions_are_route_specific():
 def test_current_mainland_deadline_does_not_open_all_25_schools():
     d = build_pccu_student_dashboard()
     opened = [p for p in d.partner_universities if p.availability_status == "open"]
-    assert {p.school_name.split()[0] for p in opened} == {"北京大學", "吉林大學", "蘭州大學"}
-    assert all("115-1" in p.availability_note and "115-2" in p.availability_note for p in opened)
+    assert opened == []
+    r2_hosts = [p for p in d.partner_universities if p.school_name.split()[0] in {"北京大學", "吉林大學", "蘭州大學"}]
+    assert len(r2_hosts) == 3
+    assert all(p.availability_status == "reference_only" and p.application_window_status == "closed" for p in r2_hosts)
     assert d.maximum_preferences is None and not d.language_score_minimums
     kr = next(p for p in d.application_periods if "韓文系" in p.title)
     assert kr.status == "closed" and kr.deadline_at.hour == 8 and not kr.reminder_eligible
     jp = next(p for p in d.application_periods if "日文系" in p.title)
-    assert jp.deadline_at is None and jp.status == "closed"
+    assert jp.opens_at is None and jp.deadline_at is None and jp.status == "closed" and "2026/11/16–12/04" in jp.deadline_note
+    r3 = next(p for p in d.application_periods if "第三階段" in p.title)
+    assert r3.deadline_at.isoformat() == "2026-12-11T17:00:00+08:00" and r3.status == "closed"
     card = next(c for c in build_verified_window_deadline_catalog().items if c.school_id == "pccu")
     assert card.primary_deadline_at.isoformat() == "2026-11-03T17:00:00+08:00"
     assert not any("japanese" in task.id or task.due_date == "2026-11-27" for task in card.subtasks)
-    assert "僅限該階段名單" in card.online_deadline.value_text
+    assert "赴陸第二階段2026/11/03 17:00截止" in card.online_deadline.value_text
     assert card.study_plan_limit.min_chars is None
 
 

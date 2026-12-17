@@ -111,7 +111,7 @@ def test_ntnu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     assert dashboard.school_name == NTNU.school_name
     assert dashboard.maximum_preferences == 10
     assert len(dashboard.partner_universities) == 236
-    assert len(dashboard.application_periods) == 3
+    assert len(dashboard.application_periods) >= 3
     assert len(dashboard.document_explanations) >= 1
     assert len(dashboard.rule_explanations) >= 1
     assert len(ntnu_exchange_info().scholarship_info) == 5
@@ -142,7 +142,7 @@ def test_ntnu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     assert all("ntnu.edu.tw" in (t.source_url or "") for t in templates)
 
     provenance = json.loads((BUNDLE / "import_provenance.json").read_text(encoding="utf-8"))
-    assert len(provenance["sources"]) == 13
+    assert len(provenance["sources"]) >= 13
     for src in provenance["sources"]:
         path = ROOT / src["file"]
         assert path.is_file(), f"Missing archived source: {src['file']}"

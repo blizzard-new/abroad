@@ -2,11 +2,13 @@
 
 from datetime import datetime, timezone
 
-CHECKED_AT = datetime(2026, 11, 18, 15, 41, tzinfo=timezone.utc)
+CHECKED_AT = datetime(2026, 12, 17, 2, 0, tzinfo=timezone.utc)
 NOTICE = "https://www.cgu.edu.tw/oia-ch/Subject/Detail/85785?nodeId=15817"
 GUIDE = "https://www.cgu.edu.tw/oia-ch/Contents?nodeId=15656"
 APPLICATION_FORM = "https://forms.gle/JbdGkA9i7wkNdtvX8"
 UPLOAD_FORM = "https://forms.gle/VzHD2wPxQHDZvfQ37"
+XUEHAI_116_NOTICE = "https://www.cgu.edu.tw/oia-ch/Subject/Detail/86791?nodeId=15817"
+ECAM_DUAL_DEGREE_NOTICE = "https://www.cgu.edu.tw/oia-ch/Subject/Detail/86839?nodeId=15819"
 DEADLINE = "線上申請與第二份表單的 PDF 上傳均須於 2026/12/21 17:00 前完成，免交紙本。"
 STEPS = (
     f"第一步：填寫出國研修申請表（交換及雙聯共用，{APPLICATION_FORM}）。",

@@ -19,7 +19,7 @@ KNU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "knu"
 )
 KNU_INTRO_URL = "https://knuoica.knu.edu.tw/p/406-1004-59525,r30.php?Lang=zh-tw"
-KNU_PARTNER_LIST_URL = "https://www.knu.edu.tw/p/404-1000-46730.php?Lang=zh-tw"
+KNU_PARTNER_LIST_URL = "https://knuoica.knu.edu.tw/p/412-1004-5446.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

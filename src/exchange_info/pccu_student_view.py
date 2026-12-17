@@ -20,7 +20,7 @@ PCCU_OFFICIAL_DATA_DIR = (
 )
 PCCU_INTRO_URL = "https://oima.pccu.edu.tw/exchanges.htm"
 PCCU_PARTNER_LIST_URL = (
-    "https://oima.pccu.edu.tw/Upload/202607/learning_2026071112283510.pdf"
+    "https://oima.pccu.edu.tw/Upload/202611/learning_2026112408362510.pdf"
 )
 
 

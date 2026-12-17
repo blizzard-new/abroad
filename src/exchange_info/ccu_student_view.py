@@ -119,11 +119,12 @@ def build_ccu_student_dashboard(*, partner_universities=None, reference_time=Non
             application_round="2027秋季",
             date_status="needs_confirmation",
             status="needs_confirmation",
-            status_note="尚未核實2027秋季新版；未查得官方明示尚未公告。",
-            checked_at=CHECKED_AT,
+            status_note="尚未核實2027秋季新版；截至2026/12/17赴外最新公告清單仍未發布，未查得官方明示尚未公告。",
+            checked_at=DEC_CHECKED_AT,
             source=_source("赴外最新公告清單", NEWS_URL),
             details=[
-                "目前核實最新版為2027春季。",
+                "目前核實最新版為2027春季（校內初審通過名單已於 2026/10/29 公告，2026/12/11 已辦理行前說明會）。",
+                "2026/11/23 說明會簡報（2026/12/04 公告）重申秋季班校內申請通常為 1–3 月分三梯次（2026 秋季簡章於 2026/01/05 公告），正式 2027 秋季簡章待國際處發布。",
                 "不沿用2026秋季或其他學校116學年度文件。",
             ],
         )
@@ -132,7 +133,7 @@ def build_ccu_student_dashboard(*, partner_universities=None, reference_time=Non
     rules = [
         RuleExplanation(
             title="2027春季校級薦外交換簡章",
-            summary="雙成績門檻、最多3志願、線上與紙本兩階段；當期三梯次均已截止。",
+            summary="雙成績門檻、最多3志願、線上與紙本兩階段；當期三梯次均已截止，初審通過名單已於 2026/10/29 公告。",
             key_points=[
                 "GPA至少3.0且歷年總平均至少70分；須就讀滿兩學期。",
                 "大學部二年級至大四上，碩博士班二年級以上；全程保留學籍。",
@@ -142,11 +143,23 @@ def build_ccu_student_dashboard(*, partner_universities=None, reference_time=Non
             source=_source("2027春季校級薦外交換簡章", GUIDELINES_URL),
             document_url=GUIDELINES_URL,
             full_text_extracted=True,
-        )
+        ),
+        RuleExplanation(
+            title="出國交換暨獎學金說明會簡報（2026/11/23，2026/12/04 公告）",
+            summary="35 頁官方簡報說明秋季／春季兩梯次全年時程、116 學海飛颺／惜珠預定時程及行政契約規範，以及國立中正大學學生赴外交換研修獎學金辦法。",
+            key_points=[
+                "116 學海飛颺／學海惜珠預計於 2027 年 1 月底公告、2 月初至 3 月初開放申請（可於申請交換前先行申請學海，且須於 117 年 10 月 31 日前啟程）。",
+                "國立中正大學學生赴外交換研修獎學金：出國交換每人 NT$5 萬～10 萬元、雙聯學制每人每學期 NT$10 萬元；春季班每年 11 月、秋季班每年 4 月開放申請（尚有餘額時），分兩期各 50% 撥付。",
+                "學海惜珠三類資格：地方政府認定低／中低收入戶等弱勢補助、教育部大專弱勢學生助學計畫資格，或父或母領有身心障礙證明。",
+            ],
+            source=_source("出國交換暨獎學金說明會簡報(20261123)", BRIEFING_20261123_NOTICE_URL),
+            document_url=BRIEFING_20261123_NOTICE_URL,
+            full_text_extracted=True,
+        ),
     ]
     return StudentDashboard(
         school_name=HOME,
-        last_checked=CHECKED_AT,
+        last_checked=DEC_CHECKED_AT,
         academic_score_minimum=70,
         academic_gpa_minimum=3.0,
         maximum_preferences=3,
@@ -159,6 +172,7 @@ def build_ccu_student_dashboard(*, partner_universities=None, reference_time=Non
                 [
                     "不得同時申請校級及院級交換；最多3個志願（第1頁及申請表第1頁）。",
                     "校內通過與提名後始得申請合作校，最終錄取由合作校決定。",
+                    "2027 春季校內初審通過名單已於 2026/10/29 公告（https://oia.ccu.edu.tw/p/406-1008-96864,r1714.php?Lang=zh-tw ），2026/12/11 已辦理 2027 春季行前說明會。",
                 ],
             ),
             _item(
@@ -212,12 +226,23 @@ def build_ccu_student_dashboard(*, partner_universities=None, reference_time=Non
         ],
         scholarship_info=[
             _item(
-                "補助版本需另外核實",
+                "116 學海飛颺／學海惜珠預定時程（2026/12/04 說明會簡報第 15–28 頁）",
                 [
-                    "簡章第7頁仍引2026年2–3月學海申請期，僅作已過期參考。",
-                    "2027補助公告、申請日期與當期文件尚未核實，不視為當期可申請。",
+                    "2026/11/23 說明會簡報（2026/12/04 公告）說明：116 學海預計於 2027 年 1 月底公告、2027 年 2 月初至 3 月初開放申請（一年僅一次，可先申請學海再於 8–9 月申請春季班交換）。",
+                    "116 學海獲獎者須於 117 年 10 月 31 日前完成出國手續並啟程；在國外須至少修習一門系所專業相關課程，結束後 14 日內上傳問卷與心得、30 日內返校報到。",
+                    "截至 2026/12/17 正式 116 學海申請簡章與精確截止日尚未公告，實際日期仍以國際處正式公告為準。",
                 ],
-            )
+                BRIEFING_20261123_NOTICE_URL,
+            ),
+            _item(
+                "國立中正大學學生赴外交換研修獎學金（2026/12/04 說明會簡報第 29–35 頁）",
+                [
+                    "獎勵額度：出國交換若干名每人 NT$5 萬～10 萬元；雙聯學制出國修習若干名每人每學期 NT$10 萬元（分二期各 50% 撥付，歸國二個月內繳成果報告並參與分享會後撥第二期）。",
+                    "申請時間：春季班每年 11 月開放申請、秋季班每年 4 月開放申請（尚有餘額時），實際日期以國際事務處公告為準。",
+                    "基本資格：本校在學滿一學期（不限國籍），學士班班排前 50% 或具特殊表現（雙聯不受成績限制）；不得重複領取本校其他赴外交換（含學海）或雙聯獎助（近二年未曾薦派之新開拓校例外）。",
+                ],
+                BRIEFING_20261123_NOTICE_URL,
+            ),
         ],
         document_explanations=rules,
         rule_explanations=rules,
@@ -228,6 +253,9 @@ def build_ccu_student_dashboard(*, partner_universities=None, reference_time=Non
             _source(),
             _source("2027春季學校資訊（2026-09-17）", PARTNERS_URL),
             _source("2027春季簡章", GUIDELINES_URL),
+            _source("2027春季校級薦外交換校內初審通過名單（2026-10-29）", SPRING2027_PRELIM_RESULTS_URL),
+            _source("出國交換暨獎學金說明會簡報(20261123)（2026-12-04）", BRIEFING_20261123_NOTICE_URL),
+            _source("2027春季赴外交換行前說明會（2026-12-11）", SPRING2027_PREDEPARTURE_URL),
         ],
     )
 
@@ -240,7 +268,9 @@ def ccu_exchange_info(partners=None):
         academic_year=["115學年度第二學期（2027春季）"],
         semester=["2027春季"],
         application_period=[
-            "2027春季三梯次校內收件均已截止（2026/08/27、09/07、09/21）"
+            "2027春季三梯次校內收件均已截止（2026/08/27、09/07、09/21）；2026/10/29 已公告校內初審通過名單，2026/12/11 已辦理行前說明會",
+            "2027秋季班（Fall 2027）截至 2026/12/17 尚未正式公告（依 2026/11/23 說明會簡報慣例約 1 月公告、1–3 月分三梯次申請）",
+            "116 學海飛颺／惜珠預計 2027 年 1 月底公告、2 月初至 3 月初受理申請（以國際處正式公告為準）",
         ],
         eligibility=[
             "GPA至少3.0且歷年總平均至少70分",
@@ -248,9 +278,19 @@ def ccu_exchange_info(partners=None):
         ],
         language_requirement=["兩年內有效成績；門檻依合作校及計畫"],
         required_documents=[n for n, _, _ in DOCUMENTS],
+        scholarship_info=[
+            "116 學海飛颺／學海惜珠（2026/12/04 簡報）：預計 2027 年 1 月底公告、2–3 月初申請，須於 117/10/31 前啟程",
+            "國立中正大學學生赴外交換研修獎學金：交換每人 NT$5 萬～10 萬、雙聯每學期 NT$10 萬；春季每年 11 月、秋季每年 4 月申請",
+        ],
         partner_universities=[r.school_name for r in rows],
-        source_urls=[ANNOUNCEMENT_URL, GUIDELINES_URL, PARTNERS_URL],
-        last_checked=CHECKED_AT,
+        source_urls=[
+            ANNOUNCEMENT_URL,
+            GUIDELINES_URL,
+            PARTNERS_URL,
+            SPRING2027_PRELIM_RESULTS_URL,
+            BRIEFING_20261123_NOTICE_URL,
+        ],
+        last_checked=DEC_CHECKED_AT,
     )
 
 

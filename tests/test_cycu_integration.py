@@ -88,6 +88,20 @@ def test_cycu_language_checks() -> None:
     assert cycu_language_check("topik", 3.0, partner_country="韓國")[0] == "needs_confirmation"
 
 
+def test_cycu_1161_early_round_date_aware_window() -> None:
+    from datetime import datetime
+    for iso, expected in [
+        ("2026-12-17T12:00:00+08:00", "upcoming"),
+        ("2026-12-23T12:00:00+08:00", "needs_confirmation"),
+        ("2026-12-24T00:00:00+08:00", "open"),
+        ("2027-01-13T12:00:00+08:00", "open"),
+        ("2027-01-13T12:01:00+08:00", "closed"),
+    ]:
+        dash = build_cycu_student_dashboard(reference_time=datetime.fromisoformat(iso))
+        assert dash.application_periods[0].opens_at is None
+        assert dash.application_periods[0].status.value == expected
+
+
 def test_cycu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_cycu_partner_universities()
     assert len(partners) == 89

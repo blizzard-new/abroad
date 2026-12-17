@@ -19,7 +19,7 @@ CYUT_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "cyut"
 )
 CYUT_INTRO_URL = "https://icsc.cyut.edu.tw/"
-CYUT_PARTNER_LIST_URL = "https://icsc.cyut.edu.tw/p/412-1008-5342.php?Lang=zh-tw"
+CYUT_PARTNER_LIST_URL = "https://icsc.cyut.edu.tw/p/404-1008-20536.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

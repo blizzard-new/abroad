@@ -18,7 +18,7 @@ from .student_view import _application_period_status
 NCNU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "ncnu"
 )
-NCNU_INTRO_URL = "https://oia.ncnu.edu.tw/p/412-1017-269.php?Lang=zh-tw"
+NCNU_INTRO_URL = "https://oia.ncnu.edu.tw/p/405-1017-8117,c1207.php"
 NCNU_PARTNER_LIST_URL = (
     "https://docs.google.com/spreadsheets/d/1iLyMA1wtTgx_Ygkbcc3Dps179qrr_-g_-7OzivUsslA/edit?usp=sharing"
 )

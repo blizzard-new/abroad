@@ -83,6 +83,19 @@ TUTORIAL_URL = (
     "https://oia.ccu.edu.tw/var/file/8/1008/attach/78/pta_54385_8046857_45763.pdf"
 )
 PORTAL_URL = "https://www026147.ccu.edu.tw/cc_int/"
+DEC_CHECKED_AT = datetime(2026, 12, 17, 2, 0, tzinfo=UTC)
+SPRING2027_PRELIM_RESULTS_URL = (
+    "https://oia.ccu.edu.tw/p/406-1008-96864,r1714.php?Lang=zh-tw"
+)
+SPRING2027_PRELIM_RESULTS_PDF_URL = (
+    "https://oia.ccu.edu.tw/var/file/8/1008/img/106202361.pdf"
+)
+BRIEFING_20261123_NOTICE_URL = (
+    "https://oia.ccu.edu.tw/p/406-1008-98595,r1714.php?Lang=zh-tw"
+)
+SPRING2027_PREDEPARTURE_URL = (
+    "https://oia.ccu.edu.tw/p/406-1008-98964,r4426.php?Lang=zh-tw"
+)
 # Paper/online are separate required submissions. The opening is stated as 即日起.
 ROUND_DEADLINES = {
     1: ("2026-08-26T23:59:00+08:00", "2026-08-27T17:00:00+08:00"),

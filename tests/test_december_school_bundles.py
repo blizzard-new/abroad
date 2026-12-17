@@ -690,3 +690,21 @@ def test_host_deadlines_never_override_a_home_window_or_create_reminders():
             assert "9 月 30 日" in row.partner_application_deadline
             assert row.reference_data["additional_requirements_url"] in flow.steps[2].source_urls
             assert evidence.status == "conflict" and row.nomination_deadline is None
+
+
+def test_ntsu_thammasat_short_term_window_transitions_without_timed_reminders():
+    for when, status in (
+        (datetime(2026, 12, 10, 23, 59, 59, tzinfo=TAIPEI), "upcoming"),
+        (datetime(2026, 12, 11, 0, 0, 0, tzinfo=TAIPEI), "open"),
+        (datetime(2026, 12, 17, 10, 0, 0, tzinfo=TAIPEI), "open"),
+        (datetime(2026, 12, 31, 23, 59, 59, tzinfo=TAIPEI), "open"),
+        (datetime(2027, 1, 1, 0, 0, 0, tzinfo=TAIPEI), "closed"),
+    ):
+        d = BUNDLES["ntsu"].dashboard(reference_time=when)
+        period = next(p for p in d.application_periods if p.application_round == "115 法政短期交流")
+        assert period.status.value == status
+        assert period.scope == "short_course"
+        assert period.deadline_at is None
+        assert not period.reminder_eligible
+        assert not any(row.availability_status == "open" for row in d.partner_universities)
+

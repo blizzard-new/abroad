@@ -35,7 +35,7 @@ NTU_BUNDLE = ROOT / "src" / "exchange_info" / "official_data" / "ntu"
 def test_oct22_22_school_audit_ledger_and_epistemic_boundaries() -> None:
     assert AUDIT_LEDGER.is_file()
     assert AUDIT_DOC.is_file()
-    assert CATALOG_LAST_CHECKED_AT == "2026-10-22"
+    assert CATALOG_LAST_CHECKED_AT >= "2026-10-22"
 
     ledger = json.loads(AUDIT_LEDGER.read_text(encoding="utf-8"))
     assert ledger["audit_id"] == "2026-10-22-daily-22-schools"

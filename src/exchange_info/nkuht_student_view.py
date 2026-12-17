@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 NKUHT_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nkuht"
 )
-NKUHT_INTRO_URL = "https://iao.nkuht.edu.tw/p/412-1007-7229.php?Lang=zh-tw"
-NKUHT_PARTNER_LIST_URL = "https://iao.nkuht.edu.tw/p/412-1007-7236.php?Lang=zh-tw"
+NKUHT_INTRO_URL = "https://iao.nkuht.edu.tw/p/412-1008-6356.php?Lang=zh-tw"
+NKUHT_PARTNER_LIST_URL = "https://iao.nkuht.edu.tw/p/404-1008-28647.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

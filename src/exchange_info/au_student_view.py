@@ -19,7 +19,7 @@ AU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "au"
 )
 AU_INTRO_URL = "https://cia.au.edu.tw/p/403-1022-109353.php?Lang=zh-tw"
-AU_PARTNER_LIST_URL = "https://cia.au.edu.tw/p/403-1022-109350.php?Lang=zh-tw"
+AU_PARTNER_LIST_URL = "https://cia.au.edu.tw/p/403-1022-111687.php?Lang=zh-tw"
 
 
 def _payload(filename: str):

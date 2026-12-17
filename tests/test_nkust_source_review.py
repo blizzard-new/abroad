@@ -37,8 +37,13 @@ def test_historical_tables_do_not_reopen_closed_selection():
     assert sum(p.availability_status == "reference_only" for p in d.partner_universities) == 97
     old = next(p for p in d.application_periods if p.academic_year == "115")
     assert old.deadline_at.isoformat() == "2025-12-10T16:00:00+08:00" and old.status == "closed"
-    new = next(p for p in d.application_periods if p.academic_year == "116")
-    assert new.deadline_at is None and not new.reminder_eligible
+    new_online = next(p for p in d.application_periods if p.application_round == "116校級交換線上報名")
+    assert new_online.opens_at.isoformat() == "2026-11-09T12:00:00+08:00"
+    assert new_online.deadline_at.isoformat() == "2026-12-01T16:00:00+08:00" and new_online.status == "closed"
+    new_supp = next(p for p in d.application_periods if p.application_round == "116校級交換補件與分發確認")
+    assert new_supp.deadline_at.isoformat() == "2026-12-27T16:00:00+08:00"
+    dept = next(p for p in d.application_periods if p.date_status.value == "needs_confirmation")
+    assert dept.deadline_at is None and not dept.reminder_eligible
     card = next(c for c in build_verified_window_deadline_catalog().items if c.school_id == "nkust")
     assert card.primary_deadline_at is None and not card.subtasks
     assert card.study_plan_limit.min_chars is None

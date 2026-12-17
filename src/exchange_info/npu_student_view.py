@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 NPU_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "npu"
 )
-NPU_INTRO_URL = "https://www.npu.edu.tw/content.aspx?id=273"
-NPU_PARTNER_LIST_URL = "https://www.npu.edu.tw/content.aspx?id=271"
+NPU_INTRO_URL = "https://www.npu.edu.tw/sub/content/index.aspx?Parser=1,27,274,250"
+NPU_PARTNER_LIST_URL = "https://www.npu.edu.tw/sub/form/index.aspx?Parser=2,27,273,250"
 
 
 def _payload(filename: str):

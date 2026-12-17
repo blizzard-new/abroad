@@ -18,8 +18,8 @@ from .student_view import _application_period_status
 NUTC_OFFICIAL_DATA_DIR = (
     Path(__file__).resolve().parent / "official_data" / "nutc"
 )
-NUTC_INTRO_URL = "https://oia.nutc.edu.tw/p/412-1026-8514.php?Lang=zh-tw"
-NUTC_PARTNER_LIST_URL = "https://oia.nutc.edu.tw/p/404-1026-73311.php"
+NUTC_INTRO_URL = "https://oia.nutc.edu.tw/p/412-1042-9723.php"
+NUTC_PARTNER_LIST_URL = "https://oia.nutc.edu.tw/p/412-1042-10082.php"
 
 
 def _payload(filename: str):

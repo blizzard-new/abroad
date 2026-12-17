@@ -66,24 +66,24 @@ def test_oct27_four_key_highlights_epistemic_boundaries() -> None:
     # 1. NSYSU: formal brochure 384608 published by 10/28; partner info & preference form released on 10/29
     nsysu_card = get_verified_school_window_card("nsysu")
     assert "10/29" in nsysu_card.online_deadline.value_text
-    assert "384608,c20621.php" in str(nsysu_card.online_deadline.source_url)
+    assert "384608,r4450.php" in str(nsysu_card.online_deadline.source_url)
     nsysu_dash = _load_dashboard("nsysu")
     nsysu_info = _load_exchange_info("nsysu")
     assert "384608" in nsysu_dash.application_periods[1].details[0]
-    assert "10/29" in nsysu_dash.application_periods[1].details[0]
-    assert any("384608" in p for p in nsysu_info.application_period)
+    assert "2026/11/06" in nsysu_dash.application_periods[1].details[0]
+    assert any("384608" in u for u in nsysu_info.source_urls) and any("2026/11/03" in p for p in nsysu_info.application_period)
 
-    # 2. NTUST: stu88/fall2027 recovered and matches 10/22 baseline; formal quotas & language conflict still pending
+    # 2. NTUST: 116-1 overseas & mainland (151888) closed 12/07, entering R1 confirmation & R2
     ntust_card = get_verified_school_window_card("ntust")
-    assert "恢復讀取" in ntust_card.online_deadline.value_text
-    assert "10/22" in ntust_card.online_deadline.value_text
+    assert "stu88/fall2027" in ntust_card.online_deadline.value_text
+    assert "151888" in ntust_card.online_deadline.value_text
     ntust_dash = _load_dashboard("ntust")
-    assert any("151616,r1.php" in d for d in ntust_dash.program_overview[0].details)
+    assert any("stu88.ntust.edu.tw" in d for d in ntust_dash.application_periods[0].details)
 
-    # 3. NTU: OIA school.list and 9 candidate pages still return error -> retain 10/22 baseline, 150 valid / 23 gaps
+    # 3. NTU: 116-1 finalized 292-school roster & Stage 2 preference window 12/17-12/21
     ntu_card = get_verified_school_window_card("ntu")
-    assert "不等於名額恢復" in ntu_card.online_deadline.value_text
-    assert "150份有效" in ntu_card.online_deadline.value_text and "23份缺口" in ntu_card.online_deadline.value_text
+    assert "292校" in ntu_card.online_deadline.value_text
+    assert "12/17 16:00" in ntu_card.online_deadline.value_text
     ntu_dash = _load_dashboard("ntu")
     ntu_overview = "\n".join(item.title + "\n" + "\n".join(item.details) for item in ntu_dash.program_overview)
     assert "2026-10-27 查核" in ntu_overview
@@ -115,34 +115,34 @@ def test_oct27_remaining_school_boundary_refinements() -> None:
     tku_card = get_verified_school_window_card("tku")
     assert "不是交換名額額滿" in tku_card.online_deadline.value_text
 
-    # NCU: Youth Dream exhibition is not an exchange selection change
+    # NCU: 116-1 closed & active UST (14788) / 116 Xuehai Sizhu (14787)
     ncu_card = get_verified_school_window_card("ncu")
-    assert "青年圓夢成果展" in ncu_card.online_deadline.value_text
+    assert "14788" in ncu_card.online_deadline.value_text and "14787" in ncu_card.online_deadline.value_text
 
     # NTNU: College-level truncated text not merged into school-level 285-entry quota list
     ntnu_uni = require_university("ntnu")
     assert "285條目" in ntnu_uni.coverage_note and "不將院級名額併入校級" in ntnu_uni.coverage_note
 
-    # CYCU: ?page_id=99 consultation notice index date 10/27 is first baseline capture only
+    # CYCU: 116-1 Early Round (?p=9903) & ?page_id=99 reference
     cycu_card = get_verified_school_window_card("cycu")
-    assert "page_id=99" in cycu_card.online_deadline.value_text and "首次建立基準" in cycu_card.online_deadline.value_text
+    assert "page_id=99" in cycu_card.online_deadline.value_text and "?p=9903" in cycu_card.online_deadline.value_text
 
-    # YZU: Official Google quota sheet unreadable on 10/27, retains 10/21 baseline
+    # YZU: 115-2 closed & 116-1 pending
     yzu_card = get_verified_school_window_card("yzu")
-    assert "10/21" in yzu_card.online_deadline.value_text and "不推論今日名額無變更" in yzu_card.online_deadline.value_text
+    assert "115-2" in yzu_card.online_deadline.value_text and "116-1" in yzu_card.online_deadline.value_text
 
-    # NTUT: 10/29 info session (r2255.php) and 116 formal brochure still pending
+    # NTUT: replaced 404 r2255.php with live 9411 / 233975385.pdf
     ntut_card = get_verified_school_window_card("ntut")
-    assert "r2255.php" in ntut_card.online_deadline.value_text
+    assert "412-1032-9411.php" in ntut_card.online_deadline.value_text
 
-    # NCCU: post/118 interview notice unchanged, dynamic directory retains 10/25 39-item baseline
+    # NCCU: post/118 interview baseline + post/129 Stage 2 check-in
     nccu_card = get_verified_school_window_card("nccu")
     assert "post/118" in nccu_card.online_deadline.value_text and "39筆" in nccu_card.online_deadline.value_text
 
-    # NTHU: 142-entry dynamic table (puid/11521) and Kyushu / Osaka Institute of Technology baseline
+    # NTHU: puid/11521 + open 116 UST & 116-1 Mainland/HK/Macau (319829)
     nthu_card = get_verified_school_window_card("nthu")
     assert "puid/11521" in nthu_card.online_deadline.value_text
-    assert "九州大學" in nthu_card.online_deadline.value_text and "大阪工業大學" in nthu_card.online_deadline.value_text
+    assert "319829" in nthu_card.online_deadline.value_text
 
     # PCCU & WZU
     pccu_card = get_verified_school_window_card("pccu")

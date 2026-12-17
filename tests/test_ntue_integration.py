@@ -130,8 +130,8 @@ def test_ntue_language_checks() -> None:
 def test_ntue_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_ntue_partner_universities()
     assert len(partners) == 143
-    assert sum(1 for p in partners if p.availability_status == "open") == 69
-    assert sum(1 for p in partners if p.availability_status == "reference_only") == 74
+    assert sum(1 for p in partners if p.availability_status == "open") == 64
+    assert sum(1 for p in partners if p.availability_status == "reference_only") == 79
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
     )

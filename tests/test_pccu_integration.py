@@ -103,13 +103,13 @@ def test_pccu_language_checks() -> None:
 def test_pccu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_pccu_partner_universities()
     assert len(partners) == 135
-    assert sum(1 for p in partners if p.availability_status == "open") == 3
+    assert sum(1 for p in partners if p.availability_status == "open") == 0
     assert (
         sum(1 for p in partners if p.availability_status == "reference_only")
-        == 84
+        == 87
     )
-    assert sum(1 for p in partners if p.application_window_status == "open") == 3
-    assert sum(1 for p in partners if p.application_window_status == "closed") == 53
+    assert sum(1 for p in partners if p.application_window_status == "open") == 0
+    assert sum(1 for p in partners if p.application_window_status == "closed") == 56
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
     )
@@ -162,7 +162,7 @@ def test_pccu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
 
 def test_pccu_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
     partners = fetch_pccu_partner_universities()
-    sample = next(p for p in partners if p.availability_status == "open" and p.country == "中國大陸")
+    sample = next(p for p in partners if p.availability_status == "reference_only" and p.country == "中國大陸")
     workflows = storage.load_bundled_application_workflows()
     destinations = storage.load_destination_profiles(
         tmp_path, include_bundled_baseline=True

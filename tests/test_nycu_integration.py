@@ -120,16 +120,16 @@ def test_nycu_language_checks() -> None:
 def test_nycu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
   partners = fetch_nycu_partner_universities()
   assert len(partners) == 243
-  assert sum(1 for p in partners if p.availability_status == "open") == 4
+  assert sum(1 for p in partners if p.availability_status == "open") == 221
   assert (
       sum(1 for p in partners if p.availability_status == "reference_only")
-      == 179
+      == 4
   )
   assert (
-      sum(1 for p in partners if p.application_window_status == "open") == 4
+      sum(1 for p in partners if p.application_window_status == "open") == 221
   )
   assert (
-      sum(1 for p in partners if p.application_window_status == "closed") == 179
+      sum(1 for p in partners if p.application_window_status == "closed") == 4
   )
   assert all(
       p.location and p.location.geocode_status == "verified" for p in partners
@@ -140,7 +140,7 @@ def test_nycu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
   dashboard = build_nycu_student_dashboard()
   assert dashboard.school_name == NYCU.school_name
   assert len(dashboard.partner_universities) == 243
-  assert len(dashboard.application_periods) == 3
+  assert len(dashboard.application_periods) == 4
   assert len(dashboard.document_explanations) >= 1
   assert len(dashboard.rule_explanations) >= 1
   assert len(nycu_exchange_info().scholarship_info) >= 1
@@ -184,7 +184,10 @@ def test_nycu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
 
 def test_nycu_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
   partners = fetch_nycu_partner_universities()
-  sample = next(p for p in partners if p.availability_status == "open")
+  sample = next(
+      p for p in partners
+      if p.availability_status == "open" and p.country != "中國大陸"
+  )
   workflows = storage.load_bundled_application_workflows()
   destinations = storage.load_destination_profiles(
       tmp_path, include_bundled_baseline=True

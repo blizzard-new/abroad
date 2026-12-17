@@ -119,8 +119,8 @@ def test_nqu_language_checks() -> None:
 
 def test_nqu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
     partners = fetch_nqu_partner_universities()
-    assert len(partners) == 64
-    assert sum(1 for p in partners if p.availability_status == "open") == 48
+    assert len(partners) == 71
+    assert sum(1 for p in partners if p.availability_status == "open") == 55
     assert sum(1 for p in partners if p.availability_status == "reference_only") == 16
     assert all(
         p.location and p.location.geocode_status == "verified" for p in partners
@@ -130,7 +130,7 @@ def test_nqu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
 
     dashboard = build_nqu_student_dashboard()
     assert dashboard.school_name == NQU.school_name
-    assert len(dashboard.partner_universities) == 64
+    assert len(dashboard.partner_universities) == 71
     assert dashboard.maximum_preferences == 5
     assert dashboard.academic_score_minimum == 70.0
     assert len(dashboard.application_periods) >= 2
@@ -144,7 +144,7 @@ def test_nqu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         for w in storage.load_bundled_application_workflows()
         if w.home_university == NQU.school_name
     ]
-    assert len(workflows) == 64
+    assert len(workflows) == 71
     assert all(w.review_status == "published" for w in workflows)
     assert all(w.applicability_status == "verified" for w in workflows)
 
@@ -155,7 +155,7 @@ def test_nqu_bundle_and_dashboard_completeness(tmp_path: Path) -> None:
         )
         if d.home_university == NQU.school_name
     ]
-    assert len(destinations) == 64
+    assert len(destinations) == 71
     for dest in destinations:
         est = primary_estimate(extract_monthly_estimates(dest))
         assert (
@@ -242,16 +242,16 @@ def test_nqu_workflow_plan_and_api_endpoints(tmp_path: Path) -> None:
     r_unis = client.get("/universities")
     assert r_unis.status_code == 200
     nqu_entry = next(u for u in r_unis.json() if u["id"] == "nqu")
-    assert nqu_entry["partner_count"] == 64
+    assert nqu_entry["partner_count"] == NQU.partner_count_hint
     assert len(nqu_entry["colleges"]) == 4
 
     r_cov = client.get("/coverage?school=nqu")
     assert r_cov.status_code == 200
     cov = r_cov.json()
-    assert cov["total_partner_schools"] == 64
-    assert cov["image_count"] == 52
-    assert cov["official_website_count"] == 64
-    assert cov["workflow_school_count"] == 64
-    assert cov["destination_profile_count"] == 64
+    assert cov["total_partner_schools"] == 71
+    assert cov["image_count"] == 57
+    assert cov["official_website_count"] == 71
+    assert cov["workflow_school_count"] == 71
+    assert cov["destination_profile_count"] == 71
     assert cov["experience_school_count"] >= 30
     assert cov["experience_source_count"] >= 310

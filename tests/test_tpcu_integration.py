@@ -85,7 +85,8 @@ def test_tpcu_degree_and_academic_checks() -> None:
     assert tpcu_degree_check(None, None)[0] == "needs_confirmation"
 
     assert tpcu_academic_check("學士班", 82.0, 3.5, 15.0)[0] == "pass"
-    assert tpcu_academic_check("學士班", 60.0, 2.0, 60.0)[0] == "pass"
+    assert tpcu_academic_check("學士班", 75.0, 2.8, 40.0)[0] == "pass"
+    assert tpcu_academic_check("學士班", 70.0, 2.2, 60.0)[0] == "fail"
     assert tpcu_academic_check("學士班", 58.0, 1.8, 85.0)[0] == "fail"
     assert tpcu_academic_check("學士班", None, None, 25.0)[0] == "pass"
     assert tpcu_academic_check("學士班", None, 2.5, None)[0] == "pass"
