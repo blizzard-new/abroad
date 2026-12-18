@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 from .config import Settings
 
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # Optional third-party packages imported by unrelated web/scraping modules in src/exchange_info
 # that are never executed when reading bundled public data. Stubbed strictly within an isolated
@@ -146,6 +146,7 @@ def _repo_data_signature(repo_root: Path, today_iso: str) -> str:
     src = repo_root / "src" / "exchange_info"
     watched = (
         src / "university_registry.py",
+        src / "school_bundle.py",
         src / "verified_window_deadlines.py",
         src / "cost_estimates.py",
         src / "tools_and_data_core.py",
@@ -205,6 +206,7 @@ def _compute_from_repo(repo_root: Path, site_url: str) -> dict[str, Any]:
 
     with _exchange_info_import_context(src_dir):
         from exchange_info import api as api_mod
+        from exchange_info import school_bundle
         from exchange_info.cgu_catalogue import CguCatalogue
         from exchange_info.cross_school_partners import build_cross_school_entity_index
         from exchange_info.data_wave3 import (
@@ -218,9 +220,9 @@ def _compute_from_repo(repo_root: Path, site_url: str) -> dict[str, Any]:
         from exchange_info.storage import load_partner_research
         from exchange_info.tools_and_data_core import (
             WAVE1_SPECS,
-            build_all_71_school_deadlines,
+            build_all_school_deadlines,
             calculate_exchange_budget,
-            summarize_71_schools_overview,
+            summarize_schools_overview,
         )
         from exchange_info.tools_and_data_wave2 import (
             WAVE2_SPECS,
@@ -239,6 +241,8 @@ def _compute_from_repo(repo_root: Path, site_url: str) -> dict[str, Any]:
             if university.id == "cgu":
                 view = cgu.view(refresh=False)
                 base, src = list(view.partners), view.source
+            elif university.id in school_bundle.BUNDLES:
+                base, src = list(school_bundle.BUNDLES[university.id].partners()), None
             else:
                 fetcher = getattr(api_mod, f"fetch_{university.id}_partner_universities", None)
                 base, src = (list(fetcher()) if callable(fetcher) else []), None
@@ -255,11 +259,11 @@ def _compute_from_repo(repo_root: Path, site_url: str) -> dict[str, Any]:
             partner_cache[university.id] = (merged, src)
             return partner_cache[university.id]
 
-        overview = summarize_71_schools_overview(catalogue_loader)
-        deadlines = build_all_71_school_deadlines()
+        overview = summarize_schools_overview(catalogue_loader)
+        deadlines = build_all_school_deadlines()
         lang_survey = summarize_language_requirements_survey(catalogue_loader)
         entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=True)
-        top_partners = summarize_top_partner_universities(catalogue_loader)
+        top_partners = summarize_top_partner_universities(catalogue_loader, entities=entities)
         toeic = build_toeic_friendly_dataset(catalogue_loader)
         costs = build_destination_costs_dataset(entities)
         english_taught = build_english_taught_dataset(entities)
@@ -701,7 +705,7 @@ def build_verified_index(
         _add_int(foreign_counts, ov.get(key))
     _add_int(country_counts, ov.get("unique_countries"))
 
-    # /data/taiwan-exchange-overview (all 71 home universities)
+    # /data/taiwan-exchange-overview (all supported home universities)
     for cnt in (tw.get("school_counts") or {}).values():
         _add_int(school_stats, cnt)
         _add_int(foreign_counts, cnt)

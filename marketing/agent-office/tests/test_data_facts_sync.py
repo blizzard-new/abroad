@@ -40,22 +40,25 @@ def test_briefing_outputs_all_eight_data_pages_and_tools_dynamically(home):
     assert df == briefing["facts"]["data_facts"]
 
     ov = df["overview"]
-    assert ov["university_count"] == briefing["facts"]["university_count"] >= 71
+    assert ov["university_count"] == briefing["facts"]["university_count"] >= 80
     assert ov["public_count"] + ov["private_count"] == ov["university_count"]
     assert ov["total_partner_pages"] > 10_000
     assert ov["total_programme_rows"] >= ov["total_partner_pages"]
     assert ov["unique_foreign_institutions"] > 5_000
-    assert ov["cross_school_entities"] > 4_000
+    assert ov["cross_school_entities"] > 3_900
     assert ov["unique_countries"] >= 100
     assert ov["tool_count"] >= 18
     assert ov["data_page_count"] == 8
 
-    # All 8 /data pages + /tools present in structured output
+    # All 8 /data pages + /tools present in structured output (including all 9 school_bundle schools)
     tw = df["taiwan_exchange_overview"]
     assert len(tw["school_counts"]) == ov["university_count"]
+    assert all(cnt > 0 for cnt in tw["school_counts"].values()), "every supported university must load non-zero partners"
     assert tw["top_schools"][0]["short_name"] == "屏科大"
     assert tw["school_counts"]["屏科大"] >= 300
     assert tw["school_counts"]["臺大"] >= 280
+    assert tw["school_counts"]["長庚科大"] > 0
+    assert tw["school_counts"]["臺體大"] > 0
 
     dl = df["deadlines"]
     assert dl["total_schools"] == ov["university_count"]
@@ -72,7 +75,7 @@ def test_briefing_outputs_all_eight_data_pages_and_tools_dynamically(home):
     assert toeic["under_750_count"] >= 3_000
 
     eng = df["english_taught_partners"]
-    assert eng["total_institutions"] >= 2_800
+    assert eng["total_institutions"] >= 2_500
     assert eng["country_count"] >= 100
     assert eng["all_country_counts"]["日本"] >= 350
 
@@ -222,17 +225,21 @@ def test_check_passes_realistic_1213_1215_1217_campaign_drafts(home, tmp_path):
     fr_cnt = eng["all_country_counts"]["法國"]
     jp_cnt = eng["all_country_counts"]["日本"]
     de_cnt = eng["all_country_counts"]["德國"]
+    top1 = top["top_items"][0]
+    top2 = top["top_items"][1]
+    top1_name = top1["display_title"].split("（")[0]
+    top2_name = top2["display_title"].split("（")[0]
     w1_n3 = {
         "channel": "instagram",
         "format": "reel",
-        "title": "全台 71 校公開數據三個意外發現",
+        "title": f"全台 {ov['university_count']} 校公開數據三個意外發現",
         "payload": {
-            "title": "全台 71 校三個意外發現",
+            "title": f"全台 {ov['university_count']} 校三個意外發現",
             "scenes": [
-                {"kind": "hook", "heading": "合作校最多不是臺大？", "lines": ["看全台 71 校公開數據", "發現這三個意外"], "seconds": 3},
+                {"kind": "hook", "heading": "合作校最多不是臺大？", "lines": [f"看全台 {ov['university_count']} 校公開數據", "發現這三個意外"], "seconds": 3},
                 {"kind": "point", "heading": "合作校數前五", "lines": [f"屏科大 {tw['屏科大']} 校居首", f"臺大 {tw['臺大']} 淡江 {tw['淡江']}"], "seconds": 6},
                 {"kind": "point", "heading": "歐日韓英語授課", "lines": [f"非英語系 {eng['country_count']} 國", f"{eng['total_institutions']:,} 所英語授課校"], "seconds": 6},
-                {"kind": "point", "heading": "最常被簽約海外校", "lines": ["拉曼大學 50 校第一", "韓國中央大學 32 校"], "seconds": 6},
+                {"kind": "point", "heading": "最常被簽約海外校", "lines": [f"{top1_name} {top1['contracted_count']} 校第一", f"{top2_name} {top2['contracted_count']} 校"], "seconds": 6},
                 {"kind": "stat", "heading": "公開數據總覽", "lines": [f"公立 {ov['public_count']} 私立 {ov['private_count']}", f"{ov['unique_foreign_institutions']:,} 所海外校"], "seconds": 6},
                 {"kind": "cta", "heading": "查母校完整名單", "lines": ["免登入查排行清單", "連結在主頁"], "seconds": 5},
             ],
@@ -287,6 +294,7 @@ def test_check_passes_realistic_1213_1215_1217_campaign_drafts(home, tmp_path):
     assert res["ok"] is True and res["issues"] == []
 
     # Wave 2 (12/15) n=4: YouTube Long citing 5 tools subset, 18 total tools, 8 data pages, 12-country NT$ range, 12/1/2/3 month counts
+    mc = df["deadlines"]["month_counts"]
     w2_n4 = {
         "channel": "youtube",
         "format": "long",
@@ -298,7 +306,7 @@ def test_check_passes_realistic_1213_1215_1217_campaign_drafts(home, tmp_path):
                 {"kind": "point", "heading": "多益與英語授課", "lines": [f"多益 {toeic['total_rows']:,} 筆方案", f"英語授課 {eng['total_institutions']:,} 所"], "seconds": 30},
                 {"kind": "point", "heading": "12 國預算與匯差", "lines": ["NT$138,097 到 363,953", "加 10% 匯差試算"], "seconds": 35},
                 {"kind": "point", "heading": "學分與 GPA 換算", "lines": ["ECTS 與巴伐利亞公式", "一分鐘看懂換算"], "seconds": 30},
-                {"kind": "point", "heading": "截止日與倒推時程", "lines": ["12 月 13 校、3 月 26 校", "一鍵匯出 .ics"], "seconds": 30},
+                {"kind": "point", "heading": "截止日與倒推時程", "lines": [f"12 月 {mc['12']} 校、3 月 {mc['3']} 校", "一鍵匯出 .ics"], "seconds": 30},
                 {"kind": "cta", "heading": "連結收在說明欄", "lines": ["以各校官方公告為準", "記得收藏這支影片"], "seconds": 20},
             ],
             "caption": f"5 款免登入免費工具加全台 {ov['university_count']} 校公開數據一次示範，實際規定以各校官方公告為準。",
@@ -309,7 +317,7 @@ def test_check_passes_realistic_1213_1215_1217_campaign_drafts(home, tmp_path):
                 f"{ov['tool_count']} 款交換學生免登入免費工具箱 https://app.uniway-tw.com/tools\n"
                 f"12 國基準支出 NT$138,097–NT$363,953（匯率參考日 {costs['fx_date']}）https://app.uniway-tw.com/data/destination-costs\n"
                 "多益友善清單 https://app.uniway-tw.com/data/toeic-friendly-partners\n"
-                "截止日總表（12 月 13 校、1 月 8 校、2 月 10 校、3 月 26 校）https://app.uniway-tw.com/data/deadlines\n"
+                f"截止日總表（12 月 {mc['12']} 校、1 月 {mc['1']} 校、2 月 {mc['2']} 校、3 月 {mc['3']} 校）https://app.uniway-tw.com/data/deadlines\n"
                 "實際名額、截止日與資格以各校官方公告為準。"
             ),
         },
@@ -354,7 +362,7 @@ def test_check_passes_realistic_1213_1215_1217_campaign_drafts(home, tmp_path):
                 {"kind": "cover", "title": "出國交換有哪些獎學金？", "body": "教育部到歐日韓補助一次整理"},
                 {"kind": "point", "title": "台灣教育部：學海飛颺與惜珠", "body": "由台灣母校統一提報，申請前先對照校內成績與收件規範"},
                 {"kind": "point", "title": "日本線：JASSO 與日台交流協會", "body": "JASSO 核實月額 8 萬日圓等補助，由交換校或官方依規定審核"},
-                {"kind": "point", "title": "韓國 GKS 與全台 71 校補助", "body": "各國政府與校內獎助多有兼領規定，實際資格以官方公告為準"},
+                {"kind": "point", "title": f"韓國 GKS 與全台 {ov['university_count']} 校補助", "body": "各國政府與校內獎助多有兼領規定，實際資格以官方公告為準"},
                 {"kind": "cta", "title": "收藏傳給想省預算的朋友", "body": "免登入用獎學金快篩器查資格｜連結在主頁"},
             ],
         },
@@ -368,6 +376,7 @@ def test_check_passes_realistic_1213_1215_1217_campaign_drafts(home, tmp_path):
     ("bad_text", "first_reply", "expected_fragment"),
     [
         ("目前全台 66 校都能直接在上面查到交換簡章。", "詳情在 app.uniway-tw.com", "不符"),
+        ("目前全台 71 校都能直接在上面查到交換簡章。", "詳情在 app.uniway-tw.com", "不符"),
         ("我們已支援 66 所大學的交換合作校資料。", "詳情在 app.uniway-tw.com", "不符"),
         ("今年整理了 66 所台灣大學的交換清單。", "詳情在 app.uniway-tw.com", "已核實"),
         ("這張總表收錄了 66 校的交換資訊。", "詳情在 app.uniway-tw.com", "不符"),

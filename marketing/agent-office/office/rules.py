@@ -130,7 +130,7 @@ def _claims(text: str, facts: BrandFacts, has_source: bool, *, source_context: s
     no_iso = ISO_DATE_RE.sub(lambda m: " " * len(m.group(0)), clean)
     work_buf = list(no_iso)
 
-    # 1. Platform total university counts (e.g. 全台 71 校 / 支援 71 所大學 -> reject stale 66 or inflated 80).
+    # 1. Platform total university counts (e.g. 全台 80 校 / 支援 80 所大學 -> reject stale 71/66 or inflated 95).
     for match in PLATFORM_UNI_COUNT_RE.finditer(no_iso):
         n = int(match.group(1).replace(",", ""))
         if n > facts.university_count:
