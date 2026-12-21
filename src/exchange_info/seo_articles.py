@@ -230,6 +230,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "unsw-exchange-application-terms-budget": (("/partners/australia/university-of-new-south-wales", "新南威爾斯大學跨校申請頁"), ("/partners/australia", "澳洲合作校總覽"), ("/tools/exchange-budget-calculator", "交換預算試算工具")),
     "ntnu-exchange-master-application-credits": (("/schools/ntnu", "國立臺灣師範大學交換專頁"), ("/partners/sweden/uppsala-university", "烏普薩拉大學跨校申請頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "waseda-exchange-tuition-dorm-budget": (("/partners/japan/waseda-university", "早稻田大學跨校申請頁"), ("/destinations/japan", "日本交換選項與各母校方案"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/guides/japan-exchange-cost", "日本交換學生生活費總覽")),
+    "scu-exchange-application-scoring-scholarships": (("/schools/scu", "東吳大學交換專頁"), ("/partners/france/burgundy-school-of-business", "勃艮第商學院跨校申請頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "uwaterloo-exchange-visa-uhip-housing-budget": (("/partners/canada/university-of-waterloo", "滑鐵盧大學跨校申請頁"), ("/partners/canada", "加拿大合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/eligibility-matcher", "30 秒選校雷達（語檢／GPA 快篩）"), ("/data/english-taught-partners", "歐陸日韓英語授課合作校庫")),
 }
 
 
