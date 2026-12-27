@@ -230,6 +230,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "unsw-exchange-application-terms-budget": (("/partners/australia/university-of-new-south-wales", "新南威爾斯大學跨校申請頁"), ("/partners/australia", "澳洲合作校總覽"), ("/tools/exchange-budget-calculator", "交換預算試算工具")),
     "ntnu-exchange-master-application-credits": (("/schools/ntnu", "國立臺灣師範大學交換專頁"), ("/partners/sweden/uppsala-university", "烏普薩拉大學跨校申請頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "waseda-exchange-tuition-dorm-budget": (("/partners/japan/waseda-university", "早稻田大學跨校申請頁"), ("/destinations/japan", "日本交換選項與各母校方案"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/guides/japan-exchange-cost", "日本交換學生生活費總覽")),
+    "npust-exchange-application-tuition-scholarships": (("/schools/npust", "國立屏東科技大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "auckland-university-exchange-study-abroad-budget": (("/partners/new-zealand/university-of-auckland", "奧克蘭大學跨校申請頁"), ("/partners/new-zealand", "紐西蘭合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/language-score-converter", "語言檢定選校分數對照")),
 }
 
 
