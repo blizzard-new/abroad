@@ -232,6 +232,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "waseda-exchange-tuition-dorm-budget": (("/partners/japan/waseda-university", "早稻田大學跨校申請頁"), ("/destinations/japan", "日本交換選項與各母校方案"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/guides/japan-exchange-cost", "日本交換學生生活費總覽")),
     "fju-exchange-groups-application-timeline": (("/schools/fju", "天主教輔仁大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "leeds-exchange-visa-credits-housing-budget": (("/partners/united-kingdom/university-of-leeds", "里茲大學跨校申請頁"), ("/partners/united-kingdom", "英國合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
+    "ntpu-exchange-groups-application-credits": (("/schools/ntpu", "國立臺北大學交換專頁"), ("/partners/united-states/temple-university", "天普大學跨校申請頁（全台 18 校）"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "temple-exchange-visa-insurance-housing-budget": (("/partners/united-states/temple-university", "天普大學跨校申請頁（全台 18 校）"), ("/partners/united-states", "美國合作校總覽"), ("/schools/ntpu", "國立臺北大學交換專頁"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
 }
 
 
