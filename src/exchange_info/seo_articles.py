@@ -240,6 +240,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "uwaterloo-exchange-visa-uhip-housing-budget": (("/partners/canada/university-of-waterloo", "滑鐵盧大學跨校申請頁"), ("/partners/canada", "加拿大合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/eligibility-matcher", "30 秒選校雷達（語檢／GPA 快篩）"), ("/data/english-taught-partners", "歐陸日韓英語授課合作校庫")),
     "nchu-exchange-application-scoring-scholarships": (("/schools/nchu", "國立中興大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
     "jyvaskyla-exchange-housing-migri-budget": (("/partners/finland/university-of-jyvaeskylae", "于韋斯屈萊大學跨校申請頁"), ("/partners/finland", "芬蘭合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/english-taught-partners", "歐陸日韓英語授課合作校庫")),
+    "cycu-exchange-application-eligibility-scholarships": (("/schools/cycu", "中原大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
+    "lumiere-lyon-exchange-admission-visa-crous-budget": (("/partners/france/universite-lumiere-lyon2", "里昂第二大學跨校申請頁"), ("/partners/france", "法國合作校總覽"), ("/guides/france-exchange-caf-housing-aid", "法國交換 CAF 住房補助與新制試算"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
 }
 
 
