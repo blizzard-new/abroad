@@ -230,6 +230,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "unsw-exchange-application-terms-budget": (("/partners/australia/university-of-new-south-wales", "新南威爾斯大學跨校申請頁"), ("/partners/australia", "澳洲合作校總覽"), ("/tools/exchange-budget-calculator", "交換預算試算工具")),
     "ntnu-exchange-master-application-credits": (("/schools/ntnu", "國立臺灣師範大學交換專頁"), ("/partners/sweden/uppsala-university", "烏普薩拉大學跨校申請頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "waseda-exchange-tuition-dorm-budget": (("/partners/japan/waseda-university", "早稻田大學跨校申請頁"), ("/destinations/japan", "日本交換選項與各母校方案"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/guides/japan-exchange-cost", "日本交換學生生活費總覽")),
+    "nuk-exchange-application-tuition-scholarships": (("/schools/nuk", "國立高雄大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "alicante-university-exchange-courses-visa-budget": (("/partners/spain/university-of-alicante", "阿利坎特大學跨校申請頁"), ("/partners/spain", "西班牙合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
 }
 
 
