@@ -242,6 +242,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "jyvaskyla-exchange-housing-migri-budget": (("/partners/finland/university-of-jyvaeskylae", "于韋斯屈萊大學跨校申請頁"), ("/partners/finland", "芬蘭合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/english-taught-partners", "歐陸日韓英語授課合作校庫")),
     "cycu-exchange-application-eligibility-scholarships": (("/schools/cycu", "中原大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
     "lumiere-lyon-exchange-admission-visa-crous-budget": (("/partners/france/universite-lumiere-lyon2", "里昂第二大學跨校申請頁"), ("/partners/france", "法國合作校總覽"), ("/guides/france-exchange-caf-housing-aid", "法國交換 CAF 住房補助與新制試算"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
+    "nknu-exchange-application-eligibility-credits": (("/schools/nknu", "國立高雄師範大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
+    "hka-karlsruhe-exchange-courses-housing-budget": (("/partners/germany/karlsruhe-university-of-applied-sciences", "卡斯魯爾應用科學大學跨校申請頁"), ("/destinations/germany", "德國交換選項與各母校方案"), ("/guides/germany-exchange-cost", "德國交換費用與財力證明總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
 }
 
 
