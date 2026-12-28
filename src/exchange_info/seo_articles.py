@@ -250,6 +250,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "warsaw-university-exchange-courses-housing-budget": (("/partners/poland/warsaw-university", "華沙大學跨校申請頁"), ("/partners/poland", "波蘭合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
     "npust-exchange-application-tuition-scholarships": (("/schools/npust", "國立屏東科技大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "auckland-university-exchange-study-abroad-budget": (("/partners/new-zealand/university-of-auckland", "奧克蘭大學跨校申請頁"), ("/partners/new-zealand", "紐西蘭合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/language-score-converter", "語言檢定選校分數對照")),
+    "nuk-exchange-application-tuition-scholarships": (("/schools/nuk", "國立高雄大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "alicante-university-exchange-courses-visa-budget": (("/partners/spain/university-of-alicante", "阿利坎特大學跨校申請頁"), ("/partners/spain", "西班牙合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
 }
 
 
