@@ -244,6 +244,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "lumiere-lyon-exchange-admission-visa-crous-budget": (("/partners/france/universite-lumiere-lyon2", "里昂第二大學跨校申請頁"), ("/partners/france", "法國合作校總覽"), ("/guides/france-exchange-caf-housing-aid", "法國交換 CAF 住房補助與新制試算"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
     "nknu-exchange-application-eligibility-credits": (("/schools/nknu", "國立高雄師範大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
     "hka-karlsruhe-exchange-courses-housing-budget": (("/partners/germany/karlsruhe-university-of-applied-sciences", "卡斯魯爾應用科學大學跨校申請頁"), ("/destinations/germany", "德國交換選項與各母校方案"), ("/guides/germany-exchange-cost", "德國交換費用與財力證明總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
+    "thu-exchange-application-tuition-scholarships": (("/schools/thu", "東海大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
+    "salzburg-university-exchange-visa-housing-budget": (("/partners/austria/university-of-salzburg", "薩爾茲堡大學跨校申請頁"), ("/partners/austria", "奧地利合作校總覽"), ("/guides/vienna-exchange-course-waitlist", "維也納大學選課與候補實務"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具")),
 }
 
 
