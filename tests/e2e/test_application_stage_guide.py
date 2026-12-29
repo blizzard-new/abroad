@@ -4,7 +4,7 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize('width', [390, 768, 1440])
-def test_legacy_tool_routes_have_no_duplicate_stage_guide(page, live_server, width):
+def test_legacy_tool_routes_have_no_duplicate_stage_guide(page, signed_in, live_server, width):
     page.set_viewport_size({'width':width,'height':960})
     page.add_init_script("localStorage.setItem('exchange-guide-home-school','長庚大學')")
     for route in ('advisor','eligibility','application-center','overview','calendar'):
@@ -19,7 +19,8 @@ def test_legacy_tool_routes_have_no_duplicate_stage_guide(page, live_server, wid
     expect(page.locator('#tracker-title')).to_have_text('待辦與期限')
 
 
-def test_glide_select_keeps_keyboard_selection_and_dependent_options(page, live_server):
+@pytest.mark.home_school("國立臺北大學")
+def test_glide_select_keeps_keyboard_selection_and_dependent_options(page, signed_in, live_server):
     page.add_init_script("localStorage.setItem('exchange-guide-home-school','國立臺北大學')")
     page.goto(f'{live_server.base_url}/#advisor')
     page.wait_for_load_state('networkidle')

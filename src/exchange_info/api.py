@@ -1544,7 +1544,6 @@ def create_app(
         slim_html, panels_html = build_homepage_bundle(
             index_path.read_text(encoding="utf-8"),
             seo_settings,
-            SUPPORTED_UNIVERSITIES,
         )
         home_bytes = slim_html.encode("utf-8")
         panels_bytes = panels_html.encode("utf-8")

@@ -630,8 +630,10 @@ def test_desktop_laptop_topbar_and_single_row_filter_strip_across_viewports(page
                 const label = document.querySelector('#account-button-label');
                 const actions = document.querySelector('#glass-navigation .topbar-actions');
                 const retry = document.querySelector('#account-workspace-sync-retry');
-                const links = [...document.querySelectorAll('#glass-navigation .uniway-public-nav a[data-public-route]')]
+                const links = [...document.querySelectorAll('#glass-navigation .nav-pill > a[data-public-route]')]
                     .filter(a => !a.hidden && getComputedStyle(a).display !== 'none');
+                const mine = document.querySelector('#glass-navigation .nav-cta').getBoundingClientRect();
+                const brand = document.querySelector('.uniway-header-brand').getBoundingClientRect();
                 const ar = acct.getBoundingClientRect();
                 const actR = actions.getBoundingClientRect();
                 const spanWidths = links.map(a => a.querySelector('span').getBoundingClientRect().width);
@@ -641,6 +643,10 @@ def test_desktop_laptop_topbar_and_single_row_filter_strip_across_viewports(page
                     navScrollW: nav.scrollWidth,
                     navClientW: nav.clientWidth,
                     linkCount: links.length,
+                    menusShown: [...document.querySelectorAll('#glass-navigation .nav-menu')].filter(m => m.getClientRects().length).length,
+                    brandRight: brand.right,
+                    mineLeft: mine.left,
+                    mineRight: mine.right,
                     linksRight: Math.max(...links.map(a => a.getBoundingClientRect().right)),
                     linksLeft: Math.min(...links.map(a => a.getBoundingClientRect().left)),
                     actionsLeft: actR.left,
@@ -658,8 +664,11 @@ def test_desktop_laptop_topbar_and_single_row_filter_strip_across_viewports(page
         ctx = f'{route_label}@{vw}px'
         assert metrics['docScrollW'] <= metrics['innerW'] + 1, f'doc overflow at {ctx}: {metrics}'
         assert metrics['navScrollW'] <= metrics['navClientW'] + 1, f'topbar overflow at {ctx}: {metrics}'
-        assert metrics['linkCount'] == 8, f'expected 8 visible CGU nav links at {ctx}: {metrics}'
-        assert metrics['linksLeft'] >= 0 and metrics['linksRight'] <= metrics['actionsLeft'] + 1, f'nav/actions overlap at {ctx}: {metrics}'
+        # Six public entries in the capsule, 我的申請 on its own at the right end; the formal site's two menus lead to
+        # pages this demo does not serve.
+        assert metrics['linkCount'] == 6 and metrics['menusShown'] == 0, f'expected 6 public CGU links and no menus at {ctx}: {metrics}'
+        assert metrics['linksLeft'] >= metrics['brandRight'] and metrics['linksRight'] <= metrics['actionsLeft'] + 1, f'nav/actions overlap at {ctx}: {metrics}'
+        assert metrics['acctRight'] <= metrics['mineLeft'] and metrics['mineRight'] <= vw - 6, f'我的申請 clipped or covered at {ctx}: {metrics}'
         assert metrics['acctLeft'] >= 0 and metrics['acctRight'] <= vw - 6, f'#account-button clipped at {ctx}: {metrics}'
         assert metrics['labelText'] == '林小程', f'unexpected label at {ctx}: {metrics}'
         assert not metrics['labelClipped'], f'#account-button-label truncated at {ctx}: {metrics}'

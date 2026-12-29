@@ -50,17 +50,18 @@ def app_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     return TestClient(app)
 
 
-def test_html_surfaces_render_services_oia_and_aerie_login(app_client: TestClient) -> None:
-    services_resp = app_client.get("/services")
-    assert services_resp.status_code == 200
-    assert "midone-ui.css" in services_resp.text
-    assert "學分抵免地圖" in services_resp.text
-    assert "文件健檢站" in services_resp.text
-    assert "換殼市集" in services_resp.text
-    assert "落選復活計畫" in services_resp.text
-    assert "學長姐領航" in services_resp.text
-    assert "國際處後台" in services_resp.text
-    assert "落地生存包" in services_resp.text
+def test_services_have_no_page_of_their_own(app_client: TestClient) -> None:
+    old = app_client.get("/services", params={"partner_offer": "esim"}, follow_redirects=False)
+    assert old.status_code == 308
+    assert old.headers["location"] == "/?partner_offer=esim", "links already sent out keep what they carry"
+    home = app_client.get("/").text + app_client.get("/static/app-shell-panels.html").text
+    assert "/services" not in home
+    # Each service is a page of the app, next to the task it helps with.
+    for page in ("credit-map", "doc-review", "mentors", "shell-market", "comeback-plan", "survival-pack"):
+        assert f'data-university-page="{page}"' in home, page
+
+
+def test_html_surfaces_render_oia_and_login(app_client: TestClient) -> None:
 
     oia_resp = app_client.get("/oia")
     assert oia_resp.status_code == 200
@@ -69,20 +70,17 @@ def test_html_surfaces_render_services_oia_and_aerie_login(app_client: TestClien
     login_resp = app_client.get("/login")
     assert login_resp.status_code == 200
     assert "login-aerie.css" in login_resp.text
-    assert "aerie-bird-canvas" in login_resp.text
-    assert "歡迎回來" in login_resp.text
+    assert "登入 UniWay" in login_resp.text
 
     home_resp = app_client.get("/")
     assert home_resp.status_code == 200
     assert "midone-ui.css" in home_resp.text
     assert "login-aerie.css" in home_resp.text
     assert "login-aerie.js" in home_resp.text
-    assert 'href="/services"' in home_resp.text
 
     panels_resp = app_client.get("/static/app-shell-panels.html")
     assert panels_resp.status_code == 200
-    assert "aerie-auth-dialog" in panels_resp.text
-    assert "aerie-bird-canvas" in panels_resp.text
+    assert 'id="auth-dialog"' in panels_resp.text
 
 
 def test_waseda_and_ntu_have_zero_fabricated_students_and_counts(app_client: TestClient) -> None:

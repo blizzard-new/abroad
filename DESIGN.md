@@ -9,14 +9,14 @@ The owner approved a partial upgrade, based on PR #299:
 | Surface | Design |
 | --- | --- |
 | School search (`#partners`, `#search`) and school details | Refined metro section |
-| 我的申請 and its qualification, document, calendar, deadline, budget, scholarship, saved-school, writing and guide tools | Refined metro section |
-| Desktop navigation, above 900px | Shared top bar |
-| Home hero | Existing palette, centred slogan and rotating globe; remove the exchange-plan card |
+| 我的申請 and its qualification, document, calendar, saved-school and writing tools | Signed-in member space (`member-space.css`) on the metro tokens |
+| Deadline, budget, scholarship and guide tools | Refined metro section, open to everyone |
+| Navigation, every page and width | One shared bar on the page's own background (`site-nav.css`, `site_nav.py`); see below |
+| Home hero | Existing palette, centred slogan and rotating globe; no exchange-plan card, no list of the 80 universities (that is `/schools`) |
 | Rest of home, forum, school boards, feedback, profile | Existing live appearance |
 | Server-rendered `/guides`, `/schools`, `/partners`, `/privacy`, `/terms` | Existing live appearance |
-| Mobile header and drawer on classic pages | Existing live appearance |
 
-`syncSkin()` in `app.js` sets `html[data-skin="metro"]` from the **visible page**, including school detail and fallback routes. Every content rule in `metro.css` must use that attribute. Only the desktop top bar and its existing centering rules are shared. Mobile's primary link is **找學校** within the upgraded sections; it returns to the original **交換指南** link on classic pages.
+`syncSkin()` in `app.js` sets `html[data-skin="metro"]` from the **visible page**, including school detail and fallback routes. Every content rule in `metro.css` must use that attribute. The navigation bar is shared, so its rules must not depend on that attribute. Mobile's primary link is **找學校** within the upgraded sections; it returns to the original **交換指南** link on classic pages.
 
 The full-site metro homepage proposal is archived in Git history at `bff878ea`; it is not the selected production direction. Do not reinstate it or restyle classic pages as part of this refinement.
 
@@ -36,7 +36,7 @@ The owner subsequently requested the limited home-hero changes above. Keep the s
 | Input boundary | `#8d95a3` | `#5d6879` |
 | Primary action | `#165cb4`, white text | `#8bbcff`, `#11151c` text |
 
-Keep the existing region colours on the globe and school marks, plus a restrained 3px navigation band. Region colours must not compete with the primary action or imply eligibility.
+Keep the existing region colours on the globe. Each of the 80 home universities has a colour of its own (`SCHOOL_BADGES` in `app.js`, repeated as `--school-tint` in `index.html`; `tests/test_school_marks.py` checks that they differ and that white initials stay readable). Region and school colours must not compete with the primary action or imply eligibility.
 
 - Fonts: self-hosted Poppins for Latin and GenJyuu Gothic for Chinese, with the existing fallbacks.
 - Use the available 400, 500 and 700 weights. Page headings are 700, `clamp(28px, 2.5vw, 36px)`, line-height 1.3.
@@ -87,3 +87,15 @@ One page answers "what do I do now, and what is left": **總覽** holds the sing
 - Plan settings (母校、學期、目標) are shown in the plan selector, not as checklist rows.
 - Notes are optional. Marking a step done is what completes it.
 - Explanatory helper text is removed rather than shrunk and greyed. What stays is text the student needs to act (errors, warnings, official-source links) and one line stating that personal progress is not the school's decision.
+
+## Navigation and the member space (2026-12-29)
+
+The owner asked for fewer entries, one personal space, and a bar like the one they shared: a capsule of links in the middle, wide panels, one highlighted action on the right.
+
+- **The bar has no colour of its own.** The owner asked that it never stand out from the page: it paints the page's background again (`--page-paint`), aligned to the window, so no edge shows. A 1px line appears only after scrolling. A page with a new background sets `--page-paint`, never a bar colour. On dark pages the `--bar-*` inks switch to white.
+- **The capsule is public.** 首頁, 學校搜尋, 論壇, 工具 and 指南 work without an account. 工具 holds the credit map, the free tools, the public data, the university pages and 用戶評價; 指南 shows the four newest articles, taken from `seo_articles.py`. A new public page goes into one of the two menus, not into the bar.
+- **我的申請 is personal.** It is the one highlighted button. Everything in `MEMBER_PAGES` (`app.js`) needs an account; without one the page explains what is inside and offers to sign in, then continues to the page that was asked for.
+- **The app and the server-written pages share the bar.** `index.html` and `site_nav.reading_header()` hold the same entries in the same order; `tests/test_site_nav.py` fails when they differ.
+- **There is no 交換服務 page.** Each service sits next to the task it helps with: credit map in 工具, document check in 申請文件, mentors in 論壇, second-hand market in 論壇, 落地生存包 and 落選復活計畫 in the member space. `/services` redirects home, `/oia` is the page for international offices.
+- **The dashboard shows only the account's own data.** An empty chart says what will fill it. No sample numbers.
+- Menus open on hover, click, Enter and Space; Escape closes them and returns focus. At 900px and below they are plain lists in the drawer.

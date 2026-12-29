@@ -10,13 +10,14 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlencode
+from uuid import uuid4
 
 import pytest
 import requests
 import uvicorn
 from playwright.sync_api import Browser, Page, Playwright, sync_playwright
 
-from exchange_info.api import create_app
+from exchange_info.api import AUTH_COOKIE_NAME, create_app
 from exchange_info.models import AccountNotification, PartnerUniversity, ProcessedPage, PageCategory
 from exchange_info.repositories import JsonlAccountRepository
 from exchange_info.storage import ensure_data_dirs, load_processed_pages, save_processed_pages
@@ -583,6 +584,39 @@ def open_navigation(page: Page) -> None:
     if toggle.is_visible() and toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
         page.locator("#glass-navigation").wait_for(state="visible")
+
+
+def open_public_menu(page: Page, name: str) -> None:
+    """Open 工具 (nav-tools) or 指南 (nav-guides); in the phone drawer both are already open."""
+    open_navigation(page)
+    menu = page.locator(f"#{name}")
+    if menu.get_attribute("open") is None:
+        menu.locator(":scope > summary").click()
+
+
+def sign_in(page: Page, live_server: LiveServer, email: str | None = None, *, school: str | None = None) -> dict:
+    """Give this browser a fresh account's session without going through the form (login_through_web does that).
+
+    The app opens an account's own school, whatever the browser remembered, so name it when the test is about another one.
+    """
+    session = live_server.register(email or f"member-{uuid4().hex[:12]}@example.com")
+    if school:
+        saved = requests.patch(f"{live_server.base_url}/auth/me", json={"home_university": school},
+                               headers={"Authorization": f"Bearer {session['access_token']}"}, timeout=10)
+        saved.raise_for_status()
+    page.context.add_cookies([{"name": AUTH_COOKIE_NAME, "value": session["access_token"], "url": live_server.base_url}])
+    return session
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "home_school(name): the school of the account that signed_in creates")
+
+
+@pytest.fixture
+def signed_in(request: pytest.FixtureRequest, page: Page, live_server: LiveServer) -> dict:
+    """我的申請 and every page inside it needs an account; @pytest.mark.home_school("…") names the account's school."""
+    marker = request.node.get_closest_marker("home_school")
+    return sign_in(page, live_server, school=marker.args[0] if marker else None)
 
 
 def login_through_web(page: Page, live_server: LiveServer, email: str) -> None:

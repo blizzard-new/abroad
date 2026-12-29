@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import enter_public_site, login_through_web
+from .conftest import enter_public_site, login_through_web, open_public_menu
 
 SCHOOL = "長庚大學"
 
@@ -24,6 +24,7 @@ def fill(page, text="希望學校搜尋可以直接比較學費，這樣比較�
 def test_the_menu_has_a_user_reviews_entry_that_opens_the_page(page, live_server):
     start(page, live_server, "home")
     entry = page.locator('.uniway-public-nav a[data-public-route="feedback"]')
+    open_public_menu(page, "nav-tools")
     expect(entry).to_have_text("用戶評價")
     entry.click()
     expect(page).to_have_url(re.compile(r"#feedback$"))
@@ -65,6 +66,7 @@ def test_the_counter_the_stars_and_the_clear_button_work(page, live_server):
 
 def test_sending_a_message_thanks_the_visitor_and_sends_what_was_typed(page, live_server):
     start(page, live_server, "partners")
+    open_public_menu(page, "nav-tools")
     page.locator('.uniway-public-nav a[data-public-route="feedback"]').click()
     page.locator('#feedback-form label:has-text("問題回報")').click()
     page.locator('label[for="feedback-star-4"]').click()

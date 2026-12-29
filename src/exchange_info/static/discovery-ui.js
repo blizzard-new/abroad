@@ -46,6 +46,38 @@ function persistDiscovery({ sync = true } = {}) {
   catch (_) { announce("瀏覽器無法保存，這次操作仍可繼續。", "info"); }
   if (sync && state.account && state.accountWorkspaceLoadedSchool === activeHomeSchool()) scheduleAccountWorkspaceSync();
 }
+// What a visitor picked on this device joins the account once its own list has loaded, and then leaves the device: the
+// page that lists the picks belongs to 我的申請, so without this they would be out of reach after signing in.
+function adoptGuestSelections(home = activeHomeSchool()) {
+  if (!state.account) return;
+  const guestKey = `uniway-discovery-v1:guest:${home}`;
+  let guest = {};
+  try { guest = JSON.parse(localStorage.getItem(guestKey) || "{}") || {}; } catch (_) { return; }
+  const added = (Array.isArray(guest.schools) ? guest.schools : [])
+    .filter(name => typeof name === "string" && name && !state.favorites.has(name)).slice(0, 500);
+  const extra = UniWayDiscovery.sanitize(guest.data);
+  const notes = Object.keys(extra.school_preferences).length + Object.keys(extra.saved_experiences).length;
+  if (!added.length && !notes) return;
+  const own = discoveryData(home);
+  added.forEach(name => state.favorites.add(name));
+  discoveryStores.set(discoveryKey(home), UniWayDiscovery.sanitize({
+    school_preferences: { ...extra.school_preferences, ...own.school_preferences },
+    saved_experiences: { ...extra.saved_experiences, ...own.saved_experiences },
+    preference_order: [...own.preference_order, ...extra.preference_order.filter(name => !own.preference_order.includes(name))],
+    recent_views: own.recent_views,
+  }));
+  try {
+    localStorage.removeItem(guestKey);
+    localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify([...state.favorites]));
+  } catch (_) { /* the account still receives them below */ }
+  discoveryStores.delete(guestKey);
+  persistDiscovery({ sync: false });
+  scheduleAccountWorkspaceSync();
+  renderPartnerTable();
+  renderFavorites();
+  updateFavoriteCounts();
+  if (added.length) announce(`已把你在這台裝置選的 ${added.length} 所學校放進收藏。`, "success");
+}
 function mergeDiscoveryWorkspace(base, remote, local) {
   const b = UniWayDiscovery.sanitize(base), r = UniWayDiscovery.sanitize(remote), l = UniWayDiscovery.sanitize(local);
   return UniWayDiscovery.sanitize({

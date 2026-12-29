@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Callable, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .comeback_plan import ComebackPlanRequest, ComebackPlanResponse, generate_comeback_plan
@@ -228,15 +228,17 @@ def register_platform_services_routes(
             return False
 
     # ------------------------------------------------------------------
-    # Standalone HTML pages (Midone 7-Services Hub, OIA Portal, Aerie Login)
+    # HTML pages of their own (OIA portal, login) and the old services address
     # ------------------------------------------------------------------
     @app.get("/services", include_in_schema=False)
-    def services_hub_page() -> FileResponse:
-        return FileResponse(static_dir / "services-hub.html", headers={"Cache-Control": "no-cache"})
+    def services_page(request: Request) -> RedirectResponse:
+        """The services moved into the app. Browsers carry the fragment over, so /services#credit-map opens that page."""
+        query = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(f"/{query}", status_code=308)
 
     @app.get("/oia", include_in_schema=False)
     def oia_portal_page() -> FileResponse:
-        return FileResponse(static_dir / "services-hub.html", headers={"Cache-Control": "no-cache"})
+        return FileResponse(static_dir / "oia.html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/login", include_in_schema=False)
     def aerie_login_page() -> FileResponse:

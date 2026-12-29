@@ -56,11 +56,13 @@ def test_every_brand_mark_shows_the_logo_instead_of_a_stock_icon():
         assert 'alt="UniWay 標誌"' in inner and 'width="40"' in inner and 'height="40"' in inner
 
 
-def test_the_sign_in_and_school_dialogs_show_the_logo_not_a_compass():
+def test_the_sign_in_and_school_dialogs_show_the_brand_not_a_compass():
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     marks = re.findall(r'<span class="platform-mark"[^>]*>(.*?)</span>', html)
-    assert len(marks) == 2, "school picker heading and sign-in dialog heading"
-    assert all("uniway-mark.webp" in inner and "compass" not in inner for inner in marks)
+    assert len(marks) == 1 and "uniway-mark.webp" in marks[0], "the logo heads the school picker"
+    sign_in = html.split('id="auth-dialog"', 1)[1].split('id="login-form"', 1)[0]
+    assert "mascot/suitcase.webp" in sign_in and "登入 UniWay" in sign_in, "the suitcase and the name head the sign-in dialog"
+    assert "compass" not in sign_in and "compass" not in marks[0]
     css = (STATIC_DIR / "brand.css").read_text(encoding="utf-8")
     assert "platform-mark img" in css and not re.search(r"!important\s*;", css)
 

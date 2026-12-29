@@ -9,7 +9,7 @@ from .conftest import enter_public_site
 
 @pytest.mark.parametrize("width", [390, 1440])
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_application_and_search_share_readable_headings_without_overflow(page, live_server, width, theme):
+def test_application_and_search_share_readable_headings_without_overflow(page, signed_in, live_server, width, theme):
     page.set_viewport_size({"width": width, "height": 900})
     page.emulate_media(reduced_motion="reduce")
     page.add_init_script(f"localStorage.setItem('exchange-guide-theme', '{theme}')")

@@ -87,7 +87,7 @@ def test_school_switch_uses_the_existing_full_screen_loading_animation(page, liv
     expect(page.locator("#school-switcher-label")).to_have_text("國立臺北大學")
 
 
-def test_ticket_collection_and_destination_stamp_missing_city(page, live_server):
+def test_ticket_collection_and_destination_stamp_missing_city(page, signed_in, live_server):
     setup_catalog(page)
     # Explicit fixture cities prove the stamp derives from this school's record.
     def locations(payload):

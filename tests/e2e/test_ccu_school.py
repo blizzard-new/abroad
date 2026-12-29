@@ -268,7 +268,7 @@ def test_ccu_sixth_batch_conflicts_and_amu_alternative_proof(
     assert not errors
 
 
-def test_all_six_school_grade_fields_remain_isolated(page, live_server):
+def test_all_six_school_grade_fields_remain_isolated(page, signed_in, live_server):
     page.set_viewport_size({"width": 1440, "height": 956})
     page.add_init_script(
         "localStorage.setItem('exchange-guide-home-school','國立中正大學')"
@@ -312,8 +312,9 @@ def test_all_six_school_grade_fields_remain_isolated(page, live_server):
 
 @pytest.mark.parametrize("width", [390, 1440])
 @pytest.mark.parametrize("source_page", [98, 102, 101])
+@pytest.mark.home_school("國立中正大學")
 def test_ccu_new_public_forms_and_source_conflict_categories(
-    page, live_server, width, source_page
+    page, signed_in, live_server, width, source_page
 ):
     page.set_viewport_size({"width": width, "height": 956})
     page.emulate_media(reduced_motion="reduce")

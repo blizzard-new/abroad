@@ -145,7 +145,7 @@ def test_it_fits_every_screen_with_the_mascot_and_the_words_in_view(page, live_s
         assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, (selector, box)
 
 
-def test_the_mascot_blinks_hops_and_turns_when_tapped_in_the_advisor_card(page, live_server):
+def test_the_mascot_blinks_hops_and_turns_when_tapped_in_the_advisor_card(page, signed_in, live_server):
     enter_public_site(page, live_server, "advisor")
     mascot = page.locator("#advisor-assistant .uw-mascot")
     expect(mascot).to_be_visible()
@@ -160,7 +160,7 @@ def test_the_mascot_blinks_hops_and_turns_when_tapped_in_the_advisor_card(page, 
     assert "uw-mascot-idle" in animation_names(page, "#advisor-assistant .uw-mascot"), "back to idling afterwards"
 
 
-def test_the_mascot_acts_out_each_state_of_the_assistant(page, live_server):
+def test_the_mascot_acts_out_each_state_of_the_assistant(page, signed_in, live_server):
     enter_public_site(page, live_server, "advisor")
     expected = {
         "idle": "uw-mascot-idle",
@@ -177,7 +177,7 @@ def test_the_mascot_acts_out_each_state_of_the_assistant(page, live_server):
     assert "uw-mascot-idle" not in names, "an error is not met with a cheerful bounce"
 
 
-def test_the_old_puppy_is_not_anywhere_on_the_page(page, live_server):
+def test_the_old_puppy_is_not_anywhere_on_the_page(page, signed_in, live_server):
     enter_public_site(page, live_server, "advisor")
     sources = page.evaluate("[...document.images].map(img => img.currentSrc || img.src)")
     assert not [src for src in sources if "advisor-mascot" in src], sources

@@ -9,7 +9,6 @@
     const dark = preference === "dark" || (preference === "system" && system.matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     if (button) {
-      button.textContent = dark ? "淺色" : "深色";
       button.setAttribute("aria-label", dark ? "切換為淺色模式" : "切換為深色模式");
     }
   }

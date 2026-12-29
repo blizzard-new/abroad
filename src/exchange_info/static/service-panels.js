@@ -1,30 +1,15 @@
 /* ==========================================================================
-   UniWay Services Hub — Midone UI Client Workspace
-   Clean 7-Service Platform Workspace + Modern Web Guidance Accessibility
+   Service pages: 學分抵免地圖, 學長姐領航, 換殼市集 (public) and 文件健檢站, 落選復活計畫, 落地生存包 (member space).
+   app.js loads this file with service-panels.html the first time one of them opens and calls window.UniWayServices.
+   The university side, /oia (oia.html), is a page of its own and runs the same file by itself.
    ========================================================================== */
 (() => {
   "use strict";
 
   const THEME_KEY = "exchange-guide-theme";
-  const VALID_MODULES = [
-    "credit-map",
-    "doc-review",
-    "shell-market",
-    "comeback-plan",
-    "mentors",
-    "oia-portal",
-    "survival-pack",
-  ];
-
-  const MODULE_TITLES = {
-    "credit-map": "學分抵免地圖",
-    "doc-review": "文件健檢站",
-    "shell-market": "換殼市集",
-    "comeback-plan": "落選復活計畫",
-    "mentors": "學長姐領航",
-    "oia-portal": "國際處後台",
-    "survival-pack": "落地生存包",
-  };
+  const STANDALONE = document.body.classList.contains("md-hub-body");
+  // The app has its own forms next to these; only fields inside a service page or its dialogs are ours to validate.
+  const FIELD_SCOPE = STANDALONE ? "body" : ".service-page, .md-dialog, .md-sheet";
 
   const DEFAULT_SCHOOLS = [
     { id: "cgu", school_name: "長庚大學", short_name: "長庚" },
@@ -50,7 +35,7 @@
   ];
 
   const state = {
-    activeModule: "credit-map",
+    accountId: null,
     selectedSchoolId: "cgu",
     oiaSchoolId: "cgu",
     schools: [...DEFAULT_SCHOOLS],
@@ -91,7 +76,8 @@
   }
 
   function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
+    if (typeof window.initIcons === "function") window.initIcons();
+    else if (window.lucide && typeof window.lucide.createIcons === "function") {
       window.lucide.createIcons();
     }
   }
@@ -180,6 +166,18 @@
       throw err;
     }
     return payload;
+  }
+
+  // Signing in happens on top of the page the student is on, so what they typed is still there afterwards.
+  function askToSignIn(reason) {
+    $$("dialog.md-dialog[open], dialog.md-sheet[open]").forEach((dialog) => dialog.close());
+    if (typeof window.openAuthDialog === "function") window.openAuthDialog("login", { reason });
+    else window.location.href = "/login?next=%2Foia";
+  }
+
+  function reportWriteError(err, reason) {
+    if (err.status === 401) askToSignIn(reason);
+    else showToast(err.message, "danger");
   }
 
   /* ---------- Modern Web Guidance: Top-Layer Dialog Exit & Safari Light-Dismiss ---------- */
@@ -311,7 +309,7 @@
     };
 
     const syncAria = (el, shouldAnnounce = false) => {
-      if (!el || !el.matches?.("input, select, textarea")) return;
+      if (!el || !el.matches?.("input, select, textarea") || !el.closest(FIELD_SCOPE)) return;
       const invalid = nativeUserInvalid
         ? el.matches(":user-invalid")
         : el.classList.contains("user-invalid-fallback");
@@ -335,7 +333,7 @@
       }
     };
 
-    $$("input, select, textarea").forEach((el) => syncAria(el));
+    $$(FIELD_SCOPE).forEach((root) => $$("input, select, textarea", root).forEach((el) => syncAria(el)));
 
     if (!nativeUserInvalid) {
       const updateFallback = (input) => {
@@ -345,7 +343,7 @@
       };
       document.addEventListener("input", (e) => {
         const el = e.target;
-        if (!el.checkValidity) return;
+        if (!el.checkValidity || !el.closest(FIELD_SCOPE)) return;
         const st = dirtyState.get(el) || { interacted: false, blurred: false };
         st.interacted = true;
         dirtyState.set(el, st);
@@ -353,14 +351,14 @@
       });
       document.addEventListener("blur", (e) => {
         const el = e.target;
-        if (!el.checkValidity) return;
+        if (!el.checkValidity || !el.closest(FIELD_SCOPE)) return;
         const st = dirtyState.get(el) || { interacted: false, blurred: false };
         st.blurred = true;
         dirtyState.set(el, st);
         if (st.interacted) updateFallback(el);
       }, true);
       document.addEventListener("invalid", (e) => {
-        if (!e.target.checkValidity) return;
+        if (!e.target.checkValidity || !e.target.closest(FIELD_SCOPE)) return;
         dirtyState.set(e.target, { interacted: true, blurred: true });
         updateFallback(e.target);
       }, true);
@@ -496,105 +494,18 @@
     }
   }
 
-  /* ---------- Sidebar & Module Navigation ---------- */
-  function initShellNavigation() {
-    const shell = $("#hub-shell");
-    const collapseBtn = $("#sidebar-collapse-btn");
-    const mobileToggle = $("#mobile-nav-toggle");
-    const backdrop = $("#sidebar-backdrop");
+  /* ---------- Data for the page being opened ---------- */
+  const PAGE_LOADERS = {
+    "credit-map": () => loadCreditMap(),
+    "shell-market": () => loadShellMarket(),
+    "mentors": () => { loadMentors(); if (state.user?.id) loadMentorBookings(); },
+    "doc-review": () => { if (state.user?.id) loadDocumentReviewOrders(); else renderReviewOrders([]); },
+  };
 
-    function setMobileNav(open) {
-      shell.dataset.mobileNav = open ? "open" : "closed";
-      mobileToggle?.setAttribute("aria-expanded", open ? "true" : "false");
-    }
-
-    collapseBtn?.addEventListener("click", () => {
-      const collapsed = shell.dataset.sidebarCollapsed === "true";
-      shell.dataset.sidebarCollapsed = collapsed ? "false" : "true";
-      collapseBtn.setAttribute("aria-expanded", collapsed ? "true" : "false");
-      collapseBtn.setAttribute("aria-label", collapsed ? "收合側邊欄" : "展開側邊欄");
-      collapseBtn.innerHTML = `<i data-lucide="${collapsed ? "panel-left-close" : "panel-left-open"}" aria-hidden="true"></i>`;
-      refreshIcons();
-    });
-
-    mobileToggle?.addEventListener("click", () => {
-      setMobileNav(shell.dataset.mobileNav !== "open");
-    });
-
-    backdrop?.addEventListener("click", () => setMobileNav(false));
-
-    $$(".md-nav-item[data-module]").forEach((link) => {
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        const mod = link.dataset.module;
-        if (mod) {
-          switchModule(mod, true);
-          setMobileNav(false);
-        }
-      });
-    });
-
-    window.addEventListener("hashchange", () => {
-      const target = resolveInitialModule();
-      if (target !== state.activeModule) {
-        switchModule(target, false);
-      }
-    });
-  }
-
-  function resolveInitialModule() {
-    const hash = window.location.hash.replace(/^#/, "").trim();
-    if (VALID_MODULES.includes(hash)) return hash;
-    if (window.location.pathname.startsWith("/oia")) return "oia-portal";
-    return "credit-map";
-  }
-
-  function switchModule(moduleId, pushHash = false) {
-    if (!VALID_MODULES.includes(moduleId)) moduleId = "credit-map";
-    state.activeModule = moduleId;
-
-    $$(".md-module[data-module-section]").forEach((sec) => {
-      sec.hidden = sec.dataset.moduleSection !== moduleId;
-    });
-
-    $$(".md-nav-item[data-module]").forEach((link) => {
-      if (link.dataset.module === moduleId) {
-        link.setAttribute("aria-current", "page");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-
-    const titleEl = $("#topbar-module-title");
-    if (titleEl) titleEl.textContent = MODULE_TITLES[moduleId] || "服務中心";
-
-    if (pushHash && window.location.hash !== `#${moduleId}`) {
-      history.replaceState(null, "", `#${moduleId}`);
-    }
-
-    ensureModuleLoaded(moduleId);
-    refreshIcons();
-  }
-
-  function ensureModuleLoaded(moduleId) {
-    if (moduleId === "credit-map" && !state.loadedModules.has("credit-map")) {
-      state.loadedModules.add("credit-map");
-      loadCreditMap();
-    } else if (moduleId === "doc-review" && !state.loadedModules.has("doc-review")) {
-      state.loadedModules.add("doc-review");
-      if (state.user && state.user.id) loadDocumentReviewOrders();
-      else renderReviewOrders([]);
-    } else if (moduleId === "shell-market" && !state.loadedModules.has("shell-market")) {
-      state.loadedModules.add("shell-market");
-      loadShellMarket();
-    } else if (moduleId === "mentors" && !state.loadedModules.has("mentors")) {
-      state.loadedModules.add("mentors");
-      loadMentors();
-      if (state.user && state.user.id) loadMentorBookings();
-    } else if (moduleId === "oia-portal" && !state.loadedModules.has("oia-portal")) {
-      state.loadedModules.add("oia-portal");
-      loadOiaDashboard(state.oiaSchoolId);
-    }
+  function ensurePageLoaded(pageId) {
+    if (state.loadedModules.has(pageId)) return;
+    state.loadedModules.add(pageId);
+    PAGE_LOADERS[pageId]?.();
   }
 
   /* ---------- Schools, Auth Session & Season Pass ---------- */
@@ -604,7 +515,6 @@
       .join("");
 
     const singleSelectIds = [
-      "#global-school-select",
       "#dr-home-school",
       "#cb-home-school",
       "#cc-home-school",
@@ -712,17 +622,9 @@
   function renderSeasonPassUI() {
     const sp = state.seasonPass || {};
     const active = Boolean(sp.is_active);
-    const btn = $("#season-pass-btn");
-    const btnLabel = $("#season-pass-btn-label");
     const cmBtn = $("#cm-pass-or-export-btn");
     const cmLabel = $("#cm-pass-or-export-label");
 
-    if (btn) btn.dataset.active = active ? "true" : "false";
-    if (btnLabel) {
-      btnLabel.textContent = active
-        ? `通行證生效中（剩 ${sp.days_remaining || 0} 天）`
-        : "申請季通行證 NT$490";
-    }
     if (cmBtn && cmLabel) {
       cmBtn.hidden = !active;
       cmLabel.textContent = "匯出抵免 CSV";
@@ -791,12 +693,9 @@
         closeDialog($("#season-pass-dialog"));
         showToast("申請季通行證已更新！", "success");
         if (state.loadedModules.has("credit-map")) loadCreditMap();
+        window.dispatchEvent(new CustomEvent("uniway:services-changed"));
       } catch (err) {
-        if (err.status === 401) {
-          window.location.href = `/login?next=${encodeURIComponent(`/services#${state.activeModule}`)}`;
-          return;
-        }
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能開通申請季通行證。");
       }
     });
 
@@ -805,7 +704,7 @@
 
   function openAccountDialog() {
     if (!state.user || !state.user.id) {
-      window.location.href = `/login?next=${encodeURIComponent(`/services#${state.activeModule}`)}`;
+      askToSignIn("登入後使用國際處後台。");
       return;
     }
     const u = state.user;
@@ -1068,7 +967,7 @@
         showToast("已登錄學分抵免案例！", "success");
         loadCreditMap();
       } catch (err) {
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能登錄抵免案例。");
       }
     });
   }
@@ -1382,11 +1281,7 @@
         showToast("已建立文件健檢訂單！", "success");
         loadDocumentReviewOrders();
       } catch (err) {
-        if (err.status === 401) {
-          window.location.href = "/login?next=%2Fservices%23doc-review";
-          return;
-        }
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能預約文件健檢。");
       }
     });
   }
@@ -1514,7 +1409,7 @@
         showToast("已發布換殼轉讓刊登！", "success");
         loadShellMarket();
       } catch (err) {
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能刊登轉讓。");
       }
     });
 
@@ -1537,7 +1432,7 @@
         closeDialog($("#shell-inquire-dialog"));
         showToast("已透過站內傳送聯繫訊息！", "success");
       } catch (err) {
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能聯繫刊登的同學。");
       }
     });
   }
@@ -1919,7 +1814,7 @@
         showToast("已登錄成為領航學長姐！", "success");
         loadMentors();
       } catch (err) {
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能申請成為領航學長姐。");
       }
     });
 
@@ -1946,7 +1841,7 @@
         loadMentors();
         loadMentorBookings();
       } catch (err) {
-        showToast(err.message, "danger");
+        reportWriteError(err, "登入後就能預約學長姐。");
       }
     });
   }
@@ -2275,19 +2170,13 @@
     });
   }
 
-  /* ---------- Global Controls & Bootstrap ---------- */
-  function initGlobalControls() {
-    $("#global-school-select")?.addEventListener("change", (e) => {
-      state.selectedSchoolId = e.target.value;
-      ["#dr-home-school", "#cb-home-school", "#cc-home-school", "#drc-school", "#mc-home-school"].forEach((s) => {
-        const el = $(s);
-        if (el) el.value = state.selectedSchoolId;
-      });
-    });
-
-    $("#season-pass-btn")?.addEventListener("click", openSeasonPassDialog);
+  /* ---------- /oia ---------- */
+  async function bootStandalone() {
+    initTheme();
+    initDialogs();
+    initFormValidation();
+    initOiaModule();
     $("#account-pill")?.addEventListener("click", openAccountDialog);
-
     $("#account-logout-btn")?.addEventListener("click", async () => {
       try {
         await apiRequest("/auth/logout", { method: "POST" });
@@ -2297,32 +2186,94 @@
       closeDialog($("#account-dialog"));
       showToast("已登出帳號。");
     });
+    populateSchoolSelects();
+    loadOiaDashboard(state.oiaSchoolId);
+    await Promise.allSettled([loadUniversities(), loadSession()]);
+    refreshIcons();
   }
 
-  async function boot() {
-    initTheme();
+  /* ---------- Inside the app ---------- */
+  let ready = null;
+
+  // `html` is service-panels.html: one <article> per page, then the dialogs they share.
+  function mount(html) {
+    if (ready) return ready;
+    const holder = document.createElement("template");
+    holder.innerHTML = html;
+    holder.content.querySelectorAll("[data-service-fill]").forEach((article) => {
+      const page = document.getElementById(article.dataset.serviceFill);
+      if (page) {
+        const headingFocused = page.contains(document.activeElement);
+        page.replaceChildren(...article.childNodes);
+        if (headingFocused) {
+          const heading = page.querySelector("h1");
+          heading?.setAttribute("tabindex", "-1");
+          heading?.focus({ preventScroll: true });
+        }
+      }
+      article.remove();
+    });
+    document.body.append(holder.content);
     initDialogs();
     initFormValidation();
-    initShellNavigation();
-    initGlobalControls();
     initCreditMapModule();
     initDocumentReviewModule();
     initShellMarketModule();
     initComebackPlanModule();
     initMentorsModule();
-    initOiaModule();
     initSurvivalPackModule();
-
     populateSchoolSelects();
-    switchModule(resolveInitialModule(), false);
+    ready = loadUniversities();
+    return ready;
+  }
 
-    await Promise.allSettled([loadUniversities(), loadSession(), loadSeasonPass()]);
+  // Everything tied to the previous account goes before the next one sees the page.
+  async function useAccount(accountId) {
+    if (state.accountId === accountId) return;
+    state.accountId = accountId;
+    state.user = null;
+    state.seasonPass = { is_active: false, status: "inactive", price_ntd: 490, duration_days: 120 };
+    state.reviewOrders = [];
+    state.mentorBookings = [];
+    ["doc-review", "mentors", "credit-map"].forEach((page) => state.loadedModules.delete(page));
+    if (accountId) {
+      await Promise.allSettled([loadSession(), loadSeasonPass()]);
+    } else {
+      renderSessionUI();
+      renderSeasonPassUI();
+    }
+  }
+
+  async function show(pageId, { accountId = "", homeSchool = "" } = {}) {
+    await ready;
+    await useAccount(accountId);
+    const schoolId = findSchoolIdByNameOrId(homeSchool);
+    if (schoolId && schoolId !== state.selectedSchoolId) {
+      state.selectedSchoolId = schoolId;
+      populateSchoolSelects();
+    }
+    ensurePageLoaded(pageId);
     refreshIcons();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
+  window.UniWayServices = {
+    mount,
+    show,
+    async openSeasonPass({ accountId = "" } = {}) {
+      await ready;
+      await useAccount(accountId);
+      openSeasonPassDialog();
+    },
+    async openBookings({ accountId = "" } = {}) {
+      await ready;
+      await useAccount(accountId);
+      await loadMentorBookings();
+      openMentorBookingsDialog();
+    },
+  };
+
+  if (STANDALONE) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootStandalone);
+    else bootStandalone();
   }
 })();

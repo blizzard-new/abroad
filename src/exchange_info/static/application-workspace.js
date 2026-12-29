@@ -3,6 +3,12 @@ window.UniWayApplicationWorkspace = (() => {
   const selection = ['advisor', 'favorites', 'eligibility'];
   const documents = ['application-center', 'application-form', 'document-check', 'documents', 'writing-assistant'];
   const schedule = [['overview','時程'], ['calendar','日曆'], ['deadlines','官方期限'], ['budget','預算'], ['scholarships','補助']];
+  // Pages that belong together share one row of tabs; the side menu (member-space.js) lists the groups.
+  const tabGroups = [
+    schedule,
+    [['favorites','收藏與比較'], ['advisor','選校規劃'], ['eligibility','資格與志願']],
+    [['application-center','申請文件'], ['document-check','文件檢查'], ['writing-assistant','文件改寫'], ['documents','文件庫'], ['doc-review','專人健檢']],
+  ];
   let root, activePage, mounted = null, validationFrame = 0;
   function syncConditions() {
     const form = document.querySelector('#advisor-form');
@@ -24,7 +30,7 @@ window.UniWayApplicationWorkspace = (() => {
     root = document.createElement('section'); root.id = 'application-workspace'; root.hidden = true;
     first.before(root);
     root.innerHTML = '<header class="application-tools-heading"><a href="#my-application"><i data-lucide="route" aria-hidden="true"></i>我的申請</a><nav aria-label="我的申請工具"></nav></header>';
-    [...selection, ...documents, ...schedule.map(x=>x[0])].forEach(id => {
+    [...selection, ...documents, 'doc-review', ...schedule.map(x=>x[0])].forEach(id => {
       const page = document.querySelector(`[data-university-page="${id}"]`);
       if (page) root.append(page);
     });
@@ -58,13 +64,14 @@ window.UniWayApplicationWorkspace = (() => {
   function render() {
     if (!root) return;
     syncConditions();
-    const scheduling=schedule.some(x=>x[0]===activePage);
-    root.hidden=!!mounted || !(scheduling || selection.includes(activePage) || documents.includes(activePage));
+    const current=activePage==='application-form'?'application-center':activePage;
+    const tabs=tabGroups.find(group=>group.some(([id])=>id===current));
+    root.hidden=!!mounted || !tabs;
     const nav=root.querySelector('.application-tools-heading nav');
-    nav.hidden=!scheduling;
+    nav.hidden=!tabs;
     if (nav.dataset.page!==activePage) {
       nav.dataset.page=activePage;
-      nav.innerHTML=schedule.map(([id,label])=>`<a href="#${id}"${id===activePage?' aria-current="page"':''}>${label}</a>`).join('');
+      nav.innerHTML=(tabs||[]).map(([id,label])=>`<a href="#${id}"${id===current?' aria-current="page"':''}>${label}</a>`).join('');
       initIcons();
     }
     document.querySelector('#application-schedule-details').hidden=document.querySelector('#journey-workspace').hidden;

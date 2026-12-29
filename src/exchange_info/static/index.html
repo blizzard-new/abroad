@@ -12,9 +12,9 @@
     <!-- seo-head -->
     <link rel="stylesheet" href="/static/styles.css?v=20261013-notification-rail-1-headings" />
     <link rel="stylesheet" href="/static/design-system.css?v=20261027-contrast-1-headings" />
-    <link rel="stylesheet" href="/static/platform.css?v=20261013-school-picker-1-headings" />
+    <link rel="stylesheet" href="/static/platform.css?v=20261229-tidy-1" />
     <link rel="stylesheet" href="/static/react-aria-school-picker.css?v=20261016-lattice-1" />
-    <link rel="stylesheet" href="/static/product-v2.css?v=20261017-writing-guide-1-headings" />
+    <link rel="stylesheet" href="/static/product-v2.css?v=20261229-tidy-1" />
     <link rel="stylesheet" href="/static/icon-motion.css?v=20261210-cwv-1" />
     <link rel="stylesheet" href="/static/mascot.css?v=20261213-wave1a-1" />
     <link rel="stylesheet" href="/static/advisor-mascot.css?v=20261213-wave1a-1" />
@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/static/discovery.css?v=20261117-workflow-mobile-1" />
     <link rel="stylesheet" href="/static/navigation.css?v=20260929-tools-headings-1-headings" />
     <link rel="stylesheet" href="/static/travel.css?v=20260927-home-1" />
-    <link rel="stylesheet" href="/static/motion.css?v=20260926-motion-1" />
+    <link rel="stylesheet" href="/static/motion.css?v=20261229-tidy-1" />
     <link rel="stylesheet" href="/static/journey.css?v=20260929-photos-1-headings" />
     <link rel="stylesheet" href="/static/tku-campus-assets.css?v=20261011-reviewed-1" />
     <link rel="stylesheet" href="/static/journey-canvas.css?v=20261008-regions-1-headings" />
@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/static/community-reader.css?v=20260930-discussion-2b" />
     <link rel="stylesheet" href="/static/community-feed.css?v=20260930-forum-1" />
     <link rel="stylesheet" href="/static/glass-theme.css?v=20261029-midnight-1-headings" />
-    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261213-wave1a-1" />
+    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261229-tidy-1" />
     <link rel="stylesheet" href="/static/planning-ux.css?v=20261008-regions-1" />
     <link rel="stylesheet" href="/static/application-journey.css?v=20261002-flow-1" />
     <link rel="stylesheet" href="/static/application-workspace.css?v=20261102-1" />
@@ -51,11 +51,13 @@
     <link rel="stylesheet" href="/static/partner-space.css?v=20261111-globe-layout-1-headings" />
     <link rel="stylesheet" href="/static/ux-task-first.css?v=20261209-search-ux-1" />
     <link rel="stylesheet" href="/static/application-today.css?v=20261209-search-ux-1" />
-    <link rel="stylesheet" href="/static/metro.css?v=20261127-home-tools-entry-1" />
+    <link rel="stylesheet" href="/static/metro.css?v=20261229-tidy-1" />
     <link rel="stylesheet" href="/static/partner-search-template.css?v=20261209-search-ux-1" />
     <link rel="stylesheet" href="/static/responsive.css?v=20261117-workflow-mobile-2" />
     <link rel="stylesheet" href="/static/midone-ui.css?v=20261228-midone-1" />
-    <link rel="stylesheet" href="/static/login-aerie.css?v=20261228-aerie-1" />
+    <link rel="stylesheet" href="/static/login-aerie.css?v=20261229-suitcase-1" />
+    <link rel="stylesheet" href="/static/member-space.css?v=20261229-tidy-1" />
+    <link rel="stylesheet" href="/static/site-nav.css?v=20261229-tidy-1" />
   </head>
   <body class="global-home-mode unified-shell">
     <noscript><section style="position:relative;z-index:100;padding:2rem;background:#fff;color:#142c35"><h2 class="shell-section-title">UniWay 交換學生申請與選校資訊</h2><p>依就讀大學查詢合作校、名額狀態、申請條件與官方來源。</p><p><a href="/schools">瀏覽交換學校指南（不需 JavaScript）</a> · <a href="/tools">交換免費換算工具</a> · <a href="/data">全臺 80 校公開數據</a> · <a href="/guides">交換申請指南</a></p><p>互動選校、收藏及申請工具需要啟用 JavaScript。</p></section></noscript>
@@ -85,15 +87,31 @@
             <strong>UniWay</strong>
           </a>
           <nav class="uniway-public-nav" aria-label="公開探索導覽">
-            <a href="#home" data-public-route="home"><i data-lucide="house" aria-hidden="true"></i><span>首頁</span></a>
-            <a href="#partners" data-public-route="partners"><i data-lucide="search" aria-hidden="true"></i><span>學校搜尋</span></a>
-            <a href="#forum" data-public-route="forum"><i data-lucide="messages-square" aria-hidden="true"></i><span>論壇</span></a>
-            <a href="#my-application" data-public-route="my-application" data-requires-home-school><i data-lucide="route" aria-hidden="true"></i><span>我的申請</span></a>
-            <a href="/services" data-public-route="services" aria-label="交換服務"><i data-lucide="briefcase" aria-hidden="true"></i><span>交換服務</span></a>
-            <a href="/tools" data-public-route="tools" aria-label="免費工具"><i data-lucide="calculator" aria-hidden="true"></i><span>免費工具</span></a>
-            <a href="/data" data-public-route="data" aria-label="公開數據"><i data-lucide="layers" aria-hidden="true"></i><span>公開數據</span></a>
-            <a href="/guides" data-public-route="guides" aria-label="交換指南"><i data-lucide="book-open" aria-hidden="true"></i><span>交換指南</span></a>
-            <a href="#feedback" data-public-route="feedback"><i data-lucide="message-square-heart" aria-hidden="true"></i><span>用戶評價</span></a>
+            <div class="nav-pill">
+              <a href="#home" data-public-route="home"><i data-lucide="house" aria-hidden="true"></i><span>首頁</span></a>
+              <a href="#partners" data-public-route="partners"><i data-lucide="search" aria-hidden="true"></i><span>學校搜尋</span></a>
+              <a href="#forum" data-public-route="forum"><i data-lucide="messages-square" aria-hidden="true"></i><span>論壇</span></a>
+              <details class="nav-menu" id="nav-tools">
+                <summary><span>工具</span><i data-lucide="chevron-down" class="nav-menu-chevron" aria-hidden="true"></i></summary>
+                <div class="nav-panel">
+                  <a class="nav-feature nav-feature-map" href="#credit-map" data-public-route="credit-map" aria-label="學分抵免地圖"><span class="nav-feature-title">學分抵免地圖</span><small>查看同學登錄的抵免結果</small></a>
+                  <div class="nav-list">
+                    <a href="/tools" data-public-route="tools" aria-label="免費工具"><i data-lucide="calculator" aria-hidden="true"></i><span>免費工具</span><small>學分、GPA、語檢與預算換算</small></a>
+                    <a href="/data" data-public-route="data" aria-label="公開數據"><i data-lucide="layers" aria-hidden="true"></i><span>公開數據</span><small>各校規模、截止日與語言門檻</small></a>
+                    <a href="/schools" data-public-route="schools" aria-label="各校交換專頁"><i data-lucide="school" aria-hidden="true"></i><span>各校交換專頁</span><small>每所大學的合作校與交換辦法</small></a>
+                  </div>
+                  <div class="nav-panel-foot"><span>用過之後，說說你的想法。</span><a href="#feedback" data-public-route="feedback" aria-label="用戶評價"><span>用戶評價</span><i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+                </div>
+              </details>
+              <details class="nav-menu" id="nav-guides">
+                <summary><span>指南</span><i data-lucide="chevron-down" class="nav-menu-chevron" aria-hidden="true"></i></summary>
+                <div class="nav-panel">
+                  <!-- nav-latest-guides -->
+                  <div class="nav-panel-foot"><span class="nav-panel-links"><a href="/destinations">國家專區</a><a href="/partners">跨校大學</a></span><a href="/guides" data-public-route="guides" aria-label="交換指南"><span>全部指南</span><i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+                </div>
+              </details>
+            </div>
+            <a class="nav-cta" href="#my-application" data-public-route="my-application" data-requires-home-school><span>我的申請</span><i data-lucide="arrow-right" aria-hidden="true"></i></a>
           </nav>
           <div id="global-topbar-context" class="global-topbar-context">
             <span class="school-switcher-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
@@ -143,86 +161,86 @@
         </label>
 
         <div id="school-options" class="school-options" role="listbox" aria-label="可選擇的大學">
-          <button type="button" class="school-option selected" data-home-school="長庚大學" role="option" aria-selected="true" style="--school-tint:172"><span class="school-emblem" aria-hidden="true">長庚</span><span class="school-option-name">長庚大學</span><span class="school-option-status">78 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺北大學" role="option" aria-selected="false" style="--school-tint:215"><span class="school-emblem" aria-hidden="true">北大</span><span class="school-option-name">國立臺北大學</span><span class="school-option-status">206 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺灣大學" role="option" aria-selected="false" style="--school-tint:140"><span class="school-emblem" aria-hidden="true">臺大</span><span class="school-option-name">國立臺灣大學</span><span class="school-option-status">289 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立中正大學" role="option" aria-selected="false" style="--school-tint:8"><span class="school-emblem" aria-hidden="true">中正</span><span class="school-option-name">國立中正大學</span><span class="school-option-status">104 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立中央大學" role="option" aria-selected="false" style="--school-tint:235"><span class="school-emblem" aria-hidden="true">中央</span><span class="school-option-name">國立中央大學</span><span class="school-option-status">222 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="淡江大學" role="option" aria-selected="false" style="--school-tint:35"><span class="school-emblem" aria-hidden="true">淡江</span><span class="school-option-name">淡江大學</span><span class="school-option-status">287 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="天主教輔仁大學" role="option" aria-selected="false" style="--school-tint:24"><span class="school-emblem" aria-hidden="true">輔大</span><span class="school-option-name">天主教輔仁大學</span><span class="school-option-status">237 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="東吳大學" role="option" aria-selected="false" style="--school-tint:350"><span class="school-emblem" aria-hidden="true">東吳</span><span class="school-option-name">東吳大學</span><span class="school-option-status">191 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺灣師範大學" role="option" aria-selected="false" style="--school-tint:345"><span class="school-emblem" aria-hidden="true">師大</span><span class="school-option-name">國立臺灣師範大學</span><span class="school-option-status">236 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="中原大學" role="option" aria-selected="false" style="--school-tint:45"><span class="school-emblem" aria-hidden="true">中原</span><span class="school-option-name">中原大學</span><span class="school-option-status">89 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺灣科技大學" role="option" aria-selected="false" style="--school-tint:205"><span class="school-emblem" aria-hidden="true">臺科</span><span class="school-option-name">國立臺灣科技大學</span><span class="school-option-status">237 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="元智大學" role="option" aria-selected="false" style="--school-tint:358"><span class="school-emblem" aria-hidden="true">元智</span><span class="school-option-name">元智大學</span><span class="school-option-status">90 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="逢甲大學" role="option" aria-selected="false" style="--school-tint:348"><span class="school-emblem" aria-hidden="true">逢甲</span><span class="school-option-name">逢甲大學</span><span class="school-option-status">161 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立中山大學" role="option" aria-selected="false" style="--school-tint:200"><span class="school-emblem" aria-hidden="true">中山</span><span class="school-option-name">國立中山大學</span><span class="school-option-status">218 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立中興大學" role="option" aria-selected="false" style="--school-tint:155"><span class="school-emblem" aria-hidden="true">中興</span><span class="school-option-name">國立中興大學</span><span class="school-option-status">226 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺北科技大學" role="option" aria-selected="false" style="--school-tint:212"><span class="school-emblem" aria-hidden="true">北科</span><span class="school-option-name">國立臺北科技大學</span><span class="school-option-status">206 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立政治大學" role="option" aria-selected="false" style="--school-tint:208"><span class="school-emblem" aria-hidden="true">政大</span><span class="school-option-name">國立政治大學</span><span class="school-option-status">266 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立成功大學" role="option" aria-selected="false" style="--school-tint:4"><span class="school-emblem" aria-hidden="true">成大</span><span class="school-option-name">國立成功大學</span><span class="school-option-status">211 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立陽明交通大學" role="option" aria-selected="false" style="--school-tint:225"><span class="school-emblem" aria-hidden="true">陽明交大</span><span class="school-option-name">國立陽明交通大學</span><span class="school-option-status">243 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立清華大學" role="option" aria-selected="false" style="--school-tint:275"><span class="school-emblem" aria-hidden="true">清大</span><span class="school-option-name">國立清華大學</span><span class="school-option-status">176 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="中國文化大學" role="option" aria-selected="false" style="--school-tint:28"><span class="school-emblem" aria-hidden="true">文大</span><span class="school-option-name">中國文化大學</span><span class="school-option-status">135 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="文藻外語大學" role="option" aria-selected="false" style="--school-tint:165"><span class="school-emblem" aria-hidden="true">文藻</span><span class="school-option-name">文藻外語大學</span><span class="school-option-status">147 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立高雄科技大學" role="option" aria-selected="false" style="--school-tint:218"><span class="school-emblem" aria-hidden="true">高科大</span><span class="school-option-name">國立高雄科技大學</span><span class="school-option-status">107 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立雲林科技大學" role="option" aria-selected="false" style="--school-tint:158"><span class="school-emblem" aria-hidden="true">雲科大</span><span class="school-option-name">國立雲林科技大學</span><span class="school-option-status">112 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺灣海洋大學" role="option" aria-selected="false" style="--school-tint:198"><span class="school-emblem" aria-hidden="true">海大</span><span class="school-option-name">國立臺灣海洋大學</span><span class="school-option-status">123 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立彰化師範大學" role="option" aria-selected="false" style="--school-tint:210"><span class="school-emblem" aria-hidden="true">彰師大</span><span class="school-option-name">國立彰化師範大學</span><span class="school-option-status">108 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立高雄師範大學" role="option" aria-selected="false" style="--school-tint:185"><span class="school-emblem" aria-hidden="true">高師大</span><span class="school-option-name">國立高雄師範大學</span><span class="school-option-status">143 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="臺北醫學大學" role="option" aria-selected="false" style="--school-tint:352"><span class="school-emblem" aria-hidden="true">北醫大</span><span class="school-option-name">臺北醫學大學</span><span class="school-option-status">201 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="中山醫學大學" role="option" aria-selected="false" style="--school-tint:168"><span class="school-emblem" aria-hidden="true">中山醫</span><span class="school-option-name">中山醫學大學</span><span class="school-option-status">124 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="中國醫藥大學" role="option" aria-selected="false" style="--school-tint:342"><span class="school-emblem" aria-hidden="true">中國醫</span><span class="school-option-name">中國醫藥大學</span><span class="school-option-status">174 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="高雄醫學大學" role="option" aria-selected="false" style="--school-tint:28"><span class="school-emblem" aria-hidden="true">高醫大</span><span class="school-option-name">高雄醫學大學</span><span class="school-option-status">188 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="銘傳大學" role="option" aria-selected="false" style="--school-tint:355"><span class="school-emblem" aria-hidden="true">銘傳</span><span class="school-option-name">銘傳大學</span><span class="school-option-status">202 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺北商業大學" role="option" aria-selected="false" style="--school-tint:268"><span class="school-emblem" aria-hidden="true">北商</span><span class="school-option-name">國立臺北商業大學</span><span class="school-option-status">93 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立暨南國際大學" role="option" aria-selected="false" style="--school-tint:196"><span class="school-emblem" aria-hidden="true">暨大</span><span class="school-option-name">國立暨南國際大學</span><span class="school-option-status">212 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立東華大學" role="option" aria-selected="false" style="--school-tint:162"><span class="school-emblem" aria-hidden="true">東華</span><span class="school-option-name">國立東華大學</span><span class="school-option-status">163 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="東海大學" role="option" aria-selected="false" style="--school-tint:214"><span class="school-emblem" aria-hidden="true">東海</span><span class="school-option-name">東海大學</span><span class="school-option-status">274 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="世新大學" role="option" aria-selected="false" style="--school-tint:336"><span class="school-emblem" aria-hidden="true">世新</span><span class="school-option-name">世新大學</span><span class="school-option-status">177 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="靜宜大學" role="option" aria-selected="false" style="--school-tint:346"><span class="school-emblem" aria-hidden="true">靜宜</span><span class="school-option-name">靜宜大學</span><span class="school-option-status">275 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="實踐大學" role="option" aria-selected="false" style="--school-tint:224"><span class="school-emblem" aria-hidden="true">實踐</span><span class="school-option-name">實踐大學</span><span class="school-option-status">125 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立高雄大學" role="option" aria-selected="false" style="--school-tint:204"><span class="school-emblem" aria-hidden="true">高大</span><span class="school-option-name">國立高雄大學</span><span class="school-option-status">280 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立嘉義大學" role="option" aria-selected="false" style="--school-tint:148"><span class="school-emblem" aria-hidden="true">嘉大</span><span class="school-option-name">國立嘉義大學</span><span class="school-option-status">140 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺中科技大學" role="option" aria-selected="false" style="--school-tint:192"><span class="school-emblem" aria-hidden="true">中科大</span><span class="school-option-name">國立臺中科技大學</span><span class="school-option-status">140 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立虎尾科技大學" role="option" aria-selected="false" style="--school-tint:212"><span class="school-emblem" aria-hidden="true">虎科大</span><span class="school-option-name">國立虎尾科技大學</span><span class="school-option-status">152 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="臺北市立大學" role="option" aria-selected="false" style="--school-tint:206"><span class="school-emblem" aria-hidden="true">北市大</span><span class="school-option-name">臺北市立大學</span><span class="school-option-status">226 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺中教育大學" role="option" aria-selected="false" style="--school-tint:270"><span class="school-emblem" aria-hidden="true">中教大</span><span class="school-option-name">國立臺中教育大學</span><span class="school-option-status">263 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺北藝術大學" role="option" aria-selected="false" style="--school-tint:332"><span class="school-emblem" aria-hidden="true">北藝大</span><span class="school-option-name">國立臺北藝術大學</span><span class="school-option-status">90 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺灣藝術大學" role="option" aria-selected="false" style="--school-tint:198"><span class="school-emblem" aria-hidden="true">臺藝大</span><span class="school-option-name">國立臺灣藝術大學</span><span class="school-option-status">102 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺北教育大學" role="option" aria-selected="false" style="--school-tint:262"><span class="school-emblem" aria-hidden="true">國北教大</span><span class="school-option-name">國立臺北教育大學</span><span class="school-option-status">143 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立勤益科技大學" role="option" aria-selected="false" style="--school-tint:198"><span class="school-emblem" aria-hidden="true">勤益科大</span><span class="school-option-name">國立勤益科技大學</span><span class="school-option-status">134 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立屏東科技大學" role="option" aria-selected="false" style="--school-tint:142"><span class="school-emblem" aria-hidden="true">屏科大</span><span class="school-option-name">國立屏東科技大學</span><span class="school-option-status">309 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="長榮大學" role="option" aria-selected="false" style="--school-tint:38"><span class="school-emblem" aria-hidden="true">長榮</span><span class="school-option-name">長榮大學</span><span class="school-option-status">193 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立金門大學" role="option" aria-selected="false" style="--school-tint:18"><span class="school-emblem" aria-hidden="true">金大</span><span class="school-option-name">國立金門大學</span><span class="school-option-status">64 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="義守大學" role="option" aria-selected="false" style="--school-tint:350"><span class="school-emblem" aria-hidden="true">義大</span><span class="school-option-name">義守大學</span><span class="school-option-status">181 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="佛光大學" role="option" aria-selected="false" style="--school-tint:38"><span class="school-emblem" aria-hidden="true">佛光</span><span class="school-option-name">佛光大學</span><span class="school-option-status">52 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立高雄餐旅大學" role="option" aria-selected="false" style="--school-tint:195"><span class="school-emblem" aria-hidden="true">高餐大</span><span class="school-option-name">國立高雄餐旅大學</span><span class="school-option-status">40 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立聯合大學" role="option" aria-selected="false" style="--school-tint:216"><span class="school-emblem" aria-hidden="true">聯大</span><span class="school-option-name">國立聯合大學</span><span class="school-option-status">128 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺南藝術大學" role="option" aria-selected="false" style="--school-tint:24"><span class="school-emblem" aria-hidden="true">南藝大</span><span class="school-option-name">國立臺南藝術大學</span><span class="school-option-status">63 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="臺北城市科技大學" role="option" aria-selected="false" style="--school-tint:210"><span class="school-emblem" aria-hidden="true">城市科大</span><span class="school-option-name">臺北城市科技大學</span><span class="school-option-status">18 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="真理大學" role="option" aria-selected="false" style="--school-tint:12"><span class="school-emblem" aria-hidden="true">真理</span><span class="school-option-name">真理大學</span><span class="school-option-status">80 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="開南大學" role="option" aria-selected="false" style="--school-tint:216"><span class="school-emblem" aria-hidden="true">開南</span><span class="school-option-name">開南大學</span><span class="school-option-status">88 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺南大學" role="option" aria-selected="false" style="--school-tint:202"><span class="school-emblem" aria-hidden="true">南大</span><span class="school-option-name">國立臺南大學</span><span class="school-option-status">114 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立宜蘭大學" role="option" aria-selected="false" style="--school-tint:154"><span class="school-emblem" aria-hidden="true">宜大</span><span class="school-option-name">國立宜蘭大學</span><span class="school-option-status">97 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立屏東大學" role="option" aria-selected="false" style="--school-tint:198"><span class="school-emblem" aria-hidden="true">屏大</span><span class="school-option-name">國立屏東大學</span><span class="school-option-status">172 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立澎湖科技大學" role="option" aria-selected="false" style="--school-tint:198"><span class="school-emblem" aria-hidden="true">澎科大</span><span class="school-option-name">國立澎湖科技大學</span><span class="school-option-status">37 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺北護理健康大學" role="option" aria-selected="false" style="--school-tint:166"><span class="school-emblem" aria-hidden="true">國北護</span><span class="school-option-name">國立臺北護理健康大學</span><span class="school-option-status">84 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺東大學" role="option" aria-selected="false" style="--school-tint:168"><span class="school-emblem" aria-hidden="true">東大</span><span class="school-option-name">國立臺東大學</span><span class="school-option-status">59 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="亞洲大學" role="option" aria-selected="false" style="--school-tint:152"><span class="school-emblem" aria-hidden="true">亞大</span><span class="school-option-name">亞洲大學</span><span class="school-option-status">106 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="大同大學" role="option" aria-selected="false" style="--school-tint:210"><span class="school-emblem" aria-hidden="true">大同</span><span class="school-option-name">大同大學</span><span class="school-option-status">104 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="慈濟大學" role="option" aria-selected="false" style="--school-tint:175"><span class="school-emblem" aria-hidden="true">慈大</span><span class="school-option-name">慈濟大學</span><span class="school-option-status">50 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="明志科技大學" role="option" aria-selected="false" style="--school-tint:190"><span class="school-emblem" aria-hidden="true">明志</span><span class="school-option-name">明志科技大學</span><span class="school-option-status">130 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="朝陽科技大學" role="option" aria-selected="false" style="--school-tint:18"><span class="school-emblem" aria-hidden="true">朝陽</span><span class="school-option-name">朝陽科技大學</span><span class="school-option-status">70 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立臺灣體育運動大學" role="option" aria-selected="false" style="--school-tint:208"><span class="school-emblem" aria-hidden="true">臺體</span><span class="school-option-name">國立臺灣體育運動大學</span><span class="school-option-status">38 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="國立體育大學" role="option" aria-selected="false" style="--school-tint:142"><span class="school-emblem" aria-hidden="true">國體</span><span class="school-option-name">國立體育大學</span><span class="school-option-status">23 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="南華大學" role="option" aria-selected="false" style="--school-tint:153"><span class="school-emblem" aria-hidden="true">南華</span><span class="school-option-name">南華大學</span><span class="school-option-status">27 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="南臺科技大學" role="option" aria-selected="false" style="--school-tint:225"><span class="school-emblem" aria-hidden="true">南臺</span><span class="school-option-name">南臺科技大學</span><span class="school-option-status">103 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="弘光科技大學" role="option" aria-selected="false" style="--school-tint:329"><span class="school-emblem" aria-hidden="true">弘光</span><span class="school-option-name">弘光科技大學</span><span class="school-option-status">49 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="台南應用科技大學" role="option" aria-selected="false" style="--school-tint:273"><span class="school-emblem" aria-hidden="true">南應</span><span class="school-option-name">台南應用科技大學</span><span class="school-option-status">27 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="崑山科技大學" role="option" aria-selected="false" style="--school-tint:197"><span class="school-emblem" aria-hidden="true">崑山</span><span class="school-option-name">崑山科技大學</span><span class="school-option-status">31 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="長庚科技大學" role="option" aria-selected="false" style="--school-tint:170"><span class="school-emblem" aria-hidden="true">長科</span><span class="school-option-name">長庚科技大學</span><span class="school-option-status">74 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
-          <button type="button" class="school-option" data-home-school="輔英科技大學" role="option" aria-selected="false" style="--school-tint:15"><span class="school-emblem" aria-hidden="true">輔英</span><span class="school-option-name">輔英科技大學</span><span class="school-option-status">12 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option selected" data-home-school="長庚大學" role="option" aria-selected="true" style="--school-tint:#036f4f"><span class="school-emblem" aria-hidden="true">長庚</span><span class="school-option-name">長庚大學</span><span class="school-option-status">78 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺北大學" role="option" aria-selected="false" style="--school-tint:#211eb4"><span class="school-emblem" aria-hidden="true">北大</span><span class="school-option-name">國立臺北大學</span><span class="school-option-status">206 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺灣大學" role="option" aria-selected="false" style="--school-tint:#294d0d"><span class="school-emblem" aria-hidden="true">臺大</span><span class="school-option-name">國立臺灣大學</span><span class="school-option-status">289 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立中正大學" role="option" aria-selected="false" style="--school-tint:#de1d3f"><span class="school-emblem" aria-hidden="true">中正</span><span class="school-option-name">國立中正大學</span><span class="school-option-status">104 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立中央大學" role="option" aria-selected="false" style="--school-tint:#4a76ae"><span class="school-emblem" aria-hidden="true">中央</span><span class="school-option-name">國立中央大學</span><span class="school-option-status">222 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="淡江大學" role="option" aria-selected="false" style="--school-tint:#8f6f23"><span class="school-emblem" aria-hidden="true">淡江</span><span class="school-option-name">淡江大學</span><span class="school-option-status">287 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="天主教輔仁大學" role="option" aria-selected="false" style="--school-tint:#781d03"><span class="school-emblem" aria-hidden="true">輔大</span><span class="school-option-name">天主教輔仁大學</span><span class="school-option-status">237 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="東吳大學" role="option" aria-selected="false" style="--school-tint:#c83065"><span class="school-emblem" aria-hidden="true">東吳</span><span class="school-option-name">東吳大學</span><span class="school-option-status">191 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺灣師範大學" role="option" aria-selected="false" style="--school-tint:#8a435b"><span class="school-emblem" aria-hidden="true">師大</span><span class="school-option-name">國立臺灣師範大學</span><span class="school-option-status">236 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="中原大學" role="option" aria-selected="false" style="--school-tint:#71640b"><span class="school-emblem" aria-hidden="true">中原</span><span class="school-option-name">中原大學</span><span class="school-option-status">89 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺灣科技大學" role="option" aria-selected="false" style="--school-tint:#0d69f2"><span class="school-emblem" aria-hidden="true">臺科</span><span class="school-option-name">國立臺灣科技大學</span><span class="school-option-status">237 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="元智大學" role="option" aria-selected="false" style="--school-tint:#d23f18"><span class="school-emblem" aria-hidden="true">元智</span><span class="school-option-name">元智大學</span><span class="school-option-status">90 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="逢甲大學" role="option" aria-selected="false" style="--school-tint:#761839"><span class="school-emblem" aria-hidden="true">逢甲</span><span class="school-option-name">逢甲大學</span><span class="school-option-status">161 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立中山大學" role="option" aria-selected="false" style="--school-tint:#014b79"><span class="school-emblem" aria-hidden="true">中山</span><span class="school-option-name">國立中山大學</span><span class="school-option-status">218 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立中興大學" role="option" aria-selected="false" style="--school-tint:#178529"><span class="school-emblem" aria-hidden="true">中興</span><span class="school-option-name">國立中興大學</span><span class="school-option-status">226 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺北科技大學" role="option" aria-selected="false" style="--school-tint:#3d53e5"><span class="school-emblem" aria-hidden="true">北科</span><span class="school-option-name">國立臺北科技大學</span><span class="school-option-status">206 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立政治大學" role="option" aria-selected="false" style="--school-tint:#2477a0"><span class="school-emblem" aria-hidden="true">政大</span><span class="school-option-name">國立政治大學</span><span class="school-option-status">266 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立成功大學" role="option" aria-selected="false" style="--school-tint:#b01003"><span class="school-emblem" aria-hidden="true">成大</span><span class="school-option-name">國立成功大學</span><span class="school-option-status">211 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立陽明交通大學" role="option" aria-selected="false" style="--school-tint:#393a76"><span class="school-emblem" aria-hidden="true">陽明交大</span><span class="school-option-name">國立陽明交通大學</span><span class="school-option-status">243 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立清華大學" role="option" aria-selected="false" style="--school-tint:#b03dc9"><span class="school-emblem" aria-hidden="true">清大</span><span class="school-option-name">國立清華大學</span><span class="school-option-status">176 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="中國文化大學" role="option" aria-selected="false" style="--school-tint:#9f6532"><span class="school-emblem" aria-hidden="true">文大</span><span class="school-option-name">中國文化大學</span><span class="school-option-status">135 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="文藻外語大學" role="option" aria-selected="false" style="--school-tint:#09816b"><span class="school-emblem" aria-hidden="true">文藻</span><span class="school-option-name">文藻外語大學</span><span class="school-option-status">147 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立高雄科技大學" role="option" aria-selected="false" style="--school-tint:#481a9d"><span class="school-emblem" aria-hidden="true">高科大</span><span class="school-option-name">國立高雄科技大學</span><span class="school-option-status">107 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立雲林科技大學" role="option" aria-selected="false" style="--school-tint:#b91a96"><span class="school-emblem" aria-hidden="true">雲科大</span><span class="school-option-name">國立雲林科技大學</span><span class="school-option-status">112 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺灣海洋大學" role="option" aria-selected="false" style="--school-tint:#903a03"><span class="school-emblem" aria-hidden="true">海大</span><span class="school-option-name">國立臺灣海洋大學</span><span class="school-option-status">123 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立彰化師範大學" role="option" aria-selected="false" style="--school-tint:#685ef7"><span class="school-emblem" aria-hidden="true">彰師大</span><span class="school-option-name">國立彰化師範大學</span><span class="school-option-status">108 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立高雄師範大學" role="option" aria-selected="false" style="--school-tint:#03409c"><span class="school-emblem" aria-hidden="true">高師大</span><span class="school-option-name">國立高雄師範大學</span><span class="school-option-status">143 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="臺北醫學大學" role="option" aria-selected="false" style="--school-tint:#80027c"><span class="school-emblem" aria-hidden="true">北醫大</span><span class="school-option-name">臺北醫學大學</span><span class="school-option-status">201 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="中山醫學大學" role="option" aria-selected="false" style="--school-tint:#69735a"><span class="school-emblem" aria-hidden="true">中山醫</span><span class="school-option-name">中山醫學大學</span><span class="school-option-status">124 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="中國醫藥大學" role="option" aria-selected="false" style="--school-tint:#914de6"><span class="school-emblem" aria-hidden="true">中國醫</span><span class="school-option-name">中國醫藥大學</span><span class="school-option-status">174 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="高雄醫學大學" role="option" aria-selected="false" style="--school-tint:#143cc9"><span class="school-emblem" aria-hidden="true">高醫大</span><span class="school-option-name">高雄醫學大學</span><span class="school-option-status">188 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="銘傳大學" role="option" aria-selected="false" style="--school-tint:#a90959"><span class="school-emblem" aria-hidden="true">銘傳</span><span class="school-option-name">銘傳大學</span><span class="school-option-status">202 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺北商業大學" role="option" aria-selected="false" style="--school-tint:#3c5444"><span class="school-emblem" aria-hidden="true">北商</span><span class="school-option-name">國立臺北商業大學</span><span class="school-option-status">93 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立暨南國際大學" role="option" aria-selected="false" style="--school-tint:#915dc5"><span class="school-emblem" aria-hidden="true">暨大</span><span class="school-option-name">國立暨南國際大學</span><span class="school-option-status">212 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立東華大學" role="option" aria-selected="false" style="--school-tint:#61038b"><span class="school-emblem" aria-hidden="true">東華</span><span class="school-option-name">國立東華大學</span><span class="school-option-status">163 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="東海大學" role="option" aria-selected="false" style="--school-tint:#b45244"><span class="school-emblem" aria-hidden="true">東海</span><span class="school-option-name">東海大學</span><span class="school-option-status">274 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="世新大學" role="option" aria-selected="false" style="--school-tint:#356708"><span class="school-emblem" aria-hidden="true">世新</span><span class="school-option-name">世新大學</span><span class="school-option-status">177 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="靜宜大學" role="option" aria-selected="false" style="--school-tint:#516bd1"><span class="school-emblem" aria-hidden="true">靜宜</span><span class="school-option-name">靜宜大學</span><span class="school-option-status">275 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="實踐大學" role="option" aria-selected="false" style="--school-tint:#632267"><span class="school-emblem" aria-hidden="true">實踐</span><span class="school-option-name">實踐大學</span><span class="school-option-status">125 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立高雄大學" role="option" aria-selected="false" style="--school-tint:#b94c90"><span class="school-emblem" aria-hidden="true">高大</span><span class="school-option-name">國立高雄大學</span><span class="school-option-status">280 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立嘉義大學" role="option" aria-selected="false" style="--school-tint:#4f7638"><span class="school-emblem" aria-hidden="true">嘉大</span><span class="school-option-name">國立嘉義大學</span><span class="school-option-status">140 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺中科技大學" role="option" aria-selected="false" style="--school-tint:#0961bb"><span class="school-emblem" aria-hidden="true">中科大</span><span class="school-option-name">國立臺中科技大學</span><span class="school-option-status">140 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立虎尾科技大學" role="option" aria-selected="false" style="--school-tint:#5c324b"><span class="school-emblem" aria-hidden="true">虎科大</span><span class="school-option-name">國立虎尾科技大學</span><span class="school-option-status">152 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="臺北市立大學" role="option" aria-selected="false" style="--school-tint:#961dae"><span class="school-emblem" aria-hidden="true">北市大</span><span class="school-option-name">臺北市立大學</span><span class="school-option-status">226 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺中教育大學" role="option" aria-selected="false" style="--school-tint:#b13e06"><span class="school-emblem" aria-hidden="true">中教大</span><span class="school-option-name">國立臺中教育大學</span><span class="school-option-status">263 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺北藝術大學" role="option" aria-selected="false" style="--school-tint:#5c7988"><span class="school-emblem" aria-hidden="true">北藝大</span><span class="school-option-name">國立臺北藝術大學</span><span class="school-option-status">90 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺灣藝術大學" role="option" aria-selected="false" style="--school-tint:#4e420d"><span class="school-emblem" aria-hidden="true">臺藝大</span><span class="school-option-name">國立臺灣藝術大學</span><span class="school-option-status">102 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺北教育大學" role="option" aria-selected="false" style="--school-tint:#6915b6"><span class="school-emblem" aria-hidden="true">國北教大</span><span class="school-option-name">國立臺北教育大學</span><span class="school-option-status">143 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立勤益科技大學" role="option" aria-selected="false" style="--school-tint:#b2354a"><span class="school-emblem" aria-hidden="true">勤益科大</span><span class="school-option-name">國立勤益科技大學</span><span class="school-option-status">134 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立屏東科技大學" role="option" aria-selected="false" style="--school-tint:#176490"><span class="school-emblem" aria-hidden="true">屏科大</span><span class="school-option-name">國立屏東科技大學</span><span class="school-option-status">309 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="長榮大學" role="option" aria-selected="false" style="--school-tint:#613521"><span class="school-emblem" aria-hidden="true">長榮</span><span class="school-option-name">長榮大學</span><span class="school-option-status">193 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立金門大學" role="option" aria-selected="false" style="--school-tint:#8834cb"><span class="school-emblem" aria-hidden="true">金大</span><span class="school-option-name">國立金門大學</span><span class="school-option-status">64 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="義守大學" role="option" aria-selected="false" style="--school-tint:#d0268c"><span class="school-emblem" aria-hidden="true">義大</span><span class="school-option-name">義守大學</span><span class="school-option-status">181 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="佛光大學" role="option" aria-selected="false" style="--school-tint:#286f76"><span class="school-emblem" aria-hidden="true">佛光</span><span class="school-option-name">佛光大學</span><span class="school-option-status">52 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立高雄餐旅大學" role="option" aria-selected="false" style="--school-tint:#900e26"><span class="school-emblem" aria-hidden="true">高餐大</span><span class="school-option-name">國立高雄餐旅大學</span><span class="school-option-status">40 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立聯合大學" role="option" aria-selected="false" style="--school-tint:#5a37d1"><span class="school-emblem" aria-hidden="true">聯大</span><span class="school-option-name">國立聯合大學</span><span class="school-option-status">128 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺南藝術大學" role="option" aria-selected="false" style="--school-tint:#a853ad"><span class="school-emblem" aria-hidden="true">南藝大</span><span class="school-option-name">國立臺南藝術大學</span><span class="school-option-status">63 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="臺北城市科技大學" role="option" aria-selected="false" style="--school-tint:#2b4754"><span class="school-emblem" aria-hidden="true">城市科大</span><span class="school-option-name">臺北城市科技大學</span><span class="school-option-status">18 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="真理大學" role="option" aria-selected="false" style="--school-tint:#7d0d5b"><span class="school-emblem" aria-hidden="true">真理</span><span class="school-option-name">真理大學</span><span class="school-option-status">80 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="開南大學" role="option" aria-selected="false" style="--school-tint:#4224bf"><span class="school-emblem" aria-hidden="true">開南</span><span class="school-option-name">開南大學</span><span class="school-option-status">88 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺南大學" role="option" aria-selected="false" style="--school-tint:#8265a3"><span class="school-emblem" aria-hidden="true">南大</span><span class="school-option-name">國立臺南大學</span><span class="school-option-status">114 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立宜蘭大學" role="option" aria-selected="false" style="--school-tint:#5c5321"><span class="school-emblem" aria-hidden="true">宜大</span><span class="school-option-name">國立宜蘭大學</span><span class="school-option-status">97 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立屏東大學" role="option" aria-selected="false" style="--school-tint:#9a0a70"><span class="school-emblem" aria-hidden="true">屏大</span><span class="school-option-name">國立屏東大學</span><span class="school-option-status">172 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立澎湖科技大學" role="option" aria-selected="false" style="--school-tint:#413aa0"><span class="school-emblem" aria-hidden="true">澎科大</span><span class="school-option-name">國立澎湖科技大學</span><span class="school-option-status">37 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺北護理健康大學" role="option" aria-selected="false" style="--school-tint:#c52b30"><span class="school-emblem" aria-hidden="true">國北護</span><span class="school-option-name">國立臺北護理健康大學</span><span class="school-option-status">84 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺東大學" role="option" aria-selected="false" style="--school-tint:#52634e"><span class="school-emblem" aria-hidden="true">東大</span><span class="school-option-name">國立臺東大學</span><span class="school-option-status">59 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="亞洲大學" role="option" aria-selected="false" style="--school-tint:#9f268d"><span class="school-emblem" aria-hidden="true">亞大</span><span class="school-option-name">亞洲大學</span><span class="school-option-status">106 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="大同大學" role="option" aria-selected="false" style="--school-tint:#474fb6"><span class="school-emblem" aria-hidden="true">大同</span><span class="school-option-name">大同大學</span><span class="school-option-status">104 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="慈濟大學" role="option" aria-selected="false" style="--school-tint:#c6495b"><span class="school-emblem" aria-hidden="true">慈大</span><span class="school-option-name">慈濟大學</span><span class="school-option-status">50 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="明志科技大學" role="option" aria-selected="false" style="--school-tint:#664b42"><span class="school-emblem" aria-hidden="true">明志</span><span class="school-option-name">明志科技大學</span><span class="school-option-status">130 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="朝陽科技大學" role="option" aria-selected="false" style="--school-tint:#a23baa"><span class="school-emblem" aria-hidden="true">朝陽</span><span class="school-option-name">朝陽科技大學</span><span class="school-option-status">70 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立臺灣體育運動大學" role="option" aria-selected="false" style="--school-tint:#135298"><span class="school-emblem" aria-hidden="true">臺體</span><span class="school-option-name">國立臺灣體育運動大學</span><span class="school-option-status">38 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="國立體育大學" role="option" aria-selected="false" style="--school-tint:#af0439"><span class="school-emblem" aria-hidden="true">國體</span><span class="school-option-name">國立體育大學</span><span class="school-option-status">23 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="南華大學" role="option" aria-selected="false" style="--school-tint:#896d61"><span class="school-emblem" aria-hidden="true">南華</span><span class="school-option-name">南華大學</span><span class="school-option-status">27 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="南臺科技大學" role="option" aria-selected="false" style="--school-tint:#7348e2"><span class="school-emblem" aria-hidden="true">南臺</span><span class="school-option-name">南臺科技大學</span><span class="school-option-status">103 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="弘光科技大學" role="option" aria-selected="false" style="--school-tint:#5e3c75"><span class="school-emblem" aria-hidden="true">弘光</span><span class="school-option-name">弘光科技大學</span><span class="school-option-status">49 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="台南應用科技大學" role="option" aria-selected="false" style="--school-tint:#b22578"><span class="school-emblem" aria-hidden="true">南應</span><span class="school-option-name">台南應用科技大學</span><span class="school-option-status">27 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="崑山科技大學" role="option" aria-selected="false" style="--school-tint:#8a5619"><span class="school-emblem" aria-hidden="true">崑山</span><span class="school-option-name">崑山科技大學</span><span class="school-option-status">31 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="長庚科技大學" role="option" aria-selected="false" style="--school-tint:#095c34"><span class="school-emblem" aria-hidden="true">長科</span><span class="school-option-name">長庚科技大學</span><span class="school-option-status">74 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="button" class="school-option" data-home-school="輔英科技大學" role="option" aria-selected="false" style="--school-tint:#535d9c"><span class="school-emblem" aria-hidden="true">輔英</span><span class="school-option-name">輔英科技大學</span><span class="school-option-status">12 間合作校</span><i class="school-option-go" data-lucide="arrow-right" aria-hidden="true"></i></button>
         </div>
         <p id="school-search-empty" class="school-search-empty" hidden>未找到這所學校；目前支援的學校請查看選單，其他台灣大學會依資料查核進度加入。</p>
 
@@ -233,46 +251,21 @@
     <section id="auth-dialog" class="account-dialog aerie-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
       <button type="button" class="dialog-backdrop" data-close-auth aria-label="關閉登入視窗"></button>
       <div class="account-dialog-shell">
-        <canvas class="aerie-bird-canvas" data-aerie-layout="full-stage" aria-hidden="true"></canvas>
         <button type="button" class="icon-button dialog-close" data-close-auth aria-label="關閉"><i data-lucide="x" aria-hidden="true"></i></button>
-        <div class="aerie-hero" aria-hidden="true">
-          <div class="aerie-hero-brand">
-            <span class="aerie-brand-link">
-              <span class="aerie-brand-badge"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="19" height="19" decoding="async" /></span>
-              <span class="aerie-brand-name">UniWay</span>
+        <div class="auth-peek" aria-hidden="true">
+          <span class="uw-mascot" aria-hidden="true">
+            <span class="uw-mascot-shadow"></span>
+            <span class="uw-mascot-body">
+              <img class="uw-mascot-picture" src="/static/assets/mascot/suitcase.webp?v=20261213-wave1a-1" alt="" width="384" height="460" decoding="async" draggable="false" />
+              <span class="uw-mascot-eyes"><span class="uw-mascot-eye"></span><span class="uw-mascot-eye"></span></span>
             </span>
-          </div>
-          <div class="aerie-hud-stage">
-            <div class="aerie-hud-frame" data-aerie-reticle>
-              <span class="aerie-reticle aerie-reticle--tl"></span>
-              <span class="aerie-reticle aerie-reticle--tr"></span>
-              <span class="aerie-reticle aerie-reticle--bl"></span>
-              <span class="aerie-reticle aerie-reticle--br"></span>
-              <svg class="aerie-hud-lines" viewBox="0 0 540 405" preserveAspectRatio="none">
-                <path class="aerie-hud-line" d="M 222 122 V 22 H 192" />
-                <circle class="aerie-hud-anchor" cx="222" cy="122" r="2.2" />
-                <path class="aerie-hud-line" d="M 338 176 V 93 H 384" />
-                <circle class="aerie-hud-anchor" cx="338" cy="176" r="2.2" />
-                <path class="aerie-hud-line" d="M 244 260 V 336 H 318" />
-                <circle class="aerie-hud-anchor" cx="244" cy="260" r="2.2" />
-              </svg>
-              <div class="aerie-hud-callout aerie-hud-callout--01"><span class="aerie-hud-label">66+ 臺灣大專校院</span><span class="aerie-hud-num">01</span></div>
-              <div class="aerie-hud-callout aerie-hud-callout--02"><span class="aerie-hud-num">02</span><span class="aerie-hud-label">官方簡章核對</span></div>
-              <div class="aerie-hud-callout aerie-hud-callout--03"><span class="aerie-hud-num">03</span><span class="aerie-hud-label">跨校交換連線</span></div>
-            </div>
-          </div>
-          <div class="aerie-hero-footer">
-            <div class="aerie-hero-copy">
-              <p class="aerie-hero-title"><span>交換申請，</span><em>從容啟程。</em></p>
-              <p class="aerie-hero-desc">整合官方交換簡章、學分抵免地圖與跨校同行夥伴。</p>
-            </div>
-          </div>
+          </span>
         </div>
         <div class="aerie-card-column">
           <div class="aerie-card">
             <div class="account-dialog-intro">
-              <span class="platform-mark" aria-hidden="true"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="UniWay 標誌" width="48" height="48" decoding="async" /></span>
-              <div><span class="eyebrow">UniWay</span><h2 class="shell-section-title" id="auth-title">歡迎回來</h2><p>登入以同步選校清單與申請進度。</p></div>
+              <h2 class="shell-section-title" id="auth-title">登入 UniWay</h2>
+              <p id="auth-reason">接著處理你的收藏、文件與期限。</p>
             </div>
             <details class="discovery-recents" data-discovery-recents hidden></details>
             <div class="auth-mode-switch" role="tablist" aria-label="登入或建立帳號">
@@ -284,8 +277,15 @@
               <p id="terms-consent-hint" class="terms-consent-hint" role="alert" hidden>登入或建立帳號前，請先勾選同意。</p>
             </div>
             <div id="oauth-provider-list" class="oauth-provider-list" aria-label="快速登入方式">
-              <button type="button" class="oauth-button" data-oauth-provider="google"><span class="provider-mark google-mark">G</span><span>使用 Google 繼續</span></button>
-              <button type="button" class="oauth-button" data-oauth-provider="facebook"><span class="provider-mark facebook-mark">f</span><span>使用 Facebook 繼續</span></button>
+              <button type="button" class="oauth-button" data-oauth-provider="google"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.82-.07-1.64-.22-2.43H12v4.61h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.8Z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.14-4.07 1.14-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z" />
+                  <path fill="#FBBC05" d="M5.27 14.27a7.21 7.21 0 0 1 0-4.54V6.63H1.27a12 12 0 0 0 0 10.74l4-3.1Z" />
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.63l4 3.1C6.22 6.88 8.87 4.77 12 4.77Z" />
+                </svg><span>使用 Google 繼續</span></button>
+              <button type="button" class="oauth-button" data-oauth-provider="facebook"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.95.93-1.95 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z" />
+                </svg><span>使用 Facebook 繼續</span></button>
               <button type="button" class="oauth-button" data-oauth-provider="apple" disabled><i data-lucide="apple" aria-hidden="true"></i><span>使用 Apple 繼續</span><small>行動版</small></button>
             </div>
             <small id="oauth-verification-note" class="oauth-verification-note" hidden>學校 Google 信箱會自動帶入學校。</small>
@@ -319,7 +319,6 @@
                 <button type="submit" class="primary-button full-width" disabled><span>完成驗證後建立帳號</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
               </section>
             </form>
-            <small class="account-privacy"><a href="/login">前往全螢幕登入頁</a></small>
           </div>
         </div>
       </div>
@@ -461,9 +460,9 @@
                       <i data-lucide="calculator" aria-hidden="true"></i>
                       <span>免費換算工具</span>
                     </a>
-                    <a class="pr-hero-tool-btn" href="/services">
-                      <i data-lucide="briefcase" aria-hidden="true"></i>
-                      <span>交換服務中心</span>
+                    <a class="pr-hero-tool-btn" href="/schools">
+                      <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                      <span>各校交換專頁</span>
                     </a>
                     <a class="pr-hero-tool-btn" href="/data">
                       <i data-lucide="layers" aria-hidden="true"></i>
@@ -757,7 +756,7 @@
                   </details>
                   <details class="pr-faq-item">
                     <summary><span>一定要登入帳號才能使用 UniWay 嗎？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
-                    <p>不需要。查詢學校、閱讀交換指南、使用免費換算工具與瀏覽 80 校公開數據皆免登入；僅跨裝置保存收藏、個人申請進度與論壇發文需登入帳號。</p>
+                    <p>不需要。查詢學校、閱讀交換指南、使用免費換算工具與瀏覽 80 校公開數據皆免登入；只有「我的申請」（收藏、日曆、文件與進度）和論壇發文需要登入帳號。</p>
                   </details>
                   <details class="pr-faq-item">
                     <summary><span>我的申請工作台會代我向學校送件嗎？</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
@@ -1016,6 +1015,7 @@
                       <strong>法律與條款</strong>
                       <a href="/privacy">隱私權政策</a>
                       <a href="/terms">使用條款</a>
+                      <a href="/oia">國際處後台</a>
                     </div>
                   </div>
                 </div>
@@ -1217,6 +1217,40 @@
               <button id="feedback-again" type="button" class="secondary-button">再寫一則</button>
             </section>
           </section>
+          <section id="credit-map" class="page-section service-page" data-university-page="credit-map" aria-labelledby="cm-heading" hidden>
+            <div class="md-module-head"><h1 class="md-module-title" id="cm-heading">學分抵免地圖</h1></div>
+            <p class="service-loading" role="status">正在載入…</p>
+          </section>
+          <nav id="forum-tabs" class="forum-tabs" aria-label="論壇" hidden>
+            <a href="#forum" data-forum-tab="forum">心得與提問</a>
+            <a href="#mentors" data-forum-tab="mentors">學長姐領航</a>
+            <a href="#shell-market" data-forum-tab="shell-market">換殼市集</a>
+          </nav>
+          <section id="mentors" class="page-section service-page" data-university-page="mentors" aria-labelledby="mt-heading" hidden>
+            <div class="md-module-head"><h1 class="md-module-title" id="mt-heading">學長姐領航</h1></div>
+            <p class="service-loading" role="status">正在載入…</p>
+          </section>
+          <section id="shell-market" class="page-section service-page" data-university-page="shell-market" aria-labelledby="sm-heading" hidden>
+            <div class="md-module-head"><h1 class="md-module-title" id="sm-heading">換殼市集</h1></div>
+            <p class="service-loading" role="status">正在載入…</p>
+          </section>
+          <nav id="member-rail" class="member-rail" aria-label="我的申請" hidden>
+            <div class="member-rail-account">
+              <span class="member-rail-avatar" aria-hidden="true"></span>
+              <span><strong class="member-rail-name"></strong><small class="member-rail-school"></small></span>
+            </div>
+            <button type="button" class="member-rail-toggle" aria-expanded="false" aria-controls="member-rail-list"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>總覽</span><i data-lucide="chevron-down" class="member-rail-chevron" aria-hidden="true"></i></button>
+            <div id="member-rail-list" class="member-rail-list">
+              <a href="#my-application" data-member-area="progress"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>總覽</span></a>
+              <a href="#calendar" data-member-area="schedule"><i data-lucide="calendar-range" aria-hidden="true"></i><span>日曆與費用</span></a>
+              <a href="#favorites" data-member-area="selection"><i data-lucide="heart" aria-hidden="true"></i><span>收藏與選校</span></a>
+              <a href="#application-center" data-member-area="documents"><i data-lucide="folder" aria-hidden="true"></i><span>申請文件</span></a>
+              <a href="#survival-pack" data-member-area="survival-pack"><i data-lucide="luggage" aria-hidden="true"></i><span>落地生存包</span></a>
+              <a href="#comeback-plan" data-member-area="comeback-plan"><i data-lucide="compass" aria-hidden="true"></i><span>落選復活計畫</span></a>
+              <a href="#profile" data-member-area="profile"><i data-lucide="settings" aria-hidden="true"></i><span>帳號設定</span></a>
+            </div>
+          </nav>
+          <section id="member-gate" class="page-section member-gate-page" data-university-page="member-gate" aria-labelledby="member-gate-title" hidden></section>
           <section id="application-path" data-university-page="my-application" aria-label="我的申請" hidden></section>
           <section id="overview" class="overview-section visual-overview" data-university-page="overview" aria-labelledby="tracker-title">
             <section id="application-plan-index" aria-label="申請計畫" hidden></section>
@@ -1449,7 +1483,7 @@
                 <button id="clear-saved-eligibility" type="button" class="secondary-button eligibility-clear" hidden><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>清除帳號的選校與資格條件</span></button>
                 </fieldset>
                 <button id="advisor-submit" type="submit" class="primary-button full-width"><i data-lucide="wand-sparkles" aria-hidden="true"></i><span>登入後產生方案</span></button>
-                <small class="advisor-source-note"><i data-lucide="shield-check" aria-hidden="true"></i>資格初判非錄取機率；保存方案需登入。</small>
+                <small class="advisor-source-note"><i data-lucide="shield-check" aria-hidden="true"></i>資格初判非錄取機率。</small>
                 <small id="advisor-index-status" class="advisor-source-note advisor-index-status" hidden></small>
                 <div id="ai-status-chip" class="ai-status-chip" hidden data-state="paused" role="status"></div>
                 <div id="ai-fallback-banner" class="ai-fallback-banner" hidden>
@@ -2003,6 +2037,18 @@
             <div id="documents-list" class="document-grid" aria-busy="true"><div class="skeleton skeleton-document"></div><div class="skeleton skeleton-document"></div></div>
           </section>
 
+          <section id="doc-review" class="page-section service-page" data-university-page="doc-review" aria-labelledby="dr-heading" hidden>
+            <div class="md-module-head"><h1 class="md-module-title" id="dr-heading">文件健檢站</h1></div>
+            <p class="service-loading" role="status">正在載入…</p>
+          </section>
+          <section id="comeback-plan" class="page-section service-page" data-university-page="comeback-plan" aria-labelledby="cb-heading" hidden>
+            <div class="md-module-head"><h1 class="md-module-title" id="cb-heading">落選復活計畫</h1></div>
+            <p class="service-loading" role="status">正在載入…</p>
+          </section>
+          <section id="survival-pack" class="page-section service-page" data-university-page="survival-pack" aria-labelledby="sp-heading" hidden>
+            <div class="md-module-head"><h1 class="md-module-title" id="sp-heading">落地生存包</h1></div>
+            <p class="service-loading" role="status">正在載入…</p>
+          </section>
           <section id="search-panel" class="page-section search-results-section" data-university-page="search" aria-labelledby="search-title" hidden>
             <div class="section-heading"><div><h2 id="search-title">搜尋結果</h2><p id="search-status"></p></div><button id="close-search" type="button" class="icon-button" aria-label="關閉搜尋結果"><i data-lucide="x" aria-hidden="true"></i></button></div>
             <div id="search-results" class="search-result-list"></div>
@@ -2085,8 +2131,9 @@
     <script src="/static/public-content-zh.js?v=20261007-requests-1" defer></script>
     <script src="/static/regions.js?v=20261209-search-ux-1" defer></script>
     <script src="/static/discovery-core.js?v=20261213-schools-2" defer></script>
-    <script src="/static/discovery-ui.js?v=20261213-schools-2" defer></script>
-    <script src="/static/navigation.js?v=20261029-level-tools-3" defer></script>
+    <script src="/static/discovery-ui.js?v=20261229-tidy-1" defer></script>
+    <script src="/static/navigation.js?v=20261229-tidy-1" defer></script>
+    <script src="/static/site-nav.js?v=20261229-tidy-1" defer></script>
     <script src="/static/motion.js?v=20261210-cwv-1" defer></script>
     <script src="/static/community-reader.js?v=20261117-state-machines-1" defer></script>
     <script src="/static/community-moderation.js?v=20261102-adm1" defer></script>
@@ -2099,7 +2146,7 @@
       <form method="dialog"><h2 id="planning-target-change-title">改用這所學校規劃？</h2><p id="planning-target-change-summary"></p><ul id="planning-target-change-impact"></ul><footer><button id="planning-target-change-cancel" class="secondary-button" value="cancel">保留原目標</button><button class="primary-button" value="confirm">確認更換目標</button></footer></form>
     </dialog>
     <script src="/static/multi-plan.js?v=20261112-cgu-ux-1" defer></script>
-    <script src="/static/application-workspace.js?v=20261102-wb1" defer></script>
+    <script src="/static/application-workspace.js?v=20261229-tidy-1" defer></script>
     <script src="/static/application-journey.js?v=20261008-ncu-1" defer></script>
     <script src="/static/document-workbench.js?v=20261117-workflow-mobile-1" defer></script>
     <script src="/static/destination-tips.js?v=20261213-schools-1" defer></script>
@@ -2110,21 +2157,22 @@
     <script src="/static/react-aria-school-picker.js?v=20261016-lattice-1" defer></script>
     <script src="/static/application-plan-index.js?v=20261112-cgu-ux-1" defer></script>
     <script src="/static/application-path-select.js?v=20261210-cwv-1" defer></script>
-    <script src="/static/application-path-template.js?v=20261117-workflow-mobile-1-headings" defer></script>
+    <script src="/static/application-path-template.js?v=20261229-tidy-1" defer></script>
     <script src="/static/exchange-workspace.js?v=20261117-app-overview-2" defer></script>
-    <script src="/static/application-path.js?v=20261127-dept-gpa-1" defer></script>
-    <script src="/static/app.js?v=20261228-services-1" defer></script>
+    <script src="/static/member-space.js?v=20261229-tidy-1" defer></script>
+    <script src="/static/application-path.js?v=20261229-tidy-1" defer></script>
+    <script src="/static/app.js?v=20261229-tidy-1" defer></script>
     <script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>
     <script src="/static/platform-globe.js?v=20261210-cwv-1" defer></script>
     <script src="/static/platform-home.js?v=20261213-wave1a-1" defer></script>
     <script src="/static/home-motion.js?v=20261210-cwv-1" defer></script>
     <script src="/static/platform-explore.js?v=20261213-wave1a-1" defer></script>
     <script src="/static/platform-detail.js?v=20261117-workflow-mobile-1" defer></script>
-    <script src="/static/platform-guide.js?v=20261111-search-copy-1-headings" defer></script>
+    <script src="/static/platform-guide.js?v=20261229-tidy-1" defer></script>
     <script src="/static/platform-tracker.js?v=20261115-cgu-app-flow-3" defer></script>
     <script src="/static/platform-forum.js?v=20261015-redesign-1" defer></script>
     <script src="/static/platform-profile.js?v=20261213-wave1a-1" defer></script>
     <script src="/static/tku-campus-assets.js?v=20261011-reviewed-1" defer></script>
-    <script src="/static/login-aerie.js?v=20261228-aerie-3" defer></script>
+    <script src="/static/login-aerie.js?v=20261229-suitcase-1" defer></script>
   </body>
 </html>
