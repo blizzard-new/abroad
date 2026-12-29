@@ -97,6 +97,8 @@ def test_verified_catalog_search_map_and_saved_school(page, live_server, width):
     expect(page.locator("#partner-search")).to_have_value("Lincoln")
     page.locator(".discovery-open-workspace").click()
     expect(page.locator("#favorites")).to_contain_text(LINCOLN)
+    if page.locator(".member-rail-toggle").is_visible():
+        page.locator(".member-rail-toggle").click()
     expect(page.locator('#member-rail a[href="#my-application"]')).to_be_visible()
 
 
