@@ -252,6 +252,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "auckland-university-exchange-study-abroad-budget": (("/partners/new-zealand/university-of-auckland", "奧克蘭大學跨校申請頁"), ("/partners/new-zealand", "紐西蘭合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/language-score-converter", "語言檢定選校分數對照")),
     "nuk-exchange-application-tuition-scholarships": (("/schools/nuk", "國立高雄大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "alicante-university-exchange-courses-visa-budget": (("/partners/spain/university-of-alicante", "阿利坎特大學跨校申請頁"), ("/partners/spain", "西班牙合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
+    "kmu-exchange-summer-programs-scholarships": (("/schools/kmu", "高雄醫學大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "charles-university-exchange-courses-visa-budget": (("/partners/czechia/charles-university", "查理大學跨校申請頁"), ("/partners/czechia", "捷克合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
 }
 
 
