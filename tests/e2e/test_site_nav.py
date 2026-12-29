@@ -8,7 +8,7 @@ import pytest
 from PIL import Image
 from playwright.sync_api import expect
 
-from .conftest import enter_public_site, open_navigation
+from .conftest import enter_public_site, open_navigation, sign_in
 
 SCHOOL = "localStorage.setItem('exchange-guide-home-school', '長庚大學')"
 
@@ -88,6 +88,20 @@ def test_the_bar_fits_with_an_open_menu_at_every_width(page, live_server, width)
     for left, right in zip(boxes, boxes[1:]):
         assert left["x"] + left["width"] <= right["x"] + 1, boxes
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_a_long_name_does_not_push_the_buttons_under_the_menu(page, live_server):
+    sign_in(page, live_server, name="Christopher Alexander Mont")
+    enter_public_site(page, live_server)
+    expect(page.locator("#notification-button")).to_be_visible()
+    for width in (901, 1100, 1180, 1280, 1366, 1440):
+        page.set_viewport_size({"width": width, "height": 800})
+        pill, account, personal = (page.locator(s).bounding_box() for s in (".nav-pill", "#account-button", ".nav-cta"))
+        for button in ("#theme-toggle", "#notification-button"):
+            assert page.locator(button).bounding_box()["x"] >= pill["x"] + pill["width"], (width, button)
+        assert account["x"] + account["width"] <= personal["x"], width
+    page.locator("#notification-button").click()
+    expect(page.locator("#notification-dialog")).to_be_visible()
 
 
 def test_the_phone_drawer_lists_every_entry_and_a_large_personal_button(page, live_server):

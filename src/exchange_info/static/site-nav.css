@@ -120,6 +120,9 @@ html.is-scrolled body.unified-shell :is(#glass-navigation.glass-navigation-rail,
   body:not(.is-signed-in) #glass-navigation#glass-navigation#glass-navigation #account-button .account-button-avatar { display: none; }
   body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button { padding: 0 14px 0 5px !important; border-color: var(--bar-line) !important; background: var(--bar-fill) !important; color: var(--bar-ink) !important; }
   body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button:hover { background: var(--bar-hover) !important; }
+  /* a long name is cut short before the buttons beside it reach the capsule in the middle */
+  body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button { max-width: 112px !important; }
+  #glass-navigation#glass-navigation#glass-navigation #account-button-label { min-width: 0; overflow: hidden !important; text-overflow: ellipsis; white-space: nowrap; }
   #glass-navigation#glass-navigation#glass-navigation :is(button):focus-visible, .site-bar :is(a, button):focus-visible { outline: 3px solid var(--bar-focus) !important; outline-offset: 2px; }
   .site-bar .reading-actions { margin-left: auto; }
   .site-bar .reading-planner, .site-bar .reading-menu-toggle { display: none; }
@@ -173,6 +176,10 @@ html.is-scrolled body.unified-shell :is(#glass-navigation.glass-navigation-rail,
   }
 }
 @keyframes nav-panel-in { from { opacity: 0; translate: 0 -6px; } }
+
+@media (min-width: 1440px) {
+  body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button { max-width: 176px !important; }
+}
 
 /* Below 1280px the capsule cannot stand in the middle without meeting the right end: it follows the name instead. */
 @media (min-width: 901px) and (max-width: 1279px) {

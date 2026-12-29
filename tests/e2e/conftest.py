@@ -594,12 +594,13 @@ def open_public_menu(page: Page, name: str) -> None:
         menu.locator(":scope > summary").click()
 
 
-def sign_in(page: Page, live_server: LiveServer, email: str | None = None, *, school: str | None = None) -> dict:
+def sign_in(page: Page, live_server: LiveServer, email: str | None = None, *, school: str | None = None,
+            name: str = "E2E 測試學生") -> dict:
     """Give this browser a fresh account's session without going through the form (login_through_web does that).
 
     The app opens an account's own school, whatever the browser remembered, so name it when the test is about another one.
     """
-    session = live_server.register(email or f"member-{uuid4().hex[:12]}@example.com")
+    session = live_server.register(email or f"member-{uuid4().hex[:12]}@example.com", name)
     if school:
         saved = requests.patch(f"{live_server.base_url}/auth/me", json={"home_university": school},
                                headers={"Authorization": f"Bearer {session['access_token']}"}, timeout=10)
