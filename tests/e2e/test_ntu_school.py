@@ -9,7 +9,7 @@ from .test_web_next_phase import _wait_for_workspace
 
 
 @pytest.mark.parametrize("width", [390, 1440])
-def test_visitor_can_browse_ntu_filter_details_and_switch_back(page, live_server, width):
+def test_visitor_can_browse_ntu_filter_details_and_switch_back(page, signed_in, live_server, width):
     page.set_viewport_size({"width": width, "height": 956})
     page.emulate_media(reduced_motion="reduce")
     errors = []

@@ -87,7 +87,7 @@ def test_school_switch_uses_the_existing_full_screen_loading_animation(page, liv
     expect(page.locator("#school-switcher-label")).to_have_text("國立臺北大學")
 
 
-def test_ticket_collection_and_destination_stamp_missing_city(page, live_server):
+def test_ticket_collection_and_destination_stamp_missing_city(page, signed_in, live_server):
     setup_catalog(page)
     # Explicit fixture cities prove the stamp derives from this school's record.
     def locations(payload):
@@ -118,7 +118,7 @@ def test_ticket_collection_and_destination_stamp_missing_city(page, live_server)
     expect(page.locator("#school-destination-stamp")).to_contain_text("紐西蘭")
     expect(page.locator(".travel-stamp-city")).to_have_text("林肯")
     expect(page.locator(".travel-task-stamp")).to_have_count(0)
-    expect(page.locator(".progress-checkbox").first).to_be_disabled()
+    expect(page.locator(".progress-checkbox").first).to_be_enabled()
     capture_sizes(page, "school")
     page.locator("#back-to-schools").click()
     page.locator(f'.discovery-candidate .school-detail-trigger[data-school-name="{MEIJI}"]').click()

@@ -282,6 +282,13 @@ const UNIVERSITY_PAGE_ROUTES = new Set([
   "writing-assistant",
   "documents",
   "search",
+  "credit-map",
+  "mentors",
+  "shell-market",
+  "doc-review",
+  "comeback-plan",
+  "survival-pack",
+  "member-gate",
 ]);
 const UNIVERSITY_PAGE_TITLES = {
   "my-application": "我的申請",
@@ -304,7 +311,19 @@ const UNIVERSITY_PAGE_TITLES = {
   "writing-assistant": "文件改寫",
   documents: "文件庫",
   search: "搜尋結果",
+  "credit-map": "學分抵免地圖",
+  mentors: "學長姐領航",
+  "shell-market": "換殼市集",
+  "doc-review": "文件健檢站",
+  "comeback-plan": "落選復活計畫",
+  "survival-pack": "落地生存包",
+  "member-gate": "我的申請",
 };
+// These pages come from service-panels.html and service-panels.js, fetched the first time one of them opens.
+const SERVICE_PAGES = new Set(["credit-map", "mentors", "shell-market", "doc-review", "comeback-plan", "survival-pack"]);
+// 我的申請 is the student's own space: these pages need an account. Official deadlines, scholarships and the budget
+// calculator are reference material, so they open for everyone and only join the space once someone is signed in.
+const MEMBER_PAGES = new Set(["my-application", "overview", "advisor", "eligibility", "favorites", "calendar", "application-center", "application-form", "document-check", "writing-assistant", "documents", "doc-review", "comeback-plan", "survival-pack"]);
 
 const HIGHLIGHT_TERMS = [
   "截止日期",
@@ -1655,30 +1674,98 @@ function renderCoverageBadges(item) {
 }
 
 // The mark in front of each school's name. Official emblems go in SCHOOL_EMBLEM_FILES, {school name: image path}, once the
-// school has agreed to their use; until then a two-character mark in the school's own tint stands in.
+// school has agreed to their use; until then a short mark on the school's own colour stands in. Every colour is used once,
+// is far enough from its neighbours in the list to tell apart, and carries white text at 4.5:1 or better
+// (tests/test_school_marks.py). They are UniWay's colours, not the schools' official ones.
 const SCHOOL_BADGES = {
-  "長庚大學": { text: "長庚", tint: 172 },
-  "國立臺北大學": { text: "北大", tint: 215 },
-  "國立臺灣大學": { text: "臺大", tint: 140 },
-  "國立中正大學": { text: "中正", tint: 8 },
-  "國立中央大學": { text: "中央", tint: 235 },
-  "淡江大學": { text: "淡江", tint: 35 },
-  "天主教輔仁大學": { text: "輔大", tint: 24 },
-  "東吳大學": { text: "東吳", tint: 350 },
-  "國立臺灣師範大學": { text: "師大", tint: 345 },
-  "中原大學": { text: "中原", tint: 45 },
-  "國立臺灣科技大學": { text: "臺科", tint: 205 },
+  "長庚大學": { text: "長庚", tint: "#036f4f" },
+  "國立臺北大學": { text: "北大", tint: "#211eb4" },
+  "國立臺灣大學": { text: "臺大", tint: "#294d0d" },
+  "國立中正大學": { text: "中正", tint: "#de1d3f" },
+  "國立中央大學": { text: "中央", tint: "#4a76ae" },
+  "淡江大學": { text: "淡江", tint: "#8f6f23" },
+  "天主教輔仁大學": { text: "輔大", tint: "#781d03" },
+  "東吳大學": { text: "東吳", tint: "#c83065" },
+  "國立臺灣師範大學": { text: "師大", tint: "#8a435b" },
+  "中原大學": { text: "中原", tint: "#71640b" },
+  "國立臺灣科技大學": { text: "臺科", tint: "#0d69f2" },
+  "元智大學": { text: "元智", tint: "#d23f18" },
+  "逢甲大學": { text: "逢甲", tint: "#761839" },
+  "國立中山大學": { text: "中山", tint: "#014b79" },
+  "國立中興大學": { text: "中興", tint: "#178529" },
+  "國立臺北科技大學": { text: "北科", tint: "#3d53e5" },
+  "國立政治大學": { text: "政大", tint: "#2477a0" },
+  "國立成功大學": { text: "成大", tint: "#b01003" },
+  "國立陽明交通大學": { text: "陽明交大", tint: "#393a76" },
+  "國立清華大學": { text: "清大", tint: "#b03dc9" },
+  "中國文化大學": { text: "文大", tint: "#9f6532" },
+  "文藻外語大學": { text: "文藻", tint: "#09816b" },
+  "國立高雄科技大學": { text: "高科大", tint: "#481a9d" },
+  "國立雲林科技大學": { text: "雲科大", tint: "#b91a96" },
+  "國立臺灣海洋大學": { text: "海大", tint: "#903a03" },
+  "國立彰化師範大學": { text: "彰師大", tint: "#685ef7" },
+  "國立高雄師範大學": { text: "高師大", tint: "#03409c" },
+  "臺北醫學大學": { text: "北醫大", tint: "#80027c" },
+  "中山醫學大學": { text: "中山醫", tint: "#69735a" },
+  "中國醫藥大學": { text: "中國醫", tint: "#914de6" },
+  "高雄醫學大學": { text: "高醫大", tint: "#143cc9" },
+  "銘傳大學": { text: "銘傳", tint: "#a90959" },
+  "國立臺北商業大學": { text: "北商", tint: "#3c5444" },
+  "國立暨南國際大學": { text: "暨大", tint: "#915dc5" },
+  "國立東華大學": { text: "東華", tint: "#61038b" },
+  "東海大學": { text: "東海", tint: "#b45244" },
+  "世新大學": { text: "世新", tint: "#356708" },
+  "靜宜大學": { text: "靜宜", tint: "#516bd1" },
+  "實踐大學": { text: "實踐", tint: "#632267" },
+  "國立高雄大學": { text: "高大", tint: "#b94c90" },
+  "國立嘉義大學": { text: "嘉大", tint: "#4f7638" },
+  "國立臺中科技大學": { text: "中科大", tint: "#0961bb" },
+  "國立虎尾科技大學": { text: "虎科大", tint: "#5c324b" },
+  "臺北市立大學": { text: "北市大", tint: "#961dae" },
+  "國立臺中教育大學": { text: "中教大", tint: "#b13e06" },
+  "國立臺北藝術大學": { text: "北藝大", tint: "#5c7988" },
+  "國立臺灣藝術大學": { text: "臺藝大", tint: "#4e420d" },
+  "國立臺北教育大學": { text: "國北教大", tint: "#6915b6" },
+  "國立勤益科技大學": { text: "勤益科大", tint: "#b2354a" },
+  "國立屏東科技大學": { text: "屏科大", tint: "#176490" },
+  "長榮大學": { text: "長榮", tint: "#613521" },
+  "國立金門大學": { text: "金大", tint: "#8834cb" },
+  "義守大學": { text: "義大", tint: "#d0268c" },
+  "佛光大學": { text: "佛光", tint: "#286f76" },
+  "國立高雄餐旅大學": { text: "高餐大", tint: "#900e26" },
+  "國立聯合大學": { text: "聯大", tint: "#5a37d1" },
+  "國立臺南藝術大學": { text: "南藝大", tint: "#a853ad" },
+  "臺北城市科技大學": { text: "城市科大", tint: "#2b4754" },
+  "真理大學": { text: "真理", tint: "#7d0d5b" },
+  "開南大學": { text: "開南", tint: "#4224bf" },
+  "國立臺南大學": { text: "南大", tint: "#8265a3" },
+  "國立宜蘭大學": { text: "宜大", tint: "#5c5321" },
+  "國立屏東大學": { text: "屏大", tint: "#9a0a70" },
+  "國立澎湖科技大學": { text: "澎科大", tint: "#413aa0" },
+  "國立臺北護理健康大學": { text: "國北護", tint: "#c52b30" },
+  "國立臺東大學": { text: "東大", tint: "#52634e" },
+  "亞洲大學": { text: "亞大", tint: "#9f268d" },
+  "大同大學": { text: "大同", tint: "#474fb6" },
+  "慈濟大學": { text: "慈大", tint: "#c6495b" },
+  "明志科技大學": { text: "明志", tint: "#664b42" },
+  "朝陽科技大學": { text: "朝陽", tint: "#a23baa" },
+  "國立臺灣體育運動大學": { text: "臺體", tint: "#135298" },
+  "國立體育大學": { text: "國體", tint: "#af0439" },
+  "南華大學": { text: "南華", tint: "#896d61" },
+  "南臺科技大學": { text: "南臺", tint: "#7348e2" },
+  "弘光科技大學": { text: "弘光", tint: "#5e3c75" },
+  "台南應用科技大學": { text: "南應", tint: "#b22578" },
+  "崑山科技大學": { text: "崑山", tint: "#8a5619" },
+  "長庚科技大學": { text: "長科", tint: "#095c34" },
+  "輔英科技大學": { text: "輔英", tint: "#535d9c" },
 };
 const SCHOOL_EMBLEM_FILES = {};
 
-// Schools without a preset tint take the next hue of a wheel that never puts two neighbours in the same colour, so every
-// school's mark is told apart at a glance. That belongs to the metro pages; the classic pages keep the one blue they had.
-const SCHOOL_TINTS = [4, 28, 48, 78, 140, 168, 188, 210, 232, 258, 286, 314, 340];
-function schoolBadge(item, index = -1) {
+function schoolBadge(item) {
   const preset = SCHOOL_BADGES[item.school_name];
+  // A school added to the catalogue before it is given a colour above still gets a steady one from its name.
   const hash = [...String(item.school_name || "")].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
-  const wheel = document.documentElement.dataset.skin === "metro";
-  const tint = preset?.tint ?? (wheel ? SCHOOL_TINTS[(index >= 0 ? index : hash) % SCHOOL_TINTS.length] : 200);
+  const tint = preset?.tint ?? `hsl(${hash % 360} 48% 34%)`;
   const text = preset?.text || String(item.short_name || item.school_name || "").replace(/^國立/, "").slice(0, 2);
   const emblem = SCHOOL_EMBLEM_FILES[item.school_name];
   const inner = emblem ? `<img src="${escapeHtml(emblem)}" alt="" decoding="async" />` : escapeHtml(text);
@@ -1688,8 +1775,8 @@ function schoolBadge(item, index = -1) {
 function renderSchoolOptions(query = "") {
   if (window.UniWaySchoolPicker) {
     window.UniWaySchoolPicker.update({
-      schools: state.supportedUniversities.map((item, index) => {
-        const badge = schoolBadge(item, index);
+      schools: state.supportedUniversities.map((item) => {
+        const badge = schoolBadge(item);
         return { ...item, badgeText: badge.text, badgeTint: badge.tint };
       }),
       selectedSchool: state.selectedHomeSchool,
@@ -1922,7 +2009,8 @@ function setHomeSchool(schoolName, { reload = true } = {}) {
     state.completenessCache.clear();
     state.communityCache.clear();
   }
-  if (needsRefresh && window.location.hash.startsWith("#school=")) {
+  // At start (reload: false) the home school and the partner both come from the link being opened, so the partner stays.
+  if (needsRefresh && reload && window.location.hash.startsWith("#school=")) {
     window.UniWayNavigation.replaceState({}, "", "#partners");
   }
   if (needsRefresh && (window.location.hash.startsWith("#application-form=") || window.UniWayApplicationPath?.formToolActive())) {
@@ -2171,7 +2259,7 @@ function setAuthMode(mode) {
   $("#login-form").hidden = !authEmailEnabled() || state.authMode !== "login";
   $("#register-form").hidden = !authEmailEnabled() || state.authMode !== "register";
   const title = $("#auth-title");
-  if (title) title.textContent = state.authMode === "login" ? "歡迎回來" : "建立帳號";
+  if (title) title.textContent = state.authMode === "login" ? "登入 UniWay" : "建立帳號";
   updateAuthProviderAvailability();
 }
 
@@ -2327,9 +2415,14 @@ function syncTermsConsent({ remind = false } = {}) {
   $("#terms-consent-hint").hidden = !(remind && !consent.checked);
 }
 
-function openAuthDialog(mode = "login", { remindTerms = false } = {}) {
+const AUTH_DEFAULT_REASON = "接著處理你的收藏、文件與期限。";
+
+// `reason` says what signing in leads to, so someone sent here from a member-only page knows why they are asked.
+function openAuthDialog(mode = "login", { remindTerms = false, reason = "" } = {}) {
   renderDiscoveryRecents();
   setAuthMode(mode);
+  const reasonNode = $("#auth-reason");
+  if (reasonNode) reasonNode.textContent = reason || AUTH_DEFAULT_REASON;
   syncTermsConsent({ remind: remindTerms });
   state.dialogReturnFocus = document.activeElement;
   $("#auth-dialog").hidden = false;
@@ -2416,6 +2509,21 @@ function syncProfileRoute() {
   else if (state.profileFilledFor !== state.account.id) fillProfileForm();
 }
 
+// Signing in or out changes what a member-only address shows; the address itself stays, so the student lands where they
+// were heading.
+let memberRouteAccount;
+function syncMemberRoute() {
+  const accountId = state.account?.id || (state.authRestoreState === "pending" ? "pending" : "");
+  document.body.classList.toggle("is-signed-in", Boolean(state.account));
+  window.UniWayMemberSpace?.refresh();
+  if (memberRouteAccount === accountId) return;
+  memberRouteAccount = accountId;
+  const page = document.body.dataset.activeUniversityPage;
+  if (!page) return;
+  if (page === "member-gate" || window.UniWayMemberSpace?.gate(window.location.hash)) applyAppRoute({ loadFeed: false, resetScroll: false });
+  else if (SERVICE_PAGES.has(page)) void openServicePage(page);
+}
+
 function schoolLockedUntil() {
   const raw = state.account?.school_change_locked_until;
   const until = raw ? new Date(raw) : null;
@@ -2468,6 +2576,7 @@ function notificationOfficialSourceUrl(item) {
 }
 
 function renderNotificationCenter() {
+  window.UniWayMemberSpace?.figures();
   const button = $("#notification-button");
   const badge = $("#notification-badge");
   if (button) {
@@ -3907,6 +4016,7 @@ async function loadAccountWorkspace({ homeSchool = activeHomeSchool() } = {}) {
       state.accountWorkspaceBases[key] = sanitizeAccountWorkspacePayload(envelope.workspace, homeSchool);
       persistAccountWorkspaceSyncMetadata();
       applyAccountWorkspace(envelope.workspace);
+      adoptGuestSelections(homeSchool);
       // Migrate an authenticated, owner-scoped legacy browser profile once. Explicit clears never migrate.
       if (envelope.workspace.selection_conditions == null && state.eligibilityProfile) scheduleAccountWorkspaceSync();
     }
@@ -3973,6 +4083,7 @@ function renderAccountState() {
   renderProfileAvatar();
   renderEntitlementStatus();
   syncProfileRoute();
+  syncMemberRoute();
   window.UniWayProfile?.refresh();
   renderBoardFollowControls();
   renderCalendarSync();
@@ -5960,6 +6071,7 @@ function renderCalendarInsightsSummary(events = calendarDisplayEvents()) {
 }
 
 function renderApplicationCalendar() {
+  window.UniWayMemberSpace?.figures();
   window.UniWayTracker?.render();
   renderVerifiedWindowCalendarHook();
   const grid = $("#application-calendar-grid");
@@ -7872,7 +7984,7 @@ function renderStagedNetworkEffectsHub() {
             <i data-lucide="flame" aria-hidden="true"></i>
             <span>匿名登記目標志願</span>
           </button>
-          <a class="secondary-button" href="/services">前往七大交換服務</a>
+          <a class="secondary-button" href="#credit-map">查看學分抵免地圖</a>
         </div>
       </div>`;
 
@@ -10448,8 +10560,8 @@ function toggleFavorite(schoolName) {
   } else {
     announce(
       removing
-        ? "已從選校清單移除。"
-        : "已加入選校清單，儲存在此裝置。",
+        ? "已移出比較。"
+        : "已加入比較，先存在這台裝置。登入後會放進你的收藏。",
       "info"
     );
   }
@@ -10476,6 +10588,7 @@ function updateFavoriteCounts() {
 }
 
 function renderFavorites() {
+  window.UniWayMemberSpace?.figures();
   renderDiscoveryWorkspace();
 }
 
@@ -13550,8 +13663,8 @@ function renderVerifiedWindowRetentionHook(card, { compact = false } = {}) {
           <span class="verified-hook-pill"><i data-lucide="bell-ring" aria-hidden="true"></i>期限提醒</span>
           <span class="verified-hook-countdown">${escapeHtml(countdownText)}</span>
         </div>
-        <h3>進站第一步：一鍵把「${escapeHtml(card.short_name)}截止日＋${card.subtasks.length} 項支線任務」${hideLineOa ? "匯入行事曆" : "匯入行事曆或 LINE"}</h3>
-        <p>不必先註冊登入。匯入後自動建立 T-14、T-7、T-3、T-1 與截止當日提醒，每一筆日曆事件均附官方 HTTPS 來源連結與最後查核日期（${escapeHtml(card.online_deadline.last_checked_at)}）。</p>
+        <h3>一鍵把「${escapeHtml(card.short_name)}截止日＋${card.subtasks.length} 項支線任務」${hideLineOa ? "匯入行事曆" : "匯入行事曆或 LINE"}</h3>
+        <p>匯入後自動建立 T-14、T-7、T-3、T-1 與截止當日提醒，每一筆日曆事件均附官方 HTTPS 來源連結與最後查核日期（${escapeHtml(card.online_deadline.last_checked_at)}）。</p>
       </div>
       <div class="verified-hook-actions">
         <a class="primary-button verified-hook-btn" href="${escapeHtml(card.ics_download_url)}" download="${escapeHtml(card.school_id)}-exchange-deadlines.ics">
@@ -13910,6 +14023,7 @@ function renderGeneratedVaultCandidate() {
 }
 
 function renderPrivateVault() {
+  window.UniWayMemberSpace?.figures();
   const gate = $("#private-vault-gate");
   const content = $("#private-vault-content");
   const list = $("#private-vault-list");
@@ -15593,7 +15707,7 @@ function focusRouteHeading(selector) {
 // top bar lights 我的申請 for (its own pages and the in-app guide that explains them). Every other page (home, forum, profile,
 // 用戶評價) keeps the look it had before; only the top bar is shared. metro.css reads html[data-skin], which follows the page
 // that is actually on screen, not the address, so a redirect or an unknown address cannot leave the two out of step.
-const METRO_PAGES = new Set(["partners", "search", "my-application", "overview", "advisor", "favorites", "calendar", "deadlines", "scholarships", "budget", "eligibility", "application-center", "application-form", "document-check", "writing-assistant", "documents", "guide"]);
+const METRO_PAGES = new Set(["partners", "search", "my-application", "overview", "advisor", "favorites", "calendar", "deadlines", "scholarships", "budget", "eligibility", "application-center", "application-form", "document-check", "writing-assistant", "documents", "guide", "doc-review", "comeback-plan", "survival-pack", "member-gate", "credit-map"]);
 function syncSkin() {
   const metro = document.body.classList.contains("school-detail-open") || METRO_PAGES.has(document.body.dataset.activeUniversityPage);
   if (metro) document.documentElement.dataset.skin = "metro";
@@ -15616,6 +15730,9 @@ function showUniversityPage(pageId, { resetScroll = true, focusHeading = true } 
   window.UniWayApplicationWorkspace?.show(activePage);
   window.UniWayApplicationPath?.show(activePage);
   window.UniWayDocumentWorkbench?.route(activePage);
+  window.UniWayMemberSpace?.show(activePage);
+  syncForumTabs(activePage);
+  if (SERVICE_PAGES.has(activePage)) void openServicePage(activePage);
   syncPartnerView();
 
   if (!activePage) {
@@ -15637,6 +15754,58 @@ function showUniversityPage(pageId, { resetScroll = true, focusHeading = true } 
     focusRouteHeading(page?.querySelector("h1, h2"));
   }
   return activePage;
+}
+
+// 論壇 has three public parts; the tabs above them are one element that shows on all three.
+function syncForumTabs(activePage) {
+  const tabs = $("#forum-tabs");
+  if (!tabs) return;
+  const current = activePage === "mentors" || activePage === "shell-market" ? activePage : globalFeedForHash() ? "forum" : "";
+  tabs.hidden = !current;
+  tabs.querySelectorAll("[data-forum-tab]").forEach((link) => {
+    if (link.dataset.forumTab === current) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+let servicePanelsRequest = null;
+function loadServicePanels() {
+  servicePanelsRequest ||= Promise.all([
+    fetch("/static/service-panels.html?v=20261229-tidy-1").then((response) => {
+      if (!response.ok) throw new Error(`service panels ${response.status}`);
+      return response.text();
+    }),
+    new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/static/service-panels.js?v=20261229-tidy-1";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error("service panels script")); };
+      document.head.append(script);
+    }),
+  ]).then(([html]) => window.UniWayServices.mount(html)).catch((error) => {
+    servicePanelsRequest = null;
+    throw error;
+  });
+  return servicePanelsRequest;
+}
+
+function serviceContext() {
+  return { accountId: state.account?.id || "", homeSchool: state.homeSchool ? activeHomeSchool() : "" };
+}
+
+async function openServicePage(pageId) {
+  try {
+    await loadServicePanels();
+    await window.UniWayServices.show(pageId, serviceContext());
+  } catch (_) {
+    const status = document.querySelector(`[data-university-page="${pageId}"] .service-loading`);
+    if (!status) return;
+    status.innerHTML = '沒有連上，內容還沒載入。<button type="button" class="secondary-button" data-service-retry>再試一次</button>';
+    status.querySelector("[data-service-retry]").addEventListener("click", () => {
+      status.textContent = "正在載入…";
+      void openServicePage(pageId);
+    });
+  }
 }
 
 function stripHashParams(hash = window.location.hash) {
@@ -15682,25 +15851,25 @@ function isUniversityBoardRoute(hash = window.location.hash) {
     || clean === "#university-posts"
     || /^#school=/.test(clean)
     || /^#application-form=/.test(clean)
-    || ["#overview", "#advisor", "#partners", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#search"].includes(clean);
+    || ["#overview", "#advisor", "#partners", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#search", "#doc-review", "#comeback-plan", "#survival-pack"].includes(clean);
 }
 
 function isPublicExplorationRoute(hash = stripHashParams(window.location.hash)) {
-  return hash === "#home" || hash === "#feedback" || hash === "#profile" || hash === "#partners" || hash === "#search" || /^#school=/.test(hash) || /^#guide(=|$)/.test(hash);
+  return hash === "#home" || ["#credit-map", "#mentors", "#shell-market"].includes(hash) || hash === "#feedback" || hash === "#profile" || hash === "#partners" || hash === "#search" || /^#school=/.test(hash) || /^#guide(=|$)/.test(hash);
 }
 
 function isPersonalizedRoute(hash = window.location.hash) {
   const clean = stripHashParams(hash);
   return /^#my-application(?:\?|$)/.test(clean)
     || /^#application-form=/.test(clean)
-    || ["#overview", "#advisor", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#university-posts", "#cgu-posts"].includes(clean);
+    || ["#overview", "#advisor", "#favorites", "#calendar", "#deadlines", "#scholarships", "#budget", "#eligibility", "#application-center", "#document-check", "#writing-assistant", "#documents", "#doc-review", "#comeback-plan", "#survival-pack", "#university-posts", "#cgu-posts"].includes(clean);
 }
 
 function updateUniWayPublicNavigation(hash = window.location.hash) {
   const clean = stripHashParams(hash);
   window.UniWayMotion?.route(clean);
   // The guide belongs to 我的申請: it explains the steps the personalised pages carry out.
-  const activeRoute = ["#calendar", "#deadlines", "#budget", "#scholarships"].includes(clean) ? "my-application" : isPersonalizedRoute(clean) ? "my-application" : /^#guide(=|$)/.test(clean) ? "my-application" : globalFeedForHash(clean)
+  const activeRoute = ["#mentors", "#shell-market"].includes(clean) ? "forum" : ["#calendar", "#deadlines", "#budget", "#scholarships"].includes(clean) ? "my-application" : isPersonalizedRoute(clean) ? "my-application" : /^#guide(=|$)/.test(clean) ? "my-application" : globalFeedForHash(clean)
     ? "forum"
     : (/^#school=/.test(clean) || clean === "#search" ? "partners" : clean.slice(1));
   document.querySelectorAll(".application-tools-panel a").forEach((link) => {
@@ -15712,6 +15881,11 @@ function updateUniWayPublicNavigation(hash = window.location.hash) {
     link.classList.toggle("active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".nav-menu").forEach((menu) => {
+    const summary = menu.querySelector("summary");
+    if (menu.querySelector('[aria-current="page"]')) summary.setAttribute("aria-current", "true");
+    else summary.removeAttribute("aria-current");
   });
   document.querySelectorAll("#account-button, #mobile-account-button, #global-mobile-account-button").forEach((button) => {
     if (clean === "#profile") button.setAttribute("aria-current", "page");
@@ -15749,6 +15923,11 @@ function ensureDeferredRouteData(hash) {
 function applyAppRoute({ loadFeed = true, resetScroll = true } = {}) {
   let hash = stripHashParams(window.location.hash || "#home");
   if (hash !== "#home") ensureDeferredRouteData(hash);
+  // Old links to the services page keep their fragment through the redirect; this one has a page of its own.
+  if (hash === "#oia-portal") {
+    window.location.replace("/oia");
+    return;
+  }
   if (hash === "#overview") {
     // 準備與時程 is the 時程 tab of 我的申請; old links keep working.
     window.history.replaceState(window.history.state, "", "#my-application?view=schedule");
@@ -15798,6 +15977,11 @@ function applyAppRoute({ loadFeed = true, resetScroll = true } = {}) {
     const boardName = decodeURIComponent(hash.slice("#board=".length));
     setHomeSchool(boardName);
     showUniversityPage("overview", { resetScroll, focusHeading: resetScroll });
+    return;
+  }
+
+  if (window.UniWayMemberSpace?.gate(hash)) {
+    showUniversityPage("member-gate", { resetScroll, focusHeading: resetScroll });
     return;
   }
 

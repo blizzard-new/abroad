@@ -1125,7 +1125,7 @@ def _build_partner_offers(
             title=f"{country_name_zh}交換留學醫療與旅平險合作方案",
             summary=insurance_summary,
             applicable_countries=[slug],
-            offer_url=f"/services?partner_offer=insurance&country={slug}#survival-pack",
+            offer_url=f"/?partner_offer=insurance&country={slug}#survival-pack",
             is_affiliate=True,
             disclosure_badge=AFFILIATE_DISCLOSURE_BADGE,
             disclosure_text=AFFILIATE_DISCLOSURE_TEXT,
@@ -1140,7 +1140,7 @@ def _build_partner_offers(
                 f"適合抵達{country_name_zh}前 7–30 天過渡期使用，落地免換實體卡即可連線報到、導航並同時保留台灣簡訊門號。"
             ),
             applicable_countries=[slug],
-            offer_url=f"/services?partner_offer=esim&country={slug}#survival-pack",
+            offer_url=f"/?partner_offer=esim&country={slug}#survival-pack",
             is_affiliate=True,
             disclosure_badge=AFFILIATE_DISCLOSURE_BADGE,
             disclosure_text=AFFILIATE_DISCLOSURE_TEXT,
@@ -1155,7 +1155,7 @@ def _build_partner_offers(
                 f"協助比較赴{country_name_zh}交換期間之跨境匯款手續費、外幣提款與多幣別簽帳卡方案，減少臨時換匯成本。"
             ),
             applicable_countries=[slug],
-            offer_url=f"/services?partner_offer=remittance&country={slug}#survival-pack",
+            offer_url=f"/?partner_offer=remittance&country={slug}#survival-pack",
             is_affiliate=True,
             disclosure_badge=AFFILIATE_DISCLOSURE_BADGE,
             disclosure_text=AFFILIATE_DISCLOSURE_TEXT,

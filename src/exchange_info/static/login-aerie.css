@@ -1,53 +1,57 @@
-/* ==========================================================================
-   UniWay — Aerie-Inspired Cobalt Dot-Matrix Login Interface
-   Powers both standalone /login (login.html) and #auth-dialog.aerie-auth-dialog
-   ========================================================================== */
+/* Sign-in: the standalone /login page and the #auth-dialog sheet inside the app.
+ *
+ * Both share one form language (Midone UI proportions: 14px boxes, 9px controls, 48px targets, hairline borders). The one
+ * piece of character is the UniWay suitcase: on /login it carries luggage tags naming what an account keeps, in the dialog
+ * it peeks over the edge of the sheet. Nothing here is specific to an email or a Google setup: with Google as the only
+ * method the sheet simply gets shorter.
+ */
 
-:root {
-  --aerie-cobalt-deep: #134bd1;
-  --aerie-cobalt-mid: #1554df;
-  --aerie-cobalt-bright: #1d63ed;
-  --aerie-azure: #2f80ed;
-  --aerie-coral: #fda4af;
-  --aerie-amber: #fdba74;
-
-  --aerie-card-bg: rgba(238, 244, 252, 0.92);
-  --aerie-card-bg-solid: #eef4fc;
-  --aerie-card-border: rgba(255, 255, 255, 0.78);
-  --aerie-card-shadow:
-    0 24px 64px rgba(9, 28, 86, 0.28),
-    0 4px 16px rgba(9, 28, 86, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-
-  --aerie-navy: #0a1124;
-  --aerie-navy-hover: #14203f;
-  --aerie-ink: #0f172a;
-  --aerie-muted: #475569;
-  --aerie-subtle: #64748b;
-
-  --aerie-surface: #ffffff;
-  --aerie-border: rgba(15, 23, 42, 0.14);
-  --aerie-border-strong: rgba(15, 23, 42, 0.24);
-  --aerie-focus: #1554df;
-
-  --aerie-error: #c62828;
-  --aerie-error-bg: #fef2f2;
-  --aerie-error-border: #dc2626;
-  --aerie-success: #15803d;
-  --aerie-success-bg: #f0fdf4;
-
-  --aerie-radius-card: 22px;
-  --aerie-radius-control: 11px;
-  --aerie-radius-pill: 999px;
-
-  --aerie-font-serif: "Noto Serif TC", "Songti TC", "STSong", "PMingLiU", "Playfair Display", Georgia, "Times New Roman", serif;
-  --aerie-font-sans: "Poppins", "GenJyuuGothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-  --aerie-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+:is(.aerie-login-page, #auth-dialog.aerie-auth-dialog) {
+  --si-blue: #1769df;
+  --si-blue-hover: #1357bd;
+  --si-card: #ffffff;
+  --si-field: #ffffff;
+  --si-soft: #f1f5f9;
+  --si-sky: #dcebff;
+  --si-sky-deep: #c3dcfd;
+  --si-line: rgb(15 23 42 / 0.12);
+  --si-line-strong: rgb(15 23 42 / 0.2);
+  --si-ink: #0f172a;
+  --si-muted: #4b5a70;
+  --si-ring: rgb(23 105 223 / 0.32);
+  --si-link: #155fcb;
+  --si-error: #b42318;
+  --si-error-soft: #fef3f2;
+  --si-success: #0a7450;
+  --si-tag: #ffffff;
+  --si-tag-ink: #16345f;
+  --si-string: #7ea6dc;
 }
 
-/* Visually hidden utility (Modern Web Guidance canonical recipe) */
-.aerie-login-page .visually-hidden:where(:not(:focus-within, :active)),
-#auth-dialog.aerie-auth-dialog .visually-hidden:where(:not(:focus-within, :active)) {
+html[data-theme="dark"] :is(.aerie-login-page, #auth-dialog.aerie-auth-dialog) {
+  --si-blue: #3b86f0;
+  --si-blue-hover: #5597f4;
+  --si-card: #101b2d;
+  --si-field: #0c1626;
+  --si-soft: #18263c;
+  --si-sky: #14294a;
+  --si-sky-deep: #1b3763;
+  --si-line: rgb(203 219 245 / 0.16);
+  --si-line-strong: rgb(203 219 245 / 0.28);
+  --si-ink: #eef4fd;
+  --si-muted: #a9b9d0;
+  --si-ring: rgb(110 168 255 / 0.42);
+  --si-link: #8dbbff;
+  --si-error: #ff9d92;
+  --si-error-soft: #3a1a1d;
+  --si-success: #6fd6ac;
+  --si-tag: #1c2f4d;
+  --si-tag-ink: #dbe8fb;
+  --si-string: #4e74a8;
+  color-scheme: dark;
+}
+
+:is(.aerie-login-page, #auth-dialog.aerie-auth-dialog) .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;
@@ -59,1707 +63,673 @@
   white-space: nowrap !important;
 }
 
-/* --------------------------------------------------------------------------
-   1. Standalone /login Page Shell
-   -------------------------------------------------------------------------- */
-
-html:has(body.aerie-login-page) {
-  color-scheme: light;
-  height: 100%;
-  background: var(--aerie-cobalt-mid);
-}
-
-body.aerie-login-page {
-  margin: 0;
-  min-height: 100dvh;
-  min-width: 320px;
-  font-family: var(--aerie-font-sans);
-  color: var(--aerie-ink);
-  background: var(--aerie-cobalt-mid);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body.aerie-login-page *,
-body.aerie-login-page *::before,
-body.aerie-login-page *::after,
-#auth-dialog.aerie-auth-dialog *,
-#auth-dialog.aerie-auth-dialog *::before,
-#auth-dialog.aerie-auth-dialog *::after {
+/* ---------- 1. /login page ---------- */
+.aerie-login-page,
+.aerie-login-page *,
+.aerie-login-page *::before,
+.aerie-login-page *::after {
   box-sizing: border-box;
 }
 
-.aerie-skip-link:focus-visible {
-  position: fixed;
-  z-index: 999;
-  top: 14px;
-  left: 14px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--aerie-navy);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
-}
-
-/* Full-Bleed Cobalt Sky Stage */
-.aerie-stage {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  width: 100%;
+.aerie-login-page {
   min-height: 100dvh;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 26% 38%, rgba(125, 194, 255, 0.24) 0%, transparent 52%),
-    radial-gradient(circle at 10% 94%, rgba(9, 34, 114, 0.44) 0%, transparent 56%),
-    radial-gradient(ellipse at 34% 46%, transparent 46%, rgba(8, 34, 112, 0.34) 100%),
-    linear-gradient(135deg, var(--aerie-cobalt-deep) 0%, var(--aerie-cobalt-mid) 30%, var(--aerie-cobalt-bright) 64%, var(--aerie-azure) 100%);
+  margin: 0;
+  background: var(--si-card);
+  color: var(--si-ink);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Crisp technical micro-dot matrix backdrop */
-.aerie-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: radial-gradient(ellipse 90% 85% at 38% 48%, rgba(0, 0, 0, 0.92) 35%, rgba(0, 0, 0, 0.35) 100%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 85% at 38% 48%, rgba(0, 0, 0, 0.92) 35%, rgba(0, 0, 0, 0.35) 100%);
+.aerie-login-page [hidden] { display: none !important; }
+
+.aerie-skip-link:focus {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--si-blue);
+  color: #fff;
 }
 
-/* Subtle top sheen horizon */
-.aerie-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 24%, rgba(7, 25, 84, 0.18) 100%);
+.aerie-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(440px, 0.88fr);
+  min-height: 100dvh;
 }
-
-/* Animated Dot-Matrix Soaring Bird & Drifting Clouds Canvas */
-.aerie-bird-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-   2. Left Hero Column (~64%) + Blueprint HUD Telemetry Overlay
-   -------------------------------------------------------------------------- */
 
 .aerie-hero {
   position: relative;
-  z-index: 2;
-  flex: 1 1 64%;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 28px 36px 36px;
-  color: #ffffff;
-}
-
-/* Left Top Brand Bar */
-.aerie-hero-brand {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  padding: 40px clamp(32px, 5vw, 80px) 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--si-sky) 0%, var(--si-sky-deep) 100%);
 }
 
 .aerie-brand-link {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 10px;
-  color: #ffffff;
-  text-decoration: none;
-  border-radius: 10px;
-  padding: 4px 8px 4px 4px;
-  margin: -4px 0 -4px -4px;
-}
-
-.aerie-brand-link:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
-}
-
-.aerie-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #ffffff;
-  box-shadow: 0 3px 12px rgba(9, 28, 86, 0.22);
-  flex: 0 0 auto;
-}
-
-.aerie-brand-badge img {
-  display: block;
-  width: 19px;
-  height: 19px;
-  object-fit: contain;
-}
-
-.aerie-brand-name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1;
-  color: #ffffff;
-}
-
-.aerie-hud-status-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: var(--aerie-radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(15, 42, 128, 0.28);
-  font-family: var(--aerie-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.aerie-hud-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--aerie-amber);
-  box-shadow: 0 0 8px rgba(253, 186, 116, 0.8);
-}
-
-/* Technical Blueprint HUD Frame centered around the soaring bird */
-.aerie-hud-stage {
-  position: relative;
-  flex: 1 1 auto;
-  display: grid;
-  place-items: center;
-  min-height: 280px;
-  margin-block: 12px;
-}
-
-.aerie-hud-frame {
-  position: relative;
-  width: min(540px, 86%);
-  aspect-ratio: 4 / 3;
-  max-height: 410px;
-  pointer-events: none;
-}
-
-/* Four 1px crisp white corner reticle brackets */
-.aerie-reticle {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-color: rgba(255, 255, 255, 0.62);
-  border-style: solid;
-  border-width: 0;
-}
-
-.aerie-reticle--tl {
-  top: 0;
-  left: 0;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-
-.aerie-reticle--tr {
-  top: 0;
-  right: 0;
-  border-top-width: 1px;
-  border-right-width: 1px;
-}
-
-.aerie-reticle--bl {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
-}
-
-.aerie-reticle--br {
-  bottom: 0;
-  right: 0;
-  border-bottom-width: 1px;
-  border-right-width: 1px;
-}
-
-/* Subtle crosshair tick markers along reticle edges */
-.aerie-hud-meta {
-  position: absolute;
-  top: -22px;
-  left: 2px;
-  font-family: var(--aerie-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.56);
-}
-
-.aerie-hud-coords {
-  position: absolute;
-  bottom: -22px;
-  right: 2px;
-  font-family: var(--aerie-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.54);
-}
-
-/* Orthogonal 1px thin white leader lines SVG */
-.aerie-hud-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.aerie-hud-line {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.68);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.aerie-hud-anchor {
-  fill: #ffffff;
-}
-
-.aerie-hud-anchor-ring {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.45);
-  stroke-width: 1;
-}
-
-/* Micro-badges anchored to the 3 telemetry callout endpoints */
-.aerie-hud-callout {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  transform: translateY(-50%);
-}
-
-.aerie-hud-callout--01 {
-  top: 5.5%;
-  right: 65%;
-}
-
-.aerie-hud-callout--02 {
-  top: 23%;
-  left: 72%;
-}
-
-.aerie-hud-callout--03 {
-  top: 83%;
-  left: 59.5%;
-}
-
-.aerie-hud-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  padding-inline: 5px;
-  border-radius: 5px;
-  background: #ffffff;
-  color: var(--aerie-cobalt-mid);
-  font-family: var(--aerie-font-mono);
-  font-size: 10.5px;
+  min-height: 44px;
+  color: var(--si-ink);
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  box-shadow: 0 3px 10px rgba(9, 28, 86, 0.24);
+  text-decoration: none;
 }
 
-.aerie-hud-label {
-  padding: 3px 9px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(13, 44, 134, 0.42);
-  color: rgba(255, 255, 255, 0.94);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-/* Left Bottom Editorial Serif Copy */
-.aerie-hero-footer {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.aerie-hero-copy {
-  max-width: 540px;
-}
+.aerie-hero-copy { margin-top: clamp(28px, 7vh, 84px); }
 
 .aerie-hero-title {
   margin: 0;
-  font-family: var(--aerie-font-serif);
-  font-size: clamp(2.1rem, 3.5vw, 3.35rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-  color: #ffffff;
-  text-shadow: 0 4px 24px rgba(10, 31, 98, 0.22);
-}
-
-.aerie-hero-title span {
-  display: block;
-}
-
-.aerie-hero-title em {
-  display: block;
-  font-style: italic;
-  font-synthesis-style: auto;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.96);
+  font-size: clamp(30px, 3.1vw, 46px);
+  font-weight: 700;
+  line-height: 1.34;
+  letter-spacing: 0;
 }
 
 .aerie-hero-desc {
-  margin: 12px 0 0;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.84);
-  max-width: 48ch;
+  max-width: 30em;
+  margin: 16px 0 0;
+  color: var(--si-muted);
+  font-size: 17px;
 }
 
-/* Discreet HUD Motion Toggle (WCAG 2.2.2 Pause, Stop, Hide) */
-.aerie-motion-toggle {
-  display: inline-flex;
+/* The suitcase stands on the panel's bottom edge with its tags hanging beside it. */
+.aerie-luggage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-items: end;
+  justify-items: center;
+  min-height: 330px;
+  margin-top: 24px;
+}
+
+.aerie-luggage::after {
+  position: absolute;
+  right: -50vw;
+  bottom: 0;
+  left: -50vw;
+  height: 46px;
+  background: var(--si-card);
+  opacity: 0.55;
+  content: "";
+}
+
+.aerie-luggage .uw-mascot {
+  --uw-mascot-size: clamp(190px, 17vw, 262px);
+  z-index: 1;
+  margin-bottom: 22px;
+}
+
+.aerie-luggage-tags {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: min(570px, 100%);
+  height: 340px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.aerie-luggage-tags li {
+  --tilt: 0deg;
+  position: absolute;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 5px 11px;
-  border-radius: var(--aerie-radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(10, 34, 108, 0.34);
-  color: rgba(255, 255, 255, 0.88);
-  font-family: var(--aerie-font-sans);
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  flex: 0 0 auto;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px 0 14px;
+  rotate: var(--tilt);
+  border-radius: 23px 10px 10px 23px;
+  background: var(--si-tag);
+  box-shadow: 0 8px 22px rgb(24 74 140 / 0.14);
+  color: var(--si-tag-ink);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.aerie-motion-toggle:hover {
-  background: rgba(10, 34, 108, 0.56);
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #ffffff;
-}
-
-.aerie-motion-toggle:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-.aerie-motion-toggle svg {
+/* The eyelet a luggage tag is tied through. */
+.aerie-luggage-tags li::before {
   width: 13px;
   height: 13px;
-  flex: 0 0 auto;
+  flex: none;
+  border: 3px solid var(--si-string);
+  border-radius: 50%;
+  content: "";
 }
 
-.aerie-motion-toggle [hidden] {
-  display: none !important;
-}
+.aerie-luggage-tags li:nth-child(1) { --tilt: -7deg; top: 14px; left: 0; }
+.aerie-luggage-tags li:nth-child(2) { --tilt: 6deg; top: 34px; right: 10px; }
+.aerie-luggage-tags li:nth-child(3) { --tilt: 5deg; top: 158px; left: 8px; }
+.aerie-luggage-tags li:nth-child(4) { --tilt: -5deg; top: 186px; right: 0; }
 
-/* --------------------------------------------------------------------------
-   3. Right Floating Frosted Light Card (~36%)
-   -------------------------------------------------------------------------- */
-
-.aerie-card-column {
-  position: relative;
-  z-index: 3;
-  flex: 0 0 clamp(396px, 36vw, 484px);
-  display: flex;
-  align-items: stretch;
-  padding: 18px 18px 18px 0;
-}
-
-.aerie-card {
-  position: relative;
+.aerie-login-page .aerie-card-column {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-height: calc(100dvh - 36px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 20px 30px 22px;
-  border-radius: var(--aerie-radius-card);
-  border: 1px solid var(--aerie-card-border);
-  background: var(--aerie-card-bg);
-  box-shadow: var(--aerie-card-shadow);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  color: var(--aerie-ink);
+  padding: 40px clamp(28px, 5vw, 80px);
+  outline: 0;
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .aerie-card {
-    background: var(--aerie-card-bg-solid);
-  }
-}
-
-.aerie-card-inner {
+.aerie-login-page .aerie-card {
   display: flex;
-  flex-direction: column;
   width: 100%;
-  max-width: 360px;
-  margin: auto;
-  padding-block: 6px;
+  max-width: 420px;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 auto;
 }
 
-/* Top-Right Mode Switcher */
 .aerie-card-topbar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 16px;
+  min-height: 44px;
 }
 
-.aerie-switch-prompt {
-  font-size: 12.5px;
-  color: var(--aerie-muted);
-}
+.aerie-brand-link--compact { display: none; font-size: 19px; }
 
-.aerie-mode-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 5px 13px;
-  border-radius: var(--aerie-radius-pill);
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  background: #ffffff;
-  color: var(--aerie-ink);
-  font-family: var(--aerie-font-sans);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-.aerie-mode-pill:hover {
-  border-color: rgba(21, 84, 223, 0.36);
-  background: #f8fbff;
-  color: var(--aerie-cobalt-mid);
-}
-
-.aerie-mode-pill:focus-visible {
-  outline: 3px solid var(--aerie-focus);
-  outline-offset: 2px;
-}
-
-/* Already Signed-in Banner */
-.aerie-session-banner {
+.aerie-card-inner {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(21, 84, 223, 0.22);
-  background: rgba(255, 255, 255, 0.88);
-  font-size: 13px;
-  color: var(--aerie-ink);
-}
-
-.aerie-session-banner[hidden] {
-  display: none;
-}
-
-.aerie-session-banner-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.aerie-session-go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 9px;
-  background: var(--aerie-navy);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.aerie-session-logout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--aerie-border);
-  background: #ffffff;
-  color: var(--aerie-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-/* Centered Brand Squircle & Card Heading */
-.aerie-card-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 18px;
-}
-
-.aerie-card-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 12px;
-  border-radius: 13px;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  background: #ffffff;
-  box-shadow:
-    0 8px 20px rgba(15, 34, 78, 0.1),
-    0 1px 3px rgba(15, 34, 78, 0.06);
-}
-
-.aerie-card-mark img {
-  display: block;
-  width: 27px;
-  height: 27px;
-  object-fit: contain;
+  margin-block: auto;
+  padding-block: 24px 40px;
 }
 
 .aerie-card-heading {
   margin: 0;
-  font-family: var(--aerie-font-serif);
-  font-size: 27px;
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.015em;
-  color: var(--aerie-navy);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .aerie-card-subtitle {
   margin: 6px 0 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--aerie-muted);
+  color: var(--si-muted);
+  font-size: 16px;
 }
 
-/* Terms Consent Row (Positioned BEFORE OAuth buttons for legal compliance) */
-.aerie-terms-row {
-  margin-bottom: 12px;
+.aerie-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--si-link);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.aerie-check-control {
+.aerie-text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.aerie-switch-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--aerie-muted);
+  margin: 12px 0 0;
+  color: var(--si-muted);
+  font-size: 14px;
 }
 
-.aerie-check-control input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  margin: 2px 0 0;
-  accent-color: var(--aerie-cobalt-mid);
+.aerie-session-banner {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid var(--si-line);
+  border-radius: 14px;
+  background: var(--si-soft);
+  font-size: 14px;
+}
+
+.aerie-session-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.aerie-session-go,
+.aerie-session-logout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--si-line-strong);
+  border-radius: 9px;
+  background: var(--si-card);
+  color: var(--si-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
-  flex: 0 0 auto;
 }
 
-.aerie-check-control input[type="checkbox"]:focus-visible {
-  outline: 3px solid var(--aerie-focus);
-  outline-offset: 2px;
+.aerie-session-go { border-color: transparent; background: var(--si-blue); color: #fff; }
+
+/* ---------- 2. Shared form language ---------- */
+.aerie-terms-row { margin-top: 24px; }
+
+.aerie-check-control,
+.aerie-remember-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
 }
 
-.aerie-check-control label {
-  cursor: pointer;
-  color: var(--aerie-muted);
-}
+.aerie-check-control label,
+.aerie-remember-control label { cursor: pointer; }
 
-.aerie-check-control a {
-  color: var(--aerie-cobalt-mid);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
+.aerie-check-control a { color: var(--si-link); font-weight: 700; text-underline-offset: 3px; }
 
-.aerie-check-control a:hover {
-  color: var(--aerie-cobalt-deep);
+.aerie-login-page input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--si-blue);
 }
 
 .aerie-inline-alert {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 6px 0 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(220, 38, 38, 0.24);
-  background: var(--aerie-error-bg);
-  color: var(--aerie-error);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.45;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--si-error-soft);
+  color: var(--si-error);
+  font-size: 14px;
 }
 
-.aerie-inline-alert[hidden] {
-  display: none;
-}
+.aerie-sso-stack { display: grid; gap: 10px; margin-top: 10px; }
 
-/* Stacked Pure-White SSO Buttons */
-.aerie-sso-stack {
+.aerie-sso-btn,
+#auth-dialog.aerie-auth-dialog .oauth-button {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.aerie-sso-stack[hidden] {
-  display: none;
-}
-
-.aerie-sso-btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 14px;
-  border-radius: var(--aerie-radius-control);
-  border: 1px solid rgba(15, 23, 42, 0.13);
-  background: var(--aerie-surface);
-  color: var(--aerie-ink);
-  font-family: var(--aerie-font-sans);
-  font-size: 14px;
-  font-weight: 600;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--si-line-strong);
+  border-radius: 9px;
+  background: var(--si-field);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  color: var(--si-ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transform: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-.aerie-sso-btn[hidden] {
-  display: none;
+:is(.aerie-sso-btn, #auth-dialog.aerie-auth-dialog .oauth-button) svg { width: 20px; height: 20px; flex: none; }
+
+.aerie-sso-btn:hover:not(:disabled),
+#auth-dialog.aerie-auth-dialog .oauth-button:hover:not(:disabled) {
+  border-color: var(--si-blue);
+  background: var(--si-soft);
+  transform: none;
 }
 
-.aerie-sso-btn:hover:not(:disabled) {
-  background: #ffffff;
-  border-color: rgba(21, 84, 223, 0.34);
-  box-shadow: 0 4px 12px rgba(15, 34, 78, 0.09);
+.aerie-sso-btn:disabled,
+#auth-dialog.aerie-auth-dialog .oauth-button:disabled {
+  box-shadow: none;
+  color: var(--si-muted);
+  opacity: 1;
+  cursor: not-allowed;
 }
 
-.aerie-sso-btn:focus-visible {
-  outline: 3px solid var(--aerie-focus);
-  outline-offset: 2px;
-}
+:is(.aerie-sso-btn, #auth-dialog.aerie-auth-dialog .oauth-button):disabled svg { filter: grayscale(1); opacity: 0.6; }
 
-.aerie-sso-btn svg {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .aerie-sso-btn:active:not(:disabled) {
-    transform: scale(0.99);
-  }
-}
-
-/* Hairline Divider ("或") */
-.aerie-divider {
+.aerie-divider,
+#auth-dialog.aerie-auth-dialog .auth-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 15px 0;
-  color: var(--aerie-subtle);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.aerie-divider[hidden] {
-  display: none;
+  margin: 20px 0 14px;
+  color: var(--si-muted);
+  font-size: 13px;
 }
 
 .aerie-divider::before,
-.aerie-divider::after {
-  content: "";
-  flex: 1 1 auto;
+.aerie-divider::after,
+#auth-dialog.aerie-auth-dialog .auth-divider::before,
+#auth-dialog.aerie-auth-dialog .auth-divider::after {
   height: 1px;
-  background: rgba(15, 23, 42, 0.11);
+  flex: 1;
+  background: var(--si-line);
+  content: "";
 }
 
-/* Form Elements & Modern Web Guidance Validation */
-.aerie-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+.aerie-form { display: grid; gap: 16px; }
 
-.aerie-form[hidden] {
-  display: none;
-}
+.aerie-field { display: grid; gap: 6px; }
 
-.aerie-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
+.aerie-label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 
-.aerie-label-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
+.aerie-label { font-size: 14px; font-weight: 700; }
 
-.aerie-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #334155;
-  line-height: 1.3;
-}
-
-.aerie-hint {
-  font-size: 11.5px;
-  color: var(--aerie-subtle);
-  line-height: 1.3;
-}
+.aerie-hint { color: var(--si-muted); font-size: 13px; }
 
 .aerie-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: var(--aerie-radius-control);
-  border: 1px solid var(--aerie-border);
-  background: var(--aerie-surface);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  min-height: 48px;
+  border: 1px solid var(--si-line-strong);
+  border-radius: 9px;
+  background: var(--si-field);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.aerie-input-wrap:hover {
-  border-color: var(--aerie-border-strong);
-}
+.aerie-input-wrap:focus-within { border-color: var(--si-blue); box-shadow: 0 0 0 3px var(--si-ring); }
 
-.aerie-input-wrap:focus-within {
-  border-color: var(--aerie-focus);
-  box-shadow: 0 0 0 3px rgba(21, 84, 223, 0.16);
-}
+.aerie-input-icon { display: grid; width: 44px; flex: none; place-items: center; color: var(--si-muted); }
 
-.aerie-input-icon {
-  position: absolute;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 17px;
-  height: 17px;
-  color: #64748b;
-  pointer-events: none;
-}
-
-.aerie-input-icon svg {
-  width: 17px;
-  height: 17px;
-}
+.aerie-input-icon svg,
+.aerie-pw-toggle svg { width: 19px; height: 19px; }
 
 .aerie-input-wrap input {
   width: 100%;
-  min-height: 42px;
-  padding: 9px 12px 9px 38px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px 0 0;
   border: 0;
-  border-radius: var(--aerie-radius-control);
+  border-radius: 9px;
+  outline: 0;
   background: transparent;
-  color: var(--aerie-ink);
-  font-family: var(--aerie-font-sans);
-  font-size: 14.5px;
-  line-height: 1.4;
-  outline: none;
+  box-shadow: none;
+  color: var(--si-ink);
+  font-size: 16px;
 }
 
-.aerie-input-wrap--password input {
-  padding-right: 44px;
-}
+.aerie-input-wrap input::placeholder,
+.aerie-otp-input::placeholder { color: var(--si-muted); opacity: 0.8; }
 
-.aerie-input-wrap input::placeholder {
-  color: #94a3b8;
-}
-
-/* Trailing Eye Button for Password Visibility */
 .aerie-pw-toggle {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #64748b;
+  border-radius: 9px;
+  background: none;
+  color: var(--si-muted);
   cursor: pointer;
-  transition: color 150ms ease, background-color 150ms ease;
 }
 
-.aerie-pw-toggle:hover {
-  color: var(--aerie-ink);
-  background: rgba(15, 23, 42, 0.05);
-}
+.aerie-pw-toggle:hover { color: var(--si-ink); }
+.aerie-pw-toggle .aerie-icon-eye-off,
+.aerie-pw-toggle[aria-pressed="true"] .aerie-icon-eye { display: none; }
+.aerie-pw-toggle[aria-pressed="true"] .aerie-icon-eye-off { display: block; }
 
-.aerie-pw-toggle:focus-visible {
-  outline: 2px solid var(--aerie-focus);
-  outline-offset: 1px;
-}
-
-.aerie-pw-toggle svg {
-  width: 17px;
-  height: 17px;
-}
-
-.aerie-pw-toggle .aerie-icon-eye-off {
-  display: none;
-}
-
-.aerie-pw-toggle[aria-pressed="true"] .aerie-icon-eye {
-  display: none;
-}
-
-.aerie-pw-toggle[aria-pressed="true"] .aerie-icon-eye-off {
-  display: block;
-}
-
-/* Post-Interaction :user-invalid Validation (Zero premature red borders on load!) */
-.aerie-field-error {
-  display: none;
-  align-items: flex-start;
-  gap: 5px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--aerie-error);
-  font-weight: 500;
-}
+.aerie-field-error { display: none; align-items: flex-start; gap: 6px; color: var(--si-error); font-size: 13px; }
 
 .aerie-field-error-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  margin-top: 1px;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
   border-radius: 50%;
-  background: var(--aerie-error);
-  color: #ffffff;
-  font-size: 10px;
+  background: var(--si-error);
+  color: var(--si-card);
+  font-size: 12px;
   font-weight: 700;
-  flex: 0 0 auto;
+  line-height: 1;
 }
 
 .aerie-field:has(input:is(:user-invalid, .aerie-user-invalid)) .aerie-input-wrap,
-.aerie-field.is-invalid .aerie-input-wrap {
-  border-color: var(--aerie-error-border);
-  background: var(--aerie-error-bg);
-}
-
-.aerie-field:has(input:is(:user-invalid, .aerie-user-invalid)) .aerie-input-wrap:focus-within,
-.aerie-field.is-invalid .aerie-input-wrap:focus-within {
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
-}
+.aerie-field.is-invalid .aerie-input-wrap { border-color: var(--si-error); }
 
 .aerie-field:has(input:is(:user-invalid, .aerie-user-invalid)) .aerie-field-error,
-.aerie-field.is-invalid .aerie-field-error {
-  display: flex;
-}
+.aerie-field.is-invalid .aerie-field-error { display: flex; }
 
-.aerie-field:has(input:is(:user-valid, .aerie-user-valid)) .aerie-input-wrap {
-  border-color: rgba(21, 128, 61, 0.48);
-}
-
-/* Email Verification Strip (Register Mode) */
-.aerie-verify-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  background: rgba(255, 255, 255, 0.68);
-}
-
-.aerie-verify-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.aerie-verify-row[hidden] {
-  display: none;
-}
+.aerie-verify-panel { display: grid; gap: 10px; }
+.aerie-verify-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 .aerie-verify-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--si-line-strong);
   border-radius: 9px;
-  border: 1px solid rgba(21, 84, 223, 0.28);
-  background: #ffffff;
-  color: var(--aerie-cobalt-mid);
-  font-family: var(--aerie-font-sans);
-  font-size: 12.5px;
-  font-weight: 600;
+  background: var(--si-field);
+  color: var(--si-ink);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.aerie-verify-btn:hover:not(:disabled) {
-  background: #eff6ff;
-  border-color: rgba(21, 84, 223, 0.48);
-}
-
-.aerie-verify-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.aerie-verify-btn:focus-visible {
-  outline: 3px solid var(--aerie-focus);
-  outline-offset: 2px;
-}
+.aerie-verify-btn:hover:not(:disabled) { border-color: var(--si-blue); }
+.aerie-verify-btn:disabled { color: var(--si-muted); cursor: progress; }
+.aerie-verify-status { flex: 1 1 180px; color: var(--si-muted); font-size: 13px; }
 
 .aerie-otp-input {
-  flex: 1 1 auto;
   min-width: 0;
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: 48px;
+  flex: 1;
+  padding: 0 14px;
+  border: 1px solid var(--si-line-strong);
   border-radius: 9px;
-  border: 1px solid var(--aerie-border);
-  background: #ffffff;
-  color: var(--aerie-ink);
-  font-family: var(--aerie-font-mono);
-  font-size: 14px;
-  letter-spacing: 0.2em;
-  text-align: center;
+  background: var(--si-field);
+  color: var(--si-ink);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
 }
 
-.aerie-otp-input:focus-visible {
-  outline: 2px solid var(--aerie-focus);
-  outline-offset: 1px;
-}
+.aerie-utility-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
-.aerie-verify-status {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--aerie-muted);
-}
+.aerie-form-status { color: var(--si-muted); font-size: 14px; }
+.aerie-form-status:empty { display: none; }
+:is(.aerie-form-status, .aerie-verify-status).is-error { color: var(--si-error); }
+:is(.aerie-form-status, .aerie-verify-status).is-success { color: var(--si-success); }
 
-.aerie-verify-status:empty {
-  display: none;
-}
-
-.aerie-verify-status.is-success {
-  color: var(--aerie-success);
-  font-weight: 600;
-}
-
-.aerie-verify-status.is-error {
-  color: var(--aerie-error);
-  font-weight: 500;
-}
-
-/* Utility Row ("記住登入狀態" + "回到首頁") */
-.aerie-utility-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 2px;
-}
-
-.aerie-remember-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
-  color: var(--aerie-muted);
-}
-
-.aerie-remember-control input[type="checkbox"] {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--aerie-cobalt-mid);
-  cursor: pointer;
-}
-
-.aerie-remember-control input[type="checkbox"]:focus-visible {
-  outline: 3px solid var(--aerie-focus);
-  outline-offset: 2px;
-}
-
-.aerie-remember-control label {
-  cursor: pointer;
-}
-
-.aerie-text-link {
-  color: var(--aerie-cobalt-mid);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 6px;
-  padding: 2px 4px;
-}
-
-.aerie-text-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.aerie-text-link:focus-visible {
-  outline: 3px solid var(--aerie-focus);
-  outline-offset: 2px;
-}
-
-/* Form Global Status Banner */
-.aerie-form-status {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--aerie-muted);
-  border-radius: 9px;
-}
-
-.aerie-form-status:empty {
-  display: none;
-}
-
-.aerie-form-status.is-error {
-  padding: 8px 11px;
-  border: 1px solid rgba(220, 38, 38, 0.22);
-  background: var(--aerie-error-bg);
-  color: var(--aerie-error);
-  font-weight: 500;
-}
-
-.aerie-form-status.is-success {
-  padding: 8px 11px;
-  border: 1px solid rgba(21, 128, 61, 0.24);
-  background: var(--aerie-success-bg);
-  color: var(--aerie-success);
-  font-weight: 600;
-}
-
-/* Primary CTA Button — Deep Midnight Navy (#0A1124) */
-.aerie-submit-btn {
+.aerie-submit-btn,
+#auth-dialog.aerie-auth-dialog .account-form .primary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
-  margin-top: 2px;
-  padding: 10px 18px;
+  min-height: 50px;
+  padding: 0 20px;
   border: 0;
-  border-radius: var(--aerie-radius-control);
-  background: var(--aerie-navy);
-  color: #ffffff;
-  font-family: var(--aerie-font-sans);
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  border-radius: 9px;
+  background: var(--si-blue);
+  box-shadow: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(10, 17, 36, 0.2);
-  transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+  transition: background-color 160ms ease;
 }
 
-.aerie-submit-btn:hover:not(:disabled) {
-  background: var(--aerie-navy-hover);
-  box-shadow: 0 10px 24px rgba(10, 17, 36, 0.26);
+.aerie-submit-btn:hover:not(:disabled),
+#auth-dialog.aerie-auth-dialog .account-form .primary-button:hover:not(:disabled) { background: var(--si-blue-hover); }
+
+.aerie-submit-btn:disabled,
+#auth-dialog.aerie-auth-dialog .account-form .primary-button:disabled {
+  background: var(--si-soft);
+  color: var(--si-muted);
+  opacity: 1;
+  cursor: not-allowed;
 }
 
-.aerie-submit-btn:focus-visible {
-  outline: 3px solid var(--aerie-focus);
+.aerie-login-page :is(a, button, input[type="checkbox"], .aerie-otp-input):focus-visible {
+  outline: 3px solid var(--si-ring);
   outline-offset: 2px;
 }
 
-.aerie-submit-btn:disabled {
-  opacity: 0.72;
-  cursor: wait;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .aerie-submit-btn:active:not(:disabled) {
-    transform: scale(0.985);
-  }
-}
-
-/* Minimal Legal Footer */
-.aerie-card-footer {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
-  text-align: center;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--aerie-muted);
-}
-
-.aerie-card-footer a {
-  color: var(--aerie-ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.aerie-card-footer a:hover {
-  color: var(--aerie-cobalt-mid);
-}
-
-/* --------------------------------------------------------------------------
-   4. Dual Compatibility — #auth-dialog.aerie-auth-dialog inside index.html
-   -------------------------------------------------------------------------- */
-
-#auth-dialog.aerie-auth-dialog {
-  padding: 20px;
-}
-
+/* ---------- 3. The dialog inside the app ---------- */
 #auth-dialog.aerie-auth-dialog .dialog-backdrop {
-  background: rgba(10, 20, 52, 0.52);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  background: rgb(15 28 50 / 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 #auth-dialog.aerie-auth-dialog .account-dialog-shell,
 #auth-dialog.aerie-auth-dialog:has(#register-form:not([hidden])) .account-dialog-shell {
-  position: relative;
   display: flex;
-  align-items: stretch;
-  width: min(1060px, 95vw);
-  min-height: min(640px, 88dvh);
-  max-height: 92dvh;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background:
-    radial-gradient(circle at 26% 38%, rgba(125, 194, 255, 0.24) 0%, transparent 52%),
-    radial-gradient(circle at 10% 94%, rgba(9, 34, 114, 0.44) 0%, transparent 56%),
-    linear-gradient(135deg, var(--aerie-cobalt-deep) 0%, var(--aerie-cobalt-mid) 32%, var(--aerie-cobalt-bright) 66%, var(--aerie-azure) 100%);
-  box-shadow: 0 32px 84px rgba(7, 19, 58, 0.46);
-  color: var(--aerie-ink);
-}
-
-#auth-dialog.aerie-auth-dialog .account-dialog-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-#auth-dialog.aerie-auth-dialog .aerie-hero {
-  flex: 1 1 56%;
+  flex-direction: column;
+  width: min(440px, 100%);
+  max-height: min(860px, calc(100dvh - 32px));
+  height: auto;
   min-height: 0;
-  padding: 24px 28px 28px;
-}
-
-#auth-dialog.aerie-auth-dialog .aerie-hud-frame {
-  width: min(440px, 88%);
-  max-height: 320px;
-}
-
-#auth-dialog.aerie-auth-dialog .aerie-hero-title {
-  font-size: clamp(1.75rem, 2.6vw, 2.45rem);
-}
-
-#auth-dialog.aerie-auth-dialog .aerie-card-column {
-  flex: 0 0 clamp(380px, 42%, 440px);
-  padding: 14px 14px 14px 0;
-}
-
-#auth-dialog.aerie-auth-dialog .aerie-card {
-  max-height: calc(92dvh - 28px);
-  padding: 46px 24px 20px;
-  border-radius: 19px;
-}
-
-#auth-dialog.aerie-auth-dialog .dialog-close {
-  position: absolute;
-  z-index: 6;
-  top: 22px;
-  right: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
   padding: 0;
-  border-radius: var(--aerie-radius-pill);
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--aerie-ink);
-  cursor: pointer;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 20px;
+  background: var(--si-card);
+  box-shadow: 0 30px 80px -20px rgb(9 28 62 / 0.45);
+  color: var(--si-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
-#auth-dialog.aerie-auth-dialog .dialog-close:hover {
-  background: #ffffff;
-  color: var(--aerie-cobalt-mid);
+/* The suitcase looks over the edge of the sheet; its lower half is behind the form. */
+.auth-peek {
+  position: relative;
+  display: grid;
+  height: 118px;
+  flex: none;
+  overflow: hidden;
+  justify-items: center;
+  background: linear-gradient(180deg, var(--si-sky), var(--si-sky-deep));
 }
 
-/* Styling existing index.html auth controls inside #auth-dialog.aerie-auth-dialog */
-#auth-dialog.aerie-auth-dialog .account-dialog-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  padding-right: 0;
-  margin-bottom: 14px;
-}
+.auth-peek .uw-mascot { --uw-mascot-size: 128px; margin-top: 18px; }
+.auth-peek .uw-mascot-shadow { display: none; }
 
-#auth-dialog.aerie-auth-dialog .account-dialog-intro .platform-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* sticky: on a short screen the form scrolls, and the way out stays in view */
+#auth-dialog.aerie-auth-dialog .dialog-close {
+  position: sticky;
+  z-index: 3;
+  top: 12px;
+  right: auto;
+  flex: none;
+  align-self: flex-end;
+  margin: 12px 12px -56px 0;
+  display: grid;
   width: 44px;
+  min-width: 44px;
   height: 44px;
-  border-radius: 13px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  box-shadow: 0 6px 18px rgba(15, 34, 78, 0.1);
-}
-
-#auth-dialog.aerie-auth-dialog .account-dialog-intro .platform-mark img {
-  width: 27px;
-  height: 27px;
-  object-fit: contain;
-}
-
-#auth-dialog.aerie-auth-dialog .account-dialog-intro .eyebrow {
-  display: none;
-}
-
-#auth-dialog.aerie-auth-dialog .account-dialog-intro :is(h1, h2:where(.shell-section-title)) {
-  margin: 0;
-  font-family: var(--aerie-font-serif);
-  font-size: 25px;
-  font-weight: 600;
-  color: var(--aerie-navy);
-}
-
-#auth-dialog.aerie-auth-dialog .account-dialog-intro p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--aerie-muted);
-}
-
-#auth-dialog.aerie-auth-dialog .auth-mode-switch {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  width: 100%;
-  margin: 0 0 12px;
-  padding: 3px;
-  border-radius: 11px;
-  background: rgba(15, 23, 42, 0.06);
-}
-
-#auth-dialog.aerie-auth-dialog .auth-mode-switch button {
-  min-height: 36px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--aerie-muted);
-}
-
-#auth-dialog.aerie-auth-dialog .auth-mode-switch button[aria-selected="true"] {
-  background: #ffffff;
-  color: var(--aerie-navy);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-}
-
-#auth-dialog.aerie-auth-dialog .terms-consent-row {
-  margin: 0 0 11px;
-}
-
-#auth-dialog.aerie-auth-dialog .terms-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--aerie-muted);
-}
-
-#auth-dialog.aerie-auth-dialog .terms-consent input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  min-height: 16px;
-  margin-top: 2px;
-  accent-color: var(--aerie-cobalt-mid);
-}
-
-#auth-dialog.aerie-auth-dialog .terms-consent a {
-  color: var(--aerie-cobalt-mid);
-  font-weight: 600;
-}
-
-#auth-dialog.aerie-auth-dialog .oauth-provider-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-}
-
-#auth-dialog.aerie-auth-dialog .oauth-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 14px;
-  border-radius: var(--aerie-radius-control);
-  border: 1px solid rgba(15, 23, 42, 0.13);
-  background: #ffffff;
-  color: var(--aerie-ink);
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-}
-
-#auth-dialog.aerie-auth-dialog .oauth-button:hover:not(:disabled) {
-  border-color: rgba(21, 84, 223, 0.34);
-  box-shadow: 0 4px 12px rgba(15, 34, 78, 0.09);
-}
-
-#auth-dialog.aerie-auth-dialog .oauth-button[disabled]:not([data-oauth-provider="google"]) {
-  display: none;
-}
-
-#auth-dialog.aerie-auth-dialog .oauth-verification-note {
-  display: none;
-}
-
-#auth-dialog.aerie-auth-dialog .auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 13px 0;
-  color: var(--aerie-subtle);
-  font-size: 12px;
-}
-
-#auth-dialog.aerie-auth-dialog .auth-divider::before,
-#auth-dialog.aerie-auth-dialog .auth-divider::after {
-  content: "";
-  flex: 1 1 auto;
-  height: 1px;
-  background: rgba(15, 23, 42, 0.11);
-}
-
-#auth-dialog.aerie-auth-dialog .account-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-#auth-dialog.aerie-auth-dialog .account-form input:not([type="checkbox"]):not([type="hidden"]) {
-  min-height: 42px;
-  border-radius: var(--aerie-radius-control);
-  border: 1px solid var(--aerie-border);
-  background: #ffffff;
-  color: var(--aerie-ink);
-}
-
-#auth-dialog.aerie-auth-dialog .account-form .aerie-input-wrap input {
-  border: 0;
-  background: transparent;
-}
-
-#auth-dialog.aerie-auth-dialog .account-form button[type="submit"],
-#auth-dialog.aerie-auth-dialog .primary-button {
   min-height: 44px;
+  place-items: center;
+  padding: 0;
   border: 0;
-  border-radius: var(--aerie-radius-control);
-  background: var(--aerie-navy);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 8px 20px rgba(10, 17, 36, 0.2);
+  border-radius: 50%;
+  background: var(--si-card);
+  box-shadow: 0 2px 8px rgb(15 40 80 / 0.14);
+  color: var(--si-ink);
 }
 
-#auth-dialog.aerie-auth-dialog .account-form button[type="submit"]:hover:not(:disabled),
-#auth-dialog.aerie-auth-dialog .primary-button:hover:not(:disabled) {
-  background: var(--aerie-navy-hover);
+#auth-dialog.aerie-auth-dialog .aerie-card-column { display: block; padding: 26px 32px 30px; }
+#auth-dialog.aerie-auth-dialog .aerie-card { width: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
+
+#auth-dialog.aerie-auth-dialog .account-dialog-intro { display: block; padding: 0; text-align: center; }
+
+#auth-dialog.aerie-auth-dialog .account-dialog-intro h2 {
+  margin: 0;
+  color: var(--si-ink);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-#auth-dialog.aerie-auth-dialog .account-privacy {
-  display: block;
-  margin-top: 12px;
-  text-align: center;
-  font-size: 11.5px;
-  color: var(--aerie-muted);
+#auth-dialog.aerie-auth-dialog .account-dialog-intro p { margin: 6px 0 0; color: var(--si-muted); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+
+#auth-dialog.aerie-auth-dialog .auth-mode-switch { margin-top: 20px; border-radius: 11px; background: var(--si-soft); }
+#auth-dialog.aerie-auth-dialog .auth-mode-switch button { min-height: 44px; border-radius: 8px; background: transparent; color: var(--si-muted); font-size: 15px; }
+#auth-dialog.aerie-auth-dialog .auth-mode-switch button[aria-selected="true"] { background: var(--si-card); box-shadow: 0 1px 4px rgb(15 40 80 / 0.16); color: var(--si-ink); }
+
+#auth-dialog.aerie-auth-dialog .terms-consent-row { margin-top: 18px; }
+#auth-dialog.aerie-auth-dialog .terms-consent { grid-template-columns: 20px minmax(0, 1fr); align-items: center; min-height: 44px; color: var(--si-ink); font-size: 15px; }
+#auth-dialog.aerie-auth-dialog .terms-consent input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--si-blue); }
+#auth-dialog.aerie-auth-dialog .terms-consent a { margin-inline: 3px; color: var(--si-link); font-weight: 700; text-underline-offset: 3px; }
+#auth-dialog.aerie-auth-dialog .terms-consent-hint { margin: 2px 0 0; padding: 10px 12px; border-radius: 9px; background: var(--si-error-soft); color: var(--si-error); font-size: 14px; }
+
+#auth-dialog.aerie-auth-dialog .oauth-provider-list { gap: 10px; margin-top: 8px; }
+#auth-dialog.aerie-auth-dialog .oauth-verification-note { justify-content: center; margin: 12px 0 0; padding: 0; border: 0; background: none; color: var(--si-muted); font-size: 13px; }
+#auth-dialog.aerie-auth-dialog .oauth-verification-note[hidden],
+#auth-dialog.aerie-auth-dialog .oauth-button[hidden],
+#auth-dialog.aerie-auth-dialog .auth-divider[hidden],
+#auth-dialog.aerie-auth-dialog .auth-mode-switch[hidden] { display: none; }
+
+#auth-dialog.aerie-auth-dialog .account-form { gap: 14px; }
+#auth-dialog.aerie-auth-dialog .account-form label:not(.consent-row) { gap: 6px; color: var(--si-ink); font-size: 14px; font-weight: 700; }
+
+#auth-dialog.aerie-auth-dialog .account-form input:not([type="checkbox"]) {
+  min-height: 48px;
+  border: 1px solid var(--si-line-strong);
+  border-radius: 9px;
+  background: var(--si-field);
+  color: var(--si-ink);
+  font-size: 16px;
+  font-weight: 400;
 }
 
-/* --------------------------------------------------------------------------
-   5. Responsive Breakpoints & Coarse Pointer Touch Targets
-   -------------------------------------------------------------------------- */
+#auth-dialog.aerie-auth-dialog .account-form .aerie-input-wrap input:not([type="checkbox"]) { min-height: 46px; padding: 0 14px 0 0; border: 0; background: transparent; box-shadow: none; }
+#auth-dialog.aerie-auth-dialog .account-form .aerie-input-wrap input:focus { outline: 0; box-shadow: none; }
+#auth-dialog.aerie-auth-dialog .aerie-pw-toggle,
+#auth-dialog.aerie-auth-dialog .aerie-pw-toggle:hover { border: 0; background: none; box-shadow: none; }
+#auth-dialog.aerie-auth-dialog .account-form .consent-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
+#auth-dialog.aerie-auth-dialog .account-form .consent-row input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--si-blue); }
+#auth-dialog.aerie-auth-dialog .account-form .secondary-button { min-height: 46px; border: 1px solid var(--si-line-strong); border-radius: 9px; background: var(--si-field); color: var(--si-ink); }
+#auth-dialog.aerie-auth-dialog .account-form .form-status:empty { display: none; }
+/* The tabs above already say "建立帳號", so the form does not repeat it. */
+#auth-dialog.aerie-auth-dialog .registration-account-step .verification-heading { display: none; }
 
-@media (max-width: 1140px) {
-  .aerie-hero {
-    padding: 24px 26px 30px;
-  }
-
-  .aerie-hud-frame {
-    width: min(440px, 90%);
-  }
-
-  .aerie-hud-label {
-    font-size: 10.5px;
-    padding: 2px 7px;
-  }
+/* ---------- 4. Smaller screens ---------- */
+@media (max-width: 1020px) {
+  .aerie-stage { display: block; }
+  .aerie-hero { display: none; }
+  .aerie-login-page .aerie-card-column { min-height: 100dvh; padding: 20px clamp(20px, 6vw, 48px); }
+  .aerie-card-topbar { justify-content: space-between; }
+  .aerie-brand-link--compact { display: inline-flex; }
 }
 
-/* Mobile & Tablet Collapse (< 900px): Compact Cobalt Dot-Matrix Header + Frosted Card */
-@media (max-width: 900px) {
-  .aerie-stage {
-    flex-direction: column;
-    min-height: 100dvh;
-    overflow-y: auto;
-  }
+@media (max-width: 620px) {
+  .aerie-card-inner { margin-block: 0; padding-top: 36px; }
+  .aerie-card-heading { font-size: 28px; }
 
-  .aerie-hero {
-    flex: 0 0 auto;
-    min-height: 162px;
-    padding: 16px 18px 18px;
-    justify-content: space-between;
-  }
-
-  .aerie-hud-status-chip {
-    display: none;
-  }
-
-  .aerie-hud-stage {
-    position: absolute;
-    inset: 0;
-    min-height: 0;
-    margin: 0;
-    pointer-events: none;
-  }
-
-  .aerie-hud-frame {
-    width: min(220px, 56%);
-    max-height: 112px;
-    aspect-ratio: 16 / 9;
-    margin-left: 22%;
-  }
-
-  .aerie-reticle,
-  .aerie-hud-meta,
-  .aerie-hud-coords,
-  .aerie-hud-lines,
-  .aerie-hud-callout {
-    display: none;
-  }
-
-  .aerie-hero-footer {
-    position: relative;
-    z-index: 2;
-    align-items: flex-end;
-    margin-top: 56px;
-  }
-
-  .aerie-hero-title {
-    font-size: clamp(1.38rem, 5.4vw, 1.75rem);
-    line-height: 1.22;
-  }
-
-  .aerie-hero-title span,
-  .aerie-hero-title em {
-    display: inline;
-  }
-
-  .aerie-hero-desc {
-    display: none;
-  }
-
-  .aerie-motion-toggle span {
-    display: none;
-  }
-
-  .aerie-motion-toggle {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .aerie-card-column {
-    flex: 1 0 auto;
-    width: 100%;
-    padding: 0 12px max(14px, env(safe-area-inset-bottom));
-  }
-
-  .aerie-card {
-    max-height: none;
-    overflow-y: visible;
-    padding: 18px 20px 22px;
-    border-radius: 20px;
-  }
-
-  .aerie-card-inner {
-    max-width: 420px;
-    margin-block: 0;
-    padding-block: 0;
-  }
-
-  .aerie-card-header {
-    margin-bottom: 14px;
-  }
-
-  .aerie-card-mark {
-    width: 40px;
-    height: 40px;
-    margin-bottom: 8px;
-  }
-
-  .aerie-card-heading {
-    font-size: 23px;
-  }
-
-  .aerie-input-wrap input {
-    font-size: 16px; /* Prevents iOS Safari zoom on input focus */
-  }
-
-  /* Modal mobile layout */
-  #auth-dialog.aerie-auth-dialog {
-    padding: 10px;
-  }
+  #auth-dialog.aerie-auth-dialog,
+  #auth-dialog.aerie-auth-dialog:has(#register-form:not([hidden])) { align-items: end; padding: 0; }
 
   #auth-dialog.aerie-auth-dialog .account-dialog-shell,
   #auth-dialog.aerie-auth-dialog:has(#register-form:not([hidden])) .account-dialog-shell {
-    flex-direction: column;
     width: 100%;
-    min-height: 0;
     max-height: 94dvh;
-    overflow-y: auto;
-    border-radius: 20px;
+    padding: 0;
+    border-radius: 20px 20px 0 0;
   }
 
-  #auth-dialog.aerie-auth-dialog .aerie-hero {
-    min-height: 120px;
-    padding: 14px 16px;
-  }
-
-  #auth-dialog.aerie-auth-dialog .aerie-hero-footer {
-    margin-top: 32px;
-  }
-
-  #auth-dialog.aerie-auth-dialog .aerie-card-column {
-    flex: 1 0 auto;
-    width: 100%;
-    padding: 0 10px 10px;
-  }
-
-  #auth-dialog.aerie-auth-dialog .aerie-card {
-    max-height: none;
-    padding: 16px 16px 18px;
-  }
-
-  #auth-dialog.aerie-auth-dialog .dialog-close {
-    top: 12px;
-    right: 12px;
-  }
+  #auth-dialog.aerie-auth-dialog .aerie-card-column { padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .auth-peek { height: 104px; }
+  .auth-peek .uw-mascot { --uw-mascot-size: 116px; margin-top: 14px; }
 }
 
-@media (pointer: coarse) {
-  .aerie-sso-btn,
-  .aerie-submit-btn,
-  .aerie-input-wrap input {
-    min-height: 48px;
-  }
-
-  .aerie-pw-toggle {
-    width: 42px;
-    height: 42px;
-  }
-
-  .aerie-mode-pill,
-  .aerie-verify-btn {
-    min-height: 40px;
-  }
+@media (max-width: 1020px) and (max-height: 560px), (max-height: 620px) {
+  .auth-peek { display: none; }
+  #auth-dialog.aerie-auth-dialog .account-dialog-intro { padding-inline: 48px; }
 }
-
-/* --------------------------------------------------------------------------
-   6. Forced Colors / High Contrast Accessibility
-   -------------------------------------------------------------------------- */
 
 @media (forced-colors: active) {
-  .aerie-card,
   .aerie-input-wrap,
-  .aerie-sso-btn,
-  .aerie-submit-btn,
-  .aerie-mode-pill,
-  .aerie-hud-num,
-  .aerie-hud-label {
-    border: 1px solid CanvasText;
-    box-shadow: none;
-  }
-
-  .aerie-submit-btn {
-    background: ButtonFace;
-    color: ButtonText;
-    border: 2px solid ButtonText;
-  }
-
-  :focus-visible {
-    outline: 3px solid Highlight !important;
-    outline-offset: 2px;
-  }
+  .aerie-luggage-tags li,
+  #auth-dialog.aerie-auth-dialog .account-dialog-shell { border: 1px solid CanvasText; }
 }

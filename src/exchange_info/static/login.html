@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1554DF" />
+    <meta name="theme-color" content="#dcebff" />
     <meta name="description" content="登入或建立 UniWay 帳號，同步全台大專校院交換簡章、選校清單、學分抵免地圖與申請進度。" />
     <link rel="icon" href="/static/assets/brand/favicon.ico?v=20261004-logo-2" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/brand/favicon-32.png?v=20261004-logo-2" />
@@ -11,100 +11,48 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/assets/brand/apple-touch-icon.png?v=20261004-logo-2" />
     <title>登入｜UniWay 交換學生申請平台</title>
     <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1" />
-    <link rel="stylesheet" href="/static/login-aerie.css?v=20261228-aerie-1" />
+    <link rel="stylesheet" href="/static/mascot.css?v=20261213-wave1a-1" />
+    <link rel="stylesheet" href="/static/login-aerie.css?v=20261229-suitcase-1" />
   </head>
   <body class="aerie-login-page">
     <a class="aerie-skip-link visually-hidden" href="#aerie-main">跳至登入表單</a>
 
     <div id="aerie-login-root" class="aerie-stage">
-      <!-- Full-bleed animated dot-matrix soaring bird & drifting sky clouds (flows behind frosted card) -->
-      <canvas class="aerie-bird-canvas" data-aerie-layout="full-stage" aria-hidden="true"></canvas>
-
-      <!-- Left ~64% Hero Canvas + Blueprint Telemetry HUD -->
-      <section class="aerie-hero" aria-label="UniWay 品牌介紹">
-        <header class="aerie-hero-brand">
-          <a href="/" class="aerie-brand-link" aria-label="返回 UniWay 首頁">
-            <span class="aerie-brand-badge" aria-hidden="true">
-              <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="19" height="19" decoding="async" />
-            </span>
-            <span class="aerie-brand-name">UniWay</span>
-          </a>
-          <span class="aerie-hud-status-chip" aria-hidden="true">
-            <span class="aerie-hud-status-dot"></span>
-            <span>UNIWAY // EXCHANGE HUD</span>
-          </span>
-        </header>
-
-        <div class="aerie-hud-stage">
-          <div class="aerie-hud-frame" data-aerie-reticle>
-            <span class="aerie-reticle aerie-reticle--tl" aria-hidden="true"></span>
-            <span class="aerie-reticle aerie-reticle--tr" aria-hidden="true"></span>
-            <span class="aerie-reticle aerie-reticle--bl" aria-hidden="true"></span>
-            <span class="aerie-reticle aerie-reticle--br" aria-hidden="true"></span>
-            <span class="aerie-hud-meta" aria-hidden="true">ROUTE VECTOR · TW-GLOBAL</span>
-            <span class="aerie-hud-coords" aria-hidden="true">25.03°N 121.56°E</span>
-
-            <!-- Orthogonal 1px thin white leader lines extending from 3 anchor points on the bird -->
-            <svg class="aerie-hud-lines" viewBox="0 0 540 405" preserveAspectRatio="none" aria-hidden="true">
-              <!-- 01: Upper wingtip anchor -> orthogonal elbow to top-left badge -->
-              <path class="aerie-hud-line" d="M 222 122 V 22 H 192" />
-              <circle class="aerie-hud-anchor-ring" cx="222" cy="122" r="5" />
-              <circle class="aerie-hud-anchor" cx="222" cy="122" r="2.2" />
-
-              <!-- 02: Leading crest/chest anchor -> orthogonal elbow to upper-right badge -->
-              <path class="aerie-hud-line" d="M 338 176 V 93 H 384" />
-              <circle class="aerie-hud-anchor-ring" cx="338" cy="176" r="5" />
-              <circle class="aerie-hud-anchor" cx="338" cy="176" r="2.2" />
-
-              <!-- 03: Lower wing/tail slipstream anchor -> orthogonal elbow to bottom-right badge -->
-              <path class="aerie-hud-line" d="M 244 260 V 336 H 318" />
-              <circle class="aerie-hud-anchor-ring" cx="244" cy="260" r="5" />
-              <circle class="aerie-hud-anchor" cx="244" cy="260" r="2.2" />
-            </svg>
-
-            <div class="aerie-hud-callout aerie-hud-callout--01">
-              <span class="aerie-hud-label">66+ 臺灣大專校院</span>
-              <span class="aerie-hud-num" aria-hidden="true">01</span>
-            </div>
-            <div class="aerie-hud-callout aerie-hud-callout--02">
-              <span class="aerie-hud-num" aria-hidden="true">02</span>
-              <span class="aerie-hud-label">官方簡章核對</span>
-            </div>
-            <div class="aerie-hud-callout aerie-hud-callout--03">
-              <span class="aerie-hud-num" aria-hidden="true">03</span>
-              <span class="aerie-hud-label">跨校交換連線</span>
-            </div>
-          </div>
+      <!-- What the account keeps, packed into the UniWay suitcase. Hidden on small screens, where the form comes first. -->
+      <section class="aerie-hero" aria-labelledby="aerie-hero-title">
+        <a href="/" class="aerie-brand-link" aria-label="返回 UniWay 首頁">
+          <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="34" height="34" decoding="async" />
+          <span>UniWay</span>
+        </a>
+        <div class="aerie-hero-copy">
+          <h1 id="aerie-hero-title" class="aerie-hero-title">交換申請要帶的，<br />都收進同一個行李箱。</h1>
+          <p class="aerie-hero-desc">登入後，這些資料會存在你的帳號，換手機或電腦都能接著做。</p>
         </div>
-
-        <div class="aerie-hero-footer">
-          <div class="aerie-hero-copy">
-            <h1 class="aerie-hero-title">
-              <span>交換申請，</span>
-              <em>從容啟程。</em>
-            </h1>
-            <p class="aerie-hero-desc">整合全台大專校院官方交換簡章、學分抵免地圖與跨校同行夥伴。</p>
-          </div>
-
-          <button type="button" class="aerie-motion-toggle" data-aerie-motion-toggle aria-label="暫停背景動畫">
-            <svg class="aerie-motion-icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <rect x="3.5" y="3" width="3" height="10" rx="0.8" />
-              <rect x="9.5" y="3" width="3" height="10" rx="0.8" />
-            </svg>
-            <svg class="aerie-motion-icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden>
-              <path d="M4.2 3.1a.7.7 0 0 1 1.05-.6l7.5 4.9a.7.7 0 0 1 0 1.2l-7.5 4.9a.7.7 0 0 1-1.05-.6V3.1Z" />
-            </svg>
-            <span>暫停動畫</span>
-          </button>
+        <div class="aerie-luggage">
+          <ul class="aerie-luggage-tags">
+            <li>收藏與志願清單</li>
+            <li>申請文件</li>
+            <li>期限與待辦</li>
+            <li>預算試算</li>
+          </ul>
+          <span class="uw-mascot" aria-hidden="true">
+            <span class="uw-mascot-shadow"></span>
+            <span class="uw-mascot-body">
+              <img class="uw-mascot-picture" src="/static/assets/mascot/suitcase.webp?v=20261213-wave1a-1" alt="" width="384" height="460" decoding="async" draggable="false" />
+              <span class="uw-mascot-eyes"><span class="uw-mascot-eye"></span><span class="uw-mascot-eye"></span></span>
+            </span>
+          </span>
         </div>
       </section>
 
-      <!-- Right ~36% Floating Frosted Light Card -->
       <main id="aerie-main" class="aerie-card-column" tabindex="-1">
         <div class="aerie-card">
           <div class="aerie-card-topbar">
-            <span id="aerie-switch-prompt" class="aerie-switch-prompt">初次使用？</span>
-            <button id="aerie-mode-toggle" type="button" class="aerie-mode-pill" data-aerie-target-mode="register">建立帳號</button>
+            <a href="/" class="aerie-brand-link aerie-brand-link--compact" aria-label="返回 UniWay 首頁">
+              <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="30" height="30" decoding="async" />
+              <span>UniWay</span>
+            </a>
+            <a href="/" class="aerie-text-link aerie-home-link">先逛逛，回首頁</a>
           </div>
 
           <div class="aerie-card-inner">
@@ -117,14 +65,11 @@
             </div>
 
             <div class="aerie-card-header">
-              <div class="aerie-card-mark" aria-hidden="true">
-                <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="27" height="27" decoding="async" />
-              </div>
-              <h2 id="aerie-card-heading" class="aerie-card-heading">歡迎回來</h2>
-              <p id="aerie-card-subtitle" class="aerie-card-subtitle">登入以同步你的選校清單與申請進度。</p>
+              <h2 id="aerie-card-heading" class="aerie-card-heading">登入 UniWay</h2>
+              <p id="aerie-card-subtitle" class="aerie-card-subtitle">接著處理你的收藏、文件與期限。</p>
             </div>
 
-            <!-- Terms Consent positioned BEFORE OAuth buttons (legal compliance TERMS_VERSION) -->
+            <!-- The tick comes before the sign-in buttons: nothing starts until the current TERMS_VERSION is accepted. -->
             <div class="aerie-terms-row">
               <div class="aerie-check-control">
                 <input
@@ -141,11 +86,11 @@
               </div>
               <p id="login-terms-hint" class="aerie-inline-alert" role="alert" hidden>
                 <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
-                <span>建立帳號或繼續登入前，請先勾選同意使用條款與隱私權政策。</span>
+                <span>請先勾選同意，再繼續登入。</span>
               </p>
             </div>
 
-            <!-- Stacked Pure-White SSO Buttons (only enabled providers are shown) -->
+            <!-- Only the providers the server has switched on are shown. -->
             <div id="login-oauth-list" class="aerie-sso-stack" aria-label="第三方快速登入">
               <button type="button" class="aerie-sso-btn" data-oauth-provider="google">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -167,7 +112,7 @@
 
             <div id="aerie-auth-divider" class="aerie-divider" role="separator"><span>或</span></div>
 
-            <!-- Sign-In Form (Modern Web Guidance autofill-sign-in-form) -->
+            <!-- Sign-In Form -->
             <form id="aerie-login-form" class="aerie-form" method="post" action="/auth/login" aria-labelledby="aerie-card-heading">
               <div class="aerie-field">
                 <label class="aerie-label" for="aerie-login-email">電子郵件</label>
@@ -251,7 +196,6 @@
                   <input type="checkbox" id="aerie-remember-me" name="remember" checked />
                   <label for="aerie-remember-me">記住登入狀態</label>
                 </div>
-                <a href="/" class="aerie-text-link">回到首頁</a>
               </div>
 
               <div id="aerie-login-status" class="aerie-form-status" role="status" aria-live="polite"></div>
@@ -261,7 +205,7 @@
               </button>
             </form>
 
-            <!-- Sign-Up Form (Modern Web Guidance autofill-sign-up-form) -->
+            <!-- Sign-Up Form -->
             <form id="aerie-register-form" class="aerie-form" method="post" action="/auth/register" aria-labelledby="aerie-card-heading" hidden>
               <div class="aerie-field">
                 <div class="aerie-label-row">
@@ -405,7 +349,6 @@
 
               <div class="aerie-utility-row">
                 <span class="aerie-hint">信箱不會顯示於公開貼文</span>
-                <a href="/" class="aerie-text-link">回到首頁</a>
               </div>
 
               <div id="aerie-register-status" class="aerie-form-status" role="status" aria-live="polite"></div>
@@ -415,9 +358,10 @@
               </button>
             </form>
 
-            <footer class="aerie-card-footer">
-              繼續即表示同意 UniWay <a href="/terms">使用條款</a> 與 <a href="/privacy">隱私權政策</a>
-            </footer>
+            <p class="aerie-switch-row">
+              <span id="aerie-switch-prompt">還沒有帳號？</span>
+              <button id="aerie-mode-toggle" type="button" class="aerie-text-link" data-aerie-target-mode="register">建立帳號</button>
+            </p>
           </div>
         </div>
       </main>
@@ -426,6 +370,6 @@
     <span id="aerie-pw-warning" class="visually-hidden">注意：這會將你輸入的密碼以明碼顯示於畫面上。</span>
     <div id="aerie-live-announcer" class="visually-hidden" aria-live="polite"></div>
 
-    <script src="/static/login-aerie.js?v=20261228-aerie-3" defer></script>
+    <script src="/static/login-aerie.js?v=20261229-suitcase-1" defer></script>
   </body>
 </html>

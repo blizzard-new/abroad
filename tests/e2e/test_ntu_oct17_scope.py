@@ -17,7 +17,8 @@ from .test_open_catalog import wait_until
     ("奧塔哥大學", ["期限前", "deadline"]),
     ("華盛頓大學", ["大二以上（僅限大學部）", "Autumn及Winter較舊版延後，Spring提前", "11/1提前至10/15", "11/15提前至11/1"]),
 ])
-def test_oct17_reference_conditions_and_years(page, live_server, width, school, markers):
+@pytest.mark.home_school("國立臺灣大學")
+def test_oct17_reference_conditions_and_years(page, signed_in, live_server, width, school, markers):
     page.set_viewport_size({"width": width, "height": 956})
     page.emulate_media(reduced_motion="reduce")
     errors = []

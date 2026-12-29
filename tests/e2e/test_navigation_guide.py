@@ -5,7 +5,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import enter_public_site, open_navigation
+from .conftest import enter_public_site, open_navigation, open_public_menu, sign_in
 from .test_partner_globe import LINCOLN, open_partners
 
 
@@ -52,7 +52,7 @@ def test_home_is_the_guide_and_the_forum_is_one_click_away(page, live_server):
 
 def test_public_guide_navigation_opens_the_article_directory(page, live_server):
     start(page, live_server)
-    open_navigation(page)
+    open_public_menu(page, "nav-guides")
     page.locator('.uniway-public-nav a[data-public-route="guides"]').click()
     expect(page).to_have_url(f"{live_server.base_url}/guides")
     article = page.locator('main a[href^="/guides/"]').first
@@ -68,6 +68,7 @@ def test_an_old_community_link_opens_the_forum(page, live_server):
 
 
 def test_guide_shared_shell_and_back_forward_without_loops(page, live_server):
+    sign_in(page, live_server)
     start(page, live_server)
     nav = page.locator(".uniway-public-nav")
     expect(page.locator("#home-landing")).to_be_visible()
@@ -78,7 +79,7 @@ def test_guide_shared_shell_and_back_forward_without_loops(page, live_server):
     expect(page.locator(".sidebar")).to_be_hidden()
     page.locator("#page-back").click()
     expect(page.locator("#home-landing")).to_be_visible()
-    expect(page).to_have_url(f"{live_server.base_url}/#home")
+    expect(page).to_have_url(re.compile(r"/(\?[^#]*)?#home$"))
     expect(page.locator("#page-back")).to_be_disabled()
     page.go_forward()
     expect(page.locator("#application-center")).to_be_visible()
@@ -99,6 +100,7 @@ def test_direct_entry_back_stays_inside_site(page, live_server, route):
 
 
 def test_bookmarked_tools_have_shared_navigation_and_return(page, live_server):
+    sign_in(page, live_server)
     start(page, live_server, "home")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

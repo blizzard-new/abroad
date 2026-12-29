@@ -51,15 +51,16 @@
   .unified-shell .detail-tabs [aria-selected="true"] { transition-duration: var(--uw-motion-standard); }
   .unified-shell summary > .lucide { transition: transform var(--uw-motion-standard) var(--uw-motion-out); }
 
-  /* Native disclosure semantics and closing behavior remain browser-owned. */
+  /* Native disclosure semantics and closing behavior remain browser-owned. The menus of the bar are not disclosures in the
+     flow of a page: this transition would clip their panel and place it from the wrong edge while it runs. */
   @supports (interpolate-size: allow-keywords) and selector(::details-content) {
-    .unified-shell details:not(#application-tools):not([data-university-page]) { interpolate-size: allow-keywords; }
-    .unified-shell details:not(#application-tools):not([data-university-page])::details-content {
+    .unified-shell details:not(#application-tools, .nav-menu):not([data-university-page]) { interpolate-size: allow-keywords; }
+    .unified-shell details:not(#application-tools, .nav-menu):not([data-university-page])::details-content {
       block-size: 0; overflow: clip; opacity: 0;
       transition: block-size var(--uw-motion-standard) var(--uw-motion-ease),
         opacity var(--uw-motion-fast) ease, content-visibility var(--uw-motion-standard) allow-discrete;
     }
-    .unified-shell details[open]:not(#application-tools):not([data-university-page])::details-content { block-size: auto; opacity: 1; }
+    .unified-shell details[open]:not(#application-tools, .nav-menu):not([data-university-page])::details-content { block-size: auto; opacity: 1; }
   }
 
   /* A calm pulse conveys real loading without a moving stripe across the page. */

@@ -56,7 +56,8 @@ def test_nagoya_pair_filters_use_one_option(page, live_server, width):
 
 @pytest.mark.parametrize("width", [390, 1440])
 @pytest.mark.parametrize("source_page", [98, 102])
-def test_unyear_templates_have_separate_applicability_warning(page, live_server, width, source_page):
+@pytest.mark.home_school("國立中正大學")
+def test_unyear_templates_have_separate_applicability_warning(page, signed_in, live_server, width, source_page):
     page.set_viewport_size({"width": width, "height": 956})
     page.add_init_script("localStorage.setItem('exchange-guide-home-school','國立中正大學')")
     partner = at(source_page)

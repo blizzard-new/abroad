@@ -275,8 +275,8 @@ def test_partner_status_evidence_and_untrusted_text_are_preserved(tmp_path, monk
         assert "歷史／參考資料" in soup.get_text() and "已截止" in soup.get_text()
         assert "歷史名額" in soup.get_text() and "GPA 3.0 & 以上" in soup.get_text()
         assert not soup.select('a[href^="javascript:"]')
-        # Inline content stays inert; the only executable script is our local theme control.
-        assert [s.get("src", "").split("?")[0] for s in soup.select('script:not([type="application/ld+json"])')] == ["/static/reading-theme.js"]
+        # Inline content stays inert; the only executable scripts are our own theme control and navigation menus.
+        assert [s.get("src", "").split("?")[0] for s in soup.select('script:not([type="application/ld+json"])')] == ["/static/reading-theme.js", "/static/site-nav.js"]
         ld_scripts = soup.select('script:not([src])')
         assert [tag.get("type") for tag in ld_scripts] == [
             "application/ld+json", "application/ld+json", "application/ld+json",
@@ -404,8 +404,12 @@ def test_wave1a_homepage_slimming_caching_and_80_schools_links(client):
     soup = BeautifulSoup(resp.text, "html.parser")
     assert len(soup.find_all("script", src=True)) <= 12
     assert not soup.find(id="home-landing").has_attr("hidden")
-    school_hrefs = {a["href"] for a in soup.select("#home-taiwan-schools a[href^='/schools/']")}
-    assert school_hrefs == {f"/schools/{u.id}" for u in SUPPORTED_UNIVERSITIES}
+    # The list of every university is on /schools, one link away; the home page does not repeat it.
+    assert soup.find(id="home-taiwan-schools") is None
+    assert soup.select_one('a[href="/schools"]')
+    directory = BeautifulSoup(client.get("/schools").text, "html.parser")
+    school_hrefs = {a["href"] for a in directory.select("a[href^='/schools/']")}
+    assert {f"/schools/{u.id}" for u in SUPPORTED_UNIVERSITIES} <= school_hrefs
     panels_meta = soup.select_one('meta[name="uniway-shell-panels"]')
     assert panels_meta and panels_meta["content"].startswith("/static/app-shell-panels.html")
     panels_resp = client.get(panels_meta["content"])

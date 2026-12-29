@@ -33,7 +33,7 @@ def show(page, plan):
     page.evaluate("plan => { state.advisorPlan = plan; renderAdvisorResult(plan); }", plan)
 
 
-def test_a_country_the_student_chose_gets_only_that_country_and_says_so(page, live_server):
+def test_a_country_the_student_chose_gets_only_that_country_and_says_so(page, signed_in, live_server):
     start(page, live_server, NTPU, "advisor")
     everywhere = advisor_plan(page, NTPU)
     assert len({row["country"] for row in everywhere["recommendations"]}) > 3, "without a choice, schools from many countries"
@@ -48,7 +48,7 @@ def test_a_country_the_student_chose_gets_only_that_country_and_says_so(page, li
     assert "德國" not in page.locator("#advisor-result-content").inner_text()
 
 
-def test_every_recommended_school_is_reachable_not_just_the_first_five(page, live_server):
+def test_every_recommended_school_is_reachable_not_just_the_first_five(page, signed_in, live_server):
     start(page, live_server, NTPU, "advisor")
     plan = advisor_plan(page, NTPU, preferred_country="日本")
     waiting = [row for row in plan["recommendations"] if row["eligibility_status"] == "needs_confirmation"]
@@ -69,7 +69,7 @@ def test_every_recommended_school_is_reachable_not_just_the_first_five(page, liv
     expect(group.locator(".match-more .advisor-school-card").last).to_be_attached()
 
 
-def test_a_small_group_has_no_show_more_button(page, live_server):
+def test_a_small_group_has_no_show_more_button(page, signed_in, live_server):
     start(page, live_server, NTPU, "advisor")
     plan = advisor_plan(page, NTPU)
     plan["recommendations"] = [row for row in plan["recommendations"] if row["eligibility_status"] == "needs_confirmation"][:4]
@@ -79,7 +79,7 @@ def test_a_small_group_has_no_show_more_button(page, live_server):
     expect(page.locator("#advisor-result-content .match-more")).to_have_count(0)
 
 
-def test_a_country_with_no_open_school_says_so_and_lists_the_others(page, live_server):
+def test_a_country_with_no_open_school_says_so_and_lists_the_others(page, signed_in, live_server):
     start(page, live_server, NTPU, "advisor")
     plan = advisor_plan(page, NTPU, preferred_country="巴西")
     assert plan["summary"].startswith("目前沒有「巴西」的開放合作校")

@@ -4,29 +4,31 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 STATIC = Path("src/exchange_info/static")
 HTML = (STATIC / "index.html").read_text(encoding="utf-8")
 SCRIPT = (STATIC / "app.js").read_text(encoding="utf-8")
 
 
-def _menu_links() -> list[tuple[str, str, str]]:
-    menu = re.search(r'<nav class="uniway-public-nav".*?</nav>', HTML, re.S).group(0)
-    return re.findall(r'<a href="(#[^"]+)" data-public-route="([^"]+)"[^>]*>.*?<span>([^<]+)</span></a>', menu, re.S)
+def _menu() -> BeautifulSoup:
+    return BeautifulSoup(HTML, "html.parser").select_one("nav.uniway-public-nav")
 
 
-def test_the_menu_reads_home_search_forum_my_application_then_the_guide_and_reviews_last() -> None:
-    assert _menu_links() == [
-        ("#home", "home", "首頁"),
-        ("#partners", "partners", "學校搜尋"),
-        ("#forum", "forum", "論壇"),
-        ("#my-application", "my-application", "我的申請"),
-        ("#overview", "overview", "準備與時程"),
-        ("#feedback", "feedback", "用戶評價"),
-    ]
-    menu = re.search(r'<nav class="uniway-public-nav".*?</nav>', HTML, re.S).group(0)
-    # The guide is a real page, not a hash route, so it is not in the list above; it sits just before the reviews.
-    assert re.findall(r'data-public-route="([^"]+)"', menu)[-2:] == ["guides", "feedback"]
-    assert "申請指南</span></a>" not in menu
+def test_the_bar_has_five_public_entries_and_the_personal_space_apart_from_them() -> None:
+    capsule = _menu().select_one(".nav-pill")
+    top = [(entry.name, entry.select_one("span").get_text(strip=True)) for entry in capsule.select(":scope > a, :scope > details > summary")]
+    assert top == [("a", "首頁"), ("a", "學校搜尋"), ("a", "論壇"), ("summary", "工具"), ("summary", "指南")]
+    assert [a["href"] for a in capsule.select(":scope > a")] == ["#home", "#partners", "#forum"]
+    # Everything in the capsule is open to everyone; 我的申請 needs an account and stands on its own.
+    personal = _menu().select(":scope > a")
+    assert [(a["href"], a.get_text(strip=True)) for a in personal] == [("#my-application", "我的申請")]
+
+
+def test_the_two_menus_hold_the_public_tools_and_the_guides() -> None:
+    routes = {menu["id"]: [a["data-public-route"] for a in menu.select("a[data-public-route]")] for menu in _menu().select("details.nav-menu")}
+    assert routes == {"nav-tools": ["credit-map", "tools", "data", "schools", "feedback"], "nav-guides": ["guides"]}
+    assert "交換服務" not in _menu().get_text(), "the services live inside the pages they belong to"
 
 
 def test_every_link_to_the_all_posts_feed_goes_to_the_forum() -> None:
@@ -38,7 +40,8 @@ def test_the_home_address_shows_the_landing_and_the_forum_address_the_feed() -> 
     assert '"#forum": "all"' in SCRIPT and '"#home": "all"' not in SCRIPT
     assert re.search(r'function isPublicExplorationRoute\(.*?\) \{\s*return hash === "#home"', SCRIPT, re.S)
     assert 'const sectionId = hash === "#home" ? "home"' in SCRIPT
-    assert 'UNIVERSITY_PAGE_TITLES = {\n  home: "首頁"' in SCRIPT
+    titles = SCRIPT.split("const UNIVERSITY_PAGE_TITLES = {", 1)[1].split("};", 1)[0]
+    assert re.search(r'^  home: "首頁",$', titles, re.M)
     assert re.search(r'<section id="home-landing"[^>]*data-university-page="home"', HTML)
 
 

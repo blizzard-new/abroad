@@ -7,7 +7,7 @@ from .conftest import expand_details
 
 
 @pytest.mark.parametrize("width,theme", [(390, "light"), (1440, "light"), (390, "dark")])
-def test_first_visit_has_a_clear_start_and_optional_tools(page, live_server, width, theme):
+def test_first_visit_has_a_clear_start_and_optional_tools(page, signed_in, live_server, width, theme):
     page.set_viewport_size({"width": width, "height": 960})
     page.emulate_media(reduced_motion="reduce")
     page.add_init_script("localStorage.setItem('exchange-guide-home-school', '長庚大學')")

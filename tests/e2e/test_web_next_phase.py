@@ -274,28 +274,12 @@ def test_guest_can_save_device_selections_and_plan_actions_require_login(
     expect(page.locator("#partner-search")).to_be_visible()
     expect(page.locator("#partner-table")).to_have_attribute("aria-busy", "false", timeout=15_000)
 
-    # This flow needs a selected mother school; browse-first alone is global.
-    open_navigation(page)
-    page.locator('#glass-navigation a[data-public-route="overview"]').click()
-    expect(page.locator("#school-onboarding")).to_be_visible()
+    page.locator("#school-switcher").click()
     page.locator('#school-options [data-home-school="長庚大學"]').click()
     expect(page.locator("#school-onboarding")).to_be_hidden()
     page.wait_for_function("() => !state.homeSchoolLoading && !state.partnerDataLoading")
-    page.evaluate("window.location.hash = '#overview'")
-    page.locator('.planning-documents a').click()
-    expand_details(page, "#application-workspace-tool-menu")
-    page.locator('#application-workspace-tools a[href="#documents"]').click()
-    expect(page.locator("#documents")).to_be_visible()
-    document_progress = page.locator(
-        "#document-workspace-list [data-document-status]"
-    ).first
-    expect(document_progress).to_be_visible()
-    expect(document_progress).to_be_disabled()
-    expect(page.locator("#document-workspace-list")).to_contain_text(
-        "登入後才能更新並同步送件資料狀態"
-    )
     page.evaluate("window.location.hash = '#partners'")
-
+    page.locator('[data-partner-view="list"]').click()
     page.locator("#partner-search").fill("林肯")
     favorite = page.locator(
         f'#partner-table .favorite-toggle[data-school-name="{LINCOLN}"]'
@@ -313,10 +297,10 @@ def test_guest_can_save_device_selections_and_plan_actions_require_login(
     )
     second_favorite.click()
 
+    # The list of picks is part of the personal space; the page says how many wait for the account.
     page.evaluate("window.location.hash = '#favorites'")
-    expect(page.locator("#favorites-title")).to_be_visible()
-    expect(page.locator("#selection-workspace")).to_contain_text(LINCOLN)
-    expect(page.locator("#discovery-comparison")).to_contain_text(LINCOLN)
+    expect(page.locator("#favorites")).to_be_hidden()
+    expect(page.locator(".member-gate-picks")).to_contain_text("2 所學校")
     assert page.evaluate(
         "JSON.parse(window.localStorage.getItem('exchange-guide-favorites') || '[]')"
     ) == []
@@ -324,12 +308,8 @@ def test_guest_can_save_device_selections_and_plan_actions_require_login(
         "JSON.parse(window.localStorage.getItem('exchange-guide-applications') || '[]')"
     ) == []
 
-    favorite_card = page.locator(
-        f'.discovery-candidate:has(.school-detail-trigger[data-school-name="{LINCOLN}"])'
-    )
-    favorite_card.locator(
-        f'.school-detail-trigger[data-school-name="{LINCOLN}"]'
-    ).click()
+    page.evaluate("window.location.hash = '#partners'")
+    page.locator(f'#partner-table .school-detail-trigger[data-school-name="{LINCOLN}"]').first.click()
     expect(page.locator("#detail-favorite-button")).to_contain_text("已加入比較")
     expect(page.locator("#detail-application-button")).to_contain_text(
         "登入建立計畫"
@@ -365,20 +345,8 @@ def test_guest_can_save_device_selections_and_plan_actions_require_login(
     page.locator("[data-close-auth]").last.click()
 
     page.evaluate("window.location.hash = '#calendar'")
-    expect(page.locator("#application-calendar-title")).to_be_visible()
-    quick_add = page.locator(".calendar-quick-add")
-    quick_add.locator("summary").click()
-    quick_add.locator('input[name="title"]').fill("訪客不應保存的任務")
-    quick_add.locator('input[name="date"]').fill("2027-10-08")
-    quick_add.locator('button[type="submit"]').click()
-    expect(page.locator("#auth-dialog")).to_be_visible()
-    expect(quick_add.locator(".form-status")).to_contain_text(
-        "登入後才會建立並同步個人任務"
-    )
-    assert page.evaluate(
-        "JSON.parse(window.localStorage.getItem('exchange-guide-calendar-events') || '[]')"
-    ) == []
-    page.locator("[data-close-auth]").last.click()
+    expect(page.locator("#member-gate-title")).to_have_text("登入後使用申請日曆")
+    expect(page.locator(".calendar-quick-add")).to_be_hidden()
 
     anonymous = requests.get(f"{live_server.base_url}/auth/session", timeout=10)
     assert anonymous.status_code == 200
@@ -412,36 +380,12 @@ def test_advisor_waits_for_login_and_clears_private_conditions_on_logout(
     assert page.evaluate(
         "window.localStorage.getItem('exchange-guide-eligibility-profile')"
     ) is None
-    expect(page.locator("#advisor-department")).to_have_value("")
-    expect(page.locator("#advisor-submit")).to_contain_text("登入後產生方案")
-    expect(page.locator("#advisor-profile-status")).to_have_text(
-        "未登入，不會保存條件"
-    )
-
-    page.get_by_text("更多偏好", exact=True).click()
-    expand_details(page, "#advisor-qualification-fields")
-    page.locator("#advisor-academic-score").fill("84")
-    page.locator("#advisor-language-test").select_option("ielts")
-    page.locator("#advisor-language-score").fill("6.5")
-    expand_details(page, "#advisor-form > .advisor-more-fields:not(#advisor-qualification-fields)")
-    page.locator("#advisor-question").fill("日本交換的申請文件怎麼準備？")
-    page.locator("#advisor-submit").click()
-
-    expect(page.locator("#auth-dialog")).to_be_visible()
-    expect(page.locator('[data-auth-mode="register"]')).to_have_attribute(
-        "aria-selected", "true"
-    )
+    # A visitor sees no form to fill in, only what the space is and how to sign in.
+    expect(page.locator("#member-gate-title")).to_have_text("登入後使用選校規劃")
+    expect(page.locator("#advisor-form")).to_be_hidden()
     assert advisor_requests == []
-    assert page.evaluate(
-        "window.localStorage.getItem('exchange-guide-eligibility-profile')"
-    ) is None
-    expect(page.locator("#advisor-department")).to_have_value("")
-    expect(page.locator("#advisor-academic-score")).to_have_value("84")
-    expect(page.locator("#advisor-question")).to_have_value(
-        "日本交換的申請文件怎麼準備？"
-    )
-
-    page.locator('[data-auth-mode="login"]').click()
+    page.locator("#member-gate").get_by_role("button", name="登入", exact=True).click()
+    expect(page.locator("#auth-dialog")).to_be_visible()
     page.locator("#login-form input[name=email]").fill(email)
     page.locator("#login-form input[name=password]").fill("CodexE2E!2026")
     with page.expect_response(
@@ -453,9 +397,13 @@ def test_advisor_waits_for_login_and_clears_private_conditions_on_logout(
     assert login_response_info.value.ok
     page.locator("#auth-dialog").wait_for(state="hidden", timeout=10_000)
     expect(page.locator("#advisor-department")).to_have_value("")
-    expect(page.locator("#advisor-academic-score")).to_have_value("84")
+    expect(page.locator("#advisor-academic-score")).to_have_value("")
     expect(page.locator("#advisor-submit")).to_contain_text("產生我的申請方案")
     page.wait_for_load_state("networkidle")
+    expand_details(page, "#advisor-qualification-fields")
+    page.locator("#advisor-academic-score").fill("84")
+    page.locator("#advisor-language-test").select_option("ielts")
+    page.locator("#advisor-language-score").fill("6.5")
     page.locator("#advisor-college").select_option("工學院")
     page.locator("#advisor-degree").select_option("大學部")
     page.locator("#advisor-department").select_option("資訊工程學系")
@@ -1219,7 +1167,7 @@ def test_document_check_uses_non_ai_rules_and_is_subscription_gated(
 
 
 def test_writing_assistant_is_fail_closed_while_local_ai_is_not_ready(
-    page: Page,
+    page: Page, signed_in,
     live_server: LiveServer,
 ) -> None:
     rewrite_requests: list[str] = []

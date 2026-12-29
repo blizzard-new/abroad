@@ -15,7 +15,7 @@ CASES = [
 
 @pytest.mark.parametrize('width', [390, 1440])
 @pytest.mark.parametrize('slug,query,kind,term', CASES)
-def test_final_source_scope_and_identity(page, live_server, tmp_path, width, slug, query, kind, term):
+def test_final_source_scope_and_identity(page, signed_in, live_server, tmp_path, width, slug, query, kind, term):
     page.set_viewport_size({'width': width, 'height': 956})
     page.emulate_media(reduced_motion='reduce')
     errors = []

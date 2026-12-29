@@ -260,7 +260,8 @@ def test_public_strasbourg_view_download_is_scoped_and_does_not_execute_scripts(
     assert result["status"] == "pdf"
     assert result["sha256"] == hashlib.sha256(body).hexdigest()
     assert result["public_file_view_url"] == public_view
-    assert result["text_pages"] == s["text_pages"]
+    # The stored text came from an earlier pypdf; versions place the spaces between text runs differently.
+    assert ["".join(page.split()) for page in result["text_pages"]] == ["".join(page.split()) for page in s["text_pages"]]
 
     class UnexpectedSession:
         def get(self, url, **kwargs):

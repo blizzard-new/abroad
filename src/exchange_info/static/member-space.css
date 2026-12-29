@@ -1,0 +1,364 @@
+/* 我的申請 as a member space (side menu, sign-in page, first page), the forum's three parts and the service pages.
+   Tokens and controls come from midone-ui.css. Loaded last: the older sheets set the same elements with !important, so the
+   selectors here are long on purpose. */
+
+/* ---------- 1. 論壇: three public parts under one set of tabs ---------- */
+.forum-tabs[hidden] { display: none; }
+html body.unified-shell #dashboard-view > .forum-tabs:not([hidden]) {
+  --forum-gutter: max(32px, (100% - 1320px) / 2);
+  display: flex; gap: 4px; box-sizing: border-box; width: fit-content; max-width: calc(100% - 64px); margin: 20px 0 0 var(--forum-gutter); padding: 4px; overflow-x: auto; scrollbar-width: none;
+  border-radius: 12px; background: var(--md-accent-strong);
+}
+html body.unified-shell #dashboard-view#dashboard-view > :is(#mentors, #shell-market):not([hidden]) { width: calc(100% - 64px) !important; max-width: 1320px !important; }
+.forum-tabs a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 9px; color: var(--md-ink-secondary);
+  font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.forum-tabs a:hover { color: var(--md-ink); }
+.forum-tabs a[aria-current="page"] { background: var(--md-card); color: var(--md-ink); box-shadow: var(--md-shadow-control); }
+.forum-tabs a:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -2px; }
+
+@media (max-width: 600px) {
+  html body.unified-shell #dashboard-view > .forum-tabs:not([hidden]) { width: calc(100% - 28px); max-width: none; margin-left: 14px; }
+  .forum-tabs a { flex: 1; justify-content: center; padding: 0 10px; }
+  html body.unified-shell #dashboard-view#dashboard-view > :is(#mentors, #shell-market):not([hidden]) { width: calc(100% - 28px) !important; }
+}
+
+/* ---------- 2. Service pages inside the app ---------- */
+html body.unified-shell #dashboard-view .service-page:not([hidden]) {
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; width: calc(100% - 48px) !important; max-width: 1280px !important; margin-inline: auto !important; padding: 24px 0 56px;
+  color: var(--md-ink); font-family: var(--md-font-ui); font-size: 15px;
+}
+html body.unified-shell #application-workspace > .service-page:not([hidden]) { width: 100% !important; padding-top: 8px; }
+.service-page .md-module-title { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.3; }
+.service-page .md-module-title:focus { outline: none; }
+.service-loading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; color: var(--md-muted); }
+.service-page :is(h2, h3, p) { margin-block: 0; }
+.service-page .md-filter-bar > .glide-select { flex: 1 1 150px; width: auto; }
+/* the app sheets restyle every field and button; inside these pages the Midone sizes stand */
+html body.unified-shell :is(.service-page, .md-dialog, .md-sheet, .member-gate) .md-btn { min-height: 44px; padding: 0 16px; border-radius: var(--md-radius-control); font-size: 15px; }
+html body.unified-shell :is(.service-page, .md-dialog, .md-sheet) .md-btn-sm { min-height: 38px; padding: 0 12px; font-size: 14px; }
+html body.unified-shell :is(.service-page, .md-dialog, .md-sheet) .md-btn-icon { width: 44px; min-width: 44px; padding: 0; }
+html body.unified-shell :is(.service-page, .md-dialog, .md-sheet) :is(.md-input, .md-select, .md-textarea) {
+  min-height: 44px; padding: 9px 12px; border: 1px solid var(--md-border-strong); border-radius: var(--md-radius-control); background: var(--md-card); color: var(--md-ink); font: 400 15px/1.5 var(--md-font-ui);
+}
+html body.unified-shell :is(.service-page, .md-dialog, .md-sheet) :is(.md-input, .md-select, .md-textarea):focus-visible { border-color: var(--md-primary); outline: 3px solid var(--md-focus-ring); outline-offset: 0; }
+html body.unified-shell .service-page .md-tab { background: transparent; box-shadow: none; }
+html body.unified-shell .service-page .md-tab[aria-selected="true"] { background: var(--md-card); box-shadow: var(--md-shadow-control); }
+html body.unified-shell .service-page .md-label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; cursor: pointer; }
+html body.unified-shell .service-page input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+html body.unified-shell .service-page .md-table { width: 100%; }
+.md-toast-region { z-index: 1000; }
+
+/* ---------- 3. Member space: a dark frame, the menu on it, one light panel for the page ---------- */
+html[data-skin="metro"] body.unified-shell.member-space {
+  --frame: #0b1d49;
+  --frame-ink: #ffffff;
+  --frame-ink-2: rgba(255, 255, 255, .8);
+  --frame-line: rgba(255, 255, 255, .2);
+  --frame-hover: rgba(255, 255, 255, .1);
+  --panel: #f3f6fb;
+  --page-paint: linear-gradient(168deg, var(--frame) 0, #11337a 46%, #0c2459 100%);
+  background: var(--page-paint) fixed !important;
+}
+html[data-theme="dark"][data-skin="metro"] body.unified-shell.member-space {
+  --frame: #080e1f;
+  --panel: #0f131c;
+  --page-paint: linear-gradient(168deg, var(--frame) 0, #101f45 46%, #0a1228 100%);
+}
+html[data-skin="metro"] body.unified-shell.member-space::before { display: none; }
+html[data-skin="metro"] body.unified-shell.member-space :is(#main-content, .app-shell, .workspace, #dashboard-view, #application-workspace, #application-path) { background-color: transparent; background-image: none; }
+/* the top bar and the school switcher join the frame through the tokens the bar is already drawn with */
+html[data-skin="metro"] body.unified-shell.member-space .page-back-bar { --mt-ground: transparent; --mt-ink: var(--frame-ink); --mt-ink-2: var(--frame-ink-2); --mt-rule: var(--frame-line); --mt-rule-strong: var(--frame-line); --mt-concourse: var(--frame-hover); }
+html[data-skin="metro"] body.unified-shell.member-space .page-back-bar :is(.route-back, #school-switcher) { border-color: var(--frame-line) !important; background: rgba(255, 255, 255, .07) !important; color: var(--frame-ink) !important; }
+html[data-skin="metro"] body.unified-shell.member-space .page-back-bar :is(.route-back, #school-switcher):hover { background: rgba(255, 255, 255, .14) !important; }
+html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher :is(strong, small, svg) { color: inherit; }
+html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher .school-switcher-icon { background: rgba(255, 255, 255, .16) !important; color: var(--frame-ink) !important; }
+
+.member-rail[hidden] { display: none; }
+.member-rail a { text-decoration: none; }
+.member-rail svg { width: 19px; height: 19px; flex: none; }
+.member-rail-avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; overflow: hidden; border-radius: 50%; background: #fff; color: #11337a; font-weight: 700; font-size: 17px;
+}
+.member-rail-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* the panel: whichever page of the space is open */
+html[data-skin="metro"] body.unified-shell.member-space #main-content #dashboard-view > :is(#application-path, #application-workspace, [data-university-page]):not(#member-gate) {
+  box-sizing: border-box; width: calc(100% - 16px) !important; max-width: none !important; margin: 0 8px 16px !important; padding: 18px 14px 28px; border-radius: 20px; background: var(--panel); overflow: clip;
+}
+html[data-skin="metro"] body.unified-shell.member-space #application-path .app-shell { padding-bottom: 0; }
+html[data-skin="metro"] body.unified-shell.member-space #application-workspace > :is(.page-section, .service-page) { padding-top: 12px; }
+/* what follows the panel sits on the frame */
+html[data-skin="metro"] body.unified-shell.member-space .site-data-note, html[data-skin="metro"] body.unified-shell.member-space .site-data-note :is(a, button, span, svg) { color: var(--frame-ink-2) !important; background: none !important; box-shadow: none; border-color: var(--frame-line); }
+html[data-skin="metro"]:has(body.member-space) { background: #0c2459; }
+html[data-skin="metro"][data-theme="dark"]:has(body.member-space) { background: #0a1228; }
+
+@media (min-width: 1024px) {
+  body.member-space #dashboard-view { display: grid; grid-template-columns: 212px minmax(0, 1fr); align-items: start; box-sizing: border-box; width: calc(100% - 32px); max-width: 1480px; margin-inline: auto; }
+  body.member-space #dashboard-view > * { grid-column: 2; min-width: 0; }
+  html[data-skin="metro"] body.unified-shell.member-space #main-content .page-back-bar { width: calc(100% - 32px) !important; max-width: 1480px !important; box-sizing: border-box; padding-left: 212px; margin-bottom: 14px; }
+  html[data-skin="metro"] body.unified-shell.member-space #main-content #dashboard-view > :is(#application-path, #application-workspace, [data-university-page]):not(#member-gate) {
+    width: 100% !important; min-height: calc(100vh - 176px); margin: 0 0 24px !important; padding: 26px 30px 36px; border-radius: 26px;
+  }
+  html body.unified-shell #dashboard-view > .member-rail:not([hidden]) { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 84px; display: grid; gap: 14px; margin: -66px 0 40px; }
+  .member-rail-account { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px 0 6px; color: var(--frame-ink); }
+  .member-rail-account > span:last-child { display: grid; min-width: 0; }
+  .member-rail-account :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .member-rail-account strong { font-size: 15px; line-height: 1.4; }
+  .member-rail-account small { color: var(--frame-ink-2); font-size: 13px; }
+  .member-rail-toggle { display: none; }
+  .member-rail-list { display: grid; gap: 4px; padding-top: 26px; }
+  .member-rail-list a {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px 0 0 14px; color: var(--frame-ink-2); font: 600 15px/1.3 var(--md-font-ui);
+  }
+  .member-rail-list a:hover { background: linear-gradient(90deg, var(--frame-hover), transparent); color: var(--frame-ink); }
+  .member-rail-list a:focus-visible { outline: 3px solid #9cc3ff; outline-offset: -3px; }
+  /* the open page's entry is a tab of the panel: same surface, with the two inner corners filled in */
+  .member-rail-list a[aria-current="page"] { background: var(--panel); color: var(--md-primary); }
+  .member-rail-list a[aria-current="page"]::before, .member-rail-list a[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
+  .member-rail-list a[aria-current="page"]::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--panel) 16px); }
+  .member-rail-list a[aria-current="page"]::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--panel) 16px); }
+}
+@media (max-width: 1023px) {
+  html body.unified-shell #dashboard-view > .member-rail:not([hidden]) { position: relative; z-index: 30; display: block; box-sizing: border-box; width: calc(100% - 32px); margin: 10px auto 14px; }
+  .member-rail-account { display: none; }
+  .member-rail-toggle {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--frame-line); border-radius: 12px; background: rgba(255, 255, 255, .1); color: var(--frame-ink); font: 600 15px/1.3 var(--md-font-ui); text-align: start; cursor: pointer;
+  }
+  .member-rail-toggle:focus-visible { outline: 3px solid #9cc3ff; outline-offset: 2px; }
+  .member-rail-toggle > span { flex: 1; }
+  .member-rail-toggle .member-rail-chevron { transition: transform 160ms ease; }
+  .member-rail.is-open .member-rail-chevron { transform: rotate(180deg); }
+  .member-rail-list { display: none; }
+  .member-rail.is-open .member-rail-list { position: absolute; inset: calc(100% + 6px) 0 auto; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); box-shadow: var(--md-shadow-popup); }
+  .member-rail-list a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: var(--md-radius-control); color: var(--md-ink-secondary); font: 600 15px/1.3 var(--md-font-ui); }
+  .member-rail-list a[aria-current="page"] { background: color-mix(in srgb, var(--md-primary) 11%, var(--md-card)); color: var(--md-primary); }
+  .member-rail-list a:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -1px; }
+}
+
+/* tabs inside a group of pages */
+html body.unified-shell.member-space #application-workspace { grid-template-columns: minmax(0, 1fr); }
+html[data-skin="metro"] body.unified-shell.member-space #application-center .application-center-hero { background: transparent; }
+/* the side menu already leads back to the first page */
+body.member-space .application-tools-heading > a { display: none; }
+html body.unified-shell.member-space .application-tools-heading { min-width: 0; margin: 0 0 4px; }
+html body.unified-shell.member-space .application-tools-heading nav { flex-wrap: nowrap; gap: 4px; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: 12px; background: var(--md-accent-strong); }
+html body.unified-shell.member-space .application-tools-heading nav[hidden] { display: none; }
+html body.unified-shell.member-space .application-tools-heading nav a { min-height: 40px; padding: 0 16px; border-radius: 9px; color: var(--md-ink-secondary); font: 600 15px/1 var(--md-font-ui); white-space: nowrap; }
+html body.unified-shell.member-space .application-tools-heading nav a[aria-current="page"] { background: var(--md-card); color: var(--md-ink); box-shadow: var(--md-shadow-control); }
+
+/* ---------- 4. Member space: first page ---------- */
+#application-path { --state-done: #0d8a5e; --state-started: #1769df; --state-todo: #cfd8e6; }
+html[data-theme="dark"] #application-path { --state-done: #1fa97a; --state-started: #4f94f9; --state-todo: #38425a; }
+#application-path :is(.member-figures, .member-aside, .member-charts)[hidden] { display: none; }
+#application-path #main.is-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; font-family: var(--md-font-ui); }
+#application-path #main.is-overview > * { min-width: 0; margin: 0; }
+html body.unified-shell #application-path .member-card { box-sizing: border-box; min-width: 0; margin: 0; padding: 18px 20px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); color: var(--md-ink); }
+html body.unified-shell #application-path .member-card h2 { margin: 0; color: var(--md-ink); font: 700 16px/1.4 var(--md-font-ui); letter-spacing: 0; }
+#application-path .member-card ul { margin: 0; padding: 0; list-style: none; }
+#application-path .member-card :is(strong, small) { display: block; }
+html body.unified-shell #application-path#application-path .member-card small { color: var(--md-muted); font-size: 13px; line-height: 1.5; }
+html body.unified-shell #application-path .member-card strong { font-size: 14.5px; font-weight: 600; line-height: 1.45; }
+
+/* the account in four numbers, one strip */
+.member-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+html[data-skin] body.unified-shell #application-path .member-figure {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; min-width: 0; padding: 16px 18px; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--md-ink);
+  font-family: var(--md-font-ui); text-align: start; text-decoration: none; cursor: pointer;
+}
+html[data-skin] body.unified-shell #application-path .member-figure + .member-figure { border-inline-start: 1px solid var(--md-border); }
+html[data-skin] body.unified-shell #application-path .member-figure:hover .member-figure-label { color: var(--md-primary); }
+html[data-skin] body.unified-shell #application-path .member-figure:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -3px; border-radius: var(--md-radius-box); }
+.member-figure-icon { --tone: var(--md-primary); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--tone) 14%, var(--md-card)); color: var(--tone); }
+.member-figure-icon[data-tone="rose"] { --tone: var(--md-danger); }
+.member-figure-icon[data-tone="amber"] { --tone: var(--md-warning); }
+.member-figure-icon[data-tone="violet"] { --tone: var(--md-sponsored); }
+.member-figure-icon svg { width: 16px; height: 16px; }
+.member-figure-label { overflow: hidden; color: var(--md-ink-secondary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+html body.unified-shell #application-path .member-figure strong { grid-column: 1 / -1; margin-top: 4px; color: var(--md-ink); font-size: 30px; font-weight: 700; line-height: 1.2; }
+.member-figure strong small { margin-inline-start: 5px; color: var(--md-muted); font-size: 14px; font-weight: 600; }
+.member-figure-note { grid-column: 1 / -1; overflow: hidden; color: var(--md-muted); font-size: 13px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+
+/* a passing "reading your account" line must not push the page down and back up */
+html body.unified-shell.member-space #application-path .app-shell { position: relative; }
+html body.unified-shell.member-space #application-path .ap-status { position: absolute; top: 14px; right: 60px; margin: 0; padding: 0; }
+html body.unified-shell.member-space #application-path .ap-status #sync-message { color: var(--md-muted); font-size: 13.5px; }
+
+/* which plan, its pages and how far it is */
+html body.unified-shell.member-space #application-path #hub { display: grid; gap: 16px; }
+html body.unified-shell.member-space #application-path #hub > * { min-width: 0; margin: 0 !important; }
+html body.unified-shell.member-space #application-path #hub > [hidden] { display: none; }
+html body.unified-shell.member-space #application-path .plan-strip { padding: 0; background: transparent; }
+html[data-skin="metro"] body.unified-shell.member-space #application-path .plan-strip select, html[data-skin="metro"] body.unified-shell.member-space #application-path .plan-strip .glide-select__trigger { background: var(--md-card); }
+
+html body.unified-shell.member-space #application-path .plan-progress .meter { background: var(--state-todo); }
+
+/* what to do now */
+html[data-skin="metro"] body.unified-shell #application-path .today-focus { position: relative; border: 0; border-radius: var(--md-radius-box); background: linear-gradient(118deg, #0e2a66, #1a5fcb); color: #fff; }
+html[data-theme="dark"][data-skin="metro"] body.unified-shell #application-path .today-focus { background: linear-gradient(118deg, #12275a, #1b4fa6); }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus :is(h2, p, .today-label, .today-source) { color: #fff; }
+html[data-skin="metro"] body.unified-shell #application-path .today-panel { border-color: var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+
+/* progress by stage, and the share of tasks in each state */
+.member-charts { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
+html body.unified-shell #application-path .member-stages li > button {
+  display: grid; grid-template-columns: minmax(84px, 26%) minmax(0, 1fr) 46px; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0 6px; margin-inline: -6px; box-sizing: content-box; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--md-ink); font: 400 14.5px/1.35 var(--md-font-ui); text-align: start; cursor: pointer;
+}
+html body.unified-shell #application-path .member-stages li > button:hover { background: var(--md-accent); }
+html body.unified-shell #application-path .member-stages li > button:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: 0; }
+.member-stages ul { display: grid; gap: 2px; }
+#application-path .member-stages ul { margin-top: 12px; }
+.member-stage-name { font-weight: 600; }
+.member-stage-count { color: var(--md-muted); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.member-bar { display: flex; gap: 2px; height: 8px; }
+.member-bar i { min-width: 0; flex: 0 1 0; border-radius: 4px; }
+:is(.member-bar, .member-legend) i[data-part="done"] { background: var(--state-done); }
+:is(.member-bar, .member-legend) i[data-part="started"] { background: var(--state-started); }
+:is(.member-bar, .member-legend) i[data-part="todo"] { background: var(--state-todo); }
+.member-states { display: flex; flex-direction: column; }
+.member-donut { position: relative; width: 168px; margin: 14px auto 16px; }
+#application-path .member-donut svg { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
+.member-arc { fill: none; stroke-width: 15; }
+.member-arc[data-part="done"] { stroke: var(--state-done); }
+.member-arc[data-part="started"] { stroke: var(--state-started); }
+.member-arc[data-part="todo"] { stroke: var(--state-todo); }
+.member-donut p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; pointer-events: none; }
+.member-donut p span { color: var(--md-muted); font-size: 13px; }
+html body.unified-shell #application-path .member-donut p strong { font-size: 32px; font-weight: 700; line-height: 1.15; }
+.member-legend { display: grid; gap: 8px; }
+.member-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.member-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.member-legend li > span:nth-of-type(2) { color: var(--md-muted); }
+.member-legend b { font-weight: 700; text-align: end; }
+html body.unified-shell #application-path .member-waiting { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 9px 12px; border-radius: 9px; background: color-mix(in srgb, var(--md-warning) 11%, var(--md-card)); color: var(--md-ink); font-size: 13.5px; line-height: 1.5; }
+.member-waiting svg { width: 16px; height: 16px; flex: none; color: var(--md-warning); }
+
+/* the checklist as a table: state filter above, one pill per row */
+html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 18px 20px 14px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+html body.unified-shell.member-space #application-path #overview-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 8px; padding: 0; border: 0; }
+html body.unified-shell.member-space #application-path #overview-summary h2 { margin: 0; color: var(--md-ink); font: 700 16px/1.4 var(--md-font-ui); letter-spacing: 0; }
+.task-filter { display: flex; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: none; border-radius: 10px; background: var(--md-accent); }
+html body.unified-shell #application-path .task-filter button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--md-ink-secondary); font: 600 14px/1 var(--md-font-ui); white-space: nowrap; cursor: pointer; }
+html body.unified-shell #application-path .task-filter button span { color: var(--md-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+html body.unified-shell #application-path .task-filter button[aria-pressed="true"] { background: var(--md-card); color: var(--md-ink); box-shadow: var(--md-shadow-control); }
+html body.unified-shell #application-path .task-filter button:disabled { opacity: .5; cursor: default; }
+html body.unified-shell #application-path .task-filter button:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -2px; }
+html body.unified-shell.member-space #application-path .task-stage { padding: 0; border-top: 1px solid var(--md-border); scroll-margin-top: 90px; }
+html body.unified-shell.member-space #application-path .task-stage > summary { align-items: center; min-height: 52px; padding: 4px 8px; margin: 0 -8px; }
+html body.unified-shell.member-space #application-path .task-stage > summary h3 { font: 700 15px/1.4 var(--md-font-ui); }
+html body.unified-shell.member-space #application-path .task-stage > summary span { font-size: 14px; font-variant-numeric: tabular-nums; }
+html body.unified-shell.member-space #application-path .task-row { min-height: 54px; padding: 8px 4px; border-top: 1px solid var(--md-border); }
+html body.unified-shell.member-space #application-path .task-row strong { color: var(--md-ink); font-size: 15px; }
+html body.unified-shell.member-space #application-path .task-row > svg { width: 19px; height: 19px; }
+html body.unified-shell.member-space #application-path .task-pill { --tone: var(--md-muted); justify-self: end; padding: 4px 10px; border-radius: 7px; background: color-mix(in srgb, var(--tone) 12%, var(--md-card)); color: color-mix(in srgb, var(--tone) 78%, var(--md-ink)); font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+html body.unified-shell.member-space #application-path .task-pill:empty { display: none; }
+html body.unified-shell.member-space #application-path .task-pill[data-tone="done"] { --tone: var(--md-success); }
+html body.unified-shell.member-space #application-path .task-pill[data-tone="started"] { --tone: var(--md-primary); }
+html body.unified-shell.member-space #application-path .task-pill[data-tone="wait"] { --tone: var(--md-warning); }
+html body.unified-shell.member-space #application-path .today-boundary { margin: 10px 0 0; color: var(--md-muted); font-size: 13px; }
+
+/* right column: dates, notices, files, services */
+.member-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 16px; }
+#application-path .member-aside header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; padding: 0; }
+html body.unified-shell #application-path .member-aside header :is(a, button) { min-height: 32px; padding: 0 4px; display: inline-flex; align-items: center; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--md-primary); font: 600 13.5px/1 var(--md-font-ui); text-decoration: none; cursor: pointer; }
+html body.unified-shell #application-path .member-aside header :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
+html body.unified-shell #application-path .member-aside li > :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--md-ink); font-family: var(--md-font-ui); text-align: start; text-decoration: none; cursor: pointer; }
+html body.unified-shell #application-path .member-aside li > :is(a, button):hover strong { color: var(--md-primary); }
+html body.unified-shell #application-path .member-aside :is(a, button):focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: 1px; border-radius: 6px; }
+#application-path .member-aside li + li { border-top: 1px solid var(--md-border); }
+#application-path .member-aside li > * > span:not([class]) { flex: 1; min-width: 0; }
+#application-path .member-aside li strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html body.unified-shell #application-path .member-none { margin: 0; padding: 4px 0 6px; color: var(--md-muted); font-size: 14px; line-height: 1.65; }
+.member-dates time { display: grid; justify-items: center; flex: none; width: 44px; padding: 5px 0; border-radius: 9px; background: var(--md-accent); color: var(--md-muted); font-size: 11.5px; line-height: 1.3; }
+.member-dates time b { color: var(--md-ink); font-size: 17px; line-height: 1.15; }
+html body.unified-shell #application-path#application-path .member-dates small.is-soon { color: var(--md-warning); font-weight: 600; }
+html body.unified-shell #application-path .member-aside .member-notices li > a { display: block; padding: 9px 0; }
+#application-path .member-notices .is-unread strong { font-weight: 700; }
+#application-path .member-notices li:not(.is-unread) strong { color: var(--md-ink-secondary); }
+.member-file-kind { display: grid; place-items: center; flex: none; width: 38px; height: 44px; border: 1px solid var(--md-border-strong); border-radius: 6px 12px 6px 6px; background: var(--md-accent); color: var(--md-ink-secondary); font-size: 10.5px; font-weight: 700; }
+.member-services svg { width: 19px; height: 19px; flex: none; color: var(--md-muted); }
+.member-services b { color: var(--md-ink-secondary); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+
+@media (min-width: 1280px) {
+  #application-path #main.is-overview { grid-template-columns: minmax(0, 1fr) 296px; }
+  #application-path #main.is-overview > * { grid-column: 1; }
+  #application-path #main.is-overview > .member-aside { grid-column: 2; grid-row: 1 / span 12; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .member-figures, .member-charts, .member-aside { grid-template-columns: minmax(0, 1fr); }
+  .member-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* one line each on a phone, so the task to do now stays on the first screen */
+  html[data-skin] body.unified-shell #application-path .member-figure { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; min-height: 56px; padding: 8px 12px; column-gap: 8px; }
+  .member-figure-note { display: none; }
+  html[data-skin] body.unified-shell #application-path .member-figure:nth-child(odd) { border-inline-start: 0; }
+  html[data-skin] body.unified-shell #application-path .member-figure:nth-child(n + 3) { border-top: 1px solid var(--md-border); }
+  html body.unified-shell #application-path .member-figure strong { grid-column: auto; margin: 0; font-size: 20px; }
+  .member-figure strong small { margin-inline-start: 3px; font-size: 13px; }
+  html body.unified-shell #application-path .member-card, html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 16px; }
+  html body.unified-shell.member-space #application-path .task-pill { justify-self: start; }
+}
+
+/* no plan yet: the first step is the page, not a floating line of text */
+html body.unified-shell.member-space #application-path .ap-empty { justify-items: start; gap: 10px; padding: 28px 30px 30px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); text-align: start; }
+html body.unified-shell.member-space #application-path .ap-empty > svg { width: 34px; height: 34px; }
+html body.unified-shell.member-space #application-path .ap-empty > p { margin: 0; font-size: 22px; font-weight: 700; }
+html body.unified-shell.member-space #application-path .ap-empty-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+body.member-space #application-path .app-header :is(h1, h2):focus { outline: none; }
+
+/* ---------- 5. Sign-in page ---------- */
+html body.unified-shell #dashboard-view > .member-gate-page:not([hidden]) { width: calc(100% - 48px) !important; max-width: 1040px !important; margin-inline: auto !important; padding: clamp(24px, 6vw, 72px) 0 64px; }
+.member-gate { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; font-family: var(--md-font-ui); color: var(--md-ink); }
+.member-gate.is-waiting { display: block; padding-block: 48px; text-align: center; }
+.member-gate.is-waiting p { margin-inline: auto; }
+.member-gate-title { margin: 0; font-size: clamp(27px, 3.6vw, 40px); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
+.member-gate-title:focus { outline: none; }
+.member-gate.is-waiting .member-gate-title { font-size: 22px; }
+.member-gate p { max-width: 34em; margin: 14px 0 0; color: var(--md-ink-secondary); font-size: 16px; line-height: 1.75; }
+.member-gate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+html body.unified-shell .member-gate .md-btn { min-height: 48px; padding: 0 24px; font-size: 16px; }
+.member-gate-open { padding: 20px 22px 10px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+.member-gate-open h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--md-muted); }
+.member-gate-open ul { margin: 0; padding: 0; list-style: none; }
+.member-gate-open li + li { border-top: 1px solid var(--md-border); }
+.member-gate-open a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 62px; padding: 8px 0; color: var(--md-ink); text-decoration: none; }
+.member-gate-open a:hover strong { color: var(--md-primary); }
+.member-gate-open a:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: 2px; border-radius: 6px; }
+/* what is already waiting for the visitor */
+.member-gate-picks { color: var(--md-ink) !important; font-weight: 600; }
+.member-gate-open svg { width: 20px; height: 20px; color: var(--md-muted); }
+.member-gate-open :is(strong, small) { display: block; }
+.member-gate-open small { color: var(--md-muted); font-size: 13.5px; }
+@media (max-width: 800px) {
+  html body.unified-shell #dashboard-view > .member-gate-page:not([hidden]) { width: calc(100% - 32px) !important; }
+  .member-gate { grid-template-columns: minmax(0, 1fr); }
+  .member-gate-actions .md-btn { flex: 1; }
+}
+
+/* ---------- What the older pages needed to be readable inside the panel ---------- */
+html body.unified-shell.member-space #application-workspace { align-content: start; }
+html body.unified-shell #application-path .sched-deadlines > .today-primary, html body.unified-shell #application-path .sched-deadlines > .today-link { margin: 14px 20px 0 0; }
+html body.unified-shell .pr-navy-button, html body.unified-shell .pr-navy-button:is(:hover, :visited) { background: var(--uw-navy) !important; color: #fff !important; }
+html[data-theme="dark"] body.unified-shell .pr-navy-button { background: #2563eb !important; }
+html:not([data-theme="dark"]) body.unified-shell .md-badge-primary { --badge-color: var(--md-primary-hover); }
+html:not([data-theme="dark"]) body.unified-shell :is(.md-btn-outline, .md-btn-flat).md-primary { color: var(--md-primary-hover); }
+html[data-theme="dark"] body.unified-shell .md-badge-primary { --badge-color: #93c5fd; }
+html[data-theme="dark"] body.unified-shell :is(.md-btn-outline, .md-btn-flat).md-primary { color: #93c5fd; }
+html[data-theme="dark"] body.unified-shell .md-btn-filled.md-primary { background: #2563eb; }
+html[data-theme="dark"] body.unified-shell #application-path .primary-button.next-action { color: #0b1c3a !important; }
+html[data-theme="dark"] body.unified-shell.member-space :is(.application-condition-toggles label > span, .application-compact-help, .application-period-help, .document-check-toggle, .advisor-empty, .private-vault-consent) { background: rgb(255 255 255 / .06) !important; border-color: rgb(255 255 255 / .14); }
+html[data-theme="dark"] body.unified-shell.member-space :is(.document-check-toggle, .advisor-empty, .private-vault-consent) small { color: #b9c0cc !important; }
+html[data-theme="dark"] body.unified-shell.member-space .private-vault-usage { background: rgb(142 188 255 / .14) !important; }
+html[data-theme="dark"] body.unified-shell.member-space .application-period-hint { background: none !important; color: #b9c0cc; }
+html[data-theme="dark"] body.unified-shell.member-space .study-plan-anti-pitfall-header :is(h3, strong, code) { color: #eef0f4; }
+html[data-theme="dark"] body.unified-shell.member-space .study-plan-anti-pitfall-subtitle { color: #b9c0cc; }
+/* the boxes inside that card are white in both themes, so their text and lines keep the light values */
+html[data-theme="dark"] body.unified-shell.member-space .study-plan-anti-pitfall-hub > :not(.study-plan-anti-pitfall-header) {
+  --uw-page: #f4f7fc; --uw-surface: #fff; --uw-surface-soft: #f8faff; --uw-text: #18243d; --uw-muted: #56637c; --uw-line: #dfe7f2; --uw-line-strong: #cbd7e8;
+  color: #18243d; color-scheme: light;
+}
+html[data-theme="dark"] body.unified-shell.member-space .study-plan-anti-pitfall-hub > :not(.study-plan-anti-pitfall-header) :is(h4, p, small, li, label, strong, span):not(button *, a *, [class*="badge"], [class*="badge"] *) { color: #334155; }
+
+@media (prefers-reduced-motion: reduce) {
+  .member-rail-chevron { transition: none !important; }
+}

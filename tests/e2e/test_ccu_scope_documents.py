@@ -102,7 +102,8 @@ def test_real_browser_and_both_apis_keep_pending_scope_neutral(
 
 
 @pytest.mark.parametrize("width", [390, 1440])
-def test_actual_template_clicks_and_document_center_stages(page, live_server, width):
+@pytest.mark.home_school("國立中正大學")
+def test_actual_template_clicks_and_document_center_stages(page, signed_in, live_server, width):
     page.set_viewport_size({"width": width, "height": 956})
     page.add_init_script(
         "localStorage.setItem('exchange-guide-home-school','國立中正大學')"
@@ -186,8 +187,9 @@ def test_actual_template_clicks_and_document_center_stages(page, live_server, wi
 
 
 @pytest.mark.parametrize("width", [390, 1440])
+@pytest.mark.home_school("國立中正大學")
 def test_seoultech_new_housing_costs_and_second_submission_are_visible(
-    page, live_server, width
+    page, signed_in, live_server, width
 ):
     page.set_viewport_size({"width": width, "height": 956})
     page.add_init_script(

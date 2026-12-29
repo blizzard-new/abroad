@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import re
 
+from bs4 import BeautifulSoup
+
 from exchange_info.api import STATIC_DIR
 
 HTML = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
@@ -11,7 +13,7 @@ SCRIPT = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
 
 def rail_entry() -> str:
     match = re.search(r'<a [^>]*data-public-route="my-application"[^>]*>', HTML)
-    assert match, "the left rail has no 我的申請 link"
+    assert match, "the navigation has no 我的申請 link"
     return match.group(0)
 
 
@@ -22,10 +24,13 @@ def test_the_rail_entry_opens_the_account_application_map():
     assert "我的申請" in HTML.split(entry, 1)[1].split("</a>", 1)[0]
 
 
-def test_the_rail_has_an_independent_schedule_entry_and_no_application_dropdown():
+def test_everything_about_one_application_is_in_the_side_menu_and_not_in_the_bar():
     assert 'id="application-tools"' not in HTML
-    assert 'href="#overview" data-public-route="overview"' in HTML
-    assert '<h1 id="tracker-title">準備與時程</h1>' in HTML
+    side = BeautifulSoup(HTML, "html.parser").select_one("nav#member-rail")
+    assert [a["href"] for a in side.select("a[href]")] == [
+        "#my-application", "#calendar", "#favorites", "#application-center", "#survival-pack", "#comeback-plan", "#profile"]
+    assert 'data-public-route="overview"' not in HTML
+    assert 'id="tracker-title">準備與時程</h2>' in HTML
     # Tools remain real pages; the level can move their existing forms into its host.
     for page in ('advisor', 'favorites', 'eligibility', 'application-center', 'application-form', 'documents'):
         assert f'data-university-page="{page}"' in HTML
@@ -41,8 +46,8 @@ def test_the_rail_entry_stays_highlighted_on_every_application_page():
     function = SCRIPT.split("function isPersonalizedRoute", 1)[1].split("\n}\n", 1)[0]
     for route in ("#advisor", "#overview", "#application-center"):
         assert f'"{route}"' in function, route
-    assert 'isPersonalizedRoute(hash) ? "my-application"' in SCRIPT
-    assert '["#overview", "#calendar", "#deadlines", "#budget", "#scholarships"].includes(hash) ? "overview"' in SCRIPT
+    assert 'isPersonalizedRoute(clean) ? "my-application"' in SCRIPT
+    assert '["#calendar", "#deadlines", "#budget", "#scholarships"].includes(clean) ? "my-application"' in SCRIPT
 
 
 def test_other_deliberate_links_into_preparation_are_unchanged():

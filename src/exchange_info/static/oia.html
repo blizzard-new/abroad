@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta id="theme-color" name="theme-color" content="#f4f7fb" />
+    <link rel="icon" href="/static/assets/brand/favicon.ico?v=20261004-logo-2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/brand/favicon-32.png?v=20261004-logo-2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/assets/brand/favicon-16.png?v=20261004-logo-2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/assets/brand/apple-touch-icon.png?v=20261004-logo-2" />
+    <title>國際處後台｜UniWay</title>
+    <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1" />
+    <link rel="stylesheet" href="/static/midone-ui.css?v=20261228-midone-1" />
+  </head>
+  <body class="md-hub-body md-oia-body">
+    <a class="md-skip-link" href="#hub-main">跳到主要內容</a>
+
+    <header class="md-topbar">
+      <div class="md-topbar-left">
+        <a class="md-brand" href="/" aria-label="返回 UniWay 首頁">
+          <span class="md-brand-mark" aria-hidden="true">
+            <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="26" height="26" decoding="async" />
+          </span>
+          <span class="md-brand-text"><span class="md-brand-name">UniWay</span></span>
+        </a>
+      </div>
+      <div class="md-topbar-right">
+        <button type="button" id="md-theme-toggle" class="md-btn md-btn-flat md-secondary md-btn-icon" aria-label="切換為深色模式">
+          <i data-lucide="moon" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="account-pill" class="md-btn md-btn-outline md-secondary md-btn-sm">
+          <i data-lucide="user-round" aria-hidden="true"></i>
+          <span id="account-pill-label">登入</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="hub-main" class="md-canvas" tabindex="-1">
+      <section class="md-module" id="oia-portal" data-module-section="oia-portal" aria-labelledby="oia-heading">
+        <div class="md-module-head">
+          <div class="md-module-heading">
+            <h1 class="md-module-title" id="oia-heading">國際處後台</h1>
+            <span class="md-badge md-badge-success" id="oia-school-badge">長庚大學</span>
+          </div>
+          <div class="md-module-actions">
+            <label class="visually-hidden" for="oia-school-select">切換維護大學</label>
+            <select id="oia-school-select" class="md-select md-school-select" aria-label="切換國際處後台學校">
+              <option value="cgu">長庚大學（展示就緒）</option>
+            </select>
+            <button type="button" id="open-oia-sheet" class="md-btn md-btn-filled md-primary">
+              <i data-lucide="plus" aria-hidden="true"></i>
+              <span>更新簡章／名額</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="md-tabs" id="oia-tabs">
+          <div class="md-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="國際處後台分頁">
+            <button type="button" class="md-tab" role="tab" id="oia-tab-brochure" aria-selected="true" focusgroupstart data-oia-panel="oia-panel-brochure">簡章與名額維護</button>
+            <button type="button" class="md-tab" role="tab" id="oia-tab-analytics" aria-selected="false" data-oia-panel="oia-panel-analytics">匿名統計總覽</button>
+          </div>
+
+          <!-- OIA Tab 1: Brochure & Quota Table -->
+          <div class="md-tabpanel" role="tabpanel" id="oia-panel-brochure" aria-labelledby="oia-tab-brochure">
+            <div class="md-table-wrap" id="oia-table-wrap" tabindex="0" role="region" aria-labelledby="oia-table-caption">
+              <table class="md-table">
+                <caption id="oia-table-caption">校方簡章與姊妹校名額維護紀錄</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">項目／姊妹校</th>
+                    <th scope="col">名額狀態</th>
+                    <th scope="col">截止日</th>
+                    <th scope="col">讀書計畫規定</th>
+                    <th scope="col">確認標章</th>
+                  </tr>
+                </thead>
+                <tbody id="oia-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- OIA Tab 2: Anonymous Aggregated Analytics + License Card -->
+          <div class="md-tabpanel" role="tabpanel" id="oia-panel-analytics" aria-labelledby="oia-tab-analytics" hidden="until-found">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="md-banner md-banner-info">
+                <span class="md-banner-main">
+                  <i data-lucide="shield-check" aria-hidden="true"></i>
+                  <span id="oia-privacy-notice">僅呈現去識別化彙總統計，不含任何學生個人資料</span>
+                </span>
+              </div>
+
+              <div class="md-grid-2">
+                <div class="md-box md-box-pad">
+                  <h2 class="md-dialog-title" style="margin-bottom: 12px;">匿名 FAQ 熱區</h2>
+                  <div class="md-bar-list" id="oia-faq-bars"></div>
+                </div>
+                <div class="md-box md-box-pad">
+                  <h2 class="md-dialog-title" style="margin-bottom: 12px;">文件常見缺漏統計</h2>
+                  <div class="md-bar-list" id="oia-docgap-bars"></div>
+                </div>
+              </div>
+
+              <div class="md-box md-box-stack md-box-pad" id="oia-license-card"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="oia-sheet" class="md-sheet" closedby="any" aria-labelledby="oia-sheet-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="oia-sheet-title">更新簡章與名額（校方確認）</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="oia-update-form" class="md-dialog-body" novalidate>
+        <div class="md-form-grid">
+          <div class="md-field md-span-2">
+            <label class="md-label" for="ou-partner">姊妹校或全校簡章項目 <span class="md-required-mark">*</span></label>
+            <input id="ou-partner" class="md-input" type="text" required data-error="ou-partner-err" placeholder="例：全校 115-2 交換簡章 或 早稻田大學" />
+            <div id="ou-partner-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫項目或姊妹校名稱。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="ou-quota-status">名額狀態</label>
+            <select id="ou-quota-status" class="md-select">
+              <option value="open">本期開放（open）</option>
+              <option value="waitlist">候補／二招（waitlist）</option>
+              <option value="closed">已額滿關閉（closed）</option>
+            </select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="ou-deadline">申請截止日</label>
+            <input id="ou-deadline" class="md-input" type="date" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="ou-limit">讀書計畫頁數／字數規定</label>
+            <input id="ou-limit" class="md-input" type="text" placeholder="例：中文 1000 字以內，至多 2 頁 A4" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="ou-note">校方公告備註</label>
+            <textarea id="ou-note" class="md-textarea" rows="3" placeholder="官方異動說明或檢附連結"></textarea>
+          </div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="oia-update-form" class="md-btn md-btn-filled md-primary">發布並加蓋校方確認</button>
+      </div>
+    </dialog>
+
+    <dialog id="account-dialog" class="md-dialog" closedby="any" aria-labelledby="account-dialog-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="account-dialog-title">帳號狀態</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="account-dialog-body"></div>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>關閉</button>
+        <button type="button" id="account-logout-btn" class="md-btn md-btn-outline md-danger">登出</button>
+      </div>
+    </dialog>
+
+    <div class="md-toast-region" id="md-toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/static/vendor/lucide/0.468.0/lucide.min.js" defer></script>
+    <script src="/static/service-panels.js?v=20261229-tidy-1" defer></script>
+  </body>
+</html>

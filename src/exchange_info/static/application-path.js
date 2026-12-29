@@ -190,6 +190,16 @@ function totals(list=levels()){
   const counted=list.filter(required),done=counted.filter(isDone).length;
   return {value:done,total:counted.length,done,count:counted.length,started:counted.filter(l=>status(l)==='started').length,pending:list.filter(l=>!l.external&&l.conditional&&record(l.id).applicable==null).length};
 }
+// done / started / todo for one task, by the same rules as totals(); used by the checklist and by the charts above it.
+const taskState=l=>isDone(l)?'done':status(l)==='started'?'started':'todo';
+function summary(){
+  if(!view)return null;
+  const counted=levels().filter(required),byStage=new Map();
+  const count=list=>({total:list.length,done:list.filter(l=>taskState(l)==='done').length,started:list.filter(l=>taskState(l)==='started').length});
+  for(const l of counted){if(!byStage.has(l.stageTitle))byStage.set(l.stageTitle,[]);byStage.get(l.stageTitle).push(l);}
+  return {...count(counted),waiting:counted.filter(l=>taskState(l)!=='done'&&missing(l).length).length,
+    stages:[...byStage].map(([title,list])=>({title,...count(list)}))};
+}
 const key=()=>[state.account?.id||'',state.authSessionEpoch,activeHomeSchool()].join('|');
 const query=()=>'?'+new URLSearchParams({home_school:activeHomeSchool()});
 const pathUrl=()=>'/account/application-paths/'+encodeURIComponent(plan().id);
@@ -216,6 +226,7 @@ function toast(text,error=false,action=null){
 function message(text,action='',extra=''){
   $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;$('#archive-plan').hidden=true;
   $('#path-message').innerHTML='<div id="empty-view" class="ap-empty">'+icon('route')+'<p>'+esc(text)+'</p>'+(action?'<div class="ap-empty-actions">'+action+'</div>':'')+extra+'</div>';icons();
+  window.UniWayMemberSpace?.overview(active&&route().get('view')!=='schedule');
 }
 function emptyShortlistHtml(){
   const order=(typeof discoveryData==='function'?discoveryData()?.preference_order:[])||[];
@@ -283,6 +294,8 @@ function init(){
     const calToggle=e.target.closest('[data-calendar-todo-toggle]');
     if(calToggle){if(typeof updateCalendarTaskStatus==='function')updateCalendarTaskStatus(calToggle.dataset.calendarTodoToggle,'ready');if(active&&route().get('view')==='today')renderToday();window.UniWayTracker?.render();return;}
     const restoreBtn=e.target.closest('[data-restore-plan]');if(restoreBtn)restorePlan(restoreBtn.dataset.restorePlan);
+    const filter=e.target.closest('[data-task-filter]');if(filter){filterTasks(filter.dataset.taskFilter);return;}
+    const stageBar=e.target.closest('[data-open-stage]');if(stageBar){openStage(stageBar.dataset.openStage);return;}
     if(e.target.closest('.ap-menu-list button'))e.target.closest('.ap-menu').open=false;
     const link=e.target.closest('#path-tool-host a[href^="#"]');
     if(link){const url=toolHref(link.getAttribute('href').slice(1));if(url){e.preventDefault();location.hash=url;}}
@@ -373,6 +386,7 @@ function render(){
   else if(tab==='schedule'){activeId=null;renderSchedule();}
   else if(tab==='workspace'){activeId=null;renderExchangeWorkspace();}
   else{activeId=null;renderMap();requestAnimationFrame(()=>{if(mapPosition!==null&&mapPositionPlan===plan().id)$('#map-scroll').scrollTop=mapPosition;else scrollMap(n?.id,'instant');});}
+  window.UniWayMemberSpace?.overview(tab==='today',summary());
   icons();
 }
 function error(text){const el=$('#level-error');if(el){el.hidden=false;el.textContent=text;el.tabIndex=-1;el.focus();}else toast(text,true);}
@@ -1190,8 +1204,20 @@ function renderToday(){
       '<div class="today-actions">'+(n?'<a class="today-primary" href="'+href('level',n.id,'today')+'">'+(resume?'繼續':'開始')+icon('arrow-right')+'</a>':'')+(n&&urls(n)[0]?'<a class="today-source" href="'+esc(urls(n)[0])+'" target="_blank" rel="noopener noreferrer">官方來源'+icon('arrow-up-right')+'</a>':'')+'</div></section>'+
       '<aside class="today-panel" aria-label="期限">'+deadlineHtml(due,source)+'</aside></div></div>';
 }
+let taskFilter='all';
+function filterTasks(next){taskFilter=next;renderOverview();$('[data-task-filter="'+taskFilter+'"]')?.focus();}
+function openStage(title){
+  taskFilter='all';renderOverview();
+  const stage=$$('.task-stage').find(node=>node.dataset.stage===title);if(!stage)return;
+  stage.open=true;
+  stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  stage.querySelector('summary').focus({preventScroll:true});
+}
 function renderOverview(){
-  $('#overview-summary').innerHTML='<h2>準備清單</h2>';
+  const tally=summary(),counts={all:tally.total,started:tally.started,todo:tally.total-tally.started-tally.done,done:tally.done};
+  if(taskFilter!=='all'&&!counts[taskFilter])taskFilter='all';
+  $('#overview-summary').innerHTML='<h2>準備清單</h2><div class="task-filter" role="group" aria-label="依狀態篩選">'+
+    [['all','全部'],['started','進行中'],['todo','還沒開始'],['done','已完成']].map(([id,name])=>'<button type="button" data-task-filter="'+id+'" aria-pressed="'+(taskFilter===id)+'"'+(counts[id]?'':' disabled')+'>'+name+'<span>'+counts[id]+'</span></button>').join('')+'</div>';
   const groups=new Map();
   for(const l of levels()){
     if(setup(l))continue;
@@ -1200,14 +1226,16 @@ function renderOverview(){
   }
   const n=next();
   const groupOrder=([title])=>title==='校方通知紀錄'?1:title==='選用寫作協助'?2:0;
-  $('#overview-stages').innerHTML=[...groups].sort((a,b)=>groupOrder(a)-groupOrder(b)).map(([title,items])=>{
+  const filtered=taskFilter!=='all',shown=list=>filtered?list.filter(l=>required(l)&&taskState(l)===taskFilter):list;
+  $('#overview-stages').innerHTML=[...groups].map(([title,items])=>[title,items,shown(items)]).filter(([,,rows])=>rows.length).sort((a,b)=>groupOrder(a)-groupOrder(b)).map(([title,items,rows])=>{
     const optional=title==='選用寫作協助',external=items.every(l=>l.external);
-    const st=totals(items),open=!optional&&!external&&(items.some(l=>l.id===n?.id)||(!n&&st.done<st.count));
-    return '<details class="task-stage" '+(open?'open':'')+'><summary><h3>'+esc(title)+'</h3><span>'+(external?'自行記錄':optional?'選用':st.done+' / '+st.count)+'</span></summary>'+items.map(l=>{
+    const st=totals(items),open=filtered||!optional&&!external&&(items.some(l=>l.id===n?.id)||(!n&&st.done<st.count));
+    return '<details class="task-stage" data-stage="'+esc(title)+'" '+(open?'open':'')+'><summary><h3>'+esc(title)+'</h3><span>'+(external?'自行記錄':optional?'選用':st.done+' / '+st.count)+'</span></summary>'+rows.map(l=>{
       const s=status(l),pending=l.conditional&&record(l.id).applicable==null;
       const isCguNotice=l.external&&l.id.startsWith('cgu-');
       const label=isCguNotice?(hasContent(l)?record(l.id).value:(l.cgu_level_type==='oia_notice'?'待國際處更新':'待合作校通知')):l.external?(hasContent(l)?'已記錄':'等待通知'):s==='skipped'?'不適用':pending?'待確認適用性':s==='done'?'':l.kind==='checks'&&l.progress.value?l.progress.value+' / '+l.progress.total+' 符合':s==='started'?'進行中':missing(l).length?'待前置事項':'';
-      return '<a class="task-row '+(s==='done'?'is-done':'')+(l.id===n?.id?' is-next':'')+'" href="'+href('level',l.id,'today')+'">'+icon(s==='done'?'circle-check':isCguNotice?(hasContent(l)?'bell-ring':'bell'):missing(l).length?'lock-keyhole':s==='started'?'circle-dot':'circle')+'<strong>'+esc(l.title)+'</strong><span>'+esc(label)+'</span>'+icon('chevron-right')+'</a>';
+      const pill=label||(s==='done'?'已完成':required(l)?'還沒開始':''),tone=s==='done'?'done':s==='started'||hasContent(l)?'started':missing(l).length?'wait':'todo';
+      return '<a class="task-row '+(s==='done'?'is-done':'')+(l.id===n?.id?' is-next':'')+'" href="'+href('level',l.id,'today')+'">'+icon(s==='done'?'circle-check':isCguNotice?(hasContent(l)?'bell-ring':'bell'):missing(l).length?'lock-keyhole':s==='started'?'circle-dot':'circle')+'<strong>'+esc(l.title)+'</strong><span class="task-pill" data-tone="'+tone+'">'+esc(pill)+'</span>'+icon('chevron-right')+'</a>';
     }).join('')+'</details>';
   }).join('');
   icons();
@@ -1223,5 +1251,5 @@ function startTarget(schoolName){
   location.hash='#my-application?'+new URLSearchParams(existing?{plan:existing.id,view:'today'}:{target:schoolName});
 }
 
-return {init,show,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
+return {init,show,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,summary,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
 })();

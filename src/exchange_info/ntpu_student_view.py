@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import re
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import requests
@@ -252,6 +254,28 @@ def _country_and_body(block: str, language_group: str) -> tuple[str, str]:
     return ("日本", compact) if language_group == "日語組" else ("未標示", compact)
 
 
+@lru_cache(maxsize=1)
+def _published_spellings() -> dict[str, str]:
+    """Names without their spaces, and the spelling each was first published under.
+
+    Saved schools are matched by the exact name, and pypdf versions differ in where they put the spaces.
+    """
+    names = json.loads((NTPU_OFFICIAL_DATA_DIR / "partner-name-spellings.json").read_text(encoding="utf-8"))["schools"]
+    return {"".join(name.split()): name for name in names}
+
+
+def _text_after_name(body: str, name: str) -> str:
+    """The rest of a row once the name's characters are used up, however the two are spaced."""
+    index = 0
+    for char in "".join(name.split()):
+        while index < len(body) and body[index].isspace():
+            index += 1
+        if index == len(body) or {"（": "(", "）": ")"}.get(body[index], body[index]) != char:
+            break  # a closing bracket the row left out
+        index += 1
+    return body[index:]
+
+
 def _school_name(body: str, language_group: str) -> str:
     if language_group == "中文組":
         before_group = re.split(r"\s+中文組\s+", body, maxsplit=1)[0]
@@ -294,7 +318,8 @@ def _partner_from_block(
     school_name = _school_name(body, language_group)
     if len(school_name) < 2:
         return None
-    details = _compact(body[len(school_name) :])
+    details = _compact(_text_after_name(body, school_name))
+    school_name = _published_spellings().get("".join(school_name.split()), school_name)
     period_match = re.search(
         r"(?<!第)(?:(?:1|一)學期(?:\s*(?:或|/|／)\s*(?:1|一)學?年)?|(?:1|一)學年)",
         details,

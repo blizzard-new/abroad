@@ -2604,6 +2604,97 @@
         "title": "AnonymousIdentitySession",
         "type": "object"
       },
+      "AnonymousSignalReceipt": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "faq",
+              "document_gap"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "meets_anonymity_threshold": {
+            "title": "Meets Anonymity Threshold",
+            "type": "boolean"
+          },
+          "min_anonymity_count": {
+            "default": 5,
+            "title": "Min Anonymity Count",
+            "type": "integer"
+          },
+          "recorded": {
+            "default": true,
+            "title": "Recorded",
+            "type": "boolean"
+          },
+          "school_id": {
+            "title": "School Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "school_id",
+          "kind",
+          "category",
+          "category_label",
+          "meets_anonymity_threshold"
+        ],
+        "title": "AnonymousSignalReceipt",
+        "type": "object"
+      },
+      "AnonymousStatItem": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "display_count": {
+            "title": "Display Count",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "min_anonymity_count": {
+            "default": 5,
+            "title": "Min Anonymity Count",
+            "type": "integer"
+          },
+          "suppressed": {
+            "title": "Suppressed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "label",
+          "suppressed",
+          "display_count"
+        ],
+        "title": "AnonymousStatItem",
+        "type": "object"
+      },
       "ApplicationApplicabilityStatus": {
         "enum": [
           "verified",
@@ -8658,6 +8749,179 @@
         "title": "Body_notice_extract_account_application_paths__plan_id__workspace_extract_post",
         "type": "object"
       },
+      "BookingMessage": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "sender_alias": {
+            "title": "Sender Alias",
+            "type": "string"
+          },
+          "sender_role": {
+            "enum": [
+              "student",
+              "mentor"
+            ],
+            "title": "Sender Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "sender_role",
+          "sender_alias",
+          "body",
+          "created_at"
+        ],
+        "title": "BookingMessage",
+        "type": "object"
+      },
+      "BrochureConstraintSnapshot": {
+        "properties": {
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "estimated_chars_per_a4_page": {
+            "default": 900,
+            "title": "Estimated Chars Per A4 Page",
+            "type": "integer"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "max_a4_pages_hint": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max A4 Pages Hint"
+          },
+          "max_chars": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Chars"
+          },
+          "min_chars": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Chars"
+          },
+          "official_limit_summary": {
+            "title": "Official Limit Summary",
+            "type": "string"
+          },
+          "pitfall_alerts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pitfall Alerts",
+            "type": "array"
+          },
+          "required_headings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Headings",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "rules_verified": {
+            "default": true,
+            "title": "Rules Verified",
+            "type": "boolean"
+          },
+          "school_id": {
+            "title": "School Id",
+            "type": "string"
+          },
+          "school_name": {
+            "title": "School Name",
+            "type": "string"
+          },
+          "scoring_weight_headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scoring Weight Headline"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "school_id",
+          "school_name",
+          "document_type",
+          "official_limit_summary"
+        ],
+        "title": "BrochureConstraintSnapshot",
+        "type": "object"
+      },
       "BudgetFit": {
         "description": "Sourced monthly living cost against the student's monthly budget (TWD).",
         "properties": {
@@ -9415,6 +9679,161 @@
           "status"
         ],
         "title": "CatalogueSourceStatus",
+        "type": "object"
+      },
+      "ComebackPlanRequest": {
+        "properties": {
+          "existing_documents": {
+            "items": {
+              "$ref": "#/components/schemas/ExistingDocumentInput"
+            },
+            "maxItems": 25,
+            "title": "Existing Documents",
+            "type": "array"
+          },
+          "home_school": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home School"
+          },
+          "language_tests": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageScoreInput"
+            },
+            "maxItems": 15,
+            "title": "Language Tests",
+            "type": "array"
+          },
+          "preferred_regions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Preferred Regions",
+            "type": "array"
+          },
+          "reference_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Date"
+          },
+          "rejected_partners": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Rejected Partners",
+            "type": "array"
+          }
+        },
+        "title": "ComebackPlanRequest",
+        "type": "object"
+      },
+      "ComebackPlanResponse": {
+        "properties": {
+          "home_official_url": {
+            "title": "Home Official Url",
+            "type": "string"
+          },
+          "home_school_id": {
+            "title": "Home School Id",
+            "type": "string"
+          },
+          "home_school_name": {
+            "title": "Home School Name",
+            "type": "string"
+          },
+          "home_short_name": {
+            "title": "Home Short Name",
+            "type": "string"
+          },
+          "honesty_notice": {
+            "title": "Honesty Notice",
+            "type": "string"
+          },
+          "language_validity": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageValidityResult"
+            },
+            "title": "Language Validity",
+            "type": "array"
+          },
+          "next_cycle_target_date": {
+            "title": "Next Cycle Target Date",
+            "type": "string"
+          },
+          "preferred_regions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Preferred Regions",
+            "type": "array"
+          },
+          "recovery_tracks": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryTrack"
+            },
+            "title": "Recovery Tracks",
+            "type": "array"
+          },
+          "reference_date": {
+            "title": "Reference Date",
+            "type": "string"
+          },
+          "rejected_partners": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rejected Partners",
+            "type": "array"
+          },
+          "reusable_documents": {
+            "items": {
+              "$ref": "#/components/schemas/ReusableDocumentItem"
+            },
+            "title": "Reusable Documents",
+            "type": "array"
+          },
+          "school_window_summary": {
+            "additionalProperties": true,
+            "title": "School Window Summary",
+            "type": "object"
+          },
+          "second_round_target_date": {
+            "title": "Second Round Target Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "home_school_id",
+          "home_school_name",
+          "home_short_name",
+          "home_official_url",
+          "reference_date",
+          "second_round_target_date",
+          "next_cycle_target_date",
+          "rejected_partners",
+          "preferred_regions",
+          "school_window_summary",
+          "language_validity",
+          "reusable_documents",
+          "recovery_tracks",
+          "honesty_notice"
+        ],
+        "title": "ComebackPlanResponse",
         "type": "object"
       },
       "CommunityAnswer": {
@@ -10572,6 +10991,342 @@
           }
         },
         "title": "CoverageSummary",
+        "type": "object"
+      },
+      "CreditMapQueryResult": {
+        "properties": {
+          "approved_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Approved Count",
+            "type": "integer"
+          },
+          "available_home_schools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Home Schools",
+            "type": "array"
+          },
+          "available_partner_countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Partner Countries",
+            "type": "array"
+          },
+          "csv_export_unlocked": {
+            "default": false,
+            "title": "Csv Export Unlocked",
+            "type": "boolean"
+          },
+          "empty_state_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empty State Message"
+          },
+          "has_season_pass": {
+            "default": false,
+            "title": "Has Season Pass",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreditTransferCase"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "partial_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Partial Count",
+            "type": "integer"
+          },
+          "rejected_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "season_pass_price_ntd": {
+            "default": 490,
+            "title": "Season Pass Price Ntd",
+            "type": "integer"
+          },
+          "total_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Count",
+            "type": "integer"
+          }
+        },
+        "title": "CreditMapQueryResult",
+        "type": "object"
+      },
+      "CreditTransferCase": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected",
+              "partial"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "decision_label": {
+            "title": "Decision Label",
+            "type": "string"
+          },
+          "exchange_term": {
+            "title": "Exchange Term",
+            "type": "string"
+          },
+          "foreign_course_code": {
+            "default": "",
+            "title": "Foreign Course Code",
+            "type": "string"
+          },
+          "foreign_course_name": {
+            "title": "Foreign Course Name",
+            "type": "string"
+          },
+          "foreign_credits": {
+            "title": "Foreign Credits",
+            "type": "number"
+          },
+          "home_course_code": {
+            "default": "",
+            "title": "Home Course Code",
+            "type": "string"
+          },
+          "home_course_name": {
+            "title": "Home Course Name",
+            "type": "string"
+          },
+          "home_credits": {
+            "title": "Home Credits",
+            "type": "number"
+          },
+          "home_department": {
+            "title": "Home Department",
+            "type": "string"
+          },
+          "home_school_id": {
+            "title": "Home School Id",
+            "type": "string"
+          },
+          "home_school_name": {
+            "title": "Home School Name",
+            "type": "string"
+          },
+          "is_owner": {
+            "default": false,
+            "title": "Is Owner",
+            "type": "boolean"
+          },
+          "lock_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Message"
+          },
+          "notes_locked": {
+            "default": false,
+            "title": "Notes Locked",
+            "type": "boolean"
+          },
+          "partner_country": {
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_school": {
+            "title": "Partner School",
+            "type": "string"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "submitted_by_alias": {
+            "title": "Submitted By Alias",
+            "type": "string"
+          },
+          "syllabus_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllabus Note"
+          },
+          "verified_school_email": {
+            "default": false,
+            "title": "Verified School Email",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "case_id",
+          "home_school_id",
+          "home_school_name",
+          "home_department",
+          "partner_country",
+          "partner_school",
+          "foreign_course_name",
+          "foreign_credits",
+          "home_course_name",
+          "home_credits",
+          "decision",
+          "decision_label",
+          "exchange_term",
+          "submitted_by_alias",
+          "created_at"
+        ],
+        "title": "CreditTransferCase",
+        "type": "object"
+      },
+      "CreditTransferCaseCreate": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected",
+              "partial"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "exchange_term": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Exchange Term",
+            "type": "string"
+          },
+          "foreign_course_code": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Foreign Course Code",
+            "type": "string"
+          },
+          "foreign_course_name": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Foreign Course Name",
+            "type": "string"
+          },
+          "foreign_credits": {
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Foreign Credits",
+            "type": "number"
+          },
+          "home_course_code": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Home Course Code",
+            "type": "string"
+          },
+          "home_course_name": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Home Course Name",
+            "type": "string"
+          },
+          "home_credits": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Home Credits",
+            "type": "number"
+          },
+          "home_department": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Home Department",
+            "type": "string"
+          },
+          "home_school": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Home School",
+            "type": "string"
+          },
+          "partner_country": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_school": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Partner School",
+            "type": "string"
+          },
+          "rejection_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Rejection Reason",
+            "type": "string"
+          },
+          "submitted_by_alias": {
+            "default": "匿名同學",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Submitted By Alias",
+            "type": "string"
+          },
+          "syllabus_note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Syllabus Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "home_school",
+          "home_department",
+          "partner_country",
+          "partner_school",
+          "foreign_course_name",
+          "foreign_credits",
+          "home_course_name",
+          "home_credits",
+          "decision",
+          "exchange_term"
+        ],
+        "title": "CreditTransferCaseCreate",
         "type": "object"
       },
       "CrossSchoolConversionHooks": {
@@ -13051,6 +13806,102 @@
         "title": "DocumentCheckResult",
         "type": "object"
       },
+      "DocumentPrecheckResult": {
+        "properties": {
+          "base_check": {
+            "$ref": "#/components/schemas/DocumentCheckResult"
+          },
+          "brochure_compliance_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Brochure Compliance Score",
+            "type": "integer"
+          },
+          "brochure_constraints": {
+            "$ref": "#/components/schemas/BrochureConstraintSnapshot"
+          },
+          "brochure_issues": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentCheckIssue"
+            },
+            "title": "Brochure Issues",
+            "type": "array"
+          },
+          "brochure_passed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Brochure Passed",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "estimated_a4_pages": {
+            "minimum": 0.0,
+            "title": "Estimated A4 Pages",
+            "type": "number"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "heading_coverage": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Heading Coverage",
+            "type": "object"
+          },
+          "home_school_id": {
+            "title": "Home School Id",
+            "type": "string"
+          },
+          "home_school_name": {
+            "title": "Home School Name",
+            "type": "string"
+          },
+          "missing_headings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Headings",
+            "type": "array"
+          },
+          "source_kind": {
+            "enum": [
+              "file_upload",
+              "workbench_draft"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "home_school_id",
+          "home_school_name",
+          "document_type",
+          "source_kind",
+          "file_name",
+          "base_check",
+          "brochure_constraints",
+          "estimated_a4_pages",
+          "brochure_compliance_score",
+          "summary"
+        ],
+        "title": "DocumentPrecheckResult",
+        "type": "object"
+      },
       "DocumentRecord": {
         "properties": {
           "applies_to": {
@@ -13124,6 +13975,430 @@
           "source_url"
         ],
         "title": "DocumentRecord",
+        "type": "object"
+      },
+      "DocumentReviewOrder": {
+        "properties": {
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewAnnotation"
+            },
+            "title": "Annotations",
+            "type": "array"
+          },
+          "brochure_compliance_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Brochure Compliance Score",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "draft_excerpt": {
+            "default": "",
+            "title": "Draft Excerpt",
+            "type": "string"
+          },
+          "draft_sha256": {
+            "title": "Draft Sha256",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "home_school_id": {
+            "title": "Home School Id",
+            "type": "string"
+          },
+          "home_school_name": {
+            "title": "Home School Name",
+            "type": "string"
+          },
+          "includes_revision": {
+            "title": "Includes Revision",
+            "type": "boolean"
+          },
+          "max_revisions": {
+            "title": "Max Revisions",
+            "type": "integer"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "payment_method": {
+            "default": "bank_transfer",
+            "title": "Payment Method",
+            "type": "string"
+          },
+          "payment_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Reference"
+          },
+          "plan_id": {
+            "enum": [
+              "single_study_plan",
+              "full_package"
+            ],
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plan_name": {
+            "title": "Plan Name",
+            "type": "string"
+          },
+          "precheck_snapshot": {
+            "$ref": "#/components/schemas/DocumentPrecheckResult"
+          },
+          "price_ntd": {
+            "title": "Price Ntd",
+            "type": "integer"
+          },
+          "review_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Started At"
+          },
+          "reviewer_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Alias"
+          },
+          "revision_count": {
+            "default": 0,
+            "title": "Revision Count",
+            "type": "integer"
+          },
+          "revision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Note"
+          },
+          "revision_requested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Requested At"
+          },
+          "sla_hours": {
+            "default": 48,
+            "title": "Sla Hours",
+            "type": "integer"
+          },
+          "source_kind": {
+            "enum": [
+              "file_upload",
+              "workbench_draft"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending_payment",
+              "paid_queued",
+              "in_review",
+              "delivered",
+              "revision_requested"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "student_note": {
+            "default": "",
+            "title": "Student Note",
+            "type": "string"
+          },
+          "summary_feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Feedback"
+          },
+          "target_partners": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Target Partners",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_key": {
+            "title": "User Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "user_key",
+          "plan_id",
+          "plan_name",
+          "price_ntd",
+          "includes_revision",
+          "max_revisions",
+          "home_school_id",
+          "home_school_name",
+          "document_type",
+          "source_kind",
+          "file_name",
+          "draft_sha256",
+          "precheck_snapshot",
+          "status",
+          "created_at",
+          "brochure_compliance_score",
+          "updated_at"
+        ],
+        "title": "DocumentReviewOrder",
+        "type": "object"
+      },
+      "DocumentReviewOrderCreate": {
+        "properties": {
+          "document_type": {
+            "default": "study_plan",
+            "maxLength": 40,
+            "title": "Document Type",
+            "type": "string"
+          },
+          "draft_sections": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Sections"
+          },
+          "draft_text": {
+            "anyOf": [
+              {
+                "maxLength": 80000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Text"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "home_school": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Home School",
+            "type": "string"
+          },
+          "payment_method": {
+            "default": "bank_transfer",
+            "enum": [
+              "bank_transfer",
+              "checkout_link"
+            ],
+            "title": "Payment Method",
+            "type": "string"
+          },
+          "payment_reference": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Reference"
+          },
+          "plan_id": {
+            "enum": [
+              "single_study_plan",
+              "full_package"
+            ],
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "student_note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Student Note",
+            "type": "string"
+          },
+          "target_partners": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Target Partners",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan_id",
+          "home_school"
+        ],
+        "title": "DocumentReviewOrderCreate",
+        "type": "object"
+      },
+      "DocumentReviewPlan": {
+        "properties": {
+          "deliverables": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Deliverables",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "includes_revision": {
+            "default": false,
+            "title": "Includes Revision",
+            "type": "boolean"
+          },
+          "max_revisions": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Max Revisions",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan_id": {
+            "enum": [
+              "single_study_plan",
+              "full_package"
+            ],
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "price_ntd": {
+            "minimum": 0.0,
+            "title": "Price Ntd",
+            "type": "integer"
+          },
+          "pricing_badge": {
+            "default": "早鳥價",
+            "title": "Pricing Badge",
+            "type": "string"
+          },
+          "sla_hours": {
+            "default": 48,
+            "minimum": 1.0,
+            "title": "Sla Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "name",
+          "price_ntd",
+          "description"
+        ],
+        "title": "DocumentReviewPlan",
         "type": "object"
       },
       "DocumentRewriteRequest": {
@@ -13567,6 +14842,69 @@
           "result"
         ],
         "title": "ExchangeSourceCheck",
+        "type": "object"
+      },
+      "ExistingDocumentInput": {
+        "properties": {
+          "doc_type": {
+            "enum": [
+              "study_plan",
+              "cv",
+              "autobiography",
+              "recommendation",
+              "transcript",
+              "other"
+            ],
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "default": "draft",
+            "enum": [
+              "draft",
+              "ready",
+              "submitted",
+              "needs_revision"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_type",
+          "title"
+        ],
+        "title": "ExistingDocumentInput",
         "type": "object"
       },
       "ExperienceBookmark": {
@@ -14111,6 +15449,140 @@
         "title": "HomeSelectionRules",
         "type": "object"
       },
+      "LanguageScoreInput": {
+        "properties": {
+          "score": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Score",
+            "type": "string"
+          },
+          "test_date": {
+            "format": "date",
+            "title": "Test Date",
+            "type": "string"
+          },
+          "test_type": {
+            "enum": [
+              "toefl_ibt",
+              "ielts",
+              "toeic",
+              "jlpt",
+              "topik",
+              "delf",
+              "goethe"
+            ],
+            "title": "Test Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "test_type",
+          "score",
+          "test_date"
+        ],
+        "title": "LanguageScoreInput",
+        "type": "object"
+      },
+      "LanguageValidityResult": {
+        "properties": {
+          "action_advice": {
+            "title": "Action Advice",
+            "type": "string"
+          },
+          "days_until_expiry": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Until Expiry"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "institution_note": {
+            "title": "Institution Note",
+            "type": "string"
+          },
+          "is_permanent": {
+            "title": "Is Permanent",
+            "type": "boolean"
+          },
+          "reusable_for_next_cycle": {
+            "title": "Reusable For Next Cycle",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "string"
+          },
+          "status_label": {
+            "title": "Status Label",
+            "type": "string"
+          },
+          "still_valid": {
+            "title": "Still Valid",
+            "type": "boolean"
+          },
+          "test_date": {
+            "title": "Test Date",
+            "type": "string"
+          },
+          "test_type": {
+            "enum": [
+              "toefl_ibt",
+              "ielts",
+              "toeic",
+              "jlpt",
+              "topik",
+              "delf",
+              "goethe"
+            ],
+            "title": "Test Type",
+            "type": "string"
+          },
+          "valid_for_second_round": {
+            "title": "Valid For Second Round",
+            "type": "boolean"
+          },
+          "validity_rule": {
+            "title": "Validity Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "test_type",
+          "display_name",
+          "score",
+          "test_date",
+          "is_permanent",
+          "validity_rule",
+          "still_valid",
+          "valid_for_second_round",
+          "reusable_for_next_cycle",
+          "status_label",
+          "action_advice",
+          "institution_note"
+        ],
+        "title": "LanguageValidityResult",
+        "type": "object"
+      },
       "LifeCategory": {
         "properties": {
           "evidence": {
@@ -14274,6 +15746,537 @@
         "title": "LifeSource",
         "type": "object"
       },
+      "MentorBooking": {
+        "properties": {
+          "booking_id": {
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "cancellation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "consultation_topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consultation Topics",
+            "type": "array"
+          },
+          "contact_sharing_unlocked": {
+            "default": false,
+            "title": "Contact Sharing Unlocked",
+            "type": "boolean"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "default": 30,
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "escrow_policy": {
+            "default": "平台透明揭露 30 分鐘諮詢費與服務費分拆；學長姐確認時段前禁止於站內交換私訊帳號、電話或匯款帳號。",
+            "title": "Escrow Policy",
+            "type": "string"
+          },
+          "is_cross_school_match": {
+            "title": "Is Cross School Match",
+            "type": "boolean"
+          },
+          "mentor_display_name": {
+            "title": "Mentor Display Name",
+            "type": "string"
+          },
+          "mentor_home_school_id": {
+            "title": "Mentor Home School Id",
+            "type": "string"
+          },
+          "mentor_home_school_name": {
+            "title": "Mentor Home School Name",
+            "type": "string"
+          },
+          "mentor_id": {
+            "title": "Mentor Id",
+            "type": "string"
+          },
+          "mentor_payout_ntd": {
+            "title": "Mentor Payout Ntd",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/BookingMessage"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "partner_country": {
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_school": {
+            "title": "Partner School",
+            "type": "string"
+          },
+          "platform_fee_ntd": {
+            "title": "Platform Fee Ntd",
+            "type": "integer"
+          },
+          "platform_fee_rate": {
+            "title": "Platform Fee Rate",
+            "type": "number"
+          },
+          "selected_slot": {
+            "title": "Selected Slot",
+            "type": "string"
+          },
+          "session_fee_ntd": {
+            "title": "Session Fee Ntd",
+            "type": "integer"
+          },
+          "status": {
+            "default": "requested",
+            "enum": [
+              "requested",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "student_alias": {
+            "title": "Student Alias",
+            "type": "string"
+          },
+          "student_home_school_id": {
+            "title": "Student Home School Id",
+            "type": "string"
+          },
+          "student_home_school_name": {
+            "title": "Student Home School Name",
+            "type": "string"
+          },
+          "student_user_id": {
+            "title": "Student User Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "booking_id",
+          "mentor_id",
+          "mentor_display_name",
+          "mentor_home_school_id",
+          "mentor_home_school_name",
+          "student_user_id",
+          "student_alias",
+          "student_home_school_id",
+          "student_home_school_name",
+          "is_cross_school_match",
+          "partner_country",
+          "partner_school",
+          "selected_slot",
+          "session_fee_ntd",
+          "platform_fee_rate",
+          "platform_fee_ntd",
+          "mentor_payout_ntd",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MentorBooking",
+        "type": "object"
+      },
+      "MentorBookingCreate": {
+        "properties": {
+          "commission_rate": {
+            "default": 0.18,
+            "title": "Commission Rate",
+            "type": "number"
+          },
+          "consultation_topics": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Consultation Topics",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          },
+          "selected_slot": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Selected Slot",
+            "type": "string"
+          },
+          "student_alias": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Student Alias",
+            "type": "string"
+          },
+          "student_home_school": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Student Home School",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_alias",
+          "student_home_school",
+          "selected_slot"
+        ],
+        "title": "MentorBookingCreate",
+        "type": "object"
+      },
+      "MentorBookingMessageRequest": {
+        "properties": {
+          "body": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "sender_alias": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Alias"
+          },
+          "sender_role": {
+            "default": "student",
+            "enum": [
+              "student",
+              "mentor"
+            ],
+            "title": "Sender Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "MentorBookingMessageRequest",
+        "type": "object"
+      },
+      "MentorBookingStatusRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "confirmed",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "MentorBookingStatusRequest",
+        "type": "object"
+      },
+      "MentorProfile": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "available_slots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Slots",
+            "type": "array"
+          },
+          "bio": {
+            "default": "",
+            "title": "Bio",
+            "type": "string"
+          },
+          "booked_slots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Booked Slots",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "exchange_term": {
+            "title": "Exchange Term",
+            "type": "string"
+          },
+          "home_school_id": {
+            "title": "Home School Id",
+            "type": "string"
+          },
+          "home_school_name": {
+            "title": "Home School Name",
+            "type": "string"
+          },
+          "home_short_name": {
+            "title": "Home Short Name",
+            "type": "string"
+          },
+          "mentor_id": {
+            "title": "Mentor Id",
+            "type": "string"
+          },
+          "partner_country": {
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_school": {
+            "title": "Partner School",
+            "type": "string"
+          },
+          "remaining_slots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Remaining Slots",
+            "type": "array"
+          },
+          "session_duration_minutes": {
+            "default": 30,
+            "title": "Session Duration Minutes",
+            "type": "integer"
+          },
+          "session_fee_ntd": {
+            "title": "Session Fee Ntd",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "verified_school_domain": {
+            "title": "Verified School Domain",
+            "type": "string"
+          },
+          "verified_school_email": {
+            "default": true,
+            "title": "Verified School Email",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mentor_id",
+          "display_name",
+          "verified_school_domain",
+          "home_school_id",
+          "home_school_name",
+          "home_short_name",
+          "partner_country",
+          "partner_school",
+          "exchange_term",
+          "department",
+          "topics",
+          "session_fee_ntd",
+          "available_slots",
+          "created_at"
+        ],
+        "title": "MentorProfile",
+        "type": "object"
+      },
+      "MentorProfileCreate": {
+        "properties": {
+          "account_email": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Email"
+          },
+          "available_slots": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Available Slots",
+            "type": "array"
+          },
+          "bio": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Bio",
+            "type": "string"
+          },
+          "department": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Department",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "exchange_term": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Exchange Term",
+            "type": "string"
+          },
+          "home_school": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Home School",
+            "type": "string"
+          },
+          "partner_country": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_school": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Partner School",
+            "type": "string"
+          },
+          "session_fee_ntd": {
+            "default": 600,
+            "maximum": 2000.0,
+            "minimum": 300.0,
+            "title": "Session Fee Ntd",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Topics",
+            "type": "array"
+          },
+          "verified_school_email": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified School Email"
+          }
+        },
+        "required": [
+          "display_name",
+          "home_school",
+          "partner_country",
+          "partner_school",
+          "exchange_term",
+          "department",
+          "topics",
+          "available_slots"
+        ],
+        "title": "MentorProfileCreate",
+        "type": "object"
+      },
       "MobileSessionExchange": {
         "properties": {
           "code": {
@@ -14398,6 +16401,569 @@
           }
         },
         "title": "NotificationRunResult",
+        "type": "object"
+      },
+      "OiaBrochureEntry": {
+        "properties": {
+          "application_deadline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Deadline"
+          },
+          "entry_key": {
+            "title": "Entry Key",
+            "type": "string"
+          },
+          "official_notice_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Notice Note"
+          },
+          "official_notice_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Notice Url"
+          },
+          "partner_quota_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "closed",
+                  "waitlist"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Quota Status"
+          },
+          "partner_school": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner School"
+          },
+          "revision_number": {
+            "default": 0,
+            "title": "Revision Number",
+            "type": "integer"
+          },
+          "study_plan_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Plan Limit"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by_officer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Officer"
+          },
+          "verified_by_oia": {
+            "default": false,
+            "title": "Verified By Oia",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entry_key"
+        ],
+        "title": "OiaBrochureEntry",
+        "type": "object"
+      },
+      "OiaBrochureUpdateCreate": {
+        "properties": {
+          "application_deadline": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Deadline"
+          },
+          "entry_key": {
+            "default": "home_brochure",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Entry Key",
+            "type": "string"
+          },
+          "official_notice_note": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Notice Note"
+          },
+          "official_notice_url": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Notice Url"
+          },
+          "partner_quota_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "closed",
+                  "waitlist"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Quota Status"
+          },
+          "partner_school": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner School"
+          },
+          "study_plan_limit": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Plan Limit"
+          }
+        },
+        "title": "OiaBrochureUpdateCreate",
+        "type": "object"
+      },
+      "OiaDashboardResponse": {
+        "properties": {
+          "anonymous_document_gap_stats": {
+            "items": {
+              "$ref": "#/components/schemas/AnonymousStatItem"
+            },
+            "title": "Anonymous Document Gap Stats",
+            "type": "array"
+          },
+          "anonymous_faq_clusters": {
+            "items": {
+              "$ref": "#/components/schemas/AnonymousStatItem"
+            },
+            "title": "Anonymous Faq Clusters",
+            "type": "array"
+          },
+          "base_brochure": {
+            "additionalProperties": true,
+            "title": "Base Brochure",
+            "type": "object"
+          },
+          "brochure_entries": {
+            "items": {
+              "$ref": "#/components/schemas/OiaBrochureEntry"
+            },
+            "title": "Brochure Entries",
+            "type": "array"
+          },
+          "effective_brochure": {
+            "additionalProperties": true,
+            "title": "Effective Brochure",
+            "type": "object"
+          },
+          "is_pilot_school": {
+            "title": "Is Pilot School",
+            "type": "boolean"
+          },
+          "min_anonymity_count": {
+            "default": 5,
+            "title": "Min Anonymity Count",
+            "type": "integer"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "partner_count_hint": {
+            "title": "Partner Count Hint",
+            "type": "integer"
+          },
+          "privacy_notice": {
+            "title": "Privacy Notice",
+            "type": "string"
+          },
+          "revision_history": {
+            "items": {
+              "$ref": "#/components/schemas/OiaRevisionRecord"
+            },
+            "title": "Revision History",
+            "type": "array"
+          },
+          "school_id": {
+            "title": "School Id",
+            "type": "string"
+          },
+          "school_name": {
+            "title": "School Name",
+            "type": "string"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/OiaInstitutionalSubscription"
+          },
+          "supported_school_count": {
+            "title": "Supported School Count",
+            "type": "integer"
+          },
+          "total_document_gap_signals": {
+            "title": "Total Document Gap Signals",
+            "type": "integer"
+          },
+          "total_faq_signals": {
+            "title": "Total Faq Signals",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "school_id",
+          "school_name",
+          "short_name",
+          "official_url",
+          "partner_count_hint",
+          "supported_school_count",
+          "is_pilot_school",
+          "subscription",
+          "base_brochure",
+          "effective_brochure",
+          "brochure_entries",
+          "revision_history",
+          "privacy_notice",
+          "total_faq_signals",
+          "total_document_gap_signals",
+          "anonymous_faq_clusters",
+          "anonymous_document_gap_stats"
+        ],
+        "title": "OiaDashboardResponse",
+        "type": "object"
+      },
+      "OiaInstitutionalSubscription": {
+        "properties": {
+          "annual_list_price_ntd": {
+            "title": "Annual List Price Ntd",
+            "type": "integer"
+          },
+          "annual_plan_tier": {
+            "enum": [
+              "pilot_partner",
+              "standard_annual",
+              "campus_enterprise",
+              "unsubscribed_preview"
+            ],
+            "title": "Annual Plan Tier",
+            "type": "string"
+          },
+          "billing_cycle": {
+            "const": "annual",
+            "default": "annual",
+            "title": "Billing Cycle",
+            "type": "string"
+          },
+          "effective_annual_fee_ntd": {
+            "title": "Effective Annual Fee Ntd",
+            "type": "integer"
+          },
+          "included_capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Included Capabilities",
+            "type": "array"
+          },
+          "license_status": {
+            "enum": [
+              "pilot_active",
+              "active",
+              "preview"
+            ],
+            "title": "License Status",
+            "type": "string"
+          },
+          "school_id": {
+            "title": "School Id",
+            "type": "string"
+          },
+          "school_name": {
+            "title": "School Name",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "school_id",
+          "school_name",
+          "annual_plan_tier",
+          "license_status",
+          "annual_list_price_ntd",
+          "effective_annual_fee_ntd",
+          "summary",
+          "included_capabilities"
+        ],
+        "title": "OiaInstitutionalSubscription",
+        "type": "object"
+      },
+      "OiaRevisionRecord": {
+        "properties": {
+          "changes": {
+            "additionalProperties": true,
+            "title": "Changes",
+            "type": "object"
+          },
+          "entry_key": {
+            "title": "Entry Key",
+            "type": "string"
+          },
+          "officer_id": {
+            "title": "Officer Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "revision_number": {
+            "title": "Revision Number",
+            "type": "integer"
+          },
+          "school_id": {
+            "title": "School Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id",
+          "revision_number",
+          "school_id",
+          "entry_key",
+          "officer_id",
+          "changes",
+          "recorded_at"
+        ],
+        "title": "OiaRevisionRecord",
+        "type": "object"
+      },
+      "OiaSignalCreateRequest": {
+        "properties": {
+          "category": {
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Category",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "faq",
+              "document_gap"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "category"
+        ],
+        "title": "OiaSignalCreateRequest",
+        "type": "object"
+      },
+      "OiaUpdateResponse": {
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/OiaBrochureEntry"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/OiaRevisionRecord"
+          }
+        },
+        "required": [
+          "entry",
+          "revision"
+        ],
+        "title": "OiaUpdateResponse",
+        "type": "object"
+      },
+      "OrderPaymentConfirmRequest": {
+        "properties": {
+          "payment_reference": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Payment Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_reference"
+        ],
+        "title": "OrderPaymentConfirmRequest",
+        "type": "object"
+      },
+      "OrderReviewDeliverRequest": {
+        "properties": {
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewAnnotation"
+            },
+            "title": "Annotations",
+            "type": "array"
+          },
+          "brochure_compliance_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Brochure Compliance Score",
+            "type": "integer"
+          },
+          "reviewer_alias": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Alias"
+          },
+          "summary_feedback": {
+            "maxLength": 4000,
+            "minLength": 4,
+            "title": "Summary Feedback",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary_feedback",
+          "brochure_compliance_score"
+        ],
+        "title": "OrderReviewDeliverRequest",
+        "type": "object"
+      },
+      "OrderRevisionRequestBody": {
+        "properties": {
+          "revised_draft_text": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised Draft Text"
+          },
+          "revised_file_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised File Name"
+          },
+          "revision_note": {
+            "maxLength": 2000,
+            "minLength": 4,
+            "title": "Revision Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_note"
+        ],
+        "title": "OrderRevisionRequestBody",
         "type": "object"
       },
       "PageCategory": {
@@ -16981,6 +19547,274 @@
         "title": "RecentDiscoveryView",
         "type": "object"
       },
+      "RecoveryTrack": {
+        "properties": {
+          "action_steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Action Steps",
+            "type": "array"
+          },
+          "disclosure_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure Label"
+          },
+          "disclosure_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure Note"
+          },
+          "estimated_cost_note": {
+            "title": "Estimated Cost Note",
+            "type": "string"
+          },
+          "is_partner_referral": {
+            "default": false,
+            "title": "Is Partner Referral",
+            "type": "boolean"
+          },
+          "last_checked_at": {
+            "title": "Last Checked At",
+            "type": "string"
+          },
+          "official_source_title": {
+            "title": "Official Source Title",
+            "type": "string"
+          },
+          "official_source_url": {
+            "title": "Official Source Url",
+            "type": "string"
+          },
+          "priority_order": {
+            "title": "Priority Order",
+            "type": "integer"
+          },
+          "quota_status_label": {
+            "title": "Quota Status Label",
+            "type": "string"
+          },
+          "reusable_doc_types": {
+            "items": {
+              "enum": [
+                "study_plan",
+                "cv",
+                "autobiography",
+                "recommendation",
+                "transcript",
+                "other"
+              ],
+              "type": "string"
+            },
+            "title": "Reusable Doc Types",
+            "type": "array"
+          },
+          "season_pass_renewal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonPassRenewalOption"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subtitle": {
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "target_timeline_label": {
+            "title": "Target Timeline Label",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "track_id": {
+            "enum": [
+              "second_round_remaining",
+              "visiting_student",
+              "next_cycle",
+              "summer_and_language_referral"
+            ],
+            "title": "Track Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "track_id",
+          "title",
+          "subtitle",
+          "priority_order",
+          "quota_status_label",
+          "target_timeline_label",
+          "summary",
+          "action_steps",
+          "reusable_doc_types",
+          "official_source_title",
+          "official_source_url",
+          "last_checked_at",
+          "estimated_cost_note"
+        ],
+        "title": "RecoveryTrack",
+        "type": "object"
+      },
+      "ReusableDocumentItem": {
+        "properties": {
+          "applicable_tracks": {
+            "items": {
+              "enum": [
+                "second_round_remaining",
+                "visiting_student",
+                "next_cycle",
+                "summer_and_language_referral"
+              ],
+              "type": "string"
+            },
+            "title": "Applicable Tracks",
+            "type": "array"
+          },
+          "doc_type": {
+            "enum": [
+              "study_plan",
+              "cv",
+              "autobiography",
+              "recommendation",
+              "transcript",
+              "other"
+            ],
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "doc_type_label": {
+            "title": "Doc Type Label",
+            "type": "string"
+          },
+          "original_status": {
+            "enum": [
+              "draft",
+              "ready",
+              "submitted",
+              "needs_revision"
+            ],
+            "title": "Original Status",
+            "type": "string"
+          },
+          "original_title": {
+            "title": "Original Title",
+            "type": "string"
+          },
+          "recommended_updates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recommended Updates",
+            "type": "array"
+          },
+          "reusability_level": {
+            "enum": [
+              "direct_reuse",
+              "light_edit",
+              "targeted_rewrite"
+            ],
+            "title": "Reusability Level",
+            "type": "string"
+          },
+          "reusable_ratio_hint": {
+            "title": "Reusable Ratio Hint",
+            "type": "string"
+          },
+          "reuse_strategy": {
+            "title": "Reuse Strategy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_type",
+          "doc_type_label",
+          "original_title",
+          "original_status",
+          "reusability_level",
+          "reusable_ratio_hint",
+          "reuse_strategy",
+          "recommended_updates",
+          "applicable_tracks"
+        ],
+        "title": "ReusableDocumentItem",
+        "type": "object"
+      },
+      "ReviewAnnotation": {
+        "properties": {
+          "annotation_id": {
+            "title": "Annotation Id",
+            "type": "string"
+          },
+          "comment": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          },
+          "original_excerpt": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Original Excerpt",
+            "type": "string"
+          },
+          "section": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Section",
+            "type": "string"
+          },
+          "severity": {
+            "default": "suggestion",
+            "enum": [
+              "critical",
+              "suggestion",
+              "praise"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "suggested_rewrite": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Rewrite"
+          }
+        },
+        "required": [
+          "section",
+          "comment"
+        ],
+        "title": "ReviewAnnotation",
+        "type": "object"
+      },
       "ReviewDecisionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -17492,6 +20326,708 @@
           "snippet"
         ],
         "title": "SearchResult",
+        "type": "object"
+      },
+      "SeasonPassCheckoutRequest": {
+        "properties": {
+          "activate_immediately": {
+            "default": true,
+            "title": "Activate Immediately",
+            "type": "boolean"
+          },
+          "payment_method": {
+            "default": "bank_transfer",
+            "maxLength": 40,
+            "title": "Payment Method",
+            "type": "string"
+          },
+          "payment_reference": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Reference"
+          }
+        },
+        "title": "SeasonPassCheckoutRequest",
+        "type": "object"
+      },
+      "SeasonPassEntitlement": {
+        "properties": {
+          "activated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activated At"
+          },
+          "benefits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Benefits",
+            "type": "array"
+          },
+          "days_remaining": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Days Remaining",
+            "type": "integer"
+          },
+          "duration_days": {
+            "default": 120,
+            "title": "Duration Days",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "is_active": {
+            "default": false,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "pass_id": {
+            "default": "",
+            "title": "Pass Id",
+            "type": "string"
+          },
+          "payment_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Method"
+          },
+          "payment_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Reference"
+          },
+          "plan_name": {
+            "default": "申請季通行證",
+            "title": "Plan Name",
+            "type": "string"
+          },
+          "price_ntd": {
+            "default": 490,
+            "title": "Price Ntd",
+            "type": "integer"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "renewal_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Renewal Count",
+            "type": "integer"
+          },
+          "status": {
+            "default": "inactive",
+            "enum": [
+              "inactive",
+              "pending_payment",
+              "active",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_key": {
+            "default": "",
+            "title": "User Key",
+            "type": "string"
+          }
+        },
+        "title": "SeasonPassEntitlement",
+        "type": "object"
+      },
+      "SeasonPassRenewalOption": {
+        "properties": {
+          "benefits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Benefits",
+            "type": "array"
+          },
+          "billing_note": {
+            "default": "單季一次付費（4 個月／120 天），無自動扣款",
+            "title": "Billing Note",
+            "type": "string"
+          },
+          "checkout_path": {
+            "default": "/#credit-map",
+            "title": "Checkout Path",
+            "type": "string"
+          },
+          "duration_days": {
+            "default": 120,
+            "title": "Duration Days",
+            "type": "integer"
+          },
+          "price_ntd": {
+            "default": 490,
+            "title": "Price Ntd",
+            "type": "integer"
+          },
+          "product_name": {
+            "default": "申請季通行證（Season Pass）續購",
+            "title": "Product Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "benefits"
+        ],
+        "title": "SeasonPassRenewalOption",
+        "type": "object"
+      },
+      "ShellInquiry": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "escrow_policy": {
+            "default": "初期不代收款項，請於確認租約或面交驗貨後再交易",
+            "title": "Escrow Policy",
+            "type": "string"
+          },
+          "inquirer_alias": {
+            "title": "Inquirer Alias",
+            "type": "string"
+          },
+          "inquirer_school": {
+            "title": "Inquirer School",
+            "type": "string"
+          },
+          "inquiry_id": {
+            "title": "Inquiry Id",
+            "type": "string"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "platform_escrow": {
+            "const": false,
+            "default": false,
+            "title": "Platform Escrow",
+            "type": "boolean"
+          },
+          "verified_school_email": {
+            "const": true,
+            "default": true,
+            "title": "Verified School Email",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inquiry_id",
+          "listing_id",
+          "inquirer_school",
+          "inquirer_alias",
+          "message",
+          "created_at"
+        ],
+        "title": "ShellInquiry",
+        "type": "object"
+      },
+      "ShellInquiryCreate": {
+        "properties": {
+          "inquirer_alias": {
+            "default": "認證同學",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Inquirer Alias",
+            "type": "string"
+          },
+          "inquirer_school": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inquirer School"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ShellInquiryCreate",
+        "type": "object"
+      },
+      "ShellListing": {
+        "properties": {
+          "category": {
+            "enum": [
+              "housing",
+              "bike",
+              "bedding",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "default": "TWD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "disclosure_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure Label"
+          },
+          "escrow_policy": {
+            "default": "初期不代收款項，請於確認租約或面交驗貨後再交易",
+            "title": "Escrow Policy",
+            "type": "string"
+          },
+          "handover_window": {
+            "default": "",
+            "title": "Handover Window",
+            "type": "string"
+          },
+          "home_school_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home School Id"
+          },
+          "home_school_name": {
+            "title": "Home School Name",
+            "type": "string"
+          },
+          "inquiry_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Inquiry Count",
+            "type": "integer"
+          },
+          "is_sponsored": {
+            "title": "Is Sponsored",
+            "type": "boolean"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "listing_kind": {
+            "enum": [
+              "student_handover",
+              "partner_housing"
+            ],
+            "title": "Listing Kind",
+            "type": "string"
+          },
+          "location_hint": {
+            "default": "",
+            "title": "Location Hint",
+            "type": "string"
+          },
+          "monetization_model": {
+            "enum": [
+              "free_student_handover",
+              "listing_or_referral_fee"
+            ],
+            "title": "Monetization Model",
+            "type": "string"
+          },
+          "partner_country": {
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_official_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Official Url"
+          },
+          "partner_organization_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Organization Name"
+          },
+          "partner_school": {
+            "title": "Partner School",
+            "type": "string"
+          },
+          "platform_escrow": {
+            "const": false,
+            "default": false,
+            "title": "Platform Escrow",
+            "type": "boolean"
+          },
+          "posted_by_alias": {
+            "title": "Posted By Alias",
+            "type": "string"
+          },
+          "price_amount": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Price Amount",
+            "type": "number"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "reserved",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "verified_school_email": {
+            "title": "Verified School Email",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "listing_id",
+          "listing_kind",
+          "category",
+          "category_label",
+          "partner_country",
+          "partner_school",
+          "home_school_name",
+          "title",
+          "description",
+          "posted_by_alias",
+          "verified_school_email",
+          "is_sponsored",
+          "monetization_model",
+          "created_at"
+        ],
+        "title": "ShellListing",
+        "type": "object"
+      },
+      "ShellListingCreate": {
+        "properties": {
+          "category": {
+            "enum": [
+              "housing",
+              "bike",
+              "bedding",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "currency": {
+            "default": "TWD",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Description",
+            "type": "string"
+          },
+          "handover_window": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Handover Window",
+            "type": "string"
+          },
+          "home_school": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home School"
+          },
+          "listing_kind": {
+            "default": "student_handover",
+            "enum": [
+              "student_handover",
+              "partner_housing"
+            ],
+            "title": "Listing Kind",
+            "type": "string"
+          },
+          "location_hint": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Location Hint",
+            "type": "string"
+          },
+          "partner_country": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_official_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Official Url"
+          },
+          "partner_organization_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Organization Name"
+          },
+          "partner_school": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Partner School",
+            "type": "string"
+          },
+          "posted_by_alias": {
+            "default": "認證交換生",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Posted By Alias",
+            "type": "string"
+          },
+          "price_amount": {
+            "default": 0.0,
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Price Amount",
+            "type": "number"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "partner_country",
+          "partner_school",
+          "title",
+          "description"
+        ],
+        "title": "ShellListingCreate",
+        "type": "object"
+      },
+      "ShellMarketQueryResult": {
+        "properties": {
+          "anti_fraud_notice": {
+            "default": "僅限驗證學校信箱使用 · 禁止張貼銀行帳號或外部聯絡方式 · 初期不代收款項",
+            "title": "Anti Fraud Notice",
+            "type": "string"
+          },
+          "empty_state_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empty State Message"
+          },
+          "escrow_policy": {
+            "default": "初期不代收款項，請於確認租約或面交驗貨後再交易",
+            "title": "Escrow Policy",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ShellPartnerGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShellListing"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "partner_housing_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Partner Housing Count",
+            "type": "integer"
+          },
+          "platform_escrow": {
+            "const": false,
+            "default": false,
+            "title": "Platform Escrow",
+            "type": "boolean"
+          },
+          "student_handover_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Student Handover Count",
+            "type": "integer"
+          },
+          "total_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Total Count",
+            "type": "integer"
+          }
+        },
+        "title": "ShellMarketQueryResult",
+        "type": "object"
+      },
+      "ShellPartnerGroup": {
+        "properties": {
+          "home_schools_represented": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Home Schools Represented",
+            "type": "array"
+          },
+          "listing_count": {
+            "minimum": 0.0,
+            "title": "Listing Count",
+            "type": "integer"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ShellListing"
+            },
+            "title": "Listings",
+            "type": "array"
+          },
+          "partner_country": {
+            "title": "Partner Country",
+            "type": "string"
+          },
+          "partner_school": {
+            "title": "Partner School",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_country",
+          "partner_school",
+          "listing_count"
+        ],
+        "title": "ShellPartnerGroup",
         "type": "object"
       },
       "SoloToolPillar": {
@@ -19241,6 +22777,379 @@
           "coverage_note"
         ],
         "title": "SupportedUniversity",
+        "type": "object"
+      },
+      "SurvivalOfficialSource": {
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "SurvivalOfficialSource",
+        "type": "object"
+      },
+      "SurvivalPackRequest": {
+        "properties": {
+          "country_slug": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Country Slug",
+            "type": "string"
+          },
+          "departure_date": {
+            "format": "date",
+            "title": "Departure Date",
+            "type": "string"
+          },
+          "duration_months": {
+            "default": 5,
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Duration Months",
+            "type": "integer"
+          },
+          "partner_school": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner School"
+          }
+        },
+        "required": [
+          "country_slug",
+          "departure_date"
+        ],
+        "title": "SurvivalPackRequest",
+        "type": "object"
+      },
+      "SurvivalPackResponse": {
+        "properties": {
+          "commercial_separation_notice": {
+            "title": "Commercial Separation Notice",
+            "type": "string"
+          },
+          "completed_count": {
+            "title": "Completed Count",
+            "type": "integer"
+          },
+          "completion_percent": {
+            "title": "Completion Percent",
+            "type": "integer"
+          },
+          "country_name_zh": {
+            "title": "Country Name Zh",
+            "type": "string"
+          },
+          "country_slug": {
+            "enum": [
+              "japan",
+              "germany",
+              "korea",
+              "france",
+              "uk",
+              "usa",
+              "poland",
+              "vietnam",
+              "thailand",
+              "canada",
+              "australia",
+              "netherlands",
+              "other"
+            ],
+            "title": "Country Slug",
+            "type": "string"
+          },
+          "departure_date": {
+            "title": "Departure Date",
+            "type": "string"
+          },
+          "duration_months": {
+            "title": "Duration Months",
+            "type": "integer"
+          },
+          "official_sources": {
+            "items": {
+              "$ref": "#/components/schemas/SurvivalOfficialSource"
+            },
+            "title": "Official Sources",
+            "type": "array"
+          },
+          "partner_offers": {
+            "items": {
+              "$ref": "#/components/schemas/SurvivalPartnerOffer"
+            },
+            "title": "Partner Offers",
+            "type": "array"
+          },
+          "partner_school": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner School"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/SurvivalTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "total_tasks": {
+            "title": "Total Tasks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "country_slug",
+          "country_name_zh",
+          "departure_date",
+          "duration_months",
+          "official_sources",
+          "tasks",
+          "completed_count",
+          "total_tasks",
+          "completion_percent",
+          "partner_offers",
+          "commercial_separation_notice"
+        ],
+        "title": "SurvivalPackResponse",
+        "type": "object"
+      },
+      "SurvivalPartnerOffer": {
+        "properties": {
+          "applicable_countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applicable Countries",
+            "type": "array"
+          },
+          "category": {
+            "enum": [
+              "insurance",
+              "esim",
+              "remittance"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "disclosure_badge": {
+            "default": "合作優惠｜含分潤",
+            "title": "Disclosure Badge",
+            "type": "string"
+          },
+          "disclosure_text": {
+            "default": "透過本連結申辦，UniWay 可能獲得合作分潤，不影響你的價格；本站不向業者傳送你的個資。",
+            "title": "Disclosure Text",
+            "type": "string"
+          },
+          "is_affiliate": {
+            "const": true,
+            "default": true,
+            "title": "Is Affiliate",
+            "type": "boolean"
+          },
+          "offer_id": {
+            "title": "Offer Id",
+            "type": "string"
+          },
+          "offer_url": {
+            "title": "Offer Url",
+            "type": "string"
+          },
+          "privacy_policy_url": {
+            "default": "/privacy#partner-offers",
+            "title": "Privacy Policy Url",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offer_id",
+          "category",
+          "category_label",
+          "title",
+          "summary",
+          "applicable_countries",
+          "offer_url"
+        ],
+        "title": "SurvivalPartnerOffer",
+        "type": "object"
+      },
+      "SurvivalTask": {
+        "properties": {
+          "category": {
+            "enum": [
+              "visa",
+              "insurance",
+              "esim",
+              "banking"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "completed": {
+            "default": false,
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "due_date": {
+            "title": "Due Date",
+            "type": "string"
+          },
+          "milestone": {
+            "enum": [
+              "T-90",
+              "T-60",
+              "T-30",
+              "T-14",
+              "T-7",
+              "D+1",
+              "D+14"
+            ],
+            "title": "Milestone",
+            "type": "string"
+          },
+          "official_links": {
+            "items": {
+              "$ref": "#/components/schemas/SurvivalOfficialSource"
+            },
+            "title": "Official Links",
+            "type": "array"
+          },
+          "offset_days": {
+            "title": "Offset Days",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "milestone",
+          "offset_days",
+          "due_date",
+          "category",
+          "category_label",
+          "title",
+          "detail"
+        ],
+        "title": "SurvivalTask",
+        "type": "object"
+      },
+      "SurvivalTaskToggleRequest": {
+        "properties": {
+          "completed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          }
+        },
+        "title": "SurvivalTaskToggleRequest",
+        "type": "object"
+      },
+      "SurvivalTaskToggleResult": {
+        "properties": {
+          "completed": {
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "completed_task_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Completed Task Ids",
+            "type": "array"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "task_id",
+          "completed",
+          "completed_task_ids"
+        ],
+        "title": "SurvivalTaskToggleResult",
         "type": "object"
       },
       "TKUEligibilityRequest": {
@@ -24984,6 +28893,1639 @@
           }
         },
         "summary": "Ai Structured Sources"
+      }
+    },
+    "/api/services/comeback-plan/generate": {
+      "post": {
+        "operationId": "api_generate_comeback_plan_api_services_comeback_plan_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComebackPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComebackPlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Generate Comeback Plan"
+      }
+    },
+    "/api/services/credit-map": {
+      "get": {
+        "operationId": "api_list_credit_map_api_services_credit_map_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "home_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "decision",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "approved",
+                    "rejected",
+                    "partial"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Decision"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditMapQueryResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api List Credit Map"
+      },
+      "post": {
+        "operationId": "api_create_credit_case_api_services_credit_map_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditTransferCaseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditTransferCase"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Create Credit Case"
+      }
+    },
+    "/api/services/credit-map/export.csv": {
+      "get": {
+        "operationId": "api_export_credit_map_csv_api_services_credit_map_export_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "home_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "decision",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "approved",
+                    "rejected",
+                    "partial"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Decision"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Export Credit Map Csv"
+      }
+    },
+    "/api/services/credit-map/{case_id}": {
+      "get": {
+        "operationId": "api_get_credit_case_api_services_credit_map__case_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditTransferCase"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Get Credit Case"
+      }
+    },
+    "/api/services/document-review/orders": {
+      "get": {
+        "operationId": "api_list_document_review_orders_api_services_document_review_orders_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentReviewOrder"
+                  },
+                  "title": "Response Api List Document Review Orders Api Services Document Review Orders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api List Document Review Orders"
+      },
+      "post": {
+        "operationId": "api_create_document_review_order_api_services_document_review_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentReviewOrderCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReviewOrder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Create Document Review Order"
+      }
+    },
+    "/api/services/document-review/orders/{order_id}": {
+      "get": {
+        "operationId": "api_get_document_review_order_api_services_document_review_orders__order_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReviewOrder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Get Document Review Order"
+      }
+    },
+    "/api/services/document-review/orders/{order_id}/confirm-payment": {
+      "post": {
+        "operationId": "api_confirm_document_review_payment_api_services_document_review_orders__order_id__confirm_payment_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderPaymentConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReviewOrder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Confirm Document Review Payment"
+      }
+    },
+    "/api/services/document-review/orders/{order_id}/deliver": {
+      "post": {
+        "operationId": "api_deliver_document_review_api_services_document_review_orders__order_id__deliver_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReviewDeliverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReviewOrder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Deliver Document Review"
+      }
+    },
+    "/api/services/document-review/orders/{order_id}/revision": {
+      "post": {
+        "operationId": "api_request_document_review_revision_api_services_document_review_orders__order_id__revision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRevisionRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReviewOrder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Request Document Review Revision"
+      }
+    },
+    "/api/services/document-review/orders/{order_id}/start": {
+      "post": {
+        "operationId": "api_start_document_review_api_services_document_review_orders__order_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReviewOrder"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Start Document Review"
+      }
+    },
+    "/api/services/document-review/plans": {
+      "get": {
+        "operationId": "api_list_document_review_plans_api_services_document_review_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentReviewPlan"
+                  },
+                  "title": "Response Api List Document Review Plans Api Services Document Review Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Api List Document Review Plans"
+      }
+    },
+    "/api/services/document-review/precheck": {
+      "post": {
+        "operationId": "api_document_review_precheck_api_services_document_review_precheck_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPrecheckResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Api Document Review Precheck"
+      }
+    },
+    "/api/services/mentors": {
+      "get": {
+        "operationId": "api_list_mentors_api_services_mentors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "partner_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "only_available",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Only Available",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MentorProfile"
+                  },
+                  "title": "Response Api List Mentors Api Services Mentors Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api List Mentors"
+      },
+      "post": {
+        "operationId": "api_register_mentor_api_services_mentors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MentorProfileCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Register Mentor"
+      }
+    },
+    "/api/services/mentors/bookings": {
+      "get": {
+        "operationId": "api_list_mentor_bookings_api_services_mentors_bookings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "requested",
+                    "confirmed",
+                    "completed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MentorBooking"
+                  },
+                  "title": "Response Api List Mentor Bookings Api Services Mentors Bookings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api List Mentor Bookings"
+      }
+    },
+    "/api/services/mentors/bookings/{booking_id}/messages": {
+      "post": {
+        "operationId": "api_post_mentor_booking_message_api_services_mentors_bookings__booking_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MentorBookingMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorBooking"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Post Mentor Booking Message"
+      }
+    },
+    "/api/services/mentors/bookings/{booking_id}/status": {
+      "post": {
+        "operationId": "api_update_mentor_booking_status_api_services_mentors_bookings__booking_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MentorBookingStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorBooking"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Update Mentor Booking Status"
+      }
+    },
+    "/api/services/mentors/{mentor_id}/book": {
+      "post": {
+        "operationId": "api_book_mentor_api_services_mentors__mentor_id__book_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mentor_id",
+            "required": true,
+            "schema": {
+              "title": "Mentor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MentorBookingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorBooking"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Book Mentor"
+      }
+    },
+    "/api/services/oia/{school_id}/dashboard": {
+      "get": {
+        "operationId": "api_get_oia_dashboard_api_services_oia__school_id__dashboard_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "school_id",
+            "required": true,
+            "schema": {
+              "title": "School Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OiaDashboardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Get Oia Dashboard"
+      }
+    },
+    "/api/services/oia/{school_id}/signals": {
+      "post": {
+        "operationId": "api_record_oia_signal_api_services_oia__school_id__signals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "school_id",
+            "required": true,
+            "schema": {
+              "title": "School Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OiaSignalCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonymousSignalReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Record Oia Signal"
+      }
+    },
+    "/api/services/oia/{school_id}/updates": {
+      "post": {
+        "operationId": "api_upsert_oia_update_api_services_oia__school_id__updates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "school_id",
+            "required": true,
+            "schema": {
+              "title": "School Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OiaBrochureUpdateCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OiaUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Upsert Oia Update"
+      }
+    },
+    "/api/services/season-pass": {
+      "get": {
+        "operationId": "api_get_season_pass_api_services_season_pass_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonPassEntitlement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Api Get Season Pass"
+      }
+    },
+    "/api/services/season-pass/checkout": {
+      "post": {
+        "operationId": "api_checkout_season_pass_api_services_season_pass_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeasonPassCheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonPassEntitlement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Checkout Season Pass"
+      }
+    },
+    "/api/services/shell-market": {
+      "get": {
+        "operationId": "api_list_shell_market_api_services_shell_market_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "partner_country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "housing",
+                    "bike",
+                    "bedding",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "listing_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "student_handover",
+                    "partner_housing"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Listing Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_school",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home School"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShellMarketQueryResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api List Shell Market"
+      },
+      "post": {
+        "operationId": "api_create_shell_listing_api_services_shell_market_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShellListingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShellListing"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Create Shell Listing"
+      }
+    },
+    "/api/services/shell-market/{listing_id}/inquire": {
+      "post": {
+        "operationId": "api_inquire_shell_listing_api_services_shell_market__listing_id__inquire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShellInquiryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShellInquiry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Inquire Shell Listing"
+      }
+    },
+    "/api/services/shell-market/{listing_id}/inquiries": {
+      "get": {
+        "operationId": "api_list_shell_inquiries_api_services_shell_market__listing_id__inquiries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShellInquiry"
+                  },
+                  "title": "Response Api List Shell Inquiries Api Services Shell Market  Listing Id  Inquiries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api List Shell Inquiries"
+      }
+    },
+    "/api/services/survival-pack/plan": {
+      "post": {
+        "operationId": "api_build_survival_pack_api_services_survival_pack_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurvivalPackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurvivalPackResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Build Survival Pack"
+      }
+    },
+    "/api/services/survival-pack/tasks/{task_id}/toggle": {
+      "post": {
+        "operationId": "api_toggle_survival_task_api_services_survival_pack_tasks__task_id__toggle_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurvivalTaskToggleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurvivalTaskToggleResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Api Toggle Survival Task"
       }
     },
     "/application-center/catalog": {

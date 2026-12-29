@@ -329,7 +329,7 @@ class SeasonPassRenewalOption(BaseModel):
     duration_days: int = SEASON_PASS_DURATION_DAYS
     billing_note: str = "單季一次付費（4 個月／120 天），無自動扣款"
     benefits: list[str]
-    checkout_path: str = "/services#credit-map"
+    checkout_path: str = "/#credit-map"
 
 
 class RecoveryTrack(BaseModel):
@@ -628,7 +628,7 @@ def _build_recovery_tracks(
             "匯出跨校抵免清單 CSV 與下一梯次母校簡章截止日追蹤",
             "搭配既有備審草稿無縫銜接下一梯次志願佈局",
         ],
-        checkout_path="/services#credit-map",
+        checkout_path="/#credit-map",
     )
     track_3 = RecoveryTrack(
         track_id="next_cycle",

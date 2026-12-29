@@ -2,7 +2,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import enter_public_site, open_navigation
+from .conftest import enter_public_site, open_navigation, open_public_menu
 
 
 @pytest.mark.parametrize("width", [320, 390, 1440])
@@ -25,6 +25,7 @@ def test_platform_to_article_and_back(page, live_server, width, tmp_path):
         entry = page.locator(".glass-mobile-header .mobile-guide-link")
         expect(entry).to_be_in_viewport()
     else:
+        open_public_menu(page, "nav-guides")
         entry = page.locator('.uniway-public-nav a[href="/guides"]')
         entry.focus()
     entry.click()
@@ -39,11 +40,13 @@ def test_platform_to_article_and_back(page, live_server, width, tmp_path):
     assert page.locator(".reading-header").bounding_box()["height"] < 150
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.screenshot(path=str(tmp_path / f"article-{width}.png"))
-    page.get_by_role("link", name="開啟選校工具", exact=False).first.click()
+    if width < 901:
+        page.locator(".reading-menu-toggle").click()
+    page.locator("#site-menu").get_by_role("link", name="學校搜尋", exact=True).click()
     expect(page).to_have_url(live_server.base_url + "/#partners")
     expect(page.locator("#partners")).to_be_visible(timeout=30000)
     page.locator("#boot-splash").wait_for(state="hidden", timeout=60000)
-    open_navigation(page)
+    open_public_menu(page, "nav-guides")
     page.locator('.uniway-public-nav a[href="/guides"]').click()
     expect(page).to_have_url(live_server.base_url + "/guides")
 
@@ -74,5 +77,6 @@ def test_reading_theme_and_links_work_when_storage_is_blocked(page, live_server)
     expect(page.locator("h1")).to_be_visible()
     page.locator(".reading-theme-toggle").click()
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    page.locator("#nav-guides > summary").click()
     page.locator('.reading-header a[href="/guides"]').click()
     expect(page.locator(".editorial-card")).to_have_count(10)

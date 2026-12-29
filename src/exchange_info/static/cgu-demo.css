@@ -105,6 +105,21 @@ html body.unified-shell:has(#partner-compare-tray:not([hidden])) #page-status:ha
   }
 }
 
+/* The capsule holds six entries here (the two menus lead to pages the demo has no copy of): tighter on small laptops. */
+@media (min-width:901px) and (max-width:1279px) {
+  #glass-navigation#glass-navigation#glass-navigation .nav-pill > a[data-public-route] { padding:0 7px !important; font-size:13.5px !important; }
+  #glass-navigation#glass-navigation#glass-navigation .nav-pill { gap:0; }
+  #glass-navigation#glass-navigation#glass-navigation a.nav-cta { padding:0 12px !important; }
+  #glass-navigation#glass-navigation#glass-navigation .topbar-actions { gap:6px !important; }
+  #glass-navigation#glass-navigation#glass-navigation #account-workspace-sync-status:not([data-sync-state="failed"]) { display:none !important; }
+}
+@media (min-width:1101px) and (max-width:1279px) { #glass-navigation#glass-navigation#glass-navigation .nav-pill > a[data-public-route] { padding:0 12px !important; } }
+
+/* "UniWay CGU" is a longer name than the formal site's, so the capsule starts further right and is centred later. */
+@media (min-width:901px) and (max-width:1499px) {
+  #glass-navigation#glass-navigation#glass-navigation .nav-pill { left:190px; transform:none; }
+}
+
 /* Desktop/Laptop Top Bar: fit 8 CGU routes + synthetic user label cleanly across 901px–1920px+ */
 @media(min-width:901px) {
   html body.unified-shell #glass-navigation.glass-navigation-rail {

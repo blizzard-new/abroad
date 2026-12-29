@@ -343,10 +343,6 @@ html[data-skin="metro"][data-theme="dark"] body.unified-shell #partners.pr-explo
 [data-skin="metro"] body.unified-shell #partners.pr-explore .glide-select__option { position: relative; z-index: 1; color: var(--mt-ink); font-weight: 700; }
 [data-skin="metro"] body.unified-shell #partners.pr-explore .glide-select__option[aria-selected="true"] { font-weight: 700; }
 
-/* 17. School marks: every school its own hue, strong enough to tell apart (they were one pale blue). */
-[data-skin="metro"] .school-emblem { background: hsl(var(--school-tint, 200) 82% 86%); color: hsl(var(--school-tint, 200) 75% 22%); box-shadow: inset 0 0 0 2px hsl(var(--school-tint, 200) 62% 42%); }
-html[data-skin="metro"][data-theme="dark"] .school-emblem { background: hsl(var(--school-tint, 200) 50% 24%); color: hsl(var(--school-tint, 200) 90% 86%); box-shadow: inset 0 0 0 2px hsl(var(--school-tint, 200) 70% 58%); }
-
 /* 18. 我的申請: boxes sized to what is in them and laid side by side, instead of full-width bars of one short line each. */
 [data-skin="metro"] #application-path .plan-choice select { max-width: 420px; }
 [data-skin="metro"] #application-path .plan-choice label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

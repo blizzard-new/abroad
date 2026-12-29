@@ -29,7 +29,7 @@ def setup_catalog(page):
     page.route("**/student-experiences?*", sources)
 
 
-def test_combined_search_map_preview_and_chinese_reader(page, live_server):
+def test_combined_search_map_preview_and_chinese_reader(page, signed_in, live_server):
     setup_catalog(page)
     errors=[];page.on("pageerror",lambda error:errors.append(str(error)))
     open_partners(page,live_server,{"view":"list"})
@@ -157,7 +157,7 @@ def test_cloud_selection_roundtrip_home_isolation_and_logout(page, browser, live
     assert "過期後不能上傳" not in persisted.model_dump_json()
 
 
-def test_candidates_notes_order_persistence_mobile_and_history(page,live_server):
+def test_candidates_notes_order_persistence_mobile_and_history(page, signed_in,live_server):
     setup_catalog(page);open_partners(page,live_server,{"view":"list"})
     errors=[];page.on("pageerror",lambda error:errors.append(str(error)))
     for school in [LINCOLN, MEIJI]:

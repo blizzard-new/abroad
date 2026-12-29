@@ -1092,11 +1092,10 @@ def platform_html() -> str:
             '<a href="#return-report" data-public-route="return-report"><i data-lucide="book-open-check" aria-hidden="true"></i><span>返國心得</span></a>',
             'html.parser',
         )
-        my_app_link = public_nav.select_one('a[href="#my-application"]')
-        if my_app_link is not None:
-            my_app_link.insert_after(nav_snippet)
-        else:
-            public_nav.append(nav_snippet)
+        # The two menus lead to pages this demo does not serve, so its own three entries take their place.
+        for menu in public_nav.select('.nav-menu'):
+            menu['hidden'] = ''
+        (public_nav.select_one('.nav-pill') or public_nav).append(nav_snippet)
 
     sidebar_nav = soup.select_one('.university-sidebar-nav')
     if sidebar_nav is not None:

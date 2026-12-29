@@ -211,7 +211,8 @@ def test_ncu_tju_application_and_arrival_files_and_conversion_note_reach_mobile_
     assert not errors
 
 
-def test_ncu_chd_workbook_and_tju_document_catalog_are_visible(page, live_server):
+@pytest.mark.home_school("國立中央大學")
+def test_ncu_chd_workbook_and_tju_document_catalog_are_visible(page, signed_in, live_server):
     page.set_viewport_size({"width": 390, "height": 956})
     page.emulate_media(reduced_motion="reduce")
     errors = []

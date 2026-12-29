@@ -22,6 +22,7 @@ PRE_APP_SCRIPTS: tuple[str, ...] = (
     "discovery-core.js",
     "discovery-ui.js",
     "navigation.js",
+    "site-nav.js",
     "motion.js",
     "community-reader.js",
     "community-moderation.js",
@@ -43,6 +44,7 @@ PRE_APP_SCRIPTS: tuple[str, ...] = (
     "application-path-select.js",
     "application-path-template.js",
     "exchange-workspace.js",
+    "member-space.js",
     "application-path.js",
 )
 

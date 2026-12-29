@@ -125,7 +125,7 @@ def test_opening_a_story_shows_the_chinese_write_up_and_how_it_was_made(page, li
     expect(reader).to_be_hidden()
 
 
-def test_a_saved_story_still_opens_with_its_write_up(page, live_server):
+def test_a_saved_story_still_opens_with_its_write_up(page, signed_in, live_server):
     open_school(page, live_server, LINCOLN, CGU)
     page.locator("#detail-tab-experiences").click()
     page.locator("#experience-content .discovery-experience-card.has-digest", has_text="兩學期").locator("[data-save-experience]").click()

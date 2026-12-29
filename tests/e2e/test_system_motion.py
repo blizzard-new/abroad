@@ -25,7 +25,7 @@ def motions(page, kind=None):
     return page.evaluate("kind => __motionLog.filter(x => x.animation.id.startsWith('uniway:') && (!kind || x.animation.id === 'uniway:' + kind)).map(x => ({id:x.id, kind:x.animation.id, frames:x.frames, duration:x.options.duration, delay:x.options.delay}))", kind)
 
 
-def test_all_routes_share_motion_and_back_retains_working_history(page, live_server):
+def test_all_routes_share_motion_and_back_retains_working_history(page, signed_in, live_server):
     page.add_init_script(INSTRUMENT)
     enter_public_site(page, live_server)
     errors = []

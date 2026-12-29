@@ -45,6 +45,7 @@ from .seo_changes import ContentChanges
 from .seo_quality import digest, material_content
 from .seo_guides import COUNTRIES, GUIDES, country_slug
 from .seo_articles import ARTICLES, Article, article_schema, faq_schema, guide_index, render_article
+from .site_nav import LATEST_GUIDES_MARKER, latest_guides_html, reading_header
 from .seo_analytics import analytics_markup
 from .public_ai_api import register_public_ai_api_routes
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile
@@ -245,49 +246,16 @@ def organization(settings: SeoSettings) -> dict:
 STATIC_ASSETS_DIR = Path(__file__).resolve().parent / "static"
 
 
-def render_home_schools_directory_section(universities: Sequence[UniversityProfile]) -> str:
-    """Render static crawlable links for all supported Taiwan universities and core SEO hubs on `/`."""
-    items = "".join(
-        f'<li><a href="/schools/{escape(u.id)}"><span>{escape(u.school_name)}</span>'
-        f'<small>{escape(u.short_name)}</small></a></li>'
-        for u in universities
-    )
-    return (
-        '<!-- 07C. Static Crawlable 80 Taiwan Universities Directory -->'
-        '<section class="pr-section pr-home-schools-dir" id="home-taiwan-schools" aria-labelledby="home-taiwan-schools-title">'
-        '<div class="pr-section-head pr-section-head-row">'
-        '<div>'
-        f'<h2 id="home-taiwan-schools-title">全臺 {len(universities)} 所台灣大學交換專頁</h2>'
-        f'<p data-core-conclusion>免登入依母校直達全臺 {len(universities)} 所台灣大學交換專頁，核對官方合作校名錄、語檢門檻、費用預算與校內截止日。</p>'
-        '</div>'
-        '<a class="pr-link pr-link-lg" href="/schools">瀏覽母校總覽<span aria-hidden="true"> →</span></a>'
-        '</div>'
-        '<nav class="pr-home-schools-hubs" aria-label="UniWay 核心公開專區">'
-        '<a href="/schools">母校總覽</a>'
-        '<a href="/partners">跨校外國大學</a>'
-        '<a href="/destinations">熱門國家專區</a>'
-        '<a href="/guides">交換申請指南</a>'
-        '<a href="/tools">免費換算工具</a>'
-        '<a href="/data">80 校公開數據</a>'
-        '</nav>'
-        f'<ul class="pr-home-schools-grid" aria-label="全臺 {len(universities)} 所大學交換專頁連結">{items}</ul>'
-        '</section>'
-    )
-
-
-def build_homepage_bundle(
-    template: str,
-    settings: SeoSettings,
-    universities: Sequence[UniversityProfile] = SUPPORTED_UNIVERSITIES,
-) -> tuple[str, str]:
+def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, str]:
     """Return (slim_ssr_home_html, deferred_app_shell_panels_html).
 
     Serves the exact same slim, indexable SSR HTML to both visitors and crawlers
     (zero cloaking): removes SSR loading-screen boilerplate text, keeps
-    #home-landing visible without JS, adds crawlable links for all 80 Taiwan
-    universities, extracts hidden interactive app workbench DOM into
-    /static/app-shell-panels.html (hydrated on boot), and consolidates 37
-    deferred first-party scripts into 3 versioned bundles (43 -> 9 scripts).
+    #home-landing visible without JS, extracts hidden interactive app workbench
+    DOM into /static/app-shell-panels.html (hydrated on boot), and consolidates
+    37 deferred first-party scripts into 3 versioned bundles (43 -> 9 scripts).
+    The list of all Taiwan universities lives on /schools, which the home page
+    links to; it is not repeated here.
     """
     graph = {"@context": "https://schema.org", "@graph": [
         organization(settings),
@@ -317,6 +285,9 @@ def build_homepage_bundle(
         1,
     )
 
+    # The 指南 menu shows the newest articles, so it is filled in here and not kept in the template.
+    html_doc = html_doc.replace(LATEST_GUIDES_MARKER, latest_guides_html(), 1)
+
     # 2. Ensure initial SSR renders #home-landing cleanly (even before JS or with JS off).
     html_doc = html_doc.replace(
         '<body class="global-home-mode unified-shell">',
@@ -329,15 +300,7 @@ def build_homepage_bundle(
         1,
     )
 
-    # 3. Inject static crawlable 80-university directory and hub links inside #home-landing.
-    schools_dir_html = render_home_schools_directory_section(universities)
-    html_doc = html_doc.replace(
-        '<!-- 08. Final Conversion Banner -->',
-        schools_dir_html + '\n\n              <!-- 08. Final Conversion Banner -->',
-        1,
-    )
-
-    # 4. Extract heavy hidden interactive workbench panels into /static/app-shell-panels.html.
+    # 3. Extract heavy hidden interactive workbench panels into /static/app-shell-panels.html.
     deferred_slots: list[str] = []
 
     onboarding_open = '<section id="school-onboarding" class="school-onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" hidden>'
@@ -378,7 +341,7 @@ def build_homepage_bundle(
                 + html_doc[main_close:]
             )
 
-    # 5. Consolidate 37 deferred first-party scripts into 3 versioned bundles (43 -> 9 scripts total)
+    # 4. Consolidate 37 deferred first-party scripts into 3 versioned bundles (43 -> 9 scripts total)
     # and extract tail <dialog> nodes into deferred panels.
     lucide_marker = '<script src="/static/vendor/lucide/0.468.0/lucide.min.js" defer></script>'
     body_close_marker = '</body>'
@@ -404,12 +367,12 @@ def build_homepage_bundle(
             parts = [
                 lucide_marker,
                 picker_match.group(0),
-                '<script src="/static/home-pre-app.bundle.js?v=20261213-wave1a-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261229-tidy-1" defer></script>',
                 app_match.group(0),
                 '<script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',
                 motion_match.group(0),
-                '<script src="/static/home-post-views.bundle.js?v=20261213-wave1a-1" defer></script>',
+                '<script src="/static/home-post-views.bundle.js?v=20261229-tidy-1" defer></script>',
             ]
             if aerie_match:
                 parts.append(aerie_match.group(0))
@@ -427,12 +390,8 @@ def build_homepage_bundle(
     return slim_html, panels_html
 
 
-def homepage_html(
-    template: str,
-    settings: SeoSettings,
-    universities: Sequence[UniversityProfile] = SUPPORTED_UNIVERSITIES,
-) -> str:
-    return build_homepage_bundle(template, settings, universities)[0]
+def homepage_html(template: str, settings: SeoSettings) -> str:
+    return build_homepage_bundle(template, settings)[0]
 
 
 def one_line(value: str) -> str:
@@ -632,12 +591,6 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
         f'<li><span aria-current="page">{escape(name)}</span></li>' if i == len(breadcrumbs) - 1
         else f'<li><a href="{escape(p)}">{escape(name)}</a></li>'
         for i, (name, p) in enumerate(breadcrumbs)) + '</ol>'
-    nav_links = ''.join(
-        f'<a href="{p}"' + (' aria-current="page"' if path == p or path.startswith(p + '/') else '')
-        + f'>{label}</a>'
-        for p, label in (("/guides", "交換指南"), ("/schools", "學校總覽"),
-                         ("/destinations", "國家專區"), ("/partners", "跨校大學"),
-                         ("/tools", "免費工具"), ("/data", "公開數據")))
     schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": name, "item": settings.origin + p}
         for i, (name, p) in enumerate(breadcrumbs, 1)]}
@@ -659,13 +612,12 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 {metadata(settings, title, description, path, article, robots=robots)}{structured_data(schema)}
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/static/brand-tokens.css?v=20261029-midnight-1">
 <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1">
-<link rel="stylesheet" href="/static/seo.css?v=20261228-integrity-1">{article_head}
+<link rel="stylesheet" href="/static/seo.css?v=20261229-tidy-1">{article_head}
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261029-1">
 {select_assets}
-<script src="/static/reading-theme.js?v=20261020-1"></script></head>
-<body class="reading-shell"><a class="skip" href="#content">跳到內容</a><header class="reading-header">
-<a class="brand" href="/#home" aria-label="UniWay 首頁"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="UniWay 標誌" width="40" height="40"><strong>UniWay</strong></a>
-<nav aria-label="主導覽">{nav_links}</nav><div class="reading-actions"><button class="reading-theme-toggle" type="button" hidden aria-label="切換為深色模式">深色</button><a class="reading-planner" href="/#partners">開啟選校工具 <span aria-hidden="true">↗</span></a></div></header>
+<link rel="stylesheet" href="/static/site-nav.css?v=20261229-tidy-1">
+<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261229-tidy-1" defer></script></head>
+<body class="reading-shell"><a class="skip" href="#content">跳到內容</a>{reading_header(path)}
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}
 <aside class="notice">{NOTICE}</aside></main><footer class="reading-footer"><a href="/#home">返回 UniWay 首頁</a>
 <a href="/guides">交換指南</a><a href="/schools">學校指南</a><a href="/partners">跨校外國大學</a><a href="/tools">交換免費工具</a><a href="/data">年度公開數據</a><a href="/editorial-policy">資料編輯政策</a><a href="/privacy">隱私權政策</a><a href="/terms">使用條款</a></footer></body></html>'''

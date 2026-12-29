@@ -481,8 +481,8 @@ body.global-home-mode .university-mobile-nav {
   display: none;
 }
 
-body.global-home-mode #dashboard-view > :not(#community-hub),
-body.cgu-community-mode #dashboard-view > :not(#community-hub) {
+body.global-home-mode #dashboard-view > :not(#community-hub, #forum-tabs),
+body.cgu-community-mode #dashboard-view > :not(#community-hub, #forum-tabs) {
   display: none !important;
 }
 
