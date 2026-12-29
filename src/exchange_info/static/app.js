@@ -2009,7 +2009,8 @@ function setHomeSchool(schoolName, { reload = true } = {}) {
     state.completenessCache.clear();
     state.communityCache.clear();
   }
-  if (needsRefresh && window.location.hash.startsWith("#school=")) {
+  // At start (reload: false) the home school and the partner both come from the link being opened, so the partner stays.
+  if (needsRefresh && reload && window.location.hash.startsWith("#school=")) {
     window.UniWayNavigation.replaceState({}, "", "#partners");
   }
   if (needsRefresh && (window.location.hash.startsWith("#application-form=") || window.UniWayApplicationPath?.formToolActive())) {
