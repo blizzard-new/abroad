@@ -173,6 +173,13 @@ details li { margin: 1rem 0; }
 .cs-admitted-hint { display: block; color: #526c6d; font-size: .78rem; border-top: 1px dashed #e2ece9; padding-top: .45rem; }
 .cs-admitted-register-details { background: #fff; border: 1px solid #cfe1dc; border-radius: .65rem; margin-top: 1rem; }
 .cs-admitted-register-form { margin-top: .8rem; }
+.cs-admitted-empty { margin: .85rem 0 1.1rem; padding: 1.1rem 1.25rem; border: 1px dashed #c7dbd6; border-radius: .75rem; background: #f8fbfa; color: #3a5759; font-size: .92rem; text-align: center; }
+.cs-admitted-form { margin-top: 1rem; padding: 1.15rem 1.25rem; border: 1px solid #d5e4df; border-radius: .85rem; background: #fff; display: flex; flex-direction: column; gap: .85rem; }
+.cs-admitted-form h3 { margin: 0; font-size: 1rem; color: #163b3e; }
+.cs-admitted-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .75rem; }
+.cs-admitted-form-grid label, .cs-admitted-intro-label { display: flex; flex-direction: column; gap: .3rem; font-size: .82rem; font-weight: 600; color: #26484a; }
+.cs-admitted-form-grid input, .cs-admitted-form-grid select, .cs-admitted-intro-label textarea { width: 100%; box-sizing: border-box; padding: .52rem .75rem; border: 1px solid #bdd3cd; border-radius: .5rem; font-size: .9rem; background: #fff; color: #142c35; }
+.cs-admitted-form-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .cs-admitted-topics-fieldset { border: 1px solid #d8e6e2; border-radius: .5rem; padding: .6rem .85rem; margin-bottom: .75rem; display: flex; gap: .85rem; flex-wrap: wrap; font-size: .85rem; }
 .cs-admitted-dcard-strip { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; padding: .85rem 1rem; background: #f2f8f6; border: 1px solid #cce0da; border-radius: .65rem; font-size: .88rem; }
 

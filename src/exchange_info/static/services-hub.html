@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta id="theme-color" name="theme-color" content="#f4f7fb" />
+    <link rel="icon" href="/static/assets/brand/favicon.ico?v=20261004-logo-2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/brand/favicon-32.png?v=20261004-logo-2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/assets/brand/favicon-16.png?v=20261004-logo-2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/assets/brand/apple-touch-icon.png?v=20261004-logo-2" />
+    <title>UniWay 服務中心｜學分抵免、文件健檢與交換工具</title>
+    <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1" />
+    <link rel="stylesheet" href="/static/midone-ui.css?v=20261228-midone-1" />
+  </head>
+  <body class="md-hub-body">
+    <a class="md-skip-link" href="#hub-main">跳到主要內容</a>
+
+    <div class="md-shell" id="hub-shell" data-sidebar-collapsed="false" data-mobile-nav="closed">
+      <!-- Collapsible Midone Left Sidebar -->
+      <aside class="md-sidebar" id="hub-sidebar" aria-label="UniWay 服務中心導覽">
+        <div class="md-sidebar-head">
+          <a class="md-brand" href="/" aria-label="返回 UniWay 首頁">
+            <span class="md-brand-mark" aria-hidden="true">
+              <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="26" height="26" decoding="async" />
+            </span>
+            <span class="md-brand-text">
+              <span class="md-brand-name">UniWay</span>
+              <span class="md-brand-tag">服務中心</span>
+            </span>
+          </a>
+          <button type="button" id="sidebar-collapse-btn" class="md-btn md-btn-text md-secondary md-btn-icon md-sidebar-collapse-btn" aria-label="收合側邊欄" aria-expanded="true">
+            <i data-lucide="panel-left-close" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav class="md-nav" aria-label="七大服務模組">
+          <a class="md-nav-item" href="#credit-map" data-module="credit-map" aria-current="page">
+            <i data-lucide="map" aria-hidden="true"></i>
+            <span class="md-nav-label">學分抵免地圖</span>
+          </a>
+          <a class="md-nav-item" href="#doc-review" data-module="doc-review">
+            <i data-lucide="file-check-2" aria-hidden="true"></i>
+            <span class="md-nav-label">文件健檢站</span>
+          </a>
+          <a class="md-nav-item" href="#shell-market" data-module="shell-market">
+            <i data-lucide="repeat" aria-hidden="true"></i>
+            <span class="md-nav-label">換殼市集</span>
+          </a>
+          <a class="md-nav-item" href="#comeback-plan" data-module="comeback-plan">
+            <i data-lucide="compass" aria-hidden="true"></i>
+            <span class="md-nav-label">落選復活計畫</span>
+          </a>
+          <a class="md-nav-item" href="#mentors" data-module="mentors">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span class="md-nav-label">學長姐領航</span>
+          </a>
+          <a class="md-nav-item" href="#oia-portal" data-module="oia-portal">
+            <i data-lucide="building-2" aria-hidden="true"></i>
+            <span class="md-nav-label">國際處後台</span>
+          </a>
+          <a class="md-nav-item" href="#survival-pack" data-module="survival-pack">
+            <i data-lucide="luggage" aria-hidden="true"></i>
+            <span class="md-nav-label">落地生存包</span>
+          </a>
+        </nav>
+
+        <div class="md-sidebar-foot">
+          <a class="md-btn md-btn-flat md-secondary md-btn-sm" href="/">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span class="md-nav-label">返回 UniWay</span>
+          </a>
+          <div class="md-sidebar-legal">
+            <a href="/privacy">隱私權政策</a>
+            <span aria-hidden="true">·</span>
+            <a href="/terms">服務條款</a>
+          </div>
+        </div>
+      </aside>
+      <button type="button" class="md-sidebar-backdrop" id="sidebar-backdrop" aria-label="關閉導覽選單"></button>
+
+      <!-- Main Column -->
+      <div class="md-main-col">
+        <header class="md-topbar">
+          <div class="md-topbar-left">
+            <button type="button" id="mobile-nav-toggle" class="md-btn md-btn-flat md-secondary md-btn-icon md-mobile-menu-btn" aria-label="開啟功能選單" aria-controls="hub-sidebar" aria-expanded="false">
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+            <a href="/" class="md-btn md-btn-text md-secondary md-btn-sm" aria-label="返回 UniWay 主站">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>UniWay</span>
+            </a>
+            <span class="md-crumb-title" id="topbar-module-title">學分抵免地圖</span>
+          </div>
+
+          <div class="md-topbar-right">
+            <label class="visually-hidden" for="global-school-select">選擇就讀母校</label>
+            <select id="global-school-select" class="md-select md-school-select" aria-label="選擇就讀母校">
+              <option value="cgu">長庚大學</option>
+              <option value="ntu">國立臺灣大學</option>
+              <option value="nccu">國立政治大學</option>
+              <option value="ntpu">國立臺北大學</option>
+              <option value="ncu">國立中央大學</option>
+              <option value="ncku">國立成功大學</option>
+              <option value="nycu">國立陽明交通大學</option>
+              <option value="nthu">國立清華大學</option>
+              <option value="ntnu">國立臺灣師範大學</option>
+              <option value="nsysu">國立中山大學</option>
+              <option value="nchu">國立中興大學</option>
+              <option value="ccu">國立中正大學</option>
+              <option value="fju">天主教輔仁大學</option>
+              <option value="scu">東吳大學</option>
+              <option value="tku">淡江大學</option>
+              <option value="ntust">國立臺灣科技大學</option>
+              <option value="ntut">國立臺北科技大學</option>
+              <option value="cycu">中原大學</option>
+              <option value="yzu">元智大學</option>
+              <option value="fcu">逢甲大學</option>
+            </select>
+
+            <button type="button" id="season-pass-btn" class="md-pass-pill" data-active="false">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span class="md-pass-label-full" id="season-pass-btn-label">申請季通行證 NT$490</span>
+            </button>
+
+            <button type="button" id="md-theme-toggle" class="md-btn md-btn-flat md-secondary md-btn-icon" aria-label="切換為深色模式">
+              <i data-lucide="moon" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" id="account-pill" class="md-btn md-btn-outline md-secondary md-btn-sm">
+              <i data-lucide="user-round" aria-hidden="true"></i>
+              <span id="account-pill-label">登入</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="hub-main" class="md-canvas" tabindex="-1">
+          <!-- ==========================================================
+               MODULE 1: 學分抵免地圖 (#credit-map)
+               ========================================================== -->
+          <section class="md-module" id="credit-map" data-module-section="credit-map" aria-labelledby="cm-heading">
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="cm-heading">學分抵免地圖</h1>
+                <span class="md-badge md-badge-secondary" id="cm-count-badge">0 筆</span>
+              </div>
+              <div class="md-module-actions">
+                <button type="button" id="cm-pass-or-export-btn" class="md-btn md-btn-outline md-primary md-btn-sm">
+                  <i data-lucide="sparkles" aria-hidden="true"></i>
+                  <span id="cm-pass-or-export-label">申請季通行證 NT$490</span>
+                </button>
+                <button type="button" id="open-credit-sheet" class="md-btn md-btn-filled md-primary">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>登錄抵免案例</span>
+                </button>
+              </div>
+            </div>
+
+            <form class="md-box md-filter-bar" id="cm-filter-form" aria-label="篩選學分抵免案例">
+              <label class="visually-hidden" for="cm-filter-school">母校</label>
+              <select id="cm-filter-school" class="md-select" aria-label="篩選母校">
+                <option value="">全部母校</option>
+              </select>
+              <label class="visually-hidden" for="cm-filter-dept">科系</label>
+              <input id="cm-filter-dept" class="md-input" type="search" placeholder="科系（如資工、企管）" />
+              <label class="visually-hidden" for="cm-filter-partner">姊妹校</label>
+              <input id="cm-filter-partner" class="md-input" type="search" placeholder="姊妹校" />
+              <label class="visually-hidden" for="cm-filter-decision">審核結果</label>
+              <select id="cm-filter-decision" class="md-select" aria-label="核准或駁回">
+                <option value="">全部結果</option>
+                <option value="approved">核准</option>
+                <option value="partial">部分抵免</option>
+                <option value="rejected">駁回</option>
+              </select>
+              <label class="visually-hidden" for="cm-filter-q">關鍵字</label>
+              <input id="cm-filter-q" class="md-input md-input-search" type="search" placeholder="搜尋課程名稱或代碼" />
+            </form>
+
+            <div class="md-table-wrap" id="cm-table-wrap" tabindex="0" role="region" aria-labelledby="cm-table-caption" hidden>
+              <table class="md-table">
+                <caption id="cm-table-caption">學分抵免案例對照表</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">海外課程</th>
+                    <th scope="col">母校課程</th>
+                    <th scope="col">系所</th>
+                    <th scope="col">核准／駁回</th>
+                    <th scope="col">學期</th>
+                  </tr>
+                </thead>
+                <tbody id="cm-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="md-box md-empty" id="cm-empty">
+              <div class="md-empty-icon"><i data-lucide="map" aria-hidden="true"></i></div>
+              <p class="md-empty-title" id="cm-empty-title">目前尚無符合條件的學分抵免案例</p>
+              <p class="md-empty-meta" id="cm-empty-meta">0 筆紀錄 · 成為第一位登錄真實抵免結果的同學</p>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               MODULE 2: 文件健檢站 (#doc-review)
+               ========================================================== -->
+          <section class="md-module" id="doc-review" data-module-section="doc-review" aria-labelledby="dr-heading" hidden>
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="dr-heading">文件健檢站</h1>
+              </div>
+              <div class="md-module-actions">
+                <span class="md-badge md-badge-primary">48 小時交件</span>
+              </div>
+            </div>
+
+            <!-- Step 1: Rule Pre-check -->
+            <div class="md-box md-box-pad">
+              <div class="md-module-head" style="margin-bottom: 12px;">
+                <h2 class="md-dialog-title">Step 1 · 官方簡章規則快篩</h2>
+                <div class="md-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="文件輸入方式">
+                  <button type="button" class="md-tab" role="tab" id="dr-tab-file" aria-selected="true" focusgroupstart data-dr-mode="file">上傳檔案</button>
+                  <button type="button" class="md-tab" role="tab" id="dr-tab-text" aria-selected="false" data-dr-mode="text">貼上草稿</button>
+                </div>
+              </div>
+
+              <form id="dr-precheck-form" novalidate>
+                <div class="md-form-grid" style="margin-bottom: 12px;">
+                  <div class="md-field">
+                    <label class="md-label" for="dr-home-school">母校 <span class="md-required-mark" aria-hidden="true">*</span></label>
+                    <select id="dr-home-school" class="md-select" required></select>
+                  </div>
+                  <div class="md-field">
+                    <label class="md-label" for="dr-doc-type">文件類型</label>
+                    <select id="dr-doc-type" class="md-select">
+                      <option value="study_plan">讀書計畫（Study Plan）</option>
+                      <option value="autobiography">自傳（Autobiography）</option>
+                      <option value="cv">履歷表（CV）</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="md-tabpanel" role="tabpanel" id="dr-panel-file" aria-labelledby="dr-tab-file">
+                  <div class="md-dropzone" id="dr-dropzone">
+                    <i data-lucide="upload-cloud" aria-hidden="true"></i>
+                    <strong id="dr-file-label">拖曳或點擊上傳 PDF / DOCX / TXT</strong>
+                    <input type="file" id="dr-file-input" accept=".pdf,.docx,.txt,application/pdf,text/plain" aria-label="上傳申請文件檔案" />
+                  </div>
+                </div>
+
+                <div class="md-tabpanel" role="tabpanel" id="dr-panel-text" aria-labelledby="dr-tab-text" hidden="until-found">
+                  <div class="md-field">
+                    <label class="md-label" for="dr-draft-text">讀書計畫或自傳草稿</label>
+                    <textarea id="dr-draft-text" class="md-textarea" rows="6" placeholder="貼上你的中文或英文草稿內容..."></textarea>
+                  </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; margin-top: 12px;">
+                  <button type="submit" class="md-btn md-btn-filled md-primary" id="dr-precheck-submit">
+                    <i data-lucide="scan-search" aria-hidden="true"></i>
+                    <span>開始規則快篩</span>
+                  </button>
+                </div>
+              </form>
+
+              <div id="dr-precheck-result" hidden style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--md-border);"></div>
+            </div>
+
+            <!-- Step 2: Pricing Plans -->
+            <div class="md-grid-2">
+              <article class="md-box md-box-stack md-plan-card">
+                <div class="md-item-head">
+                  <h2 class="md-item-title">單份讀書計畫深度健檢</h2>
+                  <span class="md-badge md-badge-secondary">48 小時交件</span>
+                </div>
+                <div class="md-plan-price">NT$399</div>
+                <ul class="md-plan-list">
+                  <li><i data-lucide="check" aria-hidden="true"></i><span>對齊母校簡章字數、頁數與評分重點</span></li>
+                  <li><i data-lucide="check" aria-hidden="true"></i><span>逐段批註與具體改寫示範</span></li>
+                </ul>
+                <button type="button" class="md-btn md-btn-outline md-primary" data-order-plan="single_study_plan">
+                  <span>預約單份健檢 NT$399</span>
+                </button>
+              </article>
+
+              <article class="md-box md-box-stack md-plan-card" data-featured="true">
+                <div class="md-item-head">
+                  <h2 class="md-item-title">中英全套＋複檢</h2>
+                  <span class="md-badge md-badge-primary">含 1 次複檢</span>
+                </div>
+                <div class="md-plan-price">NT$699</div>
+                <ul class="md-plan-list">
+                  <li><i data-lucide="check" aria-hidden="true"></i><span>中英文讀書計畫＋自傳全套逐段精修</span></li>
+                  <li><i data-lucide="check" aria-hidden="true"></i><span>48 小時交件 · 附修改後 1 次免費複檢</span></li>
+                </ul>
+                <button type="button" class="md-btn md-btn-filled md-primary" data-order-plan="full_package">
+                  <span>預約全套健檢 NT$699</span>
+                </button>
+              </article>
+            </div>
+
+            <!-- Live Order Status Table -->
+            <div class="md-module-head" style="margin-top: 4px;">
+              <h2 class="md-dialog-title">我的健檢訂單</h2>
+              <span class="md-badge md-badge-secondary" id="dr-orders-count">0 筆</span>
+            </div>
+
+            <div class="md-table-wrap" id="dr-orders-wrap" tabindex="0" role="region" aria-labelledby="dr-orders-caption" hidden>
+              <table class="md-table">
+                <caption id="dr-orders-caption">文件健檢訂單與 48 小時交件進度</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">訂單編號／方案</th>
+                    <th scope="col">母校</th>
+                    <th scope="col">狀態</th>
+                    <th scope="col">48 小時交件倒數</th>
+                    <th scope="col">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="dr-orders-body"></tbody>
+              </table>
+            </div>
+
+            <div class="md-box md-empty" id="dr-orders-empty">
+              <div class="md-empty-icon"><i data-lucide="file-text" aria-hidden="true"></i></div>
+              <p class="md-empty-title">目前尚無健檢訂單</p>
+              <p class="md-empty-meta">0 筆紀錄 · 完成快篩後可選擇方案送出預約</p>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               MODULE 3: 換殼市集 (#shell-market)
+               ========================================================== -->
+          <section class="md-module" id="shell-market" data-module-section="shell-market" aria-labelledby="sm-heading" hidden>
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="sm-heading">換殼市集</h1>
+                <span class="md-badge md-badge-secondary" id="sm-count-badge">0 筆</span>
+              </div>
+              <div class="md-module-actions">
+                <button type="button" id="open-shell-sheet" class="md-btn md-btn-filled md-primary">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>刊登轉讓</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="md-banner md-banner-warning" role="status">
+              <span class="md-banner-main">
+                <i data-lucide="shield-alert" aria-hidden="true"></i>
+                <span>僅限驗證學校信箱 · 初期不代收款項</span>
+              </span>
+              <span class="md-badge md-badge-secondary" id="sm-verify-badge">未驗證學校信箱</span>
+            </div>
+
+            <form class="md-box md-filter-bar" id="sm-filter-form" aria-label="篩選換殼市集刊登">
+              <label class="visually-hidden" for="sm-filter-country">目的國家</label>
+              <input id="sm-filter-country" class="md-input" type="search" placeholder="目的國家（如日本、德國）" />
+              <label class="visually-hidden" for="sm-filter-partner">姊妹校</label>
+              <input id="sm-filter-partner" class="md-input" type="search" placeholder="姊妹校（跨校查詢）" />
+              <label class="visually-hidden" for="sm-filter-category">類別</label>
+              <select id="sm-filter-category" class="md-select" aria-label="刊登類別">
+                <option value="">全部類別</option>
+                <option value="housing">租屋</option>
+                <option value="bike">腳踏車</option>
+                <option value="bedding">寢具</option>
+                <option value="partner_housing">合作宿屋</option>
+                <option value="other">其他</option>
+              </select>
+              <label class="visually-hidden" for="sm-filter-q">關鍵字</label>
+              <input id="sm-filter-q" class="md-input md-input-search" type="search" placeholder="搜尋刊登標題或地點" />
+            </form>
+
+            <div class="md-grid-3" id="sm-grid" hidden></div>
+
+            <div class="md-box md-empty" id="sm-empty">
+              <div class="md-empty-icon"><i data-lucide="repeat" aria-hidden="true"></i></div>
+              <p class="md-empty-title">目前尚無符合條件的換殼刊登</p>
+              <p class="md-empty-meta">0 筆刊登 · 跨校交接租屋、腳踏車與生活用品</p>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               MODULE 4: 落選復活計畫 (#comeback-plan)
+               ========================================================== -->
+          <section class="md-module" id="comeback-plan" data-module-section="comeback-plan" aria-labelledby="cb-heading" hidden>
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="cb-heading">落選復活計畫</h1>
+              </div>
+            </div>
+
+            <form class="md-box md-box-pad" id="comeback-form" novalidate>
+              <div class="md-form-grid">
+                <div class="md-field">
+                  <label class="md-label" for="cb-home-school">母校 <span class="md-required-mark" aria-hidden="true">*</span></label>
+                  <select id="cb-home-school" class="md-select" required></select>
+                </div>
+                <div class="md-field">
+                  <label class="md-label" for="cb-regions">偏好地區（選填）</label>
+                  <input id="cb-regions" class="md-input" type="text" placeholder="如：日本、德國、歐洲（以逗號分隔）" />
+                </div>
+                <div class="md-field md-span-2">
+                  <label class="md-label" for="cb-rejected">落選志願姊妹校 <span class="md-required-mark" aria-hidden="true">*</span></label>
+                  <span class="md-field-hint" id="cb-rejected-hint">多校請以逗號分隔，例如：早稻田大學, 慕尼黑工業大學</span>
+                  <input id="cb-rejected" class="md-input" type="text" required aria-describedby="cb-rejected-hint" data-error="cb-rejected-error" placeholder="輸入未錄取的姊妹校名稱" />
+                  <div id="cb-rejected-error" class="md-field-error">
+                    <span role="img" aria-label="錯誤">⚠</span> 請填寫至少一所落選姊妹校。
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic Language Tests -->
+              <div style="margin-top: 14px;">
+                <div class="md-module-head" style="margin-bottom: 8px;">
+                  <span class="md-label">已考語檢與考試日期</span>
+                  <button type="button" id="cb-add-lang" class="md-btn md-btn-flat md-primary md-btn-sm">
+                    <i data-lucide="plus" aria-hidden="true"></i>
+                    <span>新增語檢</span>
+                  </button>
+                </div>
+                <div id="cb-lang-rows" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+
+              <!-- Existing Drafts -->
+              <fieldset style="border:0; padding:0; margin: 14px 0 0;">
+                <legend class="md-label" style="margin-bottom: 8px;">已有申請文件（勾選可沿用草稿）</legend>
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                  <label class="md-label" style="font-weight:500;"><input type="checkbox" name="cb-doc" value="study_plan" checked /> 讀書計畫</label>
+                  <label class="md-label" style="font-weight:500;"><input type="checkbox" name="cb-doc" value="autobiography" /> 自傳</label>
+                  <label class="md-label" style="font-weight:500;"><input type="checkbox" name="cb-doc" value="cv" /> 英文履歷（CV）</label>
+                  <label class="md-label" style="font-weight:500;"><input type="checkbox" name="cb-doc" value="recommendation" /> 推薦信</label>
+                </div>
+              </fieldset>
+
+              <div style="display:flex; justify-content:flex-end; margin-top: 16px;">
+                <button type="submit" class="md-btn md-btn-filled md-primary" id="cb-submit-btn">
+                  <i data-lucide="compass" aria-hidden="true"></i>
+                  <span>產生復活方案</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Comeback Output Tabs -->
+            <div class="md-tabs" id="cb-result" hidden>
+              <div class="md-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="落選復活方案分頁" id="cb-tablist">
+                <button type="button" class="md-tab" role="tab" id="cb-tab-tracks" aria-selected="true" focusgroupstart data-cb-panel="cb-panel-tracks">4 條復活路徑</button>
+                <button type="button" class="md-tab" role="tab" id="cb-tab-lang" aria-selected="false" data-cb-panel="cb-panel-lang">語檢效期判定</button>
+                <button type="button" class="md-tab" role="tab" id="cb-tab-docs" aria-selected="false" data-cb-panel="cb-panel-docs">文件沿用清單</button>
+              </div>
+
+              <div class="md-tabpanel" role="tabpanel" id="cb-panel-tracks" aria-labelledby="cb-tab-tracks">
+                <div class="md-grid-2" id="cb-tracks-grid"></div>
+              </div>
+              <div class="md-tabpanel" role="tabpanel" id="cb-panel-lang" aria-labelledby="cb-tab-lang" hidden="until-found">
+                <div class="md-grid-3" id="cb-lang-grid"></div>
+              </div>
+              <div class="md-tabpanel" role="tabpanel" id="cb-panel-docs" aria-labelledby="cb-tab-docs" hidden="until-found">
+                <div class="md-grid-2" id="cb-docs-grid"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               MODULE 5: 學長姐領航 (#mentors)
+               ========================================================== -->
+          <section class="md-module" id="mentors" data-module-section="mentors" aria-labelledby="mt-heading" hidden>
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="mt-heading">學長姐領航</h1>
+                <span class="md-badge md-badge-secondary" id="mt-count-badge">0 位</span>
+              </div>
+              <div class="md-module-actions">
+                <button type="button" id="open-mentor-bookings" class="md-btn md-btn-outline md-secondary md-btn-sm">
+                  <i data-lucide="calendar-check" aria-hidden="true"></i>
+                  <span id="mt-bookings-label">我的預約 (0)</span>
+                </button>
+                <button type="button" id="open-mentor-sheet" class="md-btn md-btn-filled md-primary">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>申請成為領航學長姐</span>
+                </button>
+              </div>
+            </div>
+
+            <form class="md-box md-filter-bar" id="mt-filter-form" aria-label="跨校搜尋領航學長姐">
+              <label class="visually-hidden" for="mt-filter-partner">目標姊妹校</label>
+              <input id="mt-filter-partner" class="md-input md-input-search" type="search" placeholder="依目標姊妹校搜尋（跨校媒合）" />
+              <label class="visually-hidden" for="mt-filter-country">目的國家</label>
+              <input id="mt-filter-country" class="md-input" type="search" placeholder="目的國家" />
+              <label class="visually-hidden" for="mt-filter-q">主題</label>
+              <input id="mt-filter-q" class="md-input" type="search" placeholder="科系或諮詢主題" />
+            </form>
+
+            <div class="md-grid-3" id="mt-grid" hidden></div>
+
+            <div class="md-box md-empty" id="mt-empty">
+              <div class="md-empty-icon"><i data-lucide="users" aria-hidden="true"></i></div>
+              <p class="md-empty-title">目前尚無符合條件的領航學長姐</p>
+              <p class="md-empty-meta">0 位登錄 · 通過學校信箱驗證即可開放 30 分鐘一對一諮詢</p>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               MODULE 6: 國際處後台 (#oia-portal)
+               ========================================================== -->
+          <section class="md-module" id="oia-portal" data-module-section="oia-portal" aria-labelledby="oia-heading" hidden>
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="oia-heading">國際處後台</h1>
+                <span class="md-badge md-badge-success" id="oia-school-badge">長庚大學</span>
+              </div>
+              <div class="md-module-actions">
+                <label class="visually-hidden" for="oia-school-select">切換維護大學</label>
+                <select id="oia-school-select" class="md-select md-school-select" aria-label="切換國際處後台學校">
+                  <option value="cgu">長庚大學（展示就緒）</option>
+                </select>
+                <button type="button" id="open-oia-sheet" class="md-btn md-btn-filled md-primary">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>更新簡章／名額</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="md-tabs" id="oia-tabs">
+              <div class="md-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="國際處後台分頁">
+                <button type="button" class="md-tab" role="tab" id="oia-tab-brochure" aria-selected="true" focusgroupstart data-oia-panel="oia-panel-brochure">簡章與名額維護</button>
+                <button type="button" class="md-tab" role="tab" id="oia-tab-analytics" aria-selected="false" data-oia-panel="oia-panel-analytics">匿名統計總覽</button>
+              </div>
+
+              <!-- OIA Tab 1: Brochure & Quota Table -->
+              <div class="md-tabpanel" role="tabpanel" id="oia-panel-brochure" aria-labelledby="oia-tab-brochure">
+                <div class="md-table-wrap" id="oia-table-wrap" tabindex="0" role="region" aria-labelledby="oia-table-caption">
+                  <table class="md-table">
+                    <caption id="oia-table-caption">校方簡章與姊妹校名額維護紀錄</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">項目／姊妹校</th>
+                        <th scope="col">名額狀態</th>
+                        <th scope="col">截止日</th>
+                        <th scope="col">讀書計畫規定</th>
+                        <th scope="col">確認標章</th>
+                      </tr>
+                    </thead>
+                    <tbody id="oia-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- OIA Tab 2: Anonymous Aggregated Analytics + License Card -->
+              <div class="md-tabpanel" role="tabpanel" id="oia-panel-analytics" aria-labelledby="oia-tab-analytics" hidden="until-found">
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                  <div class="md-banner md-banner-info">
+                    <span class="md-banner-main">
+                      <i data-lucide="shield-check" aria-hidden="true"></i>
+                      <span id="oia-privacy-notice">僅呈現去識別化彙總統計，不含任何學生個人資料</span>
+                    </span>
+                  </div>
+
+                  <div class="md-grid-2">
+                    <div class="md-box md-box-pad">
+                      <h2 class="md-dialog-title" style="margin-bottom: 12px;">匿名 FAQ 熱區</h2>
+                      <div class="md-bar-list" id="oia-faq-bars"></div>
+                    </div>
+                    <div class="md-box md-box-pad">
+                      <h2 class="md-dialog-title" style="margin-bottom: 12px;">文件常見缺漏統計</h2>
+                      <div class="md-bar-list" id="oia-docgap-bars"></div>
+                    </div>
+                  </div>
+
+                  <div class="md-box md-box-stack md-box-pad" id="oia-license-card"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               MODULE 7: 落地生存包 (#survival-pack)
+               ========================================================== -->
+          <section class="md-module" id="survival-pack" data-module-section="survival-pack" aria-labelledby="sp-heading" hidden>
+            <div class="md-module-head">
+              <div class="md-module-heading">
+                <h1 class="md-module-title" id="sp-heading">落地生存包</h1>
+              </div>
+            </div>
+
+            <form class="md-box md-filter-bar" id="sp-plan-form" novalidate aria-label="排定出發落地待辦時程">
+              <label class="visually-hidden" for="sp-country">目的國家</label>
+              <select id="sp-country" class="md-select" required aria-label="目的國家">
+                <option value="japan">日本</option>
+                <option value="germany">德國</option>
+                <option value="korea">韓國</option>
+                <option value="france">法國</option>
+                <option value="uk">英國</option>
+                <option value="usa">美國</option>
+                <option value="poland">波蘭</option>
+                <option value="netherlands">荷蘭</option>
+                <option value="canada">加拿大</option>
+                <option value="australia">澳洲</option>
+                <option value="vietnam">越南</option>
+                <option value="thailand">泰國</option>
+                <option value="other">其他國家</option>
+              </select>
+              <label class="visually-hidden" for="sp-departure">預計出發日期</label>
+              <input id="sp-departure" class="md-input" type="date" required aria-label="預計出發日期" data-error="sp-departure-error" />
+              <div id="sp-departure-error" class="md-field-error">
+                <span role="img" aria-label="錯誤">⚠</span> 請選擇出發日期。
+              </div>
+              <label class="visually-hidden" for="sp-partner">目標姊妹校（選填）</label>
+              <input id="sp-partner" class="md-input" type="text" placeholder="姊妹校（選填）" />
+              <button type="submit" class="md-btn md-btn-filled md-primary" id="sp-plan-btn">
+                <i data-lucide="calendar-clock" aria-hidden="true"></i>
+                <span>排定待辦時程</span>
+              </button>
+            </form>
+
+            <div id="sp-result" hidden style="display:flex; flex-direction:column; gap:16px;">
+              <!-- Progress Summary -->
+              <div class="md-box md-box-pad">
+                <div class="md-module-head" style="margin-bottom: 10px;">
+                  <strong id="sp-progress-title">待辦進度</strong>
+                  <span class="md-badge md-badge-success" id="sp-progress-badge">0 / 0</span>
+                </div>
+                <div class="md-progress-wrap">
+                  <div class="md-progress-bar" role="progressbar" id="sp-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="md-progress-fill" id="sp-progress-fill" style="width:0%"></div>
+                  </div>
+                  <strong id="sp-progress-pct" style="font-variant-numeric: tabular-nums;">0%</strong>
+                </div>
+              </div>
+
+              <!-- Chronological Tasks (T-90 ~ D+14) -->
+              <div class="md-timeline-list" id="sp-tasks-list"></div>
+
+              <!-- Clearly Separated Partner Offers Section -->
+              <div class="md-box md-box-pad" id="sp-offers-section">
+                <div class="md-module-head" style="margin-bottom: 12px;">
+                  <div class="md-module-heading">
+                    <h2 class="md-dialog-title">合作優惠</h2>
+                    <span class="md-badge md-badge-sponsored">合作優惠｜含分潤</span>
+                  </div>
+                  <a href="/privacy#partner-offers" class="md-btn md-btn-text md-primary md-btn-sm">
+                    <span>分潤與隱私說明</span>
+                    <i data-lucide="external-link" aria-hidden="true"></i>
+                  </a>
+                </div>
+                <div class="md-grid-3" id="sp-offers-grid"></div>
+              </div>
+            </div>
+
+            <div class="md-box md-empty" id="sp-empty">
+              <div class="md-empty-icon"><i data-lucide="luggage" aria-hidden="true"></i></div>
+              <p class="md-empty-title">選擇國家與出發日期以產生 T-90 至 D+14 待辦清單</p>
+              <p class="md-empty-meta">涵蓋簽證居留、保險、網卡與開戶官方指引</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         SLIDEOVER SHEETS & MODALS (<dialog closedby="any">)
+         ========================================================== -->
+
+    <!-- Sheet 1: Log Credit Transfer Case -->
+    <dialog id="credit-sheet" class="md-sheet" closedby="any" aria-labelledby="credit-sheet-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="credit-sheet-title">登錄學分抵免案例</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="credit-create-form" class="md-dialog-body" novalidate>
+        <div class="md-form-grid">
+          <div class="md-field">
+            <label class="md-label" for="cc-home-school">臺灣母校 <span class="md-required-mark">*</span></label>
+            <select id="cc-home-school" class="md-select" required></select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-dept">系所 <span class="md-required-mark">*</span></label>
+            <input id="cc-dept" class="md-input" type="text" required data-error="cc-dept-err" placeholder="例：資訊工程學系" />
+            <div id="cc-dept-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫系所名稱。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-country">姊妹校國家 <span class="md-required-mark">*</span></label>
+            <input id="cc-country" class="md-input" type="text" required data-error="cc-country-err" placeholder="例：日本" />
+            <div id="cc-country-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫國家。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-partner">姊妹校名稱 <span class="md-required-mark">*</span></label>
+            <input id="cc-partner" class="md-input" type="text" required data-error="cc-partner-err" placeholder="例：早稻田大學" />
+            <div id="cc-partner-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫姊妹校名稱。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-foreign-name">海外課程名稱 <span class="md-required-mark">*</span></label>
+            <input id="cc-foreign-name" class="md-input" type="text" required data-error="cc-fn-err" placeholder="例：Machine Learning" />
+            <div id="cc-fn-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫海外課程名稱。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-foreign-credits">海外學分／ECTS <span class="md-required-mark">*</span></label>
+            <input id="cc-foreign-credits" class="md-input" type="number" step="0.5" min="0" max="60" value="3" required />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-home-name">母校抵免課程 <span class="md-required-mark">*</span></label>
+            <input id="cc-home-name" class="md-input" type="text" required data-error="cc-hn-err" placeholder="例：機器學習導論" />
+            <div id="cc-hn-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫母校課程名稱。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-home-credits">母校學分數 <span class="md-required-mark">*</span></label>
+            <input id="cc-home-credits" class="md-input" type="number" step="0.5" min="0" max="30" value="3" required />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-decision">審核結果 <span class="md-required-mark">*</span></label>
+            <select id="cc-decision" class="md-select" required>
+              <option value="approved">核准</option>
+              <option value="partial">部分抵免</option>
+              <option value="rejected">駁回</option>
+            </select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="cc-term">交換學期 <span class="md-required-mark">*</span></label>
+            <input id="cc-term" class="md-input" type="text" required placeholder="例：2026 春季" value="2026 春季" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="cc-syllabus">課綱對照筆記（選填）</label>
+            <textarea id="cc-syllabus" class="md-textarea" rows="3" placeholder="系辦審核重點、準備文件或課綱比對建議"></textarea>
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="cc-rejection">駁回或部分抵免原因（選填）</label>
+            <input id="cc-rejection" class="md-input" type="text" placeholder="如：學分數不足或核心章節不符" />
+          </div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="credit-create-form" class="md-btn md-btn-filled md-primary">送出案例</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Credit Case Detail -->
+    <dialog id="credit-detail-dialog" class="md-dialog" closedby="any" aria-labelledby="credit-detail-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="credit-detail-title">抵免案例詳情</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="credit-detail-body"></div>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>關閉</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Document Review Checkout -->
+    <dialog id="dr-checkout-dialog" class="md-dialog" closedby="any" aria-labelledby="dr-checkout-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="dr-checkout-title">預約人工深度文件健檢</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="dr-checkout-form" class="md-dialog-body" novalidate>
+        <div class="md-form-grid">
+          <div class="md-field md-span-2">
+            <label class="md-label" for="drc-plan">健檢方案</label>
+            <select id="drc-plan" class="md-select" required>
+              <option value="single_study_plan">單份讀書計畫深度健檢 · NT$399（48 小時交件）</option>
+              <option value="full_package">中英文讀書計畫＋自傳全套＋複檢 · NT$699（48 小時交件）</option>
+            </select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="drc-school">母校</label>
+            <select id="drc-school" class="md-select" required></select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="drc-partner">第一志願姊妹校</label>
+            <input id="drc-partner" class="md-input" type="text" placeholder="例：早稻田大學" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="drc-draft">文件草稿內容 <span class="md-required-mark">*</span></label>
+            <textarea id="drc-draft" class="md-textarea" rows="5" required data-error="drc-draft-err" placeholder="貼上送檢草稿或自動帶入 Step 1 內容"></textarea>
+            <div id="drc-draft-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請貼上待健檢的文件內容。</div>
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="drc-transfer-ref">匯款末五碼（選填，填寫即完成付款確認）</label>
+            <input id="drc-transfer-ref" class="md-input" type="text" maxlength="32" placeholder="例：TRF-88412（可先建立訂單稍後補填）" />
+          </div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="dr-checkout-form" class="md-btn md-btn-filled md-primary">確認送出訂單</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Document Review Annotations Viewer -->
+    <dialog id="dr-annotations-dialog" class="md-dialog" closedby="any" aria-labelledby="dr-ann-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="dr-ann-title">健檢批註與交付結果</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="dr-ann-body"></div>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>關閉</button>
+      </div>
+    </dialog>
+
+    <!-- Sheet 2: Create Shell Market Listing -->
+    <dialog id="shell-sheet" class="md-sheet" closedby="any" aria-labelledby="shell-sheet-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="shell-sheet-title">刊登換殼轉讓</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="shell-create-form" class="md-dialog-body" novalidate>
+        <div class="md-banner md-banner-warning">
+          <span class="md-banner-main">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>需驗證學校信箱 · 禁止填寫個人電話、LINE 或銀行帳號</span>
+          </span>
+        </div>
+        <div class="md-form-grid">
+          <div class="md-field">
+            <label class="md-label" for="sc-category">類別 <span class="md-required-mark">*</span></label>
+            <select id="sc-category" class="md-select" required>
+              <option value="housing">租屋轉讓</option>
+              <option value="bike">腳踏車</option>
+              <option value="bedding">寢具與生活用品</option>
+              <option value="other">教材與其他</option>
+            </select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="sc-country">目的國家 <span class="md-required-mark">*</span></label>
+            <input id="sc-country" class="md-input" type="text" required data-error="sc-country-err" placeholder="例：德國" />
+            <div id="sc-country-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫國家。</div>
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="sc-partner">姊妹校 <span class="md-required-mark">*</span></label>
+            <input id="sc-partner" class="md-input" type="text" required data-error="sc-partner-err" placeholder="例：慕尼黑工業大學" />
+            <div id="sc-partner-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫姊妹校名稱。</div>
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="sc-title">刊登標題 <span class="md-required-mark">*</span></label>
+            <input id="sc-title" class="md-input" type="text" required data-error="sc-title-err" placeholder="例：Garching 單人學生宿舍 9 月起接手" />
+            <div id="sc-title-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫刊登標題。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="sc-price-amount">價格（0 為免費贈送）</label>
+            <input id="sc-price-amount" class="md-input" type="number" min="0" step="1" value="0" placeholder="0" />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="sc-currency">幣別</label>
+            <select id="sc-currency" class="md-select">
+              <option value="TWD">TWD（台幣）</option>
+              <option value="JPY">JPY（日圓）</option>
+              <option value="EUR">EUR（歐元）</option>
+              <option value="USD">USD（美元）</option>
+              <option value="KRW">KRW（韓元）</option>
+              <option value="GBP">GBP（英鎊）</option>
+            </select>
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="sc-window">交接時間與地點提示</label>
+            <input id="sc-window" class="md-input" type="text" placeholder="例：2027-08 下旬 · 近 Garching 校區" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="sc-desc">物件說明（至少 5 字）<span class="md-required-mark">*</span></label>
+            <textarea id="sc-desc" class="md-textarea" rows="4" required minlength="5" data-error="sc-desc-err" placeholder="屋況、距離校區時間、家具與交接方式（請勿留個資）"></textarea>
+            <div id="sc-desc-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫至少 5 字的物件說明。</div>
+          </div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="shell-create-form" class="md-btn md-btn-filled md-primary">發布刊登</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Shell Market Inquire -->
+    <dialog id="shell-inquire-dialog" class="md-dialog" closedby="any" aria-labelledby="shell-inq-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="shell-inq-title">站內聯繫</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="shell-inquire-form" class="md-dialog-body" novalidate>
+        <input type="hidden" id="si-listing-id" />
+        <p id="si-listing-summary" style="margin:0; font-weight:600;"></p>
+        <div class="md-field">
+          <label class="md-label" for="si-message">詢問訊息 <span class="md-required-mark">*</span></label>
+          <span class="md-field-hint" id="si-msg-hint">透過站內傳送，請勿包含個人手機或銀行帳號</span>
+          <textarea id="si-message" class="md-textarea" rows="4" required aria-describedby="si-msg-hint" data-error="si-msg-err" placeholder="您好，我預計 9 月前往該校交換，想了解交接與屋況細節..."></textarea>
+          <div id="si-msg-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請輸入詢問內容。</div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="shell-inquire-form" class="md-btn md-btn-filled md-primary">送出站內聯繫</button>
+      </div>
+    </dialog>
+
+    <!-- Sheet 3: Register as Mentor -->
+    <dialog id="mentor-sheet" class="md-sheet" closedby="any" aria-labelledby="mentor-sheet-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="mentor-sheet-title">申請成為領航學長姐</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="mentor-create-form" class="md-dialog-body" novalidate>
+        <div class="md-form-grid">
+          <div class="md-field">
+            <label class="md-label" for="mc-name">顯示稱呼 <span class="md-required-mark">*</span></label>
+            <input id="mc-name" class="md-input" type="text" required data-error="mc-name-err" placeholder="例：陳學姊（早稻田交換）" />
+            <div id="mc-name-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫顯示稱呼。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-home-school">臺灣母校 <span class="md-required-mark">*</span></label>
+            <select id="mc-home-school" class="md-select" required></select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-dept">科系 <span class="md-required-mark">*</span></label>
+            <input id="mc-dept" class="md-input" type="text" required placeholder="例：企業管理學系" />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-country">交換國家 <span class="md-required-mark">*</span></label>
+            <input id="mc-country" class="md-input" type="text" required placeholder="例：日本" />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-partner">交換姊妹校 <span class="md-required-mark">*</span></label>
+            <input id="mc-partner" class="md-input" type="text" required placeholder="例：早稻田大學" />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-term">交換學期 <span class="md-required-mark">*</span></label>
+            <input id="mc-term" class="md-input" type="text" required value="2025 秋季" />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-fee">30 分鐘諮詢費（NT$300–2000）<span class="md-required-mark">*</span></label>
+            <input id="mc-fee" class="md-input" type="number" min="300" max="2000" step="50" value="600" required />
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="mc-topics">可諮詢主題 <span class="md-required-mark">*</span></label>
+            <input id="mc-topics" class="md-input" type="text" required value="選課, 租屋, 申請書審" placeholder="選課, 租屋, 申請書審（逗號分隔）" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="mc-slots">可預約時段 <span class="md-required-mark">*</span></label>
+            <span class="md-field-hint" id="mc-slots-hint">以逗號分隔，例：週三 20:00, 週六 14:00</span>
+            <input id="mc-slots" class="md-input" type="text" required aria-describedby="mc-slots-hint" placeholder="週三 20:00, 週六 14:00" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="mc-bio">簡短經歷</label>
+            <textarea id="mc-bio" class="md-textarea" rows="3" placeholder="交換修課領域與可分享的實戰經驗"></textarea>
+          </div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="mentor-create-form" class="md-btn md-btn-filled md-primary">送出申請</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Book 30-Min Mentor Consultation -->
+    <dialog id="mentor-book-dialog" class="md-dialog" closedby="any" aria-labelledby="mentor-book-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="mentor-book-title">預約 30 分鐘諮詢</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="mentor-book-form" class="md-dialog-body" novalidate>
+        <input type="hidden" id="mb-mentor-id" />
+        <div class="md-box md-box-pad" id="mb-fee-breakdown" style="padding:12px 14px;"></div>
+        <div class="md-field">
+          <label class="md-label" for="mb-slot">選擇時段 <span class="md-required-mark">*</span></label>
+          <select id="mb-slot" class="md-select" required></select>
+        </div>
+        <div class="md-field">
+          <label class="md-label" for="mb-question">想諮詢的問題 <span class="md-required-mark">*</span></label>
+          <textarea id="mb-question" class="md-textarea" rows="3" required data-error="mb-q-err" placeholder="請簡述你的申請進度與 1-2 個問題"></textarea>
+          <div id="mb-q-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫諮詢問題。</div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="mentor-book-form" class="md-btn md-btn-filled md-primary">確認預約</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: My Mentor Bookings -->
+    <dialog id="mentor-bookings-dialog" class="md-dialog" closedby="any" aria-labelledby="mentor-bookings-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="mentor-bookings-title">我的領航諮詢預約</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="mentor-bookings-body"></div>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>關閉</button>
+      </div>
+    </dialog>
+
+    <!-- Sheet 4: OIA Brochure / Quota Update -->
+    <dialog id="oia-sheet" class="md-sheet" closedby="any" aria-labelledby="oia-sheet-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="oia-sheet-title">更新簡章與名額（校方確認）</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="oia-update-form" class="md-dialog-body" novalidate>
+        <div class="md-form-grid">
+          <div class="md-field md-span-2">
+            <label class="md-label" for="ou-partner">姊妹校或全校簡章項目 <span class="md-required-mark">*</span></label>
+            <input id="ou-partner" class="md-input" type="text" required data-error="ou-partner-err" placeholder="例：全校 115-2 交換簡章 或 早稻田大學" />
+            <div id="ou-partner-err" class="md-field-error"><span role="img" aria-label="錯誤">⚠</span> 請填寫項目或姊妹校名稱。</div>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="ou-quota-status">名額狀態</label>
+            <select id="ou-quota-status" class="md-select">
+              <option value="open">本期開放（open）</option>
+              <option value="waitlist">候補／二招（waitlist）</option>
+              <option value="closed">已額滿關閉（closed）</option>
+            </select>
+          </div>
+          <div class="md-field">
+            <label class="md-label" for="ou-deadline">申請截止日</label>
+            <input id="ou-deadline" class="md-input" type="date" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="ou-limit">讀書計畫頁數／字數規定</label>
+            <input id="ou-limit" class="md-input" type="text" placeholder="例：中文 1000 字以內，至多 2 頁 A4" />
+          </div>
+          <div class="md-field md-span-2">
+            <label class="md-label" for="ou-note">校方公告備註</label>
+            <textarea id="ou-note" class="md-textarea" rows="3" placeholder="官方異動說明或檢附連結"></textarea>
+          </div>
+        </div>
+      </form>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>取消</button>
+        <button type="submit" form="oia-update-form" class="md-btn md-btn-filled md-primary">發布並加蓋校方確認</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Season Pass NT$490 -->
+    <dialog id="season-pass-dialog" class="md-dialog" closedby="any" aria-labelledby="sp-dialog-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="sp-dialog-title">申請季通行證 · NT$490</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="season-pass-body"></div>
+      <div class="md-dialog-foot" id="season-pass-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>關閉</button>
+      </div>
+    </dialog>
+
+    <!-- Modal: Account Info -->
+    <dialog id="account-dialog" class="md-dialog" closedby="any" aria-labelledby="account-dialog-title">
+      <div class="md-dialog-head">
+        <h2 class="md-dialog-title" id="account-dialog-title">帳號狀態</h2>
+        <button type="button" class="md-btn md-btn-text md-secondary md-btn-icon" data-close-dialog aria-label="關閉">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="md-dialog-body" id="account-dialog-body"></div>
+      <div class="md-dialog-foot">
+        <button type="button" class="md-btn md-btn-flat md-secondary" data-close-dialog>關閉</button>
+        <button type="button" id="account-logout-btn" class="md-btn md-btn-outline md-danger">登出</button>
+      </div>
+    </dialog>
+
+    <div class="md-toast-region" id="md-toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/static/vendor/lucide/0.468.0/lucide.min.js" defer></script>
+    <script src="/static/services-hub.js?v=20261228-midone-2" defer></script>
+  </body>
+</html>
