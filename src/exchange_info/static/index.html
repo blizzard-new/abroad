@@ -54,6 +54,8 @@
     <link rel="stylesheet" href="/static/metro.css?v=20261127-home-tools-entry-1" />
     <link rel="stylesheet" href="/static/partner-search-template.css?v=20261209-search-ux-1" />
     <link rel="stylesheet" href="/static/responsive.css?v=20261117-workflow-mobile-2" />
+    <link rel="stylesheet" href="/static/midone-ui.css?v=20261228-midone-1" />
+    <link rel="stylesheet" href="/static/login-aerie.css?v=20261228-aerie-1" />
   </head>
   <body class="global-home-mode unified-shell">
     <noscript><section style="position:relative;z-index:100;padding:2rem;background:#fff;color:#142c35"><h2 class="shell-section-title">UniWay 交換學生申請與選校資訊</h2><p>依就讀大學查詢合作校、名額狀態、申請條件與官方來源。</p><p><a href="/schools">瀏覽交換學校指南（不需 JavaScript）</a> · <a href="/tools">交換免費換算工具</a> · <a href="/data">全臺 80 校公開數據</a> · <a href="/guides">交換申請指南</a></p><p>互動選校、收藏及申請工具需要啟用 JavaScript。</p></section></noscript>
@@ -87,6 +89,7 @@
             <a href="#partners" data-public-route="partners"><i data-lucide="search" aria-hidden="true"></i><span>學校搜尋</span></a>
             <a href="#forum" data-public-route="forum"><i data-lucide="messages-square" aria-hidden="true"></i><span>論壇</span></a>
             <a href="#my-application" data-public-route="my-application" data-requires-home-school><i data-lucide="route" aria-hidden="true"></i><span>我的申請</span></a>
+            <a href="/services" data-public-route="services" aria-label="交換服務"><i data-lucide="briefcase" aria-hidden="true"></i><span>交換服務</span></a>
             <a href="/tools" data-public-route="tools" aria-label="免費工具"><i data-lucide="calculator" aria-hidden="true"></i><span>免費工具</span></a>
             <a href="/data" data-public-route="data" aria-label="公開數據"><i data-lucide="layers" aria-hidden="true"></i><span>公開數據</span></a>
             <a href="/guides" data-public-route="guides" aria-label="交換指南"><i data-lucide="book-open" aria-hidden="true"></i><span>交換指南</span></a>
@@ -227,60 +230,98 @@
       </div>
     </section>
 
-    <section id="auth-dialog" class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+    <section id="auth-dialog" class="account-dialog aerie-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
       <button type="button" class="dialog-backdrop" data-close-auth aria-label="關閉登入視窗"></button>
       <div class="account-dialog-shell">
+        <canvas class="aerie-bird-canvas" data-aerie-layout="full-stage" aria-hidden="true"></canvas>
         <button type="button" class="icon-button dialog-close" data-close-auth aria-label="關閉"><i data-lucide="x" aria-hidden="true"></i></button>
-        <div class="account-dialog-intro">
-          <span class="platform-mark" aria-hidden="true"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="UniWay 標誌" width="48" height="48" decoding="async" /></span>
-          <div><span class="eyebrow">UniWay 帳號</span><h2 class="shell-section-title" id="auth-title">把申請進度帶著走</h2><p>登入以保存收藏與申請進度。</p></div>
-        </div>
-        <details class="discovery-recents" data-discovery-recents hidden></details>
-        <div class="auth-mode-switch" role="tablist" aria-label="登入或建立帳號">
-          <button type="button" role="tab" aria-selected="true" data-auth-mode="login">登入</button>
-          <button type="button" role="tab" aria-selected="false" data-auth-mode="register">建立帳號</button>
-        </div>
-        <div class="terms-consent-row">
-          <label class="terms-consent"><input type="checkbox" id="terms-consent" data-terms-version="2026-10-19" aria-describedby="terms-consent-hint" /><span>我已閱讀並同意<a href="/terms" target="_blank" rel="noopener">使用條款</a>與<a href="/privacy" target="_blank" rel="noopener">隱私權政策</a>（新視窗開啟）</span></label>
-          <p id="terms-consent-hint" class="terms-consent-hint" role="alert" hidden>建立帳號或登入前，請先勾選同意。</p>
-        </div>
-        <div id="oauth-provider-list" class="oauth-provider-list" aria-label="快速登入方式">
-          <button type="button" class="oauth-button" data-oauth-provider="google"><span class="provider-mark google-mark">G</span><span>使用 Google 繼續</span></button>
-          <button type="button" class="oauth-button" data-oauth-provider="facebook"><span class="provider-mark facebook-mark">f</span><span>使用 Facebook 繼續</span></button>
-          <button type="button" class="oauth-button" data-oauth-provider="apple" disabled><i data-lucide="apple" aria-hidden="true"></i><span>使用 Apple 繼續</span><small>行動版</small></button>
-        </div>
-        <small id="oauth-verification-note" class="oauth-verification-note"><i data-lucide="badge-check" aria-hidden="true"></i>學校 Google 信箱會自動帶入學校；一般 Gmail 請自行選校。</small>
-        <div class="auth-divider"><span>或使用 電子郵件</span></div>
-        <form id="login-form" class="account-form">
-          <label><span>電子郵件</span><input name="email" type="email" autocomplete="email" required placeholder="student@example.com" /></label>
-          <label><span>密碼</span><input name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="至少 8 個字元" /></label>
-          <div class="form-status" role="status"></div>
-          <button type="submit" class="primary-button full-width"><span>登入</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
-        </form>
-        <form id="register-form" class="account-form register-flow" hidden>
-          <section id="registration-account-step" class="registration-account-step" aria-labelledby="registration-account-title">
-            <div class="verification-heading">
-              <span class="verification-step-number">1</span>
-              <div><strong id="registration-account-title">建立一般帳號</strong></div>
+        <div class="aerie-hero" aria-hidden="true">
+          <div class="aerie-hero-brand">
+            <span class="aerie-brand-link">
+              <span class="aerie-brand-badge"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="19" height="19" decoding="async" /></span>
+              <span class="aerie-brand-name">UniWay</span>
+            </span>
+          </div>
+          <div class="aerie-hud-stage">
+            <div class="aerie-hud-frame" data-aerie-reticle>
+              <span class="aerie-reticle aerie-reticle--tl"></span>
+              <span class="aerie-reticle aerie-reticle--tr"></span>
+              <span class="aerie-reticle aerie-reticle--bl"></span>
+              <span class="aerie-reticle aerie-reticle--br"></span>
+              <svg class="aerie-hud-lines" viewBox="0 0 540 405" preserveAspectRatio="none">
+                <path class="aerie-hud-line" d="M 222 122 V 22 H 192" />
+                <circle class="aerie-hud-anchor" cx="222" cy="122" r="2.2" />
+                <path class="aerie-hud-line" d="M 338 176 V 93 H 384" />
+                <circle class="aerie-hud-anchor" cx="338" cy="176" r="2.2" />
+                <path class="aerie-hud-line" d="M 244 260 V 336 H 318" />
+                <circle class="aerie-hud-anchor" cx="244" cy="260" r="2.2" />
+              </svg>
+              <div class="aerie-hud-callout aerie-hud-callout--01"><span class="aerie-hud-label">66+ 臺灣大專校院</span><span class="aerie-hud-num">01</span></div>
+              <div class="aerie-hud-callout aerie-hud-callout--02"><span class="aerie-hud-num">02</span><span class="aerie-hud-label">官方簡章核對</span></div>
+              <div class="aerie-hud-callout aerie-hud-callout--03"><span class="aerie-hud-num">03</span><span class="aerie-hud-label">跨校交換連線</span></div>
             </div>
-            <label><span>公開暱稱</span><input name="display_name" autocomplete="nickname" minlength="2" maxlength="30" required placeholder="例如：準備去日本的小林" /></label>
-            <label><span>電子郵件</span><input id="registration-email" name="email" type="email" autocomplete="email" required placeholder="student@example.com" /></label>
-            <div class="email-verification-control">
-              <button id="request-email-verification" type="button" class="secondary-button"><i data-lucide="mail-check" aria-hidden="true"></i><span>寄送 電子郵件 驗證碼</span></button>
-              <div id="email-verification-step" class="email-verification-code" hidden>
-                <label><span>六位數驗證碼</span><input id="email-verification-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" /></label>
-                <button id="confirm-email-verification" type="button" class="secondary-button"><span>確認驗證碼</span></button>
-              </div>
-              <input name="email_verification_token" type="hidden" />
-              <div id="email-verification-status" class="form-status" role="status" aria-live="polite"></div>
+          </div>
+          <div class="aerie-hero-footer">
+            <div class="aerie-hero-copy">
+              <p class="aerie-hero-title"><span>交換申請，</span><em>從容啟程。</em></p>
+              <p class="aerie-hero-desc">整合官方交換簡章、學分抵免地圖與跨校同行夥伴。</p>
             </div>
-            <label><span>密碼</span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="至少 8 個字元" /></label>
-            <label class="consent-row"><input name="accept_terms" type="checkbox" required /><span>我同意社群規範，並知道公開發文不可留下個人聯絡方式。</span></label>
-            <div class="form-status" role="status"></div>
-            <button type="submit" class="primary-button full-width" disabled><span>完成 電子郵件 驗證後建立帳號</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
-          </section>
-        </form>
-        <small class="account-privacy"><i data-lucide="shield-check" aria-hidden="true"></i>電子郵件 不會顯示在公開貼文中。</small>
+          </div>
+        </div>
+        <div class="aerie-card-column">
+          <div class="aerie-card">
+            <div class="account-dialog-intro">
+              <span class="platform-mark" aria-hidden="true"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="UniWay 標誌" width="48" height="48" decoding="async" /></span>
+              <div><span class="eyebrow">UniWay</span><h2 class="shell-section-title" id="auth-title">歡迎回來</h2><p>登入以同步選校清單與申請進度。</p></div>
+            </div>
+            <details class="discovery-recents" data-discovery-recents hidden></details>
+            <div class="auth-mode-switch" role="tablist" aria-label="登入或建立帳號">
+              <button type="button" role="tab" aria-selected="true" data-auth-mode="login">登入</button>
+              <button type="button" role="tab" aria-selected="false" data-auth-mode="register">建立帳號</button>
+            </div>
+            <div class="terms-consent-row">
+              <label class="terms-consent"><input type="checkbox" id="terms-consent" data-terms-version="2026-12-28" aria-describedby="terms-consent-hint" /><span>同意<a href="/terms" target="_blank" rel="noopener">使用條款</a>與<a href="/privacy" target="_blank" rel="noopener">隱私權政策</a></span></label>
+              <p id="terms-consent-hint" class="terms-consent-hint" role="alert" hidden>登入或建立帳號前，請先勾選同意。</p>
+            </div>
+            <div id="oauth-provider-list" class="oauth-provider-list" aria-label="快速登入方式">
+              <button type="button" class="oauth-button" data-oauth-provider="google"><span class="provider-mark google-mark">G</span><span>使用 Google 繼續</span></button>
+              <button type="button" class="oauth-button" data-oauth-provider="facebook"><span class="provider-mark facebook-mark">f</span><span>使用 Facebook 繼續</span></button>
+              <button type="button" class="oauth-button" data-oauth-provider="apple" disabled><i data-lucide="apple" aria-hidden="true"></i><span>使用 Apple 繼續</span><small>行動版</small></button>
+            </div>
+            <small id="oauth-verification-note" class="oauth-verification-note" hidden>學校 Google 信箱會自動帶入學校。</small>
+            <div class="auth-divider"><span>或</span></div>
+            <form id="login-form" class="account-form">
+              <label><span>電子郵件</span><span class="aerie-input-wrap"><span class="aerie-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><input name="email" type="email" autocomplete="username" spellcheck="false" enterkeyhint="next" required placeholder="student@edu.tw" /></span></label>
+              <label><span>密碼</span><span class="aerie-input-wrap aerie-input-wrap--password"><span class="aerie-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input name="password" type="password" autocomplete="current-password" enterkeyhint="done" minlength="8" required placeholder="請輸入密碼" /><button type="button" class="aerie-pw-toggle" aria-label="顯示密碼" aria-pressed="false"><svg class="aerie-eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="aerie-eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.3"/><path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.6 7 10 7a10.4 10.4 0 0 0 4.8-1.2"/></svg></button></span></label>
+              <div class="form-status" role="status"></div>
+              <button type="submit" class="primary-button full-width"><span>登入</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+            </form>
+            <form id="register-form" class="account-form register-flow" hidden>
+              <section id="registration-account-step" class="registration-account-step" aria-labelledby="registration-account-title">
+                <div class="verification-heading">
+                  <span class="verification-step-number">1</span>
+                  <div><strong id="registration-account-title">建立帳號</strong></div>
+                </div>
+                <label><span>公開暱稱</span><input name="display_name" autocomplete="nickname" minlength="2" maxlength="30" required placeholder="例如：準備去日本的小林" /></label>
+                <label><span>電子郵件</span><input id="registration-email" name="email" type="email" autocomplete="username" spellcheck="false" required placeholder="student@edu.tw" /></label>
+                <div class="email-verification-control">
+                  <button id="request-email-verification" type="button" class="secondary-button"><i data-lucide="mail-check" aria-hidden="true"></i><span>寄送驗證碼</span></button>
+                  <div id="email-verification-step" class="email-verification-code" hidden>
+                    <label><span>六位數驗證碼</span><input id="email-verification-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" /></label>
+                    <button id="confirm-email-verification" type="button" class="secondary-button"><span>確認</span></button>
+                  </div>
+                  <input name="email_verification_token" type="hidden" />
+                  <div id="email-verification-status" class="form-status" role="status" aria-live="polite"></div>
+                </div>
+                <label><span>密碼</span><span class="aerie-input-wrap aerie-input-wrap--password"><span class="aerie-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input name="password" type="password" autocomplete="new-password" enterkeyhint="done" minlength="8" required placeholder="至少 8 個字元" /><button type="button" class="aerie-pw-toggle" aria-label="顯示密碼" aria-pressed="false"><svg class="aerie-eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="aerie-eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.3"/><path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.6 7 10 7a10.4 10.4 0 0 0 4.8-1.2"/></svg></button></span></label>
+                <label class="consent-row"><input name="accept_terms" type="checkbox" required /><span>同意社群規範，公開發文不留私人聯絡方式。</span></label>
+                <div class="form-status" role="status"></div>
+                <button type="submit" class="primary-button full-width" disabled><span>完成驗證後建立帳號</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+              </section>
+            </form>
+            <small class="account-privacy"><a href="/login">前往全螢幕登入頁</a></small>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -419,6 +460,10 @@
                     <a class="pr-hero-tool-btn pr-hero-tool-primary" href="/tools">
                       <i data-lucide="calculator" aria-hidden="true"></i>
                       <span>免費換算工具</span>
+                    </a>
+                    <a class="pr-hero-tool-btn" href="/services">
+                      <i data-lucide="briefcase" aria-hidden="true"></i>
+                      <span>交換服務中心</span>
                     </a>
                     <a class="pr-hero-tool-btn" href="/data">
                       <i data-lucide="layers" aria-hidden="true"></i>
@@ -2068,7 +2113,7 @@
     <script src="/static/application-path-template.js?v=20261117-workflow-mobile-1-headings" defer></script>
     <script src="/static/exchange-workspace.js?v=20261117-app-overview-2" defer></script>
     <script src="/static/application-path.js?v=20261127-dept-gpa-1" defer></script>
-    <script src="/static/app.js?v=20261213-wave1a-1" defer></script>
+    <script src="/static/app.js?v=20261228-services-1" defer></script>
     <script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>
     <script src="/static/platform-globe.js?v=20261210-cwv-1" defer></script>
     <script src="/static/platform-home.js?v=20261213-wave1a-1" defer></script>
@@ -2080,5 +2125,6 @@
     <script src="/static/platform-forum.js?v=20261015-redesign-1" defer></script>
     <script src="/static/platform-profile.js?v=20261213-wave1a-1" defer></script>
     <script src="/static/tku-campus-assets.js?v=20261011-reviewed-1" defer></script>
+    <script src="/static/login-aerie.js?v=20261228-aerie-3" defer></script>
   </body>
 </html>

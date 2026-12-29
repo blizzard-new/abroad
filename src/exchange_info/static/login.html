@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1554DF" />
+    <meta name="description" content="登入或建立 UniWay 帳號，同步全台大專校院交換簡章、選校清單、學分抵免地圖與申請進度。" />
+    <link rel="icon" href="/static/assets/brand/favicon.ico?v=20261004-logo-2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/brand/favicon-32.png?v=20261004-logo-2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/assets/brand/favicon-16.png?v=20261004-logo-2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/assets/brand/apple-touch-icon.png?v=20261004-logo-2" />
+    <title>登入｜UniWay 交換學生申請平台</title>
+    <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1" />
+    <link rel="stylesheet" href="/static/login-aerie.css?v=20261228-aerie-1" />
+  </head>
+  <body class="aerie-login-page">
+    <a class="aerie-skip-link visually-hidden" href="#aerie-main">跳至登入表單</a>
+
+    <div id="aerie-login-root" class="aerie-stage">
+      <!-- Full-bleed animated dot-matrix soaring bird & drifting sky clouds (flows behind frosted card) -->
+      <canvas class="aerie-bird-canvas" data-aerie-layout="full-stage" aria-hidden="true"></canvas>
+
+      <!-- Left ~64% Hero Canvas + Blueprint Telemetry HUD -->
+      <section class="aerie-hero" aria-label="UniWay 品牌介紹">
+        <header class="aerie-hero-brand">
+          <a href="/" class="aerie-brand-link" aria-label="返回 UniWay 首頁">
+            <span class="aerie-brand-badge" aria-hidden="true">
+              <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="19" height="19" decoding="async" />
+            </span>
+            <span class="aerie-brand-name">UniWay</span>
+          </a>
+          <span class="aerie-hud-status-chip" aria-hidden="true">
+            <span class="aerie-hud-status-dot"></span>
+            <span>UNIWAY // EXCHANGE HUD</span>
+          </span>
+        </header>
+
+        <div class="aerie-hud-stage">
+          <div class="aerie-hud-frame" data-aerie-reticle>
+            <span class="aerie-reticle aerie-reticle--tl" aria-hidden="true"></span>
+            <span class="aerie-reticle aerie-reticle--tr" aria-hidden="true"></span>
+            <span class="aerie-reticle aerie-reticle--bl" aria-hidden="true"></span>
+            <span class="aerie-reticle aerie-reticle--br" aria-hidden="true"></span>
+            <span class="aerie-hud-meta" aria-hidden="true">ROUTE VECTOR · TW-GLOBAL</span>
+            <span class="aerie-hud-coords" aria-hidden="true">25.03°N 121.56°E</span>
+
+            <!-- Orthogonal 1px thin white leader lines extending from 3 anchor points on the bird -->
+            <svg class="aerie-hud-lines" viewBox="0 0 540 405" preserveAspectRatio="none" aria-hidden="true">
+              <!-- 01: Upper wingtip anchor -> orthogonal elbow to top-left badge -->
+              <path class="aerie-hud-line" d="M 222 122 V 22 H 192" />
+              <circle class="aerie-hud-anchor-ring" cx="222" cy="122" r="5" />
+              <circle class="aerie-hud-anchor" cx="222" cy="122" r="2.2" />
+
+              <!-- 02: Leading crest/chest anchor -> orthogonal elbow to upper-right badge -->
+              <path class="aerie-hud-line" d="M 338 176 V 93 H 384" />
+              <circle class="aerie-hud-anchor-ring" cx="338" cy="176" r="5" />
+              <circle class="aerie-hud-anchor" cx="338" cy="176" r="2.2" />
+
+              <!-- 03: Lower wing/tail slipstream anchor -> orthogonal elbow to bottom-right badge -->
+              <path class="aerie-hud-line" d="M 244 260 V 336 H 318" />
+              <circle class="aerie-hud-anchor-ring" cx="244" cy="260" r="5" />
+              <circle class="aerie-hud-anchor" cx="244" cy="260" r="2.2" />
+            </svg>
+
+            <div class="aerie-hud-callout aerie-hud-callout--01">
+              <span class="aerie-hud-label">66+ 臺灣大專校院</span>
+              <span class="aerie-hud-num" aria-hidden="true">01</span>
+            </div>
+            <div class="aerie-hud-callout aerie-hud-callout--02">
+              <span class="aerie-hud-num" aria-hidden="true">02</span>
+              <span class="aerie-hud-label">官方簡章核對</span>
+            </div>
+            <div class="aerie-hud-callout aerie-hud-callout--03">
+              <span class="aerie-hud-num" aria-hidden="true">03</span>
+              <span class="aerie-hud-label">跨校交換連線</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="aerie-hero-footer">
+          <div class="aerie-hero-copy">
+            <h1 class="aerie-hero-title">
+              <span>交換申請，</span>
+              <em>從容啟程。</em>
+            </h1>
+            <p class="aerie-hero-desc">整合全台大專校院官方交換簡章、學分抵免地圖與跨校同行夥伴。</p>
+          </div>
+
+          <button type="button" class="aerie-motion-toggle" data-aerie-motion-toggle aria-label="暫停背景動畫">
+            <svg class="aerie-motion-icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="3" width="3" height="10" rx="0.8" />
+              <rect x="9.5" y="3" width="3" height="10" rx="0.8" />
+            </svg>
+            <svg class="aerie-motion-icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden>
+              <path d="M4.2 3.1a.7.7 0 0 1 1.05-.6l7.5 4.9a.7.7 0 0 1 0 1.2l-7.5 4.9a.7.7 0 0 1-1.05-.6V3.1Z" />
+            </svg>
+            <span>暫停動畫</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right ~36% Floating Frosted Light Card -->
+      <main id="aerie-main" class="aerie-card-column" tabindex="-1">
+        <div class="aerie-card">
+          <div class="aerie-card-topbar">
+            <span id="aerie-switch-prompt" class="aerie-switch-prompt">初次使用？</span>
+            <button id="aerie-mode-toggle" type="button" class="aerie-mode-pill" data-aerie-target-mode="register">建立帳號</button>
+          </div>
+
+          <div class="aerie-card-inner">
+            <div id="aerie-session-banner" class="aerie-session-banner" role="status" hidden>
+              <span id="aerie-session-text">你目前已登入 UniWay 帳號。</span>
+              <div class="aerie-session-banner-actions">
+                <a id="aerie-session-continue" href="/" class="aerie-session-go">前往 UniWay</a>
+                <button id="aerie-session-logout" type="button" class="aerie-session-logout">登出並切換帳號</button>
+              </div>
+            </div>
+
+            <div class="aerie-card-header">
+              <div class="aerie-card-mark" aria-hidden="true">
+                <img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="" width="27" height="27" decoding="async" />
+              </div>
+              <h2 id="aerie-card-heading" class="aerie-card-heading">歡迎回來</h2>
+              <p id="aerie-card-subtitle" class="aerie-card-subtitle">登入以同步你的選校清單與申請進度。</p>
+            </div>
+
+            <!-- Terms Consent positioned BEFORE OAuth buttons (legal compliance TERMS_VERSION) -->
+            <div class="aerie-terms-row">
+              <div class="aerie-check-control">
+                <input
+                  type="checkbox"
+                  id="login-terms-consent"
+                  name="terms_consent"
+                  data-terms-version="2026-12-28"
+                  aria-describedby="login-terms-hint"
+                />
+                <label for="login-terms-consent">
+                  我已閱讀並同意 <a href="/terms" target="_blank" rel="noopener">使用條款</a> 與
+                  <a href="/privacy" target="_blank" rel="noopener">隱私權政策</a>
+                </label>
+              </div>
+              <p id="login-terms-hint" class="aerie-inline-alert" role="alert" hidden>
+                <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
+                <span>建立帳號或繼續登入前，請先勾選同意使用條款與隱私權政策。</span>
+              </p>
+            </div>
+
+            <!-- Stacked Pure-White SSO Buttons (only enabled providers are shown) -->
+            <div id="login-oauth-list" class="aerie-sso-stack" aria-label="第三方快速登入">
+              <button type="button" class="aerie-sso-btn" data-oauth-provider="google">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.82-.07-1.64-.22-2.43H12v4.61h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.8Z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.14-4.07 1.14-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z" />
+                  <path fill="#FBBC05" d="M5.27 14.27a7.21 7.21 0 0 1 0-4.54V6.63H1.27a12 12 0 0 0 0 10.74l4-3.1Z" />
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.63l4 3.1C6.22 6.88 8.87 4.77 12 4.77Z" />
+                </svg>
+                <span>使用 Google 繼續</span>
+              </button>
+
+              <button type="button" class="aerie-sso-btn" data-oauth-provider="facebook" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.95.93-1.95 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z" />
+                </svg>
+                <span>使用 Facebook 繼續</span>
+              </button>
+            </div>
+
+            <div id="aerie-auth-divider" class="aerie-divider" role="separator"><span>或</span></div>
+
+            <!-- Sign-In Form (Modern Web Guidance autofill-sign-in-form) -->
+            <form id="aerie-login-form" class="aerie-form" method="post" action="/auth/login" aria-labelledby="aerie-card-heading">
+              <div class="aerie-field">
+                <label class="aerie-label" for="aerie-login-email">電子郵件</label>
+                <div class="aerie-input-wrap">
+                  <span class="aerie-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2.5" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <input
+                    id="aerie-login-email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    enterkeyhint="next"
+                    required
+                    placeholder="name@school.edu.tw"
+                    aria-invalid="false"
+                    data-error="aerie-login-email-error"
+                  />
+                </div>
+                <div id="aerie-login-email-error" class="aerie-field-error">
+                  <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
+                  <span>請輸入有效的電子郵件格式（例如 name@school.edu.tw）。</span>
+                </div>
+              </div>
+
+              <div class="aerie-field">
+                <label class="aerie-label" for="aerie-login-password">密碼</label>
+                <div class="aerie-input-wrap aerie-input-wrap--password">
+                  <span class="aerie-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2.5" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </span>
+                  <input
+                    id="aerie-login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    minlength="8"
+                    enterkeyhint="done"
+                    required
+                    placeholder="請輸入密碼"
+                    aria-invalid="false"
+                    data-error="aerie-login-password-error"
+                  />
+                  <button
+                    type="button"
+                    class="aerie-pw-toggle"
+                    aria-pressed="false"
+                    aria-label="顯示密碼"
+                    aria-controls="aerie-login-password"
+                    aria-describedby="aerie-pw-warning"
+                  >
+                    <svg class="aerie-icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.06 12.35a1 1 0 0 1 0-.7C3.42 7.72 7.36 5 12 5s8.58 2.72 9.94 6.65a1 1 0 0 1 0 .7C20.58 16.28 16.64 19 12 19s-8.58-2.72-9.94-6.65Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="aerie-icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.73 5.08A10.7 10.7 0 0 1 12 5c4.64 0 8.58 2.72 9.94 6.65a1 1 0 0 1 0 .7 10.7 10.7 0 0 1-2.69 3.92" />
+                      <path d="M14.12 14.12a3 3 0 0 1-4.24-4.24" />
+                      <path d="M6.61 6.61A10.7 10.7 0 0 0 2.06 11.65a1 1 0 0 0 0 .7C3.42 16.28 7.36 19 12 19a10.4 10.4 0 0 0 5.39-1.61" />
+                      <path d="M2 2l20 20" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="aerie-login-password-error" class="aerie-field-error">
+                  <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
+                  <span>請輸入至少 8 個字元的密碼。</span>
+                </div>
+              </div>
+
+              <div class="aerie-utility-row">
+                <div class="aerie-remember-control">
+                  <input type="checkbox" id="aerie-remember-me" name="remember" checked />
+                  <label for="aerie-remember-me">記住登入狀態</label>
+                </div>
+                <a href="/" class="aerie-text-link">回到首頁</a>
+              </div>
+
+              <div id="aerie-login-status" class="aerie-form-status" role="status" aria-live="polite"></div>
+
+              <button id="aerie-login-submit" type="submit" class="aerie-submit-btn">
+                <span>登入</span>
+              </button>
+            </form>
+
+            <!-- Sign-Up Form (Modern Web Guidance autofill-sign-up-form) -->
+            <form id="aerie-register-form" class="aerie-form" method="post" action="/auth/register" aria-labelledby="aerie-card-heading" hidden>
+              <div class="aerie-field">
+                <div class="aerie-label-row">
+                  <label class="aerie-label" for="aerie-reg-name">公開暱稱</label>
+                  <span id="aerie-reg-name-hint" class="aerie-hint">2–30 字，勿填個人聯絡方式</span>
+                </div>
+                <div class="aerie-input-wrap">
+                  <span class="aerie-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M20 21a8 8 0 0 0-16 0" />
+                    </svg>
+                  </span>
+                  <input
+                    id="aerie-reg-name"
+                    name="display_name"
+                    type="text"
+                    autocomplete="name"
+                    minlength="2"
+                    maxlength="30"
+                    enterkeyhint="next"
+                    required
+                    placeholder="例如：準備去日本的小林"
+                    aria-describedby="aerie-reg-name-hint"
+                    aria-invalid="false"
+                    data-error="aerie-reg-name-error"
+                  />
+                </div>
+                <div id="aerie-reg-name-error" class="aerie-field-error">
+                  <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
+                  <span>請輸入 2 至 30 個字元的公開暱稱。</span>
+                </div>
+              </div>
+
+              <div class="aerie-field">
+                <label class="aerie-label" for="aerie-reg-email">電子郵件</label>
+                <div class="aerie-input-wrap">
+                  <span class="aerie-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2.5" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <input
+                    id="aerie-reg-email"
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    enterkeyhint="next"
+                    required
+                    placeholder="name@school.edu.tw"
+                    aria-invalid="false"
+                    data-error="aerie-reg-email-error"
+                  />
+                </div>
+                <div id="aerie-reg-email-error" class="aerie-field-error">
+                  <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
+                  <span>請輸入有效的電子郵件格式。</span>
+                </div>
+              </div>
+
+              <!-- Email 6-digit verification step -->
+              <div class="aerie-verify-panel">
+                <div class="aerie-verify-row">
+                  <button id="aerie-send-code-btn" type="button" class="aerie-verify-btn">寄送驗證碼</button>
+                  <span id="aerie-verify-status" class="aerie-verify-status" role="status" aria-live="polite">需先完成 6 位數信箱驗證</span>
+                </div>
+                <div id="aerie-otp-row" class="aerie-verify-row" hidden>
+                  <label class="visually-hidden" for="aerie-otp-code">六位數電子郵件驗證碼</label>
+                  <input
+                    id="aerie-otp-code"
+                    name="verification_code"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    enterkeyhint="next"
+                    placeholder="輸入 6 位數驗證碼"
+                    class="aerie-otp-input"
+                  />
+                  <button id="aerie-confirm-code-btn" type="button" class="aerie-verify-btn">確認</button>
+                </div>
+                <input id="aerie-verification-token" name="email_verification_token" type="hidden" value="" />
+              </div>
+
+              <div class="aerie-field">
+                <div class="aerie-label-row">
+                  <label class="aerie-label" for="aerie-reg-password">密碼</label>
+                  <span id="aerie-reg-pw-hint" class="aerie-hint">至少 8 個字元</span>
+                </div>
+                <div class="aerie-input-wrap aerie-input-wrap--password">
+                  <span class="aerie-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2.5" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </span>
+                  <input
+                    id="aerie-reg-password"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="128"
+                    enterkeyhint="done"
+                    required
+                    placeholder="設定至少 8 個字元密碼"
+                    aria-describedby="aerie-reg-pw-hint"
+                    aria-invalid="false"
+                    data-error="aerie-reg-password-error"
+                  />
+                  <button
+                    type="button"
+                    class="aerie-pw-toggle"
+                    aria-pressed="false"
+                    aria-label="顯示密碼"
+                    aria-controls="aerie-reg-password"
+                    aria-describedby="aerie-pw-warning"
+                  >
+                    <svg class="aerie-icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.06 12.35a1 1 0 0 1 0-.7C3.42 7.72 7.36 5 12 5s8.58 2.72 9.94 6.65a1 1 0 0 1 0 .7C20.58 16.28 16.64 19 12 19s-8.58-2.72-9.94-6.65Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="aerie-icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.73 5.08A10.7 10.7 0 0 1 12 5c4.64 0 8.58 2.72 9.94 6.65a1 1 0 0 1 0 .7 10.7 10.7 0 0 1-2.69 3.92" />
+                      <path d="M14.12 14.12a3 3 0 0 1-4.24-4.24" />
+                      <path d="M6.61 6.61A10.7 10.7 0 0 0 2.06 11.65a1 1 0 0 0 0 .7C3.42 16.28 7.36 19 12 19a10.4 10.4 0 0 0 5.39-1.61" />
+                      <path d="M2 2l20 20" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="aerie-reg-password-error" class="aerie-field-error">
+                  <span class="aerie-field-error-badge" role="img" aria-label="錯誤">!</span>
+                  <span>密碼需至少 8 個字元。</span>
+                </div>
+              </div>
+
+              <div class="aerie-utility-row">
+                <span class="aerie-hint">信箱不會顯示於公開貼文</span>
+                <a href="/" class="aerie-text-link">回到首頁</a>
+              </div>
+
+              <div id="aerie-register-status" class="aerie-form-status" role="status" aria-live="polite"></div>
+
+              <button id="aerie-register-submit" type="submit" class="aerie-submit-btn">
+                <span>建立帳號</span>
+              </button>
+            </form>
+
+            <footer class="aerie-card-footer">
+              繼續即表示同意 UniWay <a href="/terms">使用條款</a> 與 <a href="/privacy">隱私權政策</a>
+            </footer>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <span id="aerie-pw-warning" class="visually-hidden">注意：這會將你輸入的密碼以明碼顯示於畫面上。</span>
+    <div id="aerie-live-announcer" class="visually-hidden" aria-live="polite"></div>
+
+    <script src="/static/login-aerie.js?v=20261228-aerie-3" defer></script>
+  </body>
+</html>

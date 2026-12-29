@@ -45,13 +45,13 @@
         escapeHtml(st.stage_label) +
         "</span>" +
         '<span class="cs-plan-progress-pill" id="cs-plan-progress-pill">' +
-        "目前同校申請計畫：" +
+        "同校申請計畫：" +
         st.active_plan_count +
         " / " +
         st.unlock_threshold_min +
-        " 份（再 " +
+        " 份（尚需 " +
         st.plans_needed_to_unlock +
-        " 份解鎖匿名搓湯圓）" +
+        " 份解鎖）" +
         "</span>" +
         "</div>" +
         '<p class="cs-heat-headline" id="cs-heat-headline">' +
@@ -60,18 +60,26 @@
         '<p class="cs-heat-desc" id="cs-heat-desc">' +
         escapeHtml(st.public_status_description) +
         "</p>" +
-        '<div class="cs-solo-pillars-grid" aria-label="單人使用即具完整價值的三大工具">' +
+        '<div class="cs-solo-pillars-grid" aria-label="單人備審工具">' +
         pillarsHtml +
         "</div>" +
         "</div>"
       );
     }
 
-    var tagsHtml = (ht.anonymous_applicant_tags || [])
-      .map(function (tag) {
-        return '<span class="cs-anon-tag">' + escapeHtml(tag) + "</span>";
-      })
-      .join("");
+    var tags = Array.isArray(ht.anonymous_applicant_tags) ? ht.anonymous_applicant_tags : [];
+    var tagsRowHtml = "";
+    if (tags.length > 0) {
+      var tagsHtml = tags
+        .map(function (tag) {
+          return '<span class="cs-anon-tag">' + escapeHtml(tag) + "</span>";
+        })
+        .join("");
+      tagsRowHtml =
+        '<div class="cs-anon-tags-row" id="cs-anon-tags-row"><strong>匿名申請者背景分布：</strong>' +
+        tagsHtml +
+        "</div>";
+    }
     return (
       '<div class="cs-heat-unlocked-box" id="cs-heat-state-box" data-heat-unlocked="true">' +
       '<div class="cs-heat-unlocked-header">' +
@@ -82,9 +90,7 @@
       escapeHtml(st.short_name) +
       " 本季已累積 " +
       st.active_plan_count +
-      " 份申請計畫（已超過 " +
-      st.unlock_threshold_min +
-      " 份解鎖門檻）" +
+      " 份申請計畫" +
       "</span>" +
       "</div>" +
       '<p class="cs-heat-headline" id="cs-heat-headline">' +
@@ -104,11 +110,117 @@
       escapeHtml(ht.quota_hint) +
       "</strong></div>" +
       "</div>" +
-      '<div class="cs-anon-tags-row" id="cs-anon-tags-row"><strong>匿名申請者背景分布：</strong>' +
-      tagsHtml +
-      "</div>" +
+      tagsRowHtml +
       "</div>"
     );
+  }
+
+  function syncCopyViralHeatButton(entry) {
+    var actions = document.getElementById("cs-network-effect-actions");
+    var existing = document.getElementById("cs-btn-copy-viral-heat");
+    if (!entry || !entry.heat || !entry.heat.heat_unlocked) {
+      if (existing && existing.parentNode) {
+        existing.parentNode.removeChild(existing);
+      }
+      return;
+    }
+    if (!existing && actions) {
+      existing = document.createElement("button");
+      existing.type = "button";
+      existing.className = "button secondary";
+      existing.id = "cs-btn-copy-viral-heat";
+      existing.textContent = "複製同校志願熱度轉發連結";
+      actions.appendChild(existing);
+    }
+    if (existing) {
+      existing.setAttribute("data-share-text", entry.heat.viral_share_text || "");
+    }
+  }
+
+  function renderAdmittedConnections(grid, connections) {
+    if (!grid) return;
+    if (!Array.isArray(connections) || connections.length === 0) {
+      grid.innerHTML =
+        '<p class="cs-admitted-empty" id="cs-admitted-empty">' +
+        "目前尚無本屆錄取生報到，成為第一位跨校連線同學" +
+        "</p>";
+      return;
+    }
+    grid.innerHTML = connections
+      .map(function (c) {
+        var tHtml = (c.looking_for_tags || [])
+          .map(function (t) {
+            return '<span class="cs-looking-tag">#' + escapeHtml(t) + "</span>";
+          })
+          .join("");
+        return (
+          '<article class="cs-admitted-card" data-connection-id="' +
+          escapeHtml(c.connection_id) +
+          '">' +
+          '<div class="cs-admitted-card-head">' +
+          '<span class="cs-admitted-home-badge">' +
+          escapeHtml(c.home_short_name) +
+          "</span>" +
+          "<strong>" +
+          escapeHtml(c.display_alias) +
+          "</strong>" +
+          '<span class="cs-admitted-term">' +
+          escapeHtml(c.exchange_term) +
+          "</span>" +
+          "</div>" +
+          '<p class="cs-admitted-major">主修／學院：' +
+          escapeHtml(c.major_or_college) +
+          "</p>" +
+          '<div class="cs-admitted-tags">' +
+          tHtml +
+          "</div>" +
+          '<p class="cs-admitted-intro">' +
+          escapeHtml(c.intro_note_zh) +
+          "</p>" +
+          "</article>"
+        );
+      })
+      .join("");
+  }
+
+  function syncAdmittedHeader(hub) {
+    if (!hub) return;
+    var heading = document.getElementById("admitted-connect-heading");
+    var partnerName =
+      (heading && heading.getAttribute("data-partner-name")) || hub.partner_name_zh || "";
+    var count = Number(hub.admitted_count || 0);
+    var schools = Array.isArray(hub.participating_home_schools)
+      ? hub.participating_home_schools
+      : [];
+    if (heading) {
+      heading.textContent =
+        count > 0 && schools.length > 0
+          ? "6. 本屆「" +
+            partnerName +
+            "」錄取生跨校連線（已報到 " +
+            count +
+            " 位 · " +
+            schools.join("、") +
+            "）"
+          : "6. 本屆「" + partnerName + "」錄取生跨校連線";
+    }
+    var actions = document.getElementById("cs-admitted-header-actions");
+    var copyBtn = document.getElementById("cs-btn-copy-dcard-admitted-post");
+    if (count > 0 && hub.dcard_admission_wave_post_template) {
+      if (!copyBtn && actions) {
+        copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "button secondary";
+        copyBtn.id = "cs-btn-copy-dcard-admitted-post";
+        copyBtn.textContent = "複製 Dcard 認親貼文模板";
+        actions.appendChild(copyBtn);
+      }
+      if (copyBtn) {
+        copyBtn.setAttribute("data-dcard-template", hub.dcard_admission_wave_post_template);
+      }
+    } else if (copyBtn && copyBtn.parentNode) {
+      copyBtn.parentNode.removeChild(copyBtn);
+    }
   }
 
   function applyHomeSelection(selection) {
@@ -191,8 +303,7 @@
           "cs-network-effect-title",
           entry.status.short_name + " × " + entry.heat.partner_name_zh + "：站內志願熱度與單人備審工具"
         );
-        var copyBtn = document.getElementById("cs-btn-copy-viral-heat");
-        if (copyBtn) copyBtn.setAttribute("data-share-text", entry.heat.viral_share_text || "");
+        syncCopyViralHeatButton(entry);
         var oldBox = document.getElementById("cs-heat-state-box");
         if (oldBox) {
           oldBox.outerHTML = renderNetworkHeatStateBox(entry);
@@ -306,66 +417,68 @@
     if (joinHeatBtn) {
       joinHeatBtn.addEventListener("click", function () {
         var card = document.getElementById("selected-home-rule-card");
-        var homeId = card ? card.getAttribute("data-selected-home") : "ntu";
-        var partnerName = joinHeatBtn.getAttribute("data-partner-name") || "";
+        var homeId = (card && card.getAttribute("data-selected-home")) || (selectEl && selectEl.value) || "";
+        var partnerTarget =
+          joinHeatBtn.getAttribute("data-partner-key") ||
+          joinHeatBtn.getAttribute("data-partner-name") ||
+          "";
+        if (!homeId || !partnerTarget) return;
         fetch("/network-effects/preference-signal", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             home_school: homeId,
-            first_choice_partner: partnerName,
-            college_or_major: "跨院系申請者",
-            language_score_tag: "語檢達標",
+            first_choice_partner: partnerTarget,
           }),
         })
           .then(function (r) {
+            if (!r.ok) throw new Error("無法送出志願登記");
             return r.json();
           })
           .then(function (updatedStatus) {
             if (updatedStatus && updatedStatus.school_id) {
               showFeedback(
                 "cs-preference-heat-feedback",
-                "✅ 已匿名計入 " +
+                "已匿名計入 " +
                   updatedStatus.short_name +
                   " 志願統計（目前同校累積 " +
                   updatedStatus.active_plan_count +
-                  " 份申請計畫）！"
+                  " 份申請計畫）。"
               );
+              if (fallbackForm) {
+                selectHome(updatedStatus.school_id);
+              }
             }
           })
           .catch(function () {
-            showFeedback("cs-preference-heat-feedback", "已記錄你的志願偏好於本機瀏覽器。");
+            showFeedback("cs-preference-heat-feedback", "目前無法送出志願登記，請稍後再試。");
           });
       });
     }
 
-    var copyViralBtn = document.getElementById("cs-btn-copy-viral-heat");
-    if (copyViralBtn) {
-      copyViralBtn.addEventListener("click", function () {
-        var text = copyViralBtn.getAttribute("data-share-text") || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text);
+    document.addEventListener("click", function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!target) return;
+      if (target.id === "cs-btn-copy-viral-heat") {
+        var shareText = target.getAttribute("data-share-text") || "";
+        if (shareText && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText);
         }
-        showFeedback("cs-preference-heat-feedback", "📣 已複製最後一週搓湯圓轉發文案！可直接貼上 Dcard 校板或系級群組。");
-      });
-    }
-
-    var copyDcardAdmittedBtn = document.getElementById("cs-btn-copy-dcard-admitted-post");
-    if (copyDcardAdmittedBtn) {
-      copyDcardAdmittedBtn.addEventListener("click", function () {
-        var text = copyDcardAdmittedBtn.getAttribute("data-dcard-template") || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text);
+        showFeedback("cs-preference-heat-feedback", "已複製同校志願熱度轉發連結。");
+      } else if (target.id === "cs-btn-copy-dcard-admitted-post") {
+        var dcardText = target.getAttribute("data-dcard-template") || "";
+        if (dcardText && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(dcardText);
         }
-        showFeedback("cs-admitted-connect-feedback", "📋 已複製 Dcard 留學板放榜跨校認親貼文模板！");
-      });
-    }
+        showFeedback("cs-admitted-connect-feedback", "已複製 Dcard 跨校認親貼文模板。");
+      }
+    });
 
     var admittedForm = document.getElementById("cs-admitted-connect-form");
     if (admittedForm) {
       admittedForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
-        var homeId = admittedForm.getAttribute("data-selected-home") || "ntu";
+        var homeId = admittedForm.getAttribute("data-selected-home") || "";
         var country = admittedForm.getAttribute("data-country") || "";
         var institution = admittedForm.getAttribute("data-institution") || "";
         var termEl = document.getElementById("cs-admitted-term");
@@ -373,7 +486,14 @@
         var majorEl = document.getElementById("cs-admitted-major");
         var tagsEl = document.getElementById("cs-admitted-tags");
         var introEl = document.getElementById("cs-admitted-intro");
-        var tagsList = ((tagsEl && tagsEl.value) || "選課討論")
+        var aliasVal = ((aliasEl && aliasEl.value) || "").trim();
+        var majorVal = ((majorEl && majorEl.value) || "").trim();
+        var introVal = ((introEl && introEl.value) || "").trim();
+        if (!aliasVal || !majorVal || !introVal) {
+          showFeedback("cs-admitted-connect-feedback", "請完整填寫匿名稱呼、主修學院與行前自我介紹。");
+          return;
+        }
+        var tagsList = ((tagsEl && tagsEl.value) || "")
           .split(/[,，、]/)
           .map(function (s) {
             return s.trim();
@@ -388,10 +508,10 @@
             country: country,
             institution: institution,
             exchange_term: (termEl && termEl.value) || "115-1（2026 秋季班）",
-            display_alias: (aliasEl && aliasEl.value) || "匿名錄取生",
-            major_or_college: (majorEl && majorEl.value) || "跨院系",
+            display_alias: aliasVal,
+            major_or_college: majorVal,
             looking_for_tags: tagsList.length ? tagsList : ["選課討論"],
-            intro_note_zh: (introEl && introEl.value) || "歡迎同屆跨校錄取生一起連線討論行前準備！",
+            intro_note_zh: introVal,
           }),
         })
           .then(function (r) {
@@ -404,48 +524,13 @@
           })
           .then(function (hub) {
             var grid = document.getElementById("cs-admitted-connect-grid");
-            if (grid && hub && Array.isArray(hub.connections)) {
-              grid.innerHTML = hub.connections
-                .map(function (c) {
-                  var tHtml = (c.looking_for_tags || [])
-                    .map(function (t) {
-                      return '<span class="cs-looking-tag">#' + escapeHtml(t) + "</span>";
-                    })
-                    .join("");
-                  return (
-                    '<article class="cs-admitted-card" data-connection-id="' +
-                    escapeHtml(c.connection_id) +
-                    '">' +
-                    '<div class="cs-admitted-card-head">' +
-                    '<span class="cs-admitted-home-badge">' +
-                    escapeHtml(c.home_short_name) +
-                    "</span>" +
-                    "<strong>" +
-                    escapeHtml(c.display_alias) +
-                    "</strong>" +
-                    '<span class="cs-admitted-term">' +
-                    escapeHtml(c.exchange_term) +
-                    "</span>" +
-                    "</div>" +
-                    '<p class="cs-admitted-major">主修／學院：' +
-                    escapeHtml(c.major_or_college) +
-                    "</p>" +
-                    '<div class="cs-admitted-tags">' +
-                    tHtml +
-                    "</div>" +
-                    '<p class="cs-admitted-intro">' +
-                    escapeHtml(c.intro_note_zh) +
-                    "</p>" +
-                    "</article>"
-                  );
-                })
-                .join("");
-            }
-            showFeedback("cs-admitted-connect-feedback", "🎉 已成功加入本屆跨校錄取生連線！");
+            renderAdmittedConnections(grid, hub && hub.connections);
+            syncAdmittedHeader(hub);
+            showFeedback("cs-admitted-connect-feedback", "已成功登記加入本屆跨校錄取生連線。");
             if (introEl) introEl.value = "";
           })
           .catch(function (err) {
-            showFeedback("cs-admitted-connect-feedback", "⚠️ " + (err.message || "請確認未包含私人聯絡方式"));
+            showFeedback("cs-admitted-connect-feedback", err.message || "請確認未包含私人聯絡方式");
           });
       });
     }

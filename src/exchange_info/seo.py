@@ -392,6 +392,7 @@ def build_homepage_bundle(
         picker_match = re.search(r'<script src="/static/react-aria-school-picker\.js[^"]*" defer></script>', tail_chunk)
         app_match = re.search(r'<script src="/static/app\.js[^"]*" defer></script>', tail_chunk)
         motion_match = re.search(r'<script src="/static/home-motion\.js[^"]*" defer></script>', tail_chunk)
+        aerie_match = re.search(r'<script src="/static/login-aerie\.js[^"]*" defer></script>', tail_chunk)
         if (
             picker_match
             and app_match
@@ -400,7 +401,7 @@ def build_homepage_bundle(
             and (STATIC_ASSETS_DIR / "home-post-home.bundle.js").exists()
             and (STATIC_ASSETS_DIR / "home-post-views.bundle.js").exists()
         ):
-            consolidated_scripts = "\n    ".join((
+            parts = [
                 lucide_marker,
                 picker_match.group(0),
                 '<script src="/static/home-pre-app.bundle.js?v=20261213-wave1a-1" defer></script>',
@@ -409,7 +410,10 @@ def build_homepage_bundle(
                 '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',
                 motion_match.group(0),
                 '<script src="/static/home-post-views.bundle.js?v=20261213-wave1a-1" defer></script>',
-            ))
+            ]
+            if aerie_match:
+                parts.append(aerie_match.group(0))
+            consolidated_scripts = "\n    ".join(parts)
             html_doc = html_doc[:lucide_start] + consolidated_scripts + "\n  " + html_doc[body_close:]
 
     panels_html = "\n".join(deferred_slots)
@@ -655,7 +659,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 {metadata(settings, title, description, path, article, robots=robots)}{structured_data(schema)}
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/static/brand-tokens.css?v=20261029-midnight-1">
 <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1">
-<link rel="stylesheet" href="/static/seo.css?v=20261213-wave1a-1">{article_head}
+<link rel="stylesheet" href="/static/seo.css?v=20261228-integrity-1">{article_head}
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261029-1">
 {select_assets}
 <script src="/static/reading-theme.js?v=20261020-1"></script></head>
@@ -876,7 +880,8 @@ def xml_response(root_name: str, entries: Sequence[str], lastmods: Mapping[str, 
 
 
 def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
-                      changes: ContentChanges | None = None) -> APIRouter:
+                      changes: ContentChanges | None = None,
+                      data_dir: Path | None = None) -> APIRouter:
     router = APIRouter(include_in_schema=False, route_class=_ConditionalCacheRoute)
     universities = {item.id: item for item in SUPPORTED_UNIVERSITIES}
     snapshots: dict[str, tuple[float, datetime | None, tuple[int, ...], list[PartnerUniversity], CatalogueSourceStatus | None, dict[str, list[PartnerUniversity]], dict[str, str] | None, int]] = {}
@@ -1102,6 +1107,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             selected_home=home,
             catalogue_loader=cached_pair_loader,
             require_complete=True,
+            data_dir=data_dir,
         )
         if data is None:
             raise HTTPException(404, "找不到這所外國合作大學")
@@ -1125,7 +1131,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             settings.origin,
             settings.indexable,
             catalogue_signature(require_complete=True),
-            persisted_state_signature(None),
+            persisted_state_signature(data_dir),
             country,
             institution,
             home or "",
@@ -1140,6 +1146,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             selected_home=home,
             catalogue_loader=cached_pair_loader,
             require_complete=True,
+            data_dir=data_dir,
         )
         if data is None:
             raise HTTPException(404, "找不到這所外國合作大學")
@@ -1166,7 +1173,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         body = render_cross_school_partner_page_body(data)
         faqs = build_cross_school_partner_faqs(data)
-        extra_script = '<script src="/static/partner-page.js?v=20261213-wave1a-1" defer></script>'
+        extra_script = '<script src="/static/partner-page.js?v=20261228-integrity-1" defer></script>'
         resp = page(
             settings,
             title,

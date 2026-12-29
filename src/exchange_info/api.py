@@ -3131,7 +3131,12 @@ def create_app(
         or os.environ.get("EXCHANGE_SEO_STATE_DIR")
         or (resolved_data_dir / "seo-state")
     )
-    seo_router = create_seo_router(seo_settings, seo_catalogue, ContentChanges(resolved_seo_state_dir))
+    seo_router = create_seo_router(
+        seo_settings,
+        seo_catalogue,
+        ContentChanges(resolved_seo_state_dir),
+        data_dir=resolved_data_dir,
+    )
     app.state.seo_warm_core_pages = getattr(seo_router, "warm_core_pages", None)
     app.include_router(seo_router)
 
@@ -7193,6 +7198,15 @@ def create_app(
         evaluate=evaluate_application_plan, catalog_for=application_center_catalog,
         release_mode=configured_product_release_mode, feature_enabled=product_feature_enabled,
         levels_builder=application_path_levels)
+    from .platform_services.routes import register_platform_services_routes
+    register_platform_services_routes(
+        app,
+        data_dir=resolved_data_dir,
+        static_dir=STATIC_DIR,
+        authenticated_account=authenticated_account,
+        authenticated_content_admin=authenticated_content_admin,
+        optional_account=optional_account,
+    )
     return app
 
 
