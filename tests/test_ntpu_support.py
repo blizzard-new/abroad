@@ -1,5 +1,7 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from exchange_info import ntpu_student_view
 from exchange_info.api import create_app
 from exchange_info.application_documents import all_application_templates
 from exchange_info.models import PartnerUniversity
@@ -230,3 +232,29 @@ def test_local_pdf_spelling_overrides_bundled_research_and_guide(tmp_path):
     hamburg = next(row for row in coverage.json()["partners"] if row["school_name"] == pdf_name)
     assert hamburg["official_website_status"] == "needs_review"
     assert hamburg["official_website_url"] == local_website
+
+
+@pytest.mark.parametrize("extracted", [
+    "10 德國Germany 漢堡商學院(HSBA Hamburg School of BusinessAdministration) 限大學部 無 2 1學期",
+    "10 德國Germany 漢堡商學院 (HSBA Hamburg School of Business Administration) 限大學部 無 2 1學期",
+])
+def test_a_school_keeps_its_published_name_however_the_pdf_library_spaces_it(extracted):
+    # Saved schools are matched by the exact name: a new pypdf must not rename them.
+    body = extracted.removeprefix("10 ")
+    partner = ntpu_student_view._partner_from_block(body, language_group="英語組", source_url="https://new.ntpu.edu.tw/")
+    assert partner.school_name == "漢堡商學院(HSBA Hamburg School of BusinessAdministration)"
+    assert partner.eligibility == "限大學部 無 2 1學期"
+
+
+def test_the_whole_chinese_name_is_taken_out_of_the_details():
+    partner = ntpu_student_view._partner_from_block(
+        "大陸地區 上海立信會計 金融學院 上海市 中文組 2 限台籍生 無 一學期", language_group="中文組", source_url="https://new.ntpu.edu.tw/")
+    assert partner.school_name == "上海立信會計金融學院"
+    assert partner.eligibility == "上海市 中文組 2 限台籍生 無 一學期"
+
+
+def test_every_open_school_is_in_the_list_of_published_names():
+    partners = ntpu_student_view.fetch_ntpu_partner_universities()
+    published = set(ntpu_student_view._published_spellings().values())
+    rows = [p.school_name for p in partners if p.program_type.startswith("交換學生（")]
+    assert len(rows) == len(published) == 169 and set(rows) == published
