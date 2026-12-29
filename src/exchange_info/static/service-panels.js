@@ -2206,7 +2206,7 @@
         const headingFocused = page.contains(document.activeElement);
         page.replaceChildren(...article.childNodes);
         if (headingFocused) {
-          const heading = page.querySelector("h1");
+          const heading = page.querySelector("h1, h2");
           heading?.setAttribute("tabindex", "-1");
           heading?.focus({ preventScroll: true });
         }

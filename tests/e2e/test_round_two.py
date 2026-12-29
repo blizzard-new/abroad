@@ -115,8 +115,14 @@ def test_the_top_bar_fits_the_narrowest_desktop_widths(page, live_server, width)
     page.set_viewport_size({"width": width, "height": 800})
     enter_public_site(page, live_server, "home")
     page.wait_for_timeout(800)
-    right = page.evaluate("Math.max(...[...document.querySelectorAll('#glass-navigation a[data-public-route], #glass-navigation #theme-toggle, #glass-navigation #account-button')].map((el) => el.getBoundingClientRect().right))")
+    right = page.evaluate("Math.max(...[...document.querySelectorAll('#glass-navigation a[data-public-route], #glass-navigation #theme-toggle, #glass-navigation #account-button')].filter((el) => !el.closest('.nav-menu:not([open])')).map((el) => el.getBoundingClientRect().right))")
     assert right <= width, right
+    menus = page.locator("#glass-navigation .nav-menu")
+    for index in range(menus.count()):
+        menus.nth(index).locator("summary").click()
+        panel = menus.nth(index).locator(".nav-panel").bounding_box()
+        assert panel["x"] >= 0 and panel["x"] + panel["width"] <= width, panel
+        page.keyboard.press("Escape")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # Without their labels the links still have names for assistive technology.
     expect(page.locator('#glass-navigation').get_by_role("link", name="論壇", exact=True)).to_have_count(1)

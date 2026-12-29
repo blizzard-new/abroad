@@ -70,21 +70,20 @@ def test_the_top_bar_is_the_same_on_a_classic_page_and_a_metro_page(page, live_s
             }"""
         )
     assert seen["home"] == seen["partners"], seen
-    # A classic page keeps body::before for its backdrop, so there the band is the top edge of the bar.
-    enter_public_site(page, live_server, "home")
-    assert BAND in page.locator("#glass-navigation").evaluate("el => getComputedStyle(el).backgroundImage")
+    # In both worlds the bar has no colour of its own; it shows the page's (test_site_nav.py compares the pixels).
+    assert seen["home"]["ground"] == "rgba(0, 0, 0, 0)", seen
 
 
-def test_on_a_phone_a_classic_page_keeps_its_own_header_and_drawer(page, live_server):
+def test_on_a_phone_both_worlds_share_one_flat_header(page, live_server):
     page.set_viewport_size({"width": 393, "height": 852})
     enter_public_site(page, live_server, "forum")
     header = page.locator(".glass-mobile-header")
-    assert header.evaluate("el => getComputedStyle(el).borderTopLeftRadius") != "0px", "the rounded glass header"
-    assert header.evaluate("el => getComputedStyle(el).borderBottomWidth") == "1px"
+    shape = "el => { const s = getComputedStyle(el); return [s.borderTopLeftRadius, s.borderBottomWidth, s.boxShadow, s.backgroundColor]; }"
+    classic = header.evaluate(shape)
+    assert classic[0] == "0px"
     expect(header.locator(".mobile-guide-link")).to_have_attribute("href", "/guides")
     enter_public_site(page, live_server, "partners")
-    assert header.evaluate("el => getComputedStyle(el).borderBottomWidth") == "1px", "the shared fine divider"
-    assert header.evaluate("el => getComputedStyle(el).borderTopLeftRadius") == "0px", "the metro header stays flat"
+    assert header.evaluate(shape) == classic
     expect(header.get_by_role("link", name="找學校")).to_have_attribute("href", "#partners")
     enter_public_site(page, live_server, "forum")
     expect(header.locator(".mobile-guide-link")).to_have_attribute("href", "/guides")
@@ -126,11 +125,10 @@ def test_the_world_follows_the_page_on_screen_not_the_address(page, live_server)
     assert skin(page) == "metro"
 
 
-def test_school_marks_keep_their_one_blue_on_the_classic_pages(page, live_server):
+def test_every_school_mark_has_its_own_colour_on_the_classic_pages_too(page, live_server):
     page.set_viewport_size({"width": 1440, "height": 900})
     enter_public_site(page, live_server, "home")
     page.locator("#school-switcher").click()
     expect(page.locator(".school-option").first).to_be_visible()
     tints = page.evaluate("[...document.querySelectorAll('.school-option')].map((el) => el.style.getPropertyValue('--school-tint'))")
-    # Only the schools given a colour of their own differ; the rest share the blue they always had.
-    assert tints.count("200") > len(tints) / 2, tints
+    assert len(tints) >= 80 and len(set(tints)) == len(tints), tints

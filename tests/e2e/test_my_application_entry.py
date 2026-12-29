@@ -112,7 +112,7 @@ def test_a_new_account_sees_zeros_and_no_sample_data(page, live_server):
     figures = page.locator(".member-figure")
     expect(figures).to_have_count(4)
     values = {f.locator(".member-figure-label").inner_text(): f.locator("strong").inner_text() for f in figures.all()}
-    assert values["收藏學校"].startswith("0") and values["接下來的日程"].startswith("0") and values["文件庫"].startswith("0"), values
+    assert values["收藏學校"].startswith("0") and values["近期日程"].startswith("0") and values["文件庫"].startswith("0"), values
     assert "示意" not in page.locator("#application-path").inner_text()
 
 

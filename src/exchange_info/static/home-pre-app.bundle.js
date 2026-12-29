@@ -9778,7 +9778,7 @@ window.UniWayMemberSpace = (() => {
     const vaultNote = { loading: "讀取中", error: "暫時讀不到" }[vault.state] || (vault.items.length ? `共 ${formatVaultBytes(state.privateVault.total_bytes)}` : "還沒有上傳");
     return [
       figure({ attrs: 'href="#favorites"', icon: "heart", tone: "rose", label: "收藏學校", value: favorites, unit: "所", note: favorites ? "比較與排志願" : "還沒有收藏" }),
-      figure({ attrs: 'href="#calendar"', icon: "calendar-range", tone: "blue", label: "接下來的日程", value: events.length, unit: "項", note: events.length ? `最近一項：${calendarCountdownLabel(events[0].date)}` : "日曆還是空的" }),
+      figure({ attrs: 'href="#calendar"', icon: "calendar-range", tone: "blue", label: "近期日程", value: events.length, unit: "項", note: events.length ? `最近一項：${calendarCountdownLabel(events[0].date)}` : "日曆還是空的" }),
       figure({ attrs: 'href="#documents"', icon: "folder", tone: "amber", label: "文件庫", value: vault.state === "ready" ? vault.items.length : "—", unit: "份", note: vaultNote }),
       figure({ tag: "button", attrs: 'type="button" data-member-notifications', icon: "bell", tone: "violet", label: "未讀通知", value: unread, unit: "則", note: unread ? "打開通知" : "都看過了" }),
     ].join("");
@@ -9834,7 +9834,7 @@ window.UniWayMemberSpace = (() => {
           return `<li><a href="${escapeHtml(event.workspaceTaskHref || "#calendar")}"><time datetime="${escapeHtml(event.date)}"><b>${date.getDate()}</b>${date.getMonth() + 1} 月</time><span><strong>${escapeHtml(event.title)}</strong><small${soon ? ' class="is-soon"' : ""}>${calendarCountdownLabel(event.date)}</small></span></a></li>`;
         }).join("")}</ul>`
       : '<p class="member-none">日曆還是空的。加入截止日後，最近的幾項會出現在這裡。</p>';
-    return sideCard("接下來的日程", '<a href="#calendar">看日曆</a>', body);
+    return sideCard("近期日程", '<a href="#calendar">看日曆</a>', body);
   }
 
   function noticesCard() {

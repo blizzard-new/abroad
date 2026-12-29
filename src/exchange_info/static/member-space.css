@@ -288,10 +288,13 @@ html body.unified-shell #application-path .member-aside .member-notices li > a {
 @media (max-width: 760px) {
   .member-figures, .member-charts, .member-aside { grid-template-columns: minmax(0, 1fr); }
   .member-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html[data-skin] body.unified-shell #application-path .member-figure { padding: 12px 14px; }
+  /* one line each on a phone, so the task to do now stays on the first screen */
+  html[data-skin] body.unified-shell #application-path .member-figure { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; min-height: 56px; padding: 8px 12px; column-gap: 8px; }
+  .member-figure-note { display: none; }
   html[data-skin] body.unified-shell #application-path .member-figure:nth-child(odd) { border-inline-start: 0; }
   html[data-skin] body.unified-shell #application-path .member-figure:nth-child(n + 3) { border-top: 1px solid var(--md-border); }
-  html body.unified-shell #application-path .member-figure strong { font-size: 26px; }
+  html body.unified-shell #application-path .member-figure strong { grid-column: auto; margin: 0; font-size: 20px; }
+  .member-figure strong small { margin-inline-start: 3px; font-size: 13px; }
   html body.unified-shell #application-path .member-card, html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 16px; }
   html body.unified-shell.member-space #application-path .task-pill { justify-self: start; }
 }
