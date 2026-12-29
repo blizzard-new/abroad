@@ -300,15 +300,18 @@ def test_the_navigation_is_one_bar_across_the_top(page, live_server) -> None:
           const box = (element) => { const r = element.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
           const bar = document.querySelector('#glass-navigation');
           return {bar: box(bar), brand: box(bar.querySelector('.uniway-header-brand')),
-                  links: [...bar.querySelectorAll('a[data-public-route]')].map(box), theme: box(bar.querySelector('#theme-toggle'))};
+                  links: [...bar.querySelectorAll('.nav-pill > a, .nav-pill > details > summary')].map(box),
+                  theme: box(bar.querySelector('#theme-toggle')), mine: box(bar.querySelector('.nav-cta'))};
         }"""
     )
     bar = boxes["bar"]
     assert bar[0] == 0 and bar[1] == 0 and abs(bar[2] - 1440) <= 1 and bar[3] <= 76, bar
     assert boxes["brand"][0] < boxes["links"][0][0], "the logo comes first, at the left"
-    tops = {round(link[1]) for link in boxes["links"]}
-    assert len(tops) == 1, "the links sit in one row"
+    assert len(boxes["links"]) == 5, "首頁、學校搜尋、論壇, then 工具 and 指南"
+    middles = [round((link[1] + link[3]) / 2) for link in boxes["links"]]
+    assert max(middles) - min(middles) <= 1, "the links sit in one row"
     assert boxes["theme"][0] > boxes["links"][-1][2], "the buttons sit at the right, after the links"
+    assert boxes["mine"][0] > boxes["theme"][2], "我的申請 comes last"
     # Nothing in the page hides under it.
     first = page.evaluate("document.querySelector('.page-back-bar').getBoundingClientRect().top")
     assert first >= bar[3] - 1, (first, bar)
@@ -322,16 +325,18 @@ def test_application_workspace_tools_are_available_on_demand(page, live_server) 
     email = f"workspace-{uuid4().hex[:10]}@example.com"
     live_server.register(email)
     login_through_web(page, live_server, email)
-    page.evaluate("location.hash = '#advisor'")
     tools = page.locator('.application-tools-heading nav[aria-label="我的申請工具"]')
-    expect(tools).to_be_hidden()
-    expect(page.locator('.application-tools-heading a[href="#my-application"]')).to_be_visible()
+    # Pages that belong together are tabs at the top; the side menu leads to the other groups.
+    page.evaluate("location.hash = '#advisor'")
+    expect(tools).to_be_visible()
+    expect(tools.locator('a[href="#advisor"]')).to_have_attribute("aria-current", "page")
+    expect(tools.locator('a[href="#calendar"]')).to_have_count(0)
+    expect(page.locator('#member-rail a[href="#my-application"]')).to_be_visible()
     page.evaluate("location.hash = '#overview'")
     expect(page.locator("#schedule-view")).to_be_visible()
     expect(tools).to_be_hidden()
-    page.evaluate("location.hash = '#calendar'")
+    page.locator('#member-rail a[href="#calendar"]').click()
     expect(tools).to_be_visible()
-    expect(tools.locator("a")).to_have_count(5)
     expect(tools.locator('a[href="#calendar"]')).to_have_attribute("aria-current", "page")
     tools.get_by_role("link", name="預算", exact=True).click()
     expect(page.locator("#budget")).to_be_visible()
