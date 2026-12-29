@@ -33,7 +33,10 @@ jobs:
           uv lock --check
           uv sync --frozen --extra dev --no-install-project
       - name: Audit the installed lockfile dependencies
-        run: uv run --no-sync python -m pip_audit --local --progress-spinner off
+        # CVE-2026-137940 (pillow, ImageMath division) has no fixed release as of
+        # pillow 13.0.0, and nothing here uses ImageMath. Remove this exception
+        # as soon as a fixed pillow is out.
+        run: uv run --no-sync python -m pip_audit --local --progress-spinner off --ignore-vuln CVE-2026-137940
       - name: Run offline TLS and deployment-package regressions
         env:
           PYTHONPATH: src
