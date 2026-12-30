@@ -59,6 +59,7 @@ from .tools_and_data_core import (
     render_faq_section,
     render_methodology_drawer,
     render_related_links_section,
+    render_share_citation_box,
     safe_https_or_http_url,
     web_application_schema,
 )
@@ -1148,6 +1149,16 @@ def register_wave2_routes(
   <pre id="pk-summary-copy" hidden>{escape(share_summary_str)}</pre>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary="・母校：" + comp["home_name"] + "\n" + "\n".join(
+        f"・{idx}. {c['school_name']}（{c['country']}）｜語檢 {c['language_badges']}｜狀態 {c['availability']}"
+        for idx, c in enumerate(selected, 1)
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1335,6 +1346,16 @@ def register_wave2_routes(
   <ol class="uw-timeline-list" id="mil-timeline-list" aria-live="polite">{timeline_html}</ol>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・{res['school_name']}｜預計停留 {res['stay_days']} 天（約 {res['stay_months']} 個月，{'超過 4 個月' if res['exceeds_short_exit'] else '4 個月內'}）\n"
+        f"・建議程序：{res['route_badge']}｜建議最晚校內送件日：{res['timeline'][1]['date']}"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1500,6 +1521,16 @@ def register_wave2_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・篩選條件：{res['home_name']}｜{SCHOLARSHIP_REGIONS.get(res['region'], res['region'])}｜{SCHOLARSHIP_IDENTITIES.get(res['identity'], res['identity'])}\n"
+        f"・符合可評估獎助共 {len(res['matched'])} 項：" + "、".join(it["name"] for it in res["matched"][:4])
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
@@ -1670,6 +1701,16 @@ def register_wave2_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=survey['latest_checked'],
+    plain_summary=(
+        f"・{survey['selected_home_label']}（共 {survey['total_partner_pages']:,} 個合作校頁面）明確列載語檢達標統計：\n"
+        f"・IELTS 6.5：{ielts65:,} 頁（去重 {by_id['ielts-6.5']['unique_institutions']:,} 所）｜TOEFL iBT 80：{toefl80:,} 頁｜TOEIC 800：{toeic800:,} 頁｜JLPT N2：{jlptn2:,} 頁"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1810,6 +1851,21 @@ def register_wave2_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=top_data['latest_checked'],
+    plain_summary=(
+        f"・全台 {len(SUPPORTED_UNIVERSITIES)} 所大學跨校歸併共 {top_data['total_unique_entities']:,} 所海外大學（其中 {top_data['multi_school_entities']:,} 所具 2 校以上共同締約）。\n"
+        + (
+            "・締約母校數前三名："
+            + "、".join(f"{it['school_name_zh']}（{it['contracted_count']} 校）" for it in top_data["items"][:3])
+            if top_data["items"]
+            else "・支援依國家與校名篩選各海外名校締約台灣母校連結。"
+        )
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 

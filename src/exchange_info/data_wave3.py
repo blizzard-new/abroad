@@ -44,6 +44,7 @@ from .tools_and_data_core import (
     render_faq_section,
     render_methodology_drawer,
     render_related_links_section,
+    render_share_citation_box,
     safe_https_or_http_url,
 )
 from .tools_and_data_wave2 import OFFICIAL_SCHOLARSHIP_CATALOG
@@ -700,6 +701,16 @@ def register_wave3_data_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=ds['latest_checked'],
+    plain_summary=(
+        f"・全台 80 所大學中，跨 {ds['home_with_toeic_count']} 所台灣母校共 {ds['total_rows']:,} 筆合作方案明確列載 TOEIC 分數門檻（去重 {ds['unique_foreign_count']:,} 所海外大學）。\n"
+        f"・其中 TOEIC 750 分以內可達標共 {ds['under_750_count']:,} 筆，支援依母校、分數上限與國家篩選。"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -817,6 +828,16 @@ def register_wave3_data_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=ds['fx_date'],
+    plain_summary=(
+        f"・並排比較 {ds['count']} 個熱門交換國家一學期生活費、機票簽證保險與官方補助：未扣補助基準支出落於 NT$ {ds['min_twd']:,} ～ NT$ {ds['max_twd']:,}（匯率基準日 {ds['fx_date']}）。\n"
+        "・每國均附 +10% 匯差安全緩衝估算與一鍵帶入預算試算器。"
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
@@ -951,6 +972,20 @@ def register_wave3_data_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=ds['latest_checked'],
+    plain_summary=(
+        f"・排除美英加澳紐愛後，彙整 {ds['country_count']} 個非英語系國家共 {ds['total_institutions']:,} 所明確列載英語檢定門檻或英語授課方案之海外合作大學。\n"
+        + (
+            "・校數前三名國家：" + "、".join(f"{c['name']} {c['count']} 校" for c in ds["countries"][:3])
+            if ds["countries"]
+            else "・支援依國家與 IELTS／TOEFL／TOEIC 門檻快速篩選。"
+        )
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1059,6 +1094,15 @@ def register_wave3_data_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・彙整 {len(ds['national_and_foreign'])} 項全國性（學海飛颺、學海惜珠）與外國政府交換獎學金（JASSO、GKS、DAAD、Erasmus+ 等），並整合全台 {len(ds['school_grants'])} 所大學校內交換獎助資訊與國際處官方入口。"
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 

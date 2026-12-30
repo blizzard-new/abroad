@@ -51,15 +51,68 @@
           var fd = new FormData(form);
           url.search = "";
           fd.forEach(function (val, key) {
+            if (key.toLowerCase() === "home") return;
             if (String(val).trim() !== "") {
               url.searchParams.set(key, String(val).trim());
             }
           });
+          url.searchParams.delete("home");
           window.history.replaceState(null, "", url.toString());
+        } else {
+          url.searchParams.delete("home");
         }
         copyText(url.toString(), btn);
       });
     });
+  }
+
+  function updateShareCitationBox(plainBody, mdBody) {
+    var box = document.querySelector("[data-share-citation-box]");
+    if (!box) return;
+    var plainEl = document.getElementById("uw-share-plain-code");
+    var mdEl = document.getElementById("uw-share-md-code");
+    var kind = box.getAttribute("data-share-kind") || "tool";
+    var title = box.getAttribute("data-share-title") || "";
+    var shortTitle = box.getAttribute("data-share-short") || title;
+    var cleanUrl = (box.getAttribute("data-share-url") || "").replace(/([?&])home=[^&\s]+(&)?/gi, function (_m, p1, p2) {
+      return p2 ? p1 : "";
+    }).replace(/\?$/, "");
+    var dateStr = box.getAttribute("data-share-date") || "";
+    var disclaimer = "實際資格、名額與期限以各校最新官方公告為準。";
+    var cleanPlain = String(plainBody || "").trim();
+    var cleanMdRaw = String(mdBody || cleanPlain).trim();
+    var mdQuote = cleanMdRaw
+      .split(/\r?\n/)
+      .filter(function (l) { return l.trim().length > 0; })
+      .map(function (l) { return "> " + l.trim(); })
+      .join("\n");
+
+    if (plainEl && cleanPlain) {
+      if (kind === "data") {
+        plainEl.textContent =
+          "【UniWay 公開交換數據｜" + title + "】\n" +
+          cleanPlain + "\n" +
+          "官方來源：" + cleanUrl + "（統計更新日：" + dateStr + "；" + disclaimer + "）";
+      } else {
+        plainEl.textContent =
+          "【UniWay 免費試算｜" + title + "】\n" +
+          cleanPlain + "\n" +
+          "試算工具：" + cleanUrl + "（" + disclaimer + "）";
+      }
+    }
+    if (mdEl && mdQuote) {
+      if (kind === "data") {
+        mdEl.textContent =
+          "> **[" + title + "｜UniWay](" + cleanUrl + ")**\n" +
+          mdQuote + "\n" +
+          "> 資料來源：[UniWay 公開交換數據](" + cleanUrl + ")（更新日：" + dateStr + "；" + disclaimer + "）";
+      } else {
+        mdEl.textContent =
+          "> **[" + title + "｜UniWay](" + cleanUrl + ")**\n" +
+          mdQuote + "\n" +
+          "> 免費試算：[UniWay " + shortTitle + "](" + cleanUrl + ")（更新日：" + dateStr + "；" + disclaimer + "）";
+      }
+    }
   }
 
   function setText(selector, value) {
@@ -128,6 +181,11 @@
           "・美國學期制：" + fmtNum(us, 2) + " 學分｜日本単位：" + fmtNum(jp, 2) + " 単位\n" +
           "・母校最低門檻：" + statusText + "（建議選修 " + fmtNum(reqEcts + 5, 1) + " ECTS 以上）\n" +
           "・試算工具：" + shareUrl.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）";
+        updateShareCitationBox(
+          "・輸入 " + fmtNum(amt, 2) + "（" + sysLabel + "）→ " + fmtNum(ects, 2) + " ECTS（預估學習量 " + Math.round(ects * 25) + "–" + Math.round(ects * 30) + " 小時）\n" +
+          "・台灣學分 " + fmtNum(tw, 2) + " 學分（" + fmtNum(ratio, 2) + " ECTS = 1 學分）｜美國 " + fmtNum(us, 2) + " 學分｜日本 " + fmtNum(jp, 2) + " 単位\n" +
+          "・母校門檻：" + statusText + "（建議選修 " + fmtNum(reqEcts + 5, 1) + " ECTS 以上）"
+        );
       }
     }
 
@@ -215,6 +273,11 @@
           "・4.3 制 GPA：" + g43.toFixed(2) + " / 4.3（約 " + pct.toFixed(1) + " 分）\n" +
           "・德國巴伐利亞制：" + (bav !== null ? bav : "不及格") + "（滿分 " + fmtNum(nmax, 1) + "／及格 " + fmtNum(nmin, 1) + "）\n" +
           "・試算工具：" + gpaUrl.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）";
+        updateShareCitationBox(
+          "・輸入 " + fmtNum(val, 2) + "（" + scLabel + "）\n" +
+          "・4.0 制 GPA " + g40pm.toFixed(2) + "（四等第 " + g40std.toFixed(2) + "）｜4.3 制 " + g43.toFixed(2) + "（約 " + pct.toFixed(1) + " 分）\n" +
+          "・德國巴伐利亞制：" + (bav !== null ? bav : "不及格") + "（滿分 " + fmtNum(nmax, 1) + "／及格 " + fmtNum(nmin, 1) + "）"
+        );
       }
     }
 
@@ -399,6 +462,11 @@
                 "・對照區間：IELTS " + conv.ielts_range + "｜TOEFL iBT " + conv.toefl_range + "｜TOEIC " + conv.toeic_range + "\n" +
                 "・母校合作校比對（共 " + m.total_partner_pages + " 所）：明確列載達標 " + m.direct_match_count + " 所、同級其他檢定參考 " + m.equiv_match_count + " 所\n" +
                 "・查詢工具：" + lUrl + "（實際資格、名額與期限以各校最新官方公告為準。）";
+              updateShareCitationBox(
+                "・" + m.home_name + "｜" + conv.input_display + "（" + conv.cefr + "）\n" +
+                "・對照區間：IELTS " + conv.ielts_range + "｜TOEFL iBT " + conv.toefl_range + "｜TOEIC " + conv.toeic_range + "\n" +
+                "・合作校比對（共 " + m.total_partner_pages + " 所）：明確列載達標 " + m.direct_match_count + " 所、同級其他檢定參考 " + m.equiv_match_count + " 所"
+              );
             }
 
             renderMiniList(
@@ -529,6 +597,11 @@
           "・扣除預估補助 NT$ " + fmtInt(schol) + " 後淨自備款：NT$ " + fmtInt(baseNet) + "\n" +
           "・匯率 +10% 安全緩衝需多準備：NT$ " + fmtInt(highGross - baseGross) + "\n" +
           "・試算工具：https://app.uniway-tw.com/tools/exchange-budget-calculator?" + bParams.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）";
+        updateShareCitationBox(
+          "・" + tpl.name + "（" + m + " 個月）｜月生活費 " + cur + " " + fmtInt(mForeign) + "（約 NT$ " + fmtInt(baseMonthly) + "／月）\n" +
+          "・基準總支出 NT$ " + fmtInt(baseGross) + "（含機票簽證 NT$ " + fmtInt(oneTime) + "）｜扣補助後淨自備款 NT$ " + fmtInt(baseNet) + "\n" +
+          "・匯率 +10% 安全緩衝需多備 NT$ " + fmtInt(highGross - baseGross)
+        );
       }
     }
 
@@ -644,6 +717,10 @@
         var tqp = new URLSearchParams({ school: sid, term: tk, deadline: anchor });
         tlLines.push("・完整時程與 .ics 下載：https://app.uniway-tw.com/tools/timeline-generator?" + tqp.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）");
         tlCopy.textContent = tlLines.join("\n");
+        updateShareCitationBox(
+          "・" + s.school_name + "｜" + t.label + "（校內截止基準日：" + anchor + "）\n" +
+          "・關鍵節點：語檢應考 " + steps[0][1] + " → 推薦信 " + steps[2][1] + " → 校內送件 " + anchor
+        );
       }
     }
 
@@ -906,6 +983,12 @@
         window.history.replaceState(null, "", u.toString());
         lines.push("並排比較網址：" + u.toString() + "（實際資格、名額與期限以各校最新官方公告為準。）");
         copyPre.textContent = lines.join("\n");
+        updateShareCitationBox(
+          "・母校：" + data.home_name + "\n" +
+          sel.map(function (c, idx) {
+            return "・" + (idx + 1) + ". " + c.school_name + "（" + c.country + "）｜語檢 " + c.language_badges + "｜狀態 " + c.availability;
+          }).join("\n")
+        );
       }
     }
 
@@ -1073,6 +1156,10 @@
       }
       setText('[data-mil-out="route-badge"]', badge);
       setText('[data-mil-out="route-summary"]', summary);
+      updateShareCitationBox(
+        "・" + (sInfo.school_name || sInfo.short_name) + "｜預計停留 " + stayDays + " 天（約 " + stayMonths + " 個月，" + (overCap ? "超過 4 個月" : "4 個月內") + "）\n" +
+        "・建議程序：" + badge + "｜建議最晚校內送件日：" + addDaysIso(dep, -45)
+      );
 
       if (schLink && sInfo.official_url) schLink.href = sInfo.official_url;
       if (icsLink) {
@@ -1163,6 +1250,10 @@
       });
 
       if (matchCountEl) matchCountEl.textContent = String(matched.length);
+      updateShareCitationBox(
+        "・篩選條件：" + uInfo.school_name + "｜" + (payload.regions[reg] || reg) + "｜" + (payload.identities[ident] || ident) + "\n" +
+        "・符合可評估獎助共 " + matched.length + " 項：" + matched.slice(0, 4).map(function (it) { return it.name; }).join("、")
+      );
       if (matchTbody) {
         matchTbody.innerHTML = matched
           .map(function (it) {
@@ -1551,6 +1642,10 @@
         setText('[data-fx-out="gap-twd"]', "現價補齊約需 NT$ " + fmtInt(baseGapTwd));
         setText('[data-fx-out="total-twd"]', "NT$ " + fmtInt(baseTotal));
         setText('[data-fx-out="blended"]', "整體均價 " + fmtNum(baseBlend, 4));
+        updateShareCitationBox(
+          "・" + cur + " 目標 " + fmtInt(target) + "｜已換 " + fmtInt(bought) + "（均價 " + fmtNum(avg, 4) + "，已投入 NT$ " + fmtInt(spent) + "）\n" +
+          "・尚缺 " + cur + " " + fmtInt(gap) + "（現價補齊約 NT$ " + fmtInt(baseGapTwd) + "）｜預估完換總成本 NT$ " + fmtInt(baseTotal) + "（整體均價 " + fmtNum(baseBlend, 4) + "）"
+        );
 
         if (fxScenBody) {
           fxScenBody.innerHTML = [
@@ -1651,6 +1746,10 @@
         setText('[data-tz-out="dst"]', isDst ? "夏令時間（DST 實施中）" : "標準冬令／常規時間");
         setText('[data-tz-out="local"]', (tzDate.value || "") + " " + (tzTime.value || "") + " (UTC" + (utcHrs >= 0 ? "+" : "") + utcHrs + ")");
         setText('[data-tz-out="safe"]', fmtIsoMin(safeDate));
+        updateShareCitationBox(
+          "・海外截止 " + (tzDate.value || "") + " " + (tzTime.value || "") + " (UTC" + (utcHrs >= 0 ? "+" : "") + utcHrs + ")（" + (isDst ? "夏令時間（DST 實施中）" : "標準冬令／常規時間") + "）→ 台灣時間 " + fmtIsoMin(twDate) + "（" + wk + "）\n" +
+          "・建議提前 24 小時安全送件線：" + fmtIsoMin(safeDate)
+        );
       }
       [tzSel, tzDate, tzTime].forEach(function (el) {
         if (el) el.addEventListener("change", updateTz);
@@ -1745,6 +1844,10 @@
           });
         }
         setText('[data-sp-out="dims"]', hitDims + " / 4 項");
+        updateShareCitationBox(
+          "・英文讀書計畫結構體檢：英文 " + words + " words（目標上限 " + target + "）、" + paras + " 段，四大要素涵蓋 " + hitDims + " / 4 項。\n" +
+          "・草稿僅於本機瀏覽器即時運算不留存。"
+        );
       }
       if (spSampleBtn && spTa) {
         spSampleBtn.addEventListener("click", function () {
@@ -1886,6 +1989,258 @@
     }
   }
 
+  /* 11. Overseas Housing Payment & International Remittance Calculator */
+  function initHousingRemittanceTool() {
+    var form = document.querySelector('form[data-tool-form="housing-remittance"]');
+    var presetNode = document.getElementById("uw-remit-presets");
+    if (form && presetNode) {
+      var presets = {};
+      try { presets = JSON.parse(presetNode.textContent); } catch (_e) { presets = {}; }
+      var curEl = document.getElementById("remit-currency");
+      var amtEl = document.getElementById("remit-amount");
+      var freqEl = document.getElementById("remit-frequency");
+      var rateEl = document.getElementById("remit-rate");
+      var swiftBankEl = document.getElementById("remit-swift-bank");
+      var swiftInterEl = document.getElementById("remit-swift-inter");
+      var swiftMarkupEl = document.getElementById("remit-swift-markup");
+      var cardFeeEl = document.getElementById("remit-card-fee");
+      var cardCbEl = document.getElementById("remit-card-cb");
+      var cardSurEl = document.getElementById("remit-card-surcharge");
+      var platSpreadEl = document.getElementById("remit-platform-spread");
+      var localSpreadEl = document.getElementById("remit-local-spread");
+      var localMiscEl = document.getElementById("remit-local-misc");
+      var tbody = document.getElementById("remit-compare-tbody");
+      var copyPre = document.getElementById("remit-summary-copy");
+
+      function fmtSignedTwd(val) {
+        if (val > 0) return "+NT$ " + fmtInt(val);
+        if (val < 0) return "-NT$ " + fmtInt(-val);
+        return "NT$ 0";
+      }
+
+      function recalcRemittance() {
+        var cur = (curEl && curEl.value) || "EUR";
+        var curInfo = (presets.currencies && presets.currencies[cur]) || { short: cur, default_amount: 2400, bundled_rate: 36.04, sample_note: "" };
+        var freqKey = (freqEl && freqEl.value) || "lump_sum";
+        var freqInfo = (presets.frequencies && presets.frequencies[freqKey]) || { label: "一次繳清（1 筆匯出）", payments: 1 };
+        var payments = freqInfo.payments || 1;
+
+        var amount = Math.max(10, Math.min(50000000, parseFloat(amtEl && amtEl.value) || curInfo.default_amount));
+        var rate = Math.max(0.0001, Math.min(1000, parseFloat(rateEl && rateEl.value) || curInfo.bundled_rate));
+        var sBank = Math.max(0, Math.min(10000, parseFloat(swiftBankEl && swiftBankEl.value) || 0));
+        var sInter = Math.max(0, Math.min(10000, parseFloat(swiftInterEl && swiftInterEl.value) || 0));
+        var sMarkup = Math.max(0, Math.min(10, parseFloat(swiftMarkupEl && swiftMarkupEl.value) || 0));
+        var cFee = Math.max(0, Math.min(10, parseFloat(cardFeeEl && cardFeeEl.value) || 0));
+        var cCb = Math.max(0, Math.min(15, parseFloat(cardCbEl && cardCbEl.value) || 0));
+        var cSur = Math.max(0, Math.min(10, parseFloat(cardSurEl && cardSurEl.value) || 0));
+        var cScheme = 0.3;
+        var pSpread = Math.max(0, Math.min(15, parseFloat(platSpreadEl && platSpreadEl.value) || 0));
+        var lSpread = Math.max(0, Math.min(10, parseFloat(localSpreadEl && localSpreadEl.value) || 0));
+        var lMisc = Math.max(0, Math.min(10000, parseFloat(localMiscEl && localMiscEl.value) || 0));
+
+        var principal = Math.round(amount * rate);
+        var usdRate = presets.usd_rate || 31.9949;
+        var usdEquiv = usdRate > 0 ? principal / usdRate : 0;
+        var needsCustoms = usdEquiv >= 10000;
+
+        var swiftRate = rate * (1 + sMarkup / 100);
+        var swiftPerTx = Math.round(sBank + sInter);
+        var swiftFixed = swiftPerTx * payments;
+        var swiftTotal = Math.round(amount * swiftRate) + swiftFixed;
+        var swiftHidden = swiftTotal - principal;
+
+        var cardRate = rate * (1 + cScheme / 100);
+        var cardBilled = amount * cardRate;
+        var cardFeeTwd = Math.round(cardBilled * ((cFee + cSur) / 100));
+        var cardCbTwd = Math.round(cardBilled * (cCb / 100));
+        var cardNetFee = cardFeeTwd - cardCbTwd;
+        var cardTotal = Math.round(cardBilled) + cardNetFee;
+        var cardHidden = cardTotal - principal;
+
+        var platRate = rate * (1 + pSpread / 100);
+        var platTotal = Math.round(amount * platRate);
+        var platHidden = platTotal - principal;
+
+        var localRate = rate * (1 + lSpread / 100);
+        var localMiscInt = Math.round(lMisc);
+        var localTotal = Math.round(amount * localRate) + localMiscInt;
+        var localHidden = localTotal - principal;
+
+        function pct(h) { return principal > 0 ? Number(((h / principal) * 100).toFixed(2)) : 0; }
+
+        var cardFeeDesc = "手續費 " + fmtNum(cFee, 2) + "%";
+        if (cSur > 0) cardFeeDesc += "＋校方刷卡費 " + fmtNum(cSur, 2) + "%";
+        cardFeeDesc += "－回饋 " + fmtNum(cCb, 2) + "%";
+
+        var channels = [
+          {
+            id: "swift",
+            name: "台灣銀行電匯（SWIFT 全額到匯）",
+            short_name: "銀行電匯 SWIFT",
+            effRate: fmtNum(swiftRate, 4),
+            spreadNote: "即期價差約 +" + fmtNum(sMarkup, 2) + "%",
+            feeDesc: "NT$ " + fmtInt(swiftPerTx) + "／筆 × " + payments + " 筆 ＝ NT$ " + fmtInt(swiftFixed),
+            total: swiftTotal,
+            hidden: swiftHidden,
+            pct: pct(swiftHidden),
+            bestFor: "大額一次繳清校方宿舍帳單；請指定 OUR 全額到匯並加註學號與 Invoice 編號。"
+          },
+          {
+            id: "card",
+            name: "海外刷卡（信用卡／簽帳金融卡）",
+            short_name: "海外刷卡",
+            effRate: fmtNum(cardRate, 4),
+            spreadNote: "卡組織價差約 +" + fmtNum(cScheme, 2) + "%",
+            feeDesc: cardFeeDesc + "（淨額 " + (cardNetFee >= 0 ? "+" : "-") + "NT$ " + fmtInt(Math.abs(cardNetFee)) + "）",
+            total: cardTotal,
+            hidden: cardHidden,
+            pct: pct(cardHidden),
+            bestFor: "學校線上宿舍系統免收刷卡附加費時優先評估；留意每月回饋上限與歐盟／教育類排除條款。"
+          },
+          {
+            id: "platform",
+            name: "第三方國際繳費平台（Flywire 類）",
+            short_name: "Flywire 類平台",
+            effRate: fmtNum(platRate, 4),
+            spreadNote: "平台內含匯差約 +" + fmtNum(pSpread, 2) + "%",
+            feeDesc: "免中轉行扣費（成本多反映於報價匯率）",
+            total: platTotal,
+            hidden: platHidden,
+            pct: pct(platHidden),
+            bestFor: "學校系統直連入口、急需全額入帳證明或無外幣帳戶時使用；大額建議先與電匯比價。"
+          },
+          {
+            id: "local",
+            name: "落地開戶／現金攜帶繳費",
+            short_name: "落地開戶／現金",
+            effRate: fmtNum(localRate, 4),
+            spreadNote: "現鈔買賣價差約 +" + fmtNum(lSpread, 2) + "%",
+            feeDesc: "落地開戶／當地轉帳雜費估算 NT$ " + fmtInt(localMiscInt),
+            total: localTotal,
+            hidden: localHidden,
+            pct: pct(localHidden),
+            bestFor: needsCustoms
+              ? "抵達後分月付房租或當地銀行自動扣款；本試算約折合 USD " + fmtInt(usdEquiv) + "，若攜帶等值超過 1 萬美元現鈔須依海關規定申報。"
+              : "抵達後可臨櫃繳費或開戶後分月轉帳省跨國電匯費；攜帶現鈔仍須留意隨身安全與申報上限。"
+          }
+        ];
+
+        var lowest = channels[0];
+        var highest = channels[0];
+        channels.forEach(function (ch) {
+          if (ch.total < lowest.total) lowest = ch;
+          if (ch.total > highest.total) highest = ch;
+        });
+        var spreadTwd = highest.total - lowest.total;
+        var freqDelta = payments === 1 ? swiftPerTx * 4 : swiftPerTx * (payments - 1);
+        var freqLabel = payments === 1 ? "一次繳清較分 5 期電匯少付" : "分 " + payments + " 期電匯較一次繳清多付";
+        var freqNote = payments === 1
+          ? "每多匯 1 筆電匯約多付 NT$ " + fmtInt(swiftPerTx)
+          : "改為一次繳清或落地開戶可省下 " + (payments - 1) + " 筆電匯費";
+
+        setText('[data-remit-out="lowest-name"]', lowest.short_name);
+        setText('[data-remit-out="lowest-total"]', "約 NT$ " + fmtInt(lowest.total) + "（隱形成本 " + fmtSignedTwd(lowest.hidden) + "）");
+        setText('[data-remit-out="spread-twd"]', "NT$ " + fmtInt(spreadTwd));
+        setText('[data-remit-out="highest-note"]', "最高：" + highest.short_name + " NT$ " + fmtInt(highest.total));
+        setText('[data-remit-out="freq-label"]', freqLabel);
+        setText('[data-remit-out="freq-delta"]', "NT$ " + fmtInt(freqDelta));
+        setText('[data-remit-out="freq-note"]', freqNote);
+        setText('[data-remit-out="principal-twd"]', "NT$ " + fmtInt(principal));
+        setText('[data-remit-out="principal-note"]', cur + " " + fmtInt(amount) + "（基準日 " + (presets.fx_date || "") + "）");
+        setText('[data-remit-out="sample-note"]', curInfo.sample_note || "");
+
+        if (tbody) {
+          tbody.innerHTML = channels.map(function (ch) {
+            var isLow = ch.id === lowest.id;
+            var cls = isLow ? ' class="uw-row-highlight"' : "";
+            var badge = isLow ? ' <span class="uw-tag-ok">估算成本較低</span>' : "";
+            var pctTxt = (ch.pct > 0 ? "+" : "") + ch.pct + "%";
+            return (
+              "<tr" + cls + ' data-remit-ch="' + escHtml(ch.id) + '">' +
+              '<th scope="row"><strong>' + escHtml(ch.name) + "</strong>" + badge +
+              '<div class="uw-cell-sub">' + escHtml(ch.bestFor) + "</div></th>" +
+              "<td>" + escHtml(ch.effRate) + '<div class="uw-cell-sub">' + escHtml(ch.spreadNote) + "</div></td>" +
+              "<td>" + escHtml(ch.feeDesc) + "</td>" +
+              "<td><strong>NT$ " + fmtInt(ch.total) + "</strong></td>" +
+              "<td><strong>" + escHtml(fmtSignedTwd(ch.hidden)) + '</strong><div class="uw-cell-sub">' + escHtml(pctTxt) + "</div></td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        if (copyPre) {
+          copyPre.textContent =
+            "【UniWay 交換住宿費跨國匯款試算】" + cur + " " + fmtInt(amount) + "（" + freqInfo.label + "）\n" +
+            channels.map(function (c) {
+              return "・" + c.short_name + "：實付 NT$ " + fmtInt(c.total) + "（隱形成本 " + fmtSignedTwd(c.hidden) + "，" + c.feeDesc + "）";
+            }).join("\n") + "\n" +
+            "・最高與最低管道差額：NT$ " + fmtInt(spreadTwd) + "｜" + freqLabel + "：NT$ " + fmtInt(freqDelta) + "\n" +
+            "・試算工具：https://app.uniway-tw.com/tools/housing-remittance-calculator（匯率與手續費為估算參考值，實際以各銀行公告為準；實際資格、名額與期限以各校最新官方公告為準。）";
+        }
+
+        var chInline = channels.map(function (c) {
+          return c.short_name + " NT$ " + fmtInt(c.total) + "（隱形成本 " + fmtSignedTwd(c.hidden) + "）";
+        }).join("｜");
+        updateShareCitationBox(
+          "・匯款條件：" + cur + " " + fmtInt(amount) + "（" + freqInfo.label + "，基準匯率 " + fmtNum(rate, 4) + "）\n" +
+          "・4 管道實付估算：" + chInline + "\n" +
+          "・本次估算實付較低：" + lowest.short_name + " NT$ " + fmtInt(lowest.total) + "（與最高管道差額 NT$ " + fmtInt(spreadTwd) + "）\n" +
+          "・匯率與手續費均為參考估算，實際以各銀行及學校最新公告為準。",
+          "試算 " + cur + " " + fmtInt(amount) + "（" + freqInfo.label + "）：估算較低為 **" + lowest.short_name + " NT$ " + fmtInt(lowest.total) + "**，最高與最低管道差額 **NT$ " + fmtInt(spreadTwd) + "**（" + freqLabel + " NT$ " + fmtInt(freqDelta) + "）。"
+        );
+      }
+
+      if (curEl) {
+        curEl.addEventListener("change", function () {
+          var ci = presets.currencies && presets.currencies[curEl.value];
+          if (ci) {
+            if (amtEl) amtEl.value = ci.default_amount;
+            if (rateEl) rateEl.value = ci.bundled_rate;
+          }
+          recalcRemittance();
+        });
+      }
+      form.addEventListener("input", recalcRemittance);
+      form.addEventListener("change", recalcRemittance);
+    }
+
+    var fraudTable = document.getElementById("remit-fraud-table");
+    if (fraudTable) {
+      var fKey = "uniway_remit_fraud_v1";
+      var fSaved = {};
+      try { fSaved = JSON.parse(localStorage.getItem(fKey) || "{}"); } catch (_e) {}
+      var fBoxes = Array.prototype.slice.call(fraudTable.querySelectorAll(".uw-fraud-box"));
+      var fCountEl = document.getElementById("remit-fraud-count");
+      var fReset = document.getElementById("remit-fraud-reset");
+
+      function syncFraud() {
+        var done = 0;
+        fBoxes.forEach(function (cb) {
+          var tr = cb.closest("tr");
+          if (cb.checked) { done++; if (tr) tr.classList.add("is-checked"); }
+          else if (tr) tr.classList.remove("is-checked");
+        });
+        if (fCountEl) fCountEl.textContent = String(done);
+        try { localStorage.setItem(fKey, JSON.stringify(fSaved)); } catch (_e) {}
+      }
+      fBoxes.forEach(function (cb) {
+        if (fSaved[cb.value]) cb.checked = true;
+        cb.addEventListener("change", function () {
+          if (cb.checked) fSaved[cb.value] = 1; else delete fSaved[cb.value];
+          syncFraud();
+        });
+      });
+      if (fReset) {
+        fReset.addEventListener("click", function () {
+          fSaved = {};
+          fBoxes.forEach(function (cb) { cb.checked = false; });
+          syncFraud();
+        });
+      }
+      syncFraud();
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var activeNav = document.querySelector('.reading-header nav a[aria-current="page"]');
     if (activeNav && activeNav.parentElement && activeNav.parentElement.scrollWidth > activeNav.parentElement.clientWidth) {
@@ -1906,5 +2261,6 @@
     initScholarshipTool();
     initDataFilters();
     initWave3Suite();
+    initHousingRemittanceTool();
   });
 })();

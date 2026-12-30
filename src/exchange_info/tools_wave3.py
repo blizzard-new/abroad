@@ -58,6 +58,7 @@ from .tools_and_data_core import (
     render_faq_section,
     render_methodology_drawer,
     render_related_links_section,
+    render_share_citation_box,
     safe_https_or_http_url,
 )
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, resolve_university
@@ -1530,6 +1531,16 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・{EXAM_VALIDITY_SPECS[res['exam']]['label']}（應考日 {res['test_date']}）→ 效期屆滿日 {res['expiry_display']}\n"
+        f"・{res['home_short_name']}校內收件檢核：{res['home_status']}｜姊妹校網報檢核：{res['partner_status']}｜建議備妥成績單日：{res['order_by_date']}"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1744,6 +1755,16 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・{res['home_short_name']}選校條件：{res['conversion']['input_display']}（{res['conversion']['cefr']}）、GPA {res['gpa']:.2f}\n"
+        f"・範圍內共 {res['scoped_total']} 所合作校：明確列載該檢定達標 {res['direct_count']} 所、同級其他英檢參考 {res['equiv_count']} 所"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1875,6 +1896,20 @@ def register_wave3_tool_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・反查關鍵字「{res['q']}」命中 {res['matched_total']} 所海外大學"
+        + (
+            f"（首筆 {res['results'][0]['display_title']}：全台 {res['results'][0]['contracted_count']} 所台灣母校列載合作）"
+            if res["results"]
+            else "，可跨全台 80 所台灣母校查詢締約關係與語言門檻。"
+        )
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
@@ -2062,6 +2097,16 @@ def register_wave3_tool_routes(
   <pre id="pref-summary-copy" hidden>{escape(pref_share_text)}</pre>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・{res['home_name']}志願序配比：夢幻 {res['tier_counts'].get('dream', 0)} ／落點 {res['tier_counts'].get('target', 0)} ／保底 {res['tier_counts'].get('safety', 0)}\n"
+        + ("・志願清單：" + " → ".join(f"{c['slot_index']}.{c['school_name']}" for c in res["chosen"][:5]) if res["chosen"] else "・支援即時檢查零名額、待確認與志願倒掛風險。")
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -2215,6 +2260,16 @@ def register_wave3_tool_routes(
   </form>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=res['fx_date'],
+    plain_summary=(
+        f"・{res['currency']} 目標 {res['target_foreign']:,.0f}｜已換 {res['bought_foreign']:,.0f}（均價 {res['avg_bought_rate']:g}，已投入 NT$ {res['spent_twd']:,}）\n"
+        f"・尚缺 {res['currency']} {res['gap_foreign']:,.0f}（現價補齊約 NT$ {res['base_gap_twd']:,}）｜預估完換總成本 NT$ {res['base_total_twd']:,}（整體均價 {res['base_blended_rate']:g}）"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -2309,6 +2364,16 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・海外截止 {res['local_display']}（{res['dst_badge']}）→ 台灣時間 {res['taipei_display']}（{res['taipei_weekday']}）\n"
+        f"・建議提前 24 小時安全送件線：{res['safe_submit_display']}"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -2402,6 +2467,16 @@ def register_wave3_tool_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・{res['country_label']}交換申請與行前核對清單（涵蓋校內甄選、姊妹校網報與簽證行前共 {res['total_count']} 項必備文件）\n"
+        "・支援瀏覽器本機暫存勾選進度與一鍵列印存成 PDF。"
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
@@ -2510,6 +2585,16 @@ def register_wave3_tool_routes(
   </div>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・英文讀書計畫結構體檢：英文 {res['en_words']} words（目標上限 {res['target_words']}）、{res['paragraph_count']} 段，四大要素涵蓋 {res['hit_dims']} / 4 項。\n"
+        "・草稿僅於本機瀏覽器即時運算不留存。"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -2584,6 +2669,16 @@ def register_wave3_tool_routes(
   </div>
   <pre class="uw-sr-only" id="fs-md-output">{escape(md_preview)}</pre>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・海外姊妹校 Fact Sheet 12 項必查欄位對照表（{school_a} vs {school_b}），涵蓋提名截止、語檢單科門檻、最低 ECTS、強制醫保與宿舍登記。\n"
+        "・支援一鍵匯出 Markdown 表格與列印整理。"
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
@@ -2683,6 +2778,16 @@ def register_wave3_tool_routes(
     </div>
   </div>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・交換申請中英雙語信件範本產生器（目前情境：{EMAIL_SCENES.get(res['scene'], res['scene'])}），內建教授推薦信邀約、禮貌提醒與國內外國際處詢問信格式。\n"
+        "・免登入填寫關鍵欄位即可一鍵複製寄出。"
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
