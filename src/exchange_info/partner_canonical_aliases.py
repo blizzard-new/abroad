@@ -525,6 +525,18 @@ CANONICAL_INSTITUTION_ALIASES: tuple[CanonicalInstitutionAlias, ...] = (
     # --- Mainland China ---
     CanonicalInstitutionAlias(
         "mainland-china",
+        "shanghai-university-of-finance-and-economics",
+        "Shanghai University of Finance and Economics",
+        "上海財經大學",
+        aliases=(
+            "上海財經大學",
+            "shanghai-university-of-fiance-and-economics",
+            "Shanghai University of Fiance and Economics",
+            "Shanghai University of Finance & Economics",
+        ),
+    ),
+    CanonicalInstitutionAlias(
+        "mainland-china",
         "shanghai-lixin-university-of-accounting-and-finance",
         "Shanghai Lixin University of Accounting and Finance",
         aliases=("上海立信會計金融學院", "上海立信會計學院", "inst-651d709bcce0"),
