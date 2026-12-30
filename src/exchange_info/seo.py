@@ -819,16 +819,76 @@ class _ConditionalCacheRoute(APIRoute):
         return handler
 
 
+SITEMAP_CACHE_CONTROL = "public, max-age=300, stale-while-revalidate=3600"
+SITEMAP_FRESH_TTL_SECONDS = 300.0
+SITEMAP_STALE_TTL_SECONDS = 3600.0
+PARTNER_TITLE_MAX_LEN = 65
+
+
+def build_cross_school_partner_title(
+    school_name_zh: str,
+    school_name_en: str,
+    contracted_home_count: int,
+    *,
+    max_len: int = PARTNER_TITLE_MAX_LEN,
+) -> str:
+    """Build a concise, descriptive cross-school partner <title> strictly within max_len chars."""
+    zh = " ".join((school_name_zh or "").split())
+    en = " ".join((school_name_en or "").split())
+    has_distinct_bilingual = bool(zh and en and zh != en and re.search(r"[\u3400-\u9fff]{2,}", zh))
+    display = f"{zh}（{en}）" if has_distinct_bilingual else (zh or en)
+
+    compact_suffix = f" 交換門檻與生活費｜全台 {contracted_home_count} 校｜UniWay"
+    full_zh_suffix = f" 交換門檻、名額與生活費｜全台 {contracted_home_count} 校整合｜UniWay"
+    short_suffix = " 交換門檻與名額｜UniWay"
+    minimal_suffix = " 交換指南｜UniWay"
+
+    candidates = [f"{display}{compact_suffix}"]
+    if has_distinct_bilingual:
+        candidates.append(f"{display}{short_suffix}")
+        candidates.append(f"{zh}{full_zh_suffix}")
+        candidates.append(f"{zh}{compact_suffix}")
+        candidates.append(f"{zh}{short_suffix}")
+    else:
+        candidates.append(f"{display}{short_suffix}")
+        candidates.append(f"{display}{minimal_suffix}")
+
+    for candidate in candidates:
+        if len(candidate) <= max_len:
+            return candidate
+
+    base_name = zh if has_distinct_bilingual else display
+    if len(base_name) + len(minimal_suffix) <= max_len:
+        return f"{base_name}{minimal_suffix}"
+    budget = max(8, max_len - len(minimal_suffix) - 1)
+    return f"{short_text(base_name, budget)}{minimal_suffix}"
+
+
+@dataclass(frozen=True)
+class _SitemapSnapshot:
+    payload: bytes
+    etag: str
+    max_lastmod: str | None
+    built_at: float
+
+
+class _SitemapInflight:
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self.value: _SitemapSnapshot | None = None
+        self.error: BaseException | None = None
+
+
 def xml_response(root_name: str, entries: Sequence[str], lastmods: Mapping[str, str] | None = None) -> Response:
     root = Element(root_name, xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for location in entries:
         item = SubElement(root, "sitemap" if root_name == "sitemapindex" else "url")
         SubElement(item, "loc").text = location
-        if lastmods and location in lastmods:
+        if lastmods and location in lastmods and lastmods[location]:
             SubElement(item, "lastmod").text = lastmods[location]
     payload = tostring(root, encoding="utf-8", xml_declaration=True)
     return Response(payload, media_type="application/xml",
-                    headers={"Cache-Control": "public, max-age=300", "ETag": _weak_etag(payload)})
+                    headers={"Cache-Control": SITEMAP_CACHE_CONTROL, "ETag": _weak_etag(payload)})
 
 
 def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
@@ -840,8 +900,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
     snapshot_locks = {home_id: threading.Lock() for home_id in universities}
     lastmods: dict[str, str] = {}
     render_cache_lock = threading.Lock()
-    sitemap_cache: dict[str, Any] = {"sig": None, "payload": b"", "etag": ""}
-    pages_sitemap_cache: dict[str, Any] = {"sig": None, "payload": b"", "etag": ""}
+    sitemap_index_cache: dict[str, Any] = {"sig": None, "payload": b"", "etag": ""}
+    pages_sitemap_cache: dict[str, Any] = {"sig": None, "snapshot": None}
+    partners_sitemap_state: dict[str, Any] = {
+        "snapshot": None,
+        "inflight": None,
+        "refreshing": False,
+    }
     llms_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
     static_page_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
     school_html_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
@@ -1106,9 +1171,10 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             # Always 301-redirect legacy hashes, inst-* aliases, and merged duplicate slugs
             # to the clean canonical URL without propagating ?home= query parameters.
             return RedirectResponse(data.canonical_path, status_code=301)
-        title = (
-            f"{data.display_title} 交換門檻、名額與跨校生活費指南｜"
-            f"全台 {data.contracted_home_count} 校整合｜UniWay"
+        title = build_cross_school_partner_title(
+            data.school_name_zh,
+            data.school_name_en,
+            data.contracted_home_count,
         )
         desc_school = short_text(data.display_title, 44)
         sample_homes = "、".join(a.home_short_name for a in data.contracted_home_schools[:4])
@@ -1746,21 +1812,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         return page(settings, "資料來源、編輯與更正政策｜UniWay", description, "/editorial-policy", body, [("首頁", "/"), ("資料編輯政策", "/editorial-policy")])
 
-    @router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
-    def sitemap_index():
-        return xml_response("sitemapindex", [settings.origin + "/sitemaps/pages.xml", settings.origin + "/sitemaps/partners.xml"])
-
-    @router.api_route("/sitemaps/pages.xml", methods=["GET", "HEAD"])
-    def static_sitemap():
+    def _pages_sitemap_snapshot() -> _SitemapSnapshot:
         guide_dates = tuple((slug, ARTICLES[slug].modified.isoformat()) for slug in INDEXABLE_GUIDE_SLUGS)
         sig = (settings.origin, tuple(universities.keys()), guide_dates)
         with render_cache_lock:
-            if pages_sitemap_cache["sig"] == sig and pages_sitemap_cache["payload"]:
-                return Response(
-                    pages_sitemap_cache["payload"],
-                    media_type="application/xml",
-                    headers={"Cache-Control": "public, max-age=300", "ETag": pages_sitemap_cache["etag"]},
-                )
+            cached_snap = pages_sitemap_cache["snapshot"]
+            if pages_sitemap_cache["sig"] == sig and cached_snap is not None:
+                return cached_snap
         latest_guide_modified = max(ARTICLES[slug].modified for slug in INDEXABLE_GUIDE_SLUGS).isoformat()
         page_lastmods: dict[str, str] = {
             f"{settings.origin}/guides/{slug}": ARTICLES[slug].modified.isoformat()
@@ -1781,22 +1839,19 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             + [f"{settings.origin}/schools/{u.id}" for u in universities.values()],
             page_lastmods,
         )
+        max_mod = max((v for v in page_lastmods.values() if v), default=STATIC_PAGE_LASTMOD)
+        snap = _SitemapSnapshot(
+            payload=resp.body,
+            etag=resp.headers["ETag"],
+            max_lastmod=max_mod,
+            built_at=monotonic(),
+        )
         with render_cache_lock:
             pages_sitemap_cache["sig"] = sig
-            pages_sitemap_cache["payload"] = resp.body
-            pages_sitemap_cache["etag"] = resp.headers["ETag"]
-        return resp
+            pages_sitemap_cache["snapshot"] = snap
+        return snap
 
-    @router.api_route("/sitemaps/partners.xml", methods=["GET", "HEAD"])
-    def partners_sitemap():
-        sig = (settings.origin, catalogue_signature(require_complete=True))
-        with render_cache_lock:
-            if sitemap_cache["sig"] == sig and sitemap_cache["payload"]:
-                return Response(
-                    sitemap_cache["payload"],
-                    media_type="application/xml",
-                    headers={"Cache-Control": "public, max-age=300", "ETag": sitemap_cache["etag"]},
-                )
+    def _build_partners_sitemap_snapshot() -> _SitemapSnapshot:
         qualified_entries = list_indexable_cross_school_partners(
             catalogue_loader=cached_pair_loader,
             require_complete=True,
@@ -1806,11 +1861,122 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             settings.origin + path: mod for path, mod in qualified_entries if mod
         }
         resp = xml_response("urlset", urls, partner_lastmods)
+        max_mod = max(partner_lastmods.values(), default=None)
+        return _SitemapSnapshot(
+            payload=resp.body,
+            etag=resp.headers["ETag"],
+            max_lastmod=max_mod,
+            built_at=monotonic(),
+        )
+
+    def _spawn_partners_sitemap_refresh() -> None:
+        def _run() -> None:
+            try:
+                fresh = _build_partners_sitemap_snapshot()
+                with render_cache_lock:
+                    partners_sitemap_state["snapshot"] = fresh
+            except Exception:
+                logging.getLogger(__name__).warning("Background partners.xml SWR refresh failed", exc_info=True)
+            finally:
+                with render_cache_lock:
+                    partners_sitemap_state["refreshing"] = False
+
+        threading.Thread(target=_run, name="uw-swr-partners-sitemap", daemon=True).start()
+
+    def _partners_sitemap_snapshot() -> _SitemapSnapshot:
+        now = monotonic()
+        stale_snap: _SitemapSnapshot | None = None
+        spawn = False
+        slot: _SitemapInflight | None = None
+        leader = False
         with render_cache_lock:
-            sitemap_cache["sig"] = sig
-            sitemap_cache["payload"] = resp.body
-            sitemap_cache["etag"] = resp.headers["ETag"]
+            snap: _SitemapSnapshot | None = partners_sitemap_state["snapshot"]
+            if snap is not None:
+                age = now - snap.built_at
+                if age < SITEMAP_FRESH_TTL_SECONDS:
+                    return snap
+                if age < SITEMAP_STALE_TTL_SECONDS:
+                    stale_snap = snap
+                    if not partners_sitemap_state["refreshing"]:
+                        partners_sitemap_state["refreshing"] = True
+                        spawn = True
+            if stale_snap is None:
+                slot = partners_sitemap_state["inflight"]
+                if slot is None:
+                    slot = _SitemapInflight()
+                    partners_sitemap_state["inflight"] = slot
+                    leader = True
+        if stale_snap is not None:
+            if spawn:
+                _spawn_partners_sitemap_refresh()
+            return stale_snap
+        assert slot is not None
+        if not leader:
+            slot.event.wait()
+            if slot.error is not None:
+                raise slot.error
+            assert slot.value is not None
+            return slot.value
+        try:
+            built = _build_partners_sitemap_snapshot()
+            with render_cache_lock:
+                partners_sitemap_state["snapshot"] = built
+            slot.value = built
+            return built
+        except BaseException as exc:
+            slot.error = exc
+            raise
+        finally:
+            with render_cache_lock:
+                if partners_sitemap_state["inflight"] is slot:
+                    partners_sitemap_state["inflight"] = None
+            slot.event.set()
+
+    def _xml_cached_response(snap: _SitemapSnapshot) -> Response:
+        return Response(
+            snap.payload,
+            media_type="application/xml",
+            headers={"Cache-Control": SITEMAP_CACHE_CONTROL, "ETag": snap.etag},
+        )
+
+    @router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
+    def sitemap_index():
+        pages_snap = _pages_sitemap_snapshot()
+        partners_max_lastmod: str | None = None
+        try:
+            partners_snap = _partners_sitemap_snapshot()
+            partners_max_lastmod = partners_snap.max_lastmod
+        except Exception:
+            logging.getLogger(__name__).warning("partners.xml unavailable while building /sitemap.xml lastmod", exc_info=True)
+        pages_url = settings.origin + "/sitemaps/pages.xml"
+        partners_url = settings.origin + "/sitemaps/partners.xml"
+        sig = (settings.origin, pages_snap.max_lastmod, partners_max_lastmod)
+        with render_cache_lock:
+            if sitemap_index_cache["sig"] == sig and sitemap_index_cache["payload"]:
+                return Response(
+                    sitemap_index_cache["payload"],
+                    media_type="application/xml",
+                    headers={"Cache-Control": SITEMAP_CACHE_CONTROL, "ETag": sitemap_index_cache["etag"]},
+                )
+        index_lastmods: dict[str, str] = {}
+        if pages_snap.max_lastmod:
+            index_lastmods[pages_url] = pages_snap.max_lastmod
+        if partners_max_lastmod:
+            index_lastmods[partners_url] = partners_max_lastmod
+        resp = xml_response("sitemapindex", [pages_url, partners_url], index_lastmods)
+        with render_cache_lock:
+            sitemap_index_cache["sig"] = sig
+            sitemap_index_cache["payload"] = resp.body
+            sitemap_index_cache["etag"] = resp.headers["ETag"]
         return resp
+
+    @router.api_route("/sitemaps/pages.xml", methods=["GET", "HEAD"])
+    def static_sitemap():
+        return _xml_cached_response(_pages_sitemap_snapshot())
+
+    @router.api_route("/sitemaps/partners.xml", methods=["GET", "HEAD"])
+    def partners_sitemap():
+        return _xml_cached_response(_partners_sitemap_snapshot())
 
     @router.api_route("/sitemaps/{home_id}.xml", methods=["GET", "HEAD"])
     def school_sitemap(home_id: str):
@@ -1828,6 +1994,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             directory()
             static_sitemap()
             partners_sitemap()
+            sitemap_index()
             guides()
             if settings.indexable:
                 for is_full in (False, True):
