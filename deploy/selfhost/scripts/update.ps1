@@ -3,7 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File .\update.ps1 -CheckOnly     (only look: would anything stop the update? changes nothing)
 #   powershell -ExecutionPolicy Bypass -File .\update.ps1 -SetAside      (update; first set aside files that are in the way)
 #   powershell -ExecutionPolicy Bypass -File .\update.ps1 -Rollback      (undo the last update)
-param([switch]$Rollback, [string]$Branch = '', [switch]$SetAside, [switch]$CheckOnly)   # default branch: the one this folder is on
+#   powershell -ExecutionPolicy Bypass -File .\update.ps1 -SkipIndexNow  (skip post-deploy IndexNow notification)
+param([switch]$Rollback, [string]$Branch = '', [switch]$SetAside, [switch]$CheckOnly, [switch]$SkipIndexNow)   # default branch: the one this folder is on
 . "$PSScriptRoot\lib.ps1"
 
 if ($Rollback) {
@@ -68,3 +69,22 @@ try {
 
 & "$PSScriptRoot\03-start.ps1"
 & "$PSScriptRoot\verify.ps1"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+if ($SkipIndexNow) {
+    Write-Step 'IndexNow notification skipped (-SkipIndexNow)'
+} else {
+    Write-Step 'Notifying IndexNow of recent public sitemap updates (best-effort, non-blocking)'
+    $prevErrPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        Invoke-Compose exec -T app python -m exchange_info.indexnow --from-sitemap http://127.0.0.1:8000/sitemap.xml --recent-days 7 --max-urls 100 --submit --soft-fail
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warn ("IndexNow notification exited with code {0}; deployment remains successful." -f $LASTEXITCODE)
+        }
+    } catch {
+        Write-Warn 'IndexNow notification failed unexpectedly; deployment remains successful.'
+    } finally {
+        $ErrorActionPreference = $prevErrPref
+    }
+}
