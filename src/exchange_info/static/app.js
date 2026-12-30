@@ -2439,6 +2439,13 @@ function closeAuthDialog() {
   state.dialogReturnFocus = null;
 }
 
+// The account button: the settings for a signed-in student, else the sign-in page of 我的申請, where it opens the form.
+function openAccount() {
+  if (state.account) openProfileDialog();
+  else if (document.body.dataset.activeUniversityPage === "member-gate" || state.authRestoreState === "unavailable") openAuthDialog();
+  else window.location.hash = "#my-application";
+}
+
 // The account's settings are a full page (#profile). Every place that used to open the old dialog still calls this.
 function openProfileDialog() {
   renderDiscoveryRecents();
@@ -15732,7 +15739,7 @@ function handleLocationRoute() {
     if (filtersChanged) renderPartnerTable();
     else syncPartnerView();
   }
-  if (isPersonalizedRoute() && !state.homeSchool) initializeSchoolOnboarding();
+  if (isPersonalizedRoute() && !state.homeSchool && !window.UniWayMemberSpace?.gate(window.location.hash)) initializeSchoolOnboarding();
 }
 
 function bindEvents() {
@@ -15795,13 +15802,13 @@ function bindEvents() {
     state.pendingPersonalizedHash = personalizedLink.getAttribute("href") || "";
     openSchoolOnboarding();
   });
-  $("#account-button").addEventListener("click", () => state.account ? openProfileDialog() : openAuthDialog());
+  $("#account-button").addEventListener("click", openAccount);
   $("#notification-button").addEventListener("click", openNotificationDialog);
   $("#account-workspace-sync-retry").addEventListener("click", () => {
     void retryAccountWorkspaceSyncFromControl();
   });
-  $("#mobile-account-button")?.addEventListener("click", () => state.account ? openProfileDialog() : openAuthDialog());
-  $("#global-mobile-account-button").addEventListener("click", () => state.account ? openProfileDialog() : openAuthDialog());
+  $("#mobile-account-button")?.addEventListener("click", openAccount);
+  $("#global-mobile-account-button").addEventListener("click", openAccount);
   document.querySelectorAll("[data-close-auth]").forEach((button) => button.addEventListener("click", closeAuthDialog));
   document.querySelectorAll("[data-close-notifications]").forEach((button) => button.addEventListener("click", closeNotificationDialog));
   $("#notification-read-all").addEventListener("click", markAllNotificationsRead);
@@ -16911,7 +16918,7 @@ async function boot() {
     await loadApplicationTemplates();
   }
   applyAppRoute({ loadFeed: false, resetScroll: false });
-  if (isPersonalizedRoute() && !state.homeSchool) initializeSchoolOnboarding();
+  if (isPersonalizedRoute() && !state.homeSchool && !window.UniWayMemberSpace?.gate(window.location.hash)) initializeSchoolOnboarding();
   // The loading screen stays until the page is completely ready, so nothing inside it is still "loading" when it goes.
   // These four do not depend on each other, so they run together (one failing does not hold the others back).
   await Promise.allSettled([loadGlobalCommunity(), loadCoverage(), loadDestinationProfiles(), state.periodOptionsReady]);

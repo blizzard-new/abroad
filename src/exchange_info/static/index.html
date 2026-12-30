@@ -56,7 +56,7 @@
     <link rel="stylesheet" href="/static/responsive.css?v=20261117-workflow-mobile-2" />
     <link rel="stylesheet" href="/static/midone-ui.css?v=20261228-midone-1" />
     <link rel="stylesheet" href="/static/login-aerie.css?v=20261229-suitcase-1" />
-    <link rel="stylesheet" href="/static/member-space.css?v=20261230-docs-1" />
+    <link rel="stylesheet" href="/static/member-space.css?v=20261230-gate-1" />
     <link rel="stylesheet" href="/static/site-nav.css?v=20261230-space-1" />
   </head>
   <body class="global-home-mode unified-shell">
@@ -133,7 +133,7 @@
               </div>
               <button id="account-workspace-sync-retry" type="button" class="secondary-button workspace-sync-retry" aria-describedby="account-workspace-sync-message" hidden><i data-lucide="refresh-cw" aria-hidden="true"></i><span>重試</span></button>
             </div>
-            <button id="account-button" type="button" class="account-button" aria-label="登入或建立帳號"><span class="account-button-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span><span id="account-button-label">登入</span></button>
+            <button id="account-button" type="button" data-sign-in class="account-button" aria-label="登入或建立帳號"><span class="account-button-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span><span id="account-button-label">登入</span></button>
           </div>
     </aside>
     <button id="glass-menu-backdrop" class="glass-menu-backdrop" type="button" aria-label="關閉功能選單" hidden></button>
@@ -2093,7 +2093,7 @@
       <a href="#partners"><i data-lucide="search" aria-hidden="true"></i><span>搜尋</span></a>
       <a href="#my-application" data-requires-home-school><i data-lucide="route" aria-hidden="true"></i><span>申請</span></a>
       <a href="#favorites" data-requires-home-school><i data-lucide="heart" aria-hidden="true"></i><span>收藏</span></a>
-      <button id="global-mobile-account-button" type="button"><i data-lucide="user-round" aria-hidden="true"></i><span>我的</span></button>
+      <button id="global-mobile-account-button" type="button" data-sign-in><i data-lucide="user-round" aria-hidden="true"></i><span>我的</span></button>
     </nav>
     <button id="global-mobile-compose" type="button" hidden>發文</button>
 
@@ -2102,7 +2102,7 @@
       <a href="#partners" data-section="partners"><i data-lucide="search" aria-hidden="true"></i><span>搜尋</span></a>
       <a href="#my-application" data-section="my-application" data-requires-home-school><i data-lucide="file-check-2" aria-hidden="true"></i><span>申請</span></a>
       <a href="#favorites" data-section="favorites" data-requires-home-school><i data-lucide="heart" aria-hidden="true"></i><span>收藏</span></a>
-      <button id="mobile-account-button" type="button"><i data-lucide="user-round" aria-hidden="true"></i><span>我的</span></button>
+      <button id="mobile-account-button" type="button" data-sign-in><i data-lucide="user-round" aria-hidden="true"></i><span>我的</span></button>
     </nav>
 
     <template id="empty-template"><div class="empty-state"><i data-lucide="inbox" aria-hidden="true"></i><strong></strong><span></span></div></template>
@@ -2142,9 +2142,9 @@
     <script src="/static/application-path-select.js?v=20261210-cwv-1" defer></script>
     <script src="/static/application-path-template.js?v=20261230-sky-1" defer></script>
     <script src="/static/exchange-workspace.js?v=20261117-app-overview-2" defer></script>
-    <script src="/static/member-space.js?v=20261230-space-1" defer></script>
+    <script src="/static/member-space.js?v=20261230-gate-1" defer></script>
     <script src="/static/application-path.js?v=20261230-docs-1" defer></script>
-    <script src="/static/app.js?v=20261230-docs-1" defer></script>
+    <script src="/static/app.js?v=20261230-gate-1" defer></script>
     <script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>
     <script src="/static/platform-globe.js?v=20261210-cwv-1" defer></script>
     <script src="/static/platform-home.js?v=20261213-wave1a-1" defer></script>

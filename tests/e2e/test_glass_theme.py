@@ -181,6 +181,6 @@ def test_mobile_navigation_focus_escape_and_login(page, live_server):
     assert not page.locator("#main-content").evaluate("el => el.inert")
     open_navigation(page)
     page.locator("#account-button").click()
-    expect(page.locator("#auth-dialog")).to_be_visible()
+    expect(page.locator("#member-gate")).to_be_visible()
     expect(page.locator("#glass-navigation")).not_to_be_visible()
     assert not page.locator("#main-content").evaluate("el => el.inert")

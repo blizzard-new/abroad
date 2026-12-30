@@ -222,6 +222,29 @@ NO_GRAPHICS_CARD = """const read = WebGL2RenderingContext.prototype.getParameter
 WebGL2RenderingContext.prototype.getParameter = function (name) { return name === 37446 ? "Google SwiftShader" : read.call(this, name); };"""
 
 
+def test_sign_in_in_the_bar_leads_to_this_page_and_stands_alone_there(page, live_server):
+    """登入 opens the same page as 我的申請, also for a visitor who has not chosen a school, who is not asked for one here."""
+    enter_public_site(page, live_server)
+    open_navigation(page)
+    account = page.locator("#account-button")
+    account.click()
+    gate = page.locator("#member-gate")
+    expect(gate).to_be_visible()
+    assert page.evaluate("location.hash") == "#my-application"
+    expect(page.locator("#auth-dialog")).to_be_hidden()
+    expect(page.locator("#school-onboarding")).to_be_hidden()
+    expect(page.locator("#page-back")).to_be_hidden()
+    expect(page.locator("#school-switcher")).to_be_hidden()
+    # already here: it opens the form
+    open_navigation(page)
+    account.click()
+    expect(page.locator("#auth-dialog")).to_be_visible()
+    page.locator("#auth-dialog [data-close-auth]:not(.dialog-backdrop):visible").first.click()
+    page.goto(f"{live_server.base_url}/#partners")
+    expect(page.locator("#school-switcher")).to_have_count(1)
+    expect(gate).to_be_hidden()
+
+
 def test_the_sky_behind_the_sign_in_page_comes_and_goes_with_it(page, live_server):
     use_school(page)
     page.add_init_script(HIDE_RENDERER)
@@ -232,8 +255,11 @@ def test_the_sky_behind_the_sign_in_page_comes_and_goes_with_it(page, live_serve
     expect(sky).to_have_count(0)
     assert not loaded
     go(page, "my-application")
-    # A picture where WebGL 2 works, a plain gradient where it does not: never the white page.
-    expect(page.locator(".gate-sky canvas, .gate-sky.is-plain")).to_have_count(1)
+    # A gradient at once, then the picture over it where WebGL 2 works: never the white page. The browser prepares the
+    # picture beside the page, which takes a while on a machine without a graphics card.
+    expect(sky).to_have_count(1)
+    assert "radial-gradient" in sky.evaluate("el => getComputedStyle(el, '::before').backgroundImage")
+    expect(page.locator(".gate-sky canvas, .gate-sky.is-plain")).to_have_count(1, timeout=30_000)
     assert len(loaded) == 1
     box, height = sky.bounding_box(), page.evaluate("document.documentElement.scrollHeight")
     assert box["y"] == 0 and box["height"] >= height - 1 and box["width"] == page.viewport_size["width"]
@@ -266,7 +292,7 @@ def test_the_sky_is_still_for_someone_who_asked_for_less_motion(page, live_serve
     page.emulate_media(reduced_motion="reduce")
     enter_public_site(page, live_server)
     go(page, "my-application")
-    expect(page.locator(".gate-sky canvas, .gate-sky.is-plain")).to_have_count(1)
+    expect(page.locator(".gate-sky.is-open, .gate-sky.is-plain")).to_have_count(1, timeout=30_000)
     clip = {"x": 0, "y": 150, "width": 300, "height": 200}
     first = page.screenshot(clip=clip)
     page.mouse.move(150, 250)

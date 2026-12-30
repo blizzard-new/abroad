@@ -32,13 +32,14 @@ window.UniWayMemberSpace = (() => {
     return !state.account && MEMBER_PAGES.has(pageOf(stripHashParams(hash)));
   }
 
-  // The picture behind it (gradient-ascii.js) is fetched and drawn only while a signed-out visitor is on this page.
+  // The picture behind it (gradient-ascii.js) is fetched for a signed-out visitor who is on this page or about to open it.
+  // A gradient in its colours stands there from the first moment, so nobody waits for the picture.
   let sky = null;
   let skyScript = null;
   function loadSky() {
     skyScript ||= new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/static/gradient-ascii.js?v=20261230-sky-1";
+      script.src = "/static/gradient-ascii.js?v=20261230-gate-1";
       script.onload = resolve;
       script.onerror = () => { script.remove(); skyScript = null; reject(new Error("gradient-ascii script")); };
       document.head.append(script);
@@ -67,15 +68,22 @@ window.UniWayMemberSpace = (() => {
     own.dialog = new MutationObserver(rest);
     own.dialog.observe(authDialog, { attributes: true, attributeFilter: ["hidden"] });
     sky = own;
-    const plain = () => { own.picture = null; host.classList.add("is-plain"); };
-    // not before the loading screen is gone: it would hide the opening, and the page comes first
-    loadSky().then(() => appReady).then(() => {
+    const plain = () => { own.picture = null; host.classList.remove("is-open"); host.classList.add("is-plain"); };
+    loadSky().then(() => {
       if (sky !== own) return;
-      own.picture = window.UniWayGradientAscii.mount(host, { lift: 0.2, onLost: plain });
+      own.picture = window.UniWayGradientAscii.mount(host, { lift: 0.2, onOpen: () => host.classList.add("is-open"), onLost: plain });
       if (own.picture) rest();
       else plain();
     }).catch(plain);
   }
+
+  // Pointing at something that leads here is enough to fetch it: by the time of the click it is there.
+  function expectGate(event) {
+    if (skyScript || state.authRestoreState !== "anonymous") return;
+    const link = event.target.closest?.("a[href*='#'], [data-sign-in]");
+    if (link && (link.matches("[data-sign-in]") || gate(link.hash))) loadSky().catch(() => {});
+  }
+  ["pointerover", "pointerdown", "focusin"].forEach((type) => document.addEventListener(type, expectGate, { passive: true }));
 
   function renderGate() {
     const host = $("#member-gate");
@@ -92,8 +100,10 @@ window.UniWayMemberSpace = (() => {
       host.innerHTML = '<div class="member-gate is-waiting"><h1 id="member-gate-title" class="member-gate-title">目前連不上伺服器</h1><p>無法確認你的登入狀態，所以先不顯示私人資料。恢復連線後會自動重試。</p></div>';
       return;
     }
+    // Nothing on this page waits for the rest of the app, so the loading screen does not either.
+    window.UniWaySplash?.done();
     const picked = activeSchoolSelections().size;
-    host.innerHTML = `
+    const html = `
       <div class="member-gate">
         <div class="member-gate-main">
           <h1 id="member-gate-title" class="member-gate-title">${name && name !== "我的申請" ? `登入後使用${escapeHtml(name)}` : "登入後開啟我的申請"}</h1>
@@ -114,6 +124,9 @@ window.UniWayMemberSpace = (() => {
           </ul>
         </nav>
       </div>`;
+    if (host.firstElementChild?.gateHtml === html) return; // drawn again while the app starts: keep the focus where it is
+    host.innerHTML = html;
+    host.firstElementChild.gateHtml = html;
     initIcons(host);
   }
 
