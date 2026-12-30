@@ -124,8 +124,6 @@ const state = {
   studyPlanWorkbench: null,
   studyPlanWorkbenchLoading: false,
   studyPlanWorkbenchPartnerQuery: "",
-  studyPlanSandboxText: "",
-  studyPlanActiveStepNumber: 1,
   applicationDocumentCatalog: null,
   applicationDocumentCatalogError: "",
   applicationDocumentCatalogContextKey: "",
@@ -198,8 +196,6 @@ const state = {
   schoolContextVersion: 0,
   schoolDataRequestIds: {},
   verifiedWindowCatalog: null,
-  stagedNetworkStatus: null,
-  stagedNetworkLoading: false,
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -445,18 +441,6 @@ const APPLICATION_FILE_CATEGORY_LABELS = {
   other: "其他私人文件",
 };
 
-const APPLICATION_STAGE_ICONS = {
-  "校內申請": "send",
-  "校內初審通過後": "badge-check",
-  "錄取後／出國前": "plane-takeoff",
-  "補助核定後": "badge-dollar-sign",
-  "抵達後 14 天內": "map-pin-check",
-  "海外研修期間": "book-open-check",
-  "返國後": "home",
-  "短期課程申請": "calendar-plus",
-  "短期課程返國後": "images",
-};
-
 const APPLICATION_DOCUMENT_STATUSES = [
   ["draft", "待填寫"],
   ["ready_to_print", "待列印"],
@@ -546,7 +530,6 @@ function invalidateApplicationReview(templateId, { persist = true, render = true
   if (render) {
     renderApplicationTemplates();
     renderApplicationPacket();
-    updateApplicationCenterSteps();
   }
   return true;
 }
@@ -560,7 +543,6 @@ function invalidateAllApplicationReviews() {
   persistApplicationContext();
   renderApplicationTemplates();
   renderApplicationPacket();
-  updateApplicationCenterSteps();
 }
 
 function applicationDocumentNextStep(template) {
@@ -4035,6 +4017,7 @@ async function loadAccountWorkspace({ homeSchool = activeHomeSchool() } = {}) {
     if (authenticatedRequestContextIsCurrent(requestContext)) {
       state.accountWorkspaceLoadingCount = Math.max(0, state.accountWorkspaceLoadingCount - 1);
       renderAccountWorkspaceSyncStatus();
+      void window.UniWayApplicationPath?.adoptForDocuments();
     }
   }
 }
@@ -4805,18 +4788,10 @@ async function confirmPlanningTargetChange(schoolName) {
 
 function applicationDocumentStage() {
   const groups = applicationStageGroups();
-  const context = JSON.stringify([state.account?.id, activeHomeSchool(), state.applicationContext.target_school, state.applicationContext.program_type]);
-  if (state.documentStageView?.context === context && groups.some(group=>group.stage === state.documentStageView.stage)) return state.documentStageView.stage;
   const stage = state.account?.application_stage;
   const label = state.applicationContext.program_type === "short_term_credit" ? (stage === "returned" ? "短期課程返國後" : "短期課程申請") : ({submitted:"校內初審通過後",accepted:"錄取後／出國前",abroad:"海外研修期間",returned:"返國後"}[stage] || "校內申請");
   // Sending an application does not establish that it has passed screening.
   return groups.some(group=>group.stage === label && stage !== "submitted") ? label : groups[0]?.stage || "";
-}
-
-function selectApplicationStage(stage) {
-  state.documentStageView = {context:JSON.stringify([state.account?.id, activeHomeSchool(), state.applicationContext.target_school, state.applicationContext.program_type]), stage};
-  renderApplicationTemplates();
-  initIcons();
 }
 
 function renderPersonalPlanSnapshot() {
@@ -7080,6 +7055,24 @@ function restoreApplicationContextForm() {
   });
   renderApplicationTargetSchools();
   restoreNcuDocumentState();
+  renderApplicationContextSummary();
+}
+
+// The settings fold into one line once a school is chosen. They stay open while the student is changing them.
+function renderApplicationContextSummary({ entering = false } = {}) {
+  const panel = $("#application-context-panel");
+  const summary = $("#application-context-summary");
+  if (!panel || !summary) return;
+  const { target_school: target, academic_year: year, semester, program_type: type, flags = [] } = state.applicationContext;
+  const form = $("#application-context-form");
+  const program = [...form.elements.program_type.options].find((option) => option.value === (type || "exchange"))?.text || "";
+  const extras = { subsidy: "申請補助", military_service: "在學役男", full_year: "研修一學年以上" };
+  const period = [year && (/學年/.test(year) ? year : `${year} 學年度`), semesterFromTargetTerm(semester) || semester].filter(Boolean).join(" ");
+  summary.textContent = target
+    ? [target, period, program, ...flags.map((flag) => extras[flag])].filter(Boolean).join("，")
+    : "先選目標學校，才列得出學校要的文件";
+  if (entering) delete panel.dataset.keepOpen;
+  if (!panel.dataset.keepOpen) panel.open = !target;
 }
 
 function renderApplicationTargetSchools() {
@@ -7106,8 +7099,8 @@ function restoreApplicationProfileForm() {
   const summary = $("#application-profile-summary");
   if (summary) {
     summary.textContent = completion.ready
-      ? "共用資料已完成"
-      : `${completion.completed} / ${completion.total} 欄已填`;
+      ? "已填完，會帶入每份文件"
+      : `填一次就會帶入每份文件，已填 ${completion.completed} / ${completion.total} 欄`;
   }
   updateApplicationMemoryControls();
 }
@@ -7196,7 +7189,6 @@ async function loadApplicationTemplates({ homeSchool = activeHomeSchool() } = {}
     state.applicationDocumentCatalogContextKey = contextKey;
     initializeApplicationSelections();
     loadStudyPlanWorkbench({ homeSchool: requestedSchool, targetPartner: context.target_school || state.studyPlanWorkbenchPartnerQuery });
-    loadStagedNetworkEffects({ homeSchool: requestedSchool });
     renderApplicationCenter();
     refreshSelectedApplicationPreviews();
     renderApplicationJourney();
@@ -7273,21 +7265,27 @@ function renderApplicationGenerationGate() {
 
 function renderApplicationTemplateCard(template) {
   const completion = applicationTemplateCompletion(template);
-  const selected = state.applicationSelections[template.id]?.selected;
+  const selected = Boolean(state.applicationSelections[template.id]?.selected);
   const enabled = applicationDocumentGenerationEnabled();
   const loginRequired = !state.account;
+  const status = applicationDocumentStatus(template.id);
+  const filled = completion.ready ? "已填完" : `已填 ${completion.percent}%`;
+  const notes = [
+    status === "draft" && completion.percent ? filled : applicationDocumentStatusLabel(template.id),
+    selected && completion.ready && (applicationTemplateReviewed(template) ? "已核對" : "待核對"),
+    template.default_copies > 1 && `${template.default_copies} 份`,
+    template.official_layout && "官方格式",
+  ].filter(Boolean);
   return `
     <article class="application-template-card ${completion.ready ? "is-complete" : ""}">
-      <span class="application-template-icon"><i data-lucide="${APPLICATION_STAGE_ICONS[template.stage] || "file-text"}" aria-hidden="true"></i></span>
       <div class="application-template-copy">
-        <span class="application-template-meta"><span>${escapeHtml(template.category)}</span>${template.official_layout ? "<em>官方格式</em>" : ""}<span class="application-document-status status-${escapeHtml(applicationDocumentStatus(template.id))}">${escapeHtml(applicationDocumentStatusLabel(template.id))}</span>${selected ? `<span>${applicationTemplateReviewed(template) ? "已核對" : "待核對"}</span>` : ""}</span>
         <strong>${escapeHtml(template.short_title)}</strong>
-        <span class="application-template-progress"><span><i style="width:${completion.percent}%"></i></span><b>${completion.percent}%</b><em>${template.default_copies} 份</em></span>
+        <span class="application-template-meta">${notes.map((note, index) => `<span${index ? "" : ` class="application-document-status status-${escapeHtml(status)}"`}>${escapeHtml(note)}</span>`).join("")}</span>
       </div>
       <div class="application-template-actions">
-        <label class="template-packet-toggle"><input type="checkbox" data-application-packet-template="${escapeHtml(template.id)}" aria-label="加入${escapeHtml(template.short_title)}到列印包" ${selected ? "checked" : ""} ${enabled ? "" : "disabled"} /><span>列印包</span></label>
         ${template.official_download_url ? `<a class="application-template-official" href="${escapeHtml(template.official_download_url)}" target="_blank" rel="noreferrer" aria-label="下載${escapeHtml(template.short_title)}校方原始表格"><i data-lucide="file-down" aria-hidden="true"></i><span>官方表格</span></a>` : ""}
-        <button type="button" class="application-template-open" data-open-application-template="${escapeHtml(template.id)}" aria-disabled="${String(!enabled && !loginRequired)}" aria-label="${enabled ? "填寫" : loginRequired ? "登入後填寫" : "自動填表進階功能："}${escapeHtml(template.short_title)}"><i data-lucide="${enabled ? "chevron-right" : loginRequired ? "log-in" : "lock-keyhole"}" aria-hidden="true"></i></button>
+        <label class="template-packet-toggle"><input type="checkbox" data-application-packet-template="${escapeHtml(template.id)}" aria-label="加入${escapeHtml(template.short_title)}到列印包" ${selected ? "checked" : ""} ${enabled ? "" : "disabled"} /><span>列印包</span></label>
+        <button type="button" class="application-template-open" data-open-application-template="${escapeHtml(template.id)}" aria-disabled="${String(!enabled && !loginRequired)}" aria-label="${enabled ? "填寫" : loginRequired ? "登入後填寫" : "自動填表進階功能："}${escapeHtml(template.short_title)}">${enabled ? "<span>填寫</span>" : ""}<i data-lucide="${enabled ? "chevron-right" : loginRequired ? "log-in" : "lock-keyhole"}" aria-hidden="true"></i></button>
       </div>
     </article>`;
 }
@@ -7296,7 +7294,7 @@ function renderApplicationTemplates() {
   const container = $("#application-template-list");
   const count = $("#application-template-count");
   if (!container) return;
-  if (count) count.textContent = `${state.applicationTemplates.length} 份`;
+  if (count) count.textContent = state.applicationTemplates.length ? `${state.applicationTemplates.length} 份` : "";
   if (!state.applicationTemplates.length) {
     container.innerHTML = '<p class="workspace-empty">目前條件下沒有需要產生的文件。</p>';
     return;
@@ -7307,12 +7305,10 @@ function renderApplicationTemplates() {
   const preserve = container.dataset.stageContext === context;
   container.dataset.stageContext = context;
   const groups = applicationStageGroups();
-  const selector = $("#application-document-stage");
-  if (selector) { selector.innerHTML = groups.map(group=>`<option value="${escapeHtml(group.stage)}">${escapeHtml(group.stage)}</option>`).join(""); selector.value = active; }
   container.innerHTML = groups.map(group=>{
     const current = group.stage === active;
     const open = preserve && previous.has(group.stage) ? previous.get(group.stage) : current;
-    return `<details class="application-template-stage ${current ? "is-current-stage" : ""}" data-document-stage="${escapeHtml(group.stage)}" ${open ? "open" : ""}><summary class="application-template-stage-heading"><strong>${escapeHtml(group.stage)}${current ? '<em>目前查看</em>' : ""}</strong><small>${group.templates.length} 份<i data-lucide="chevron-down" aria-hidden="true"></i></small></summary><div class="application-stage-tools">${group.templates.map(renderApplicationTemplateCard).join("")}</div></details>`;
+    return `<details class="application-template-stage ${current ? "is-current-stage" : ""}" name="application-template-stage" data-document-stage="${escapeHtml(group.stage)}" ${open ? "open" : ""}><summary class="application-template-stage-heading"><strong>${escapeHtml(group.stage)}</strong><small>${group.templates.length} 份<i data-lucide="chevron-down" aria-hidden="true"></i></small></summary><div class="application-stage-tools">${group.templates.map(renderApplicationTemplateCard).join("")}</div></details>`;
   }).join("");
   initIcons();
 }
@@ -7354,9 +7350,9 @@ function renderApplicationDocumentCatalog() {
   const catalog = state.applicationDocumentCatalogContextKey === applicationCatalogContextKey()
     ? state.applicationDocumentCatalog : null;
   if (!state.applicationContext.target_school) {
-    if (count) count.textContent = "請選擇學校";
-    if (summary) summary.textContent = "選擇目標學校後，會依學系、年度與梯次列出文件；沒有確認的份數或表格不會被當成正式版本。";
-    container.innerHTML = '<p class="workspace-empty">尚未選擇目標學校。</p>';
+    if (count) count.textContent = "";
+    if (summary) summary.textContent = "選好目標學校，這裡會列出學校要的文件；沒有確認的份數或表格不會被當成正式版本。";
+    container.innerHTML = "";
     return;
   }
   if (!catalog?.workflow_found || !catalog.items?.length) {
@@ -7370,7 +7366,7 @@ function renderApplicationDocumentCatalog() {
   if (count) count.textContent = `${catalog.items.length} 項`;
   if (summary) {
     const version = [catalog.academic_year && `${catalog.academic_year} 學年度`, catalog.application_round].filter(Boolean).join(" · ") || "未標示年度／梯次";
-    summary.textContent = `${state.applicationContext.target_school} · ${version}；${confirmed} 項已確認，${downloadable} 份有官方表格直連，其餘須按來源或向指定單位確認。`;
+    summary.textContent = `${state.applicationContext.target_school}，${version}。${confirmed} 項已確認${downloadable ? `，${downloadable} 份可直接開啟官方表格` : ""}；其餘送件前請看來源或問承辦單位。`;
   }
   const groups = [];
   catalog.items.forEach((item) => {
@@ -7381,10 +7377,10 @@ function renderApplicationDocumentCatalog() {
     }
     group.items.push(item);
   });
-  container.innerHTML = groups.map((group, groupIndex) => `
-    <details class="application-requirement-group" ${groupIndex === 0 ? "open" : ""}>
+  container.innerHTML = groups.map((group) => `
+    <details class="application-requirement-group">
       <summary><span><strong>${escapeHtml(group.phase)}</strong><small>${group.items.length} 項</small></span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
-      <div>${group.items.map((item) => {
+      <div>${group.items.map((item, index) => {
         const sourceUrl = item.source_urls?.[0] || "";
         const pendingForm = item.applicability_status && safeSourceUrl(item.official_form_url);
         const sourceLabel = activeHomeSchool() === "淡江大學" && item.download_available ? (item.applicability_status === "reference_only" ? "開啟官方一般參考表格" : "開啟校方原表／表單入口") : item.official_form_verified ? "開啟已核實官方表格／文件" : item.download_available ? "下載校方正式表格" : pendingForm ? "查看官方表格來源（待核實）" : "查看官方規定";
@@ -7392,11 +7388,11 @@ function renderApplicationDocumentCatalog() {
         const referenceSources = activeHomeSchool() === "國立中央大學" && item.needs_confirmation
           ? [...new Set(item.source_urls || [])].filter((url) => url !== sourceHref && safeSourceUrl(url))
           : [];
-        const checkedAt = item.source_checked_at ? formatDate(item.source_checked_at) : "查核日待補";
+        const checkedAt = item.source_checked_at ? `查核 ${formatDate(item.source_checked_at).split(" ")[0]}` : "查核日待補";
         return `
           <article class="application-requirement-item ${item.needs_confirmation ? "needs-confirmation" : "is-confirmed"}">
             <span class="application-requirement-order">${item.sequence}</span>
-            <div><span class="application-requirement-badges"><em>${item.needs_confirmation ? "待確認" : "已確認"}</em>${item.conditional ? "<b>符合條件才需要</b>" : ""}${item.download_available ? "<b>官方表格</b>" : ""}</span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.step_title)}</small><p>${escapeHtml(applicationRequirementMeta(item))}</p>${documentApplicabilityMarkup(item.applicability ? [item.applicability] : [])}${item.needs_confirmation ? `<p class="application-requirement-contact">請聯絡 ${escapeHtml(item.contact_unit || catalog.contact_unit)}</p>` : ""}</div>
+            <div><span class="application-requirement-badges">${item.needs_confirmation ? "<em>待確認</em>" : ""}${item.conditional ? "<b>符合條件才需要</b>" : ""}${item.download_available ? "<b>官方表格</b>" : ""}</span><strong>${escapeHtml(item.name)}</strong>${item.step_title === group.items[index - 1]?.step_title ? "" : `<small>${escapeHtml(item.step_title)}</small>`}<p>${escapeHtml(applicationRequirementMeta(item))}</p>${documentApplicabilityMarkup(item.applicability ? [item.applicability] : [])}${item.needs_confirmation ? `<p class="application-requirement-contact">請聯絡 ${escapeHtml(item.contact_unit || catalog.contact_unit)}</p>` : ""}</div>
             <div class="application-requirement-source">${sourceHref ? `<a href="${escapeHtml(sourceHref)}" target="_blank" rel="noreferrer"><i data-lucide="external-link" aria-hidden="true"></i><span>${sourceLabel}</span></a>` : "<span>來源待校方提供</span>"}${referenceSources.length ? `<details><summary>其他參考來源（當期待確認）</summary>${referenceSources.map((url, index) => `<a href="${escapeHtml(safeSourceUrl(url))}" target="_blank" rel="noreferrer">參考來源 ${index + 1}</a>`).join("")}</details>` : ""}<small>${escapeHtml(checkedAt)}</small></div>
           </article>`;
       }).join("")}</div>
@@ -7442,17 +7438,17 @@ function renderApplicationPacket({ refreshRows = true } = {}) {
       <details class="packet-print-details"><summary>列印與附件資訊<i data-lucide="chevron-down" aria-hidden="true"></i></summary><p class="application-packet-print">${escapeHtml(applicationPrintSummary(template))}</p><p>實際附件：${escapeHtml(attachments.length ? attachments.join("；") : "尚無附件")}</p><p>狀態：${escapeHtml(applicationDocumentStatusLabel(template.id))} · ${reviewed ? "已核對目前版本" : "尚未核對目前版本"}</p></details>
     </article>`;
   }).join("");
-  if (refreshRows && !container.children.length) container.innerHTML = '<div class="packet-empty"><i data-lucide="files" aria-hidden="true"></i><strong>只放這次要印的文件</strong><p>在準備工具勾選「列印包」，文件就會出現在這裡。填完並核對後才可匯出。</p></div>';
+  if (refreshRows && !container.children.length) container.innerHTML = '<div class="packet-empty"><strong>只放這次要印的文件</strong><p>勾選文件旁的「列印包」就會放進來，填完並核對後可以一次匯出。</p></div>';
   const selectedTemplates = state.applicationTemplates.filter((template) => state.applicationSelections[template.id]?.selected);
   const copies = selectedTemplates.reduce((sum, template) => sum + Number(state.applicationSelections[template.id]?.copies || template.default_copies), 0);
   const incomplete = selectedTemplates.filter((template) => !applicationTemplateCompletion(template).ready);
   const unreviewed = selectedTemplates.filter((template) => !applicationTemplateReviewed(template));
   if (total) total.textContent = `${copies} 份`;
+  container.closest(".application-packet-panel")?.classList.toggle("is-empty", !selectedTemplates.length);
   const progress = $("#application-packet-progress");
   if (progress) {
     const readyCount = selectedTemplates.filter(template=>applicationTemplateCompletion(template).ready && applicationTemplateReviewed(template)).length;
-    const percent = selectedTemplates.length ? Math.round(readyCount/selectedTemplates.length*100) : 0;
-    progress.innerHTML = `<div><strong>${selectedTemplates.length ? `已選 ${selectedTemplates.length} 項文件` : "選擇這次要匯出的文件"}</strong><span>${readyCount} 項可匯出</span></div><progress value="${percent}" max="100" aria-label="已選文件的匯出準備進度">${percent}%</progress>`;
+    progress.innerHTML = selectedTemplates.length ? `<div><strong>已選 ${selectedTemplates.length} 項文件</strong><span>${readyCount} 項可匯出</span></div>` : "";
   }
   if (status) {
     status.className = `application-packet-status ${incomplete.length ? "is-warning" : selectedTemplates.length ? "is-success" : ""}`;
@@ -7473,28 +7469,13 @@ function renderApplicationPacket({ refreshRows = true } = {}) {
   initIcons();
 }
 
-function updateApplicationCenterSteps() {
-  const steps = [...document.querySelectorAll(".application-center-steps li")];
-  if (!steps.length) return;
-  const profileReady = applicationProfileCompletion().ready;
-  const completedCount = state.applicationTemplates.filter((template) => applicationTemplateCompletion(template).ready).length;
-  const selected = state.applicationTemplates.filter((template) => state.applicationSelections[template.id]?.selected);
-  const packageReady = selected.length > 0 && selected.every((template) => (
-    applicationTemplateCompletion(template).ready && applicationTemplateReviewed(template)
-  ));
-  [true, profileReady, completedCount > 0, packageReady].forEach((active, index) => steps[index]?.classList.toggle("is-active", active));
-}
-
 function renderApplicationCenter() {
   restoreApplicationContextForm();
   restoreApplicationProfileForm();
-  renderStudyPlanAntiPitfallHub();
-  renderStagedNetworkEffectsHub();
   renderApplicationTemplates();
   renderApplicationDocumentCatalog();
   renderApplicationGenerationGate();
   renderApplicationPacket();
-  updateApplicationCenterSteps();
   initIcons();
 }
 
@@ -7674,7 +7655,6 @@ async function refreshApplicationReviewPreview(templateId, { showLoading = true 
     renderApplicationReviewPreview(template);
     renderApplicationTemplates();
     renderApplicationPacket();
-    updateApplicationCenterSteps();
     if (state.activeApplicationTemplateId === template.id) {
       syncApplicationDownloadButtons(
         applicationTemplateCompletion(template).ready && applicationTemplateReviewed(template),
@@ -7713,7 +7693,6 @@ async function refreshSelectedApplicationPreviews() {
     applyApplicationPreviewManifest(manifest);
     renderApplicationTemplates();
     renderApplicationPacket();
-    updateApplicationCenterSteps();
     return manifest;
   } catch (_) {
     return null;
@@ -7767,10 +7746,26 @@ function applicationFieldGuideMarkup(template, field, panelId) {
     <p class="application-field-guide-summary">${escapeHtml(summary)}</p>
     ${limits.length ? `<dl class="application-field-guide-limits">${limits.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>` : ""}
     ${list("怎麼寫", guidance?.tips)}
+    ${template.id === "study-plan" ? `<div data-step-tips="${escapeHtml(field.id)}">${studyPlanStepTipsMarkup(field.id)}</div>` : ""}
     ${list("建議架構", guidance?.outline, "ol")}
     ${guidance?.example ? `<section class="application-field-guide-example"><h4>示範寫法（請改寫成你自己的內容）</h4><blockquote>${escapeHtml(guidance.example).replace(/\n/g, "<br />")}</blockquote></section>` : ""}
     <p class="application-field-guide-source">學校另有字數或格式規定時，以官方簡章與承辦單位通知為準。${template.source_url ? ` <a href="${escapeHtml(template.source_url)}" target="_blank" rel="noopener noreferrer">查看官方來源</a>` : ""}</p>
   </div>`;
+}
+
+// What to avoid and what to write instead, for the one section this field is. The workbench answer can arrive after the
+// form is drawn, so the slots are filled again when it does.
+function studyPlanStepTipsMarkup(fieldId, workbench = state.studyPlanWorkbench) {
+  const step = (workbench?.six_step_guide || []).find((item) => item.field_id === fieldId);
+  if (!step) return "";
+  const plain = (text) => escapeHtml(String(text || "").replace(/^[❌✅]\s*(高分公式：)?/u, ""));
+  return `<section><h4>避免這樣寫</h4><p>${plain(step.anti_cliche_warning)}</p></section><section><h4>可以照這個順序寫</h4><p>${plain(step.high_score_formula)}</p></section>`;
+}
+
+function fillStudyPlanStepTips() {
+  document.querySelectorAll("#application-document-fields [data-step-tips]").forEach((slot) => {
+    slot.innerHTML = studyPlanStepTipsMarkup(slot.dataset.stepTips);
+  });
 }
 
 function toggleApplicationFieldGuide(button) {
@@ -7807,20 +7802,18 @@ function renderApplicationWritingRules(template) {
   const subtitle = verified
     ? `查核依據：${rules.evidence || "學校官方公告"}（最後查核日期：${ruleCheckedAt}）。欄位旁的「建議字數」只是系統給的寫作參考。`
     : `各校的字數與格式不同，這間學校的規定請直接核對官方簡章（最後查核日期：${ruleCheckedAt}）。`;
-  const pitfallBadgesMarkup = isStudyPlan && state.studyPlanWorkbench?.pitfalls?.length
-    ? `<div class="writing-rules-pitfall-strip" aria-label="母校讀書計畫防雷重點">${state.studyPlanWorkbench.pitfalls.map((p) => `<span class="writing-pitfall-pill severity-${escapeHtml(p.severity)}"><strong>${escapeHtml(p.badge_label)}</strong><span>${escapeHtml(p.pitfall_title)}（${escapeHtml(p.scoring_weight)}）</span></span>`).join("")}</div>`
-    : "";
+  const pitfalls = isStudyPlan ? state.studyPlanWorkbench?.pitfalls || [] : [];
   container.innerHTML = `
     <div class="application-writing-rules-heading"><i data-lucide="${verified ? "ruler" : "circle-alert"}" aria-hidden="true"></i><div><h3 id="application-writing-rules-title">${verified ? "學校對這份文件的規定" : "這間學校的字數與格式規定尚未收錄"}</h3><p>${escapeHtml(subtitle)}</p></div></div>
-    ${pitfallBadgesMarkup}
-    <ul class="application-writing-rules-list">${rules.rules.map((rule) => `<li class="application-writing-rule-row"><span class="application-writing-rule-text">${escapeHtml(rule)}</span><span class="application-writing-rule-provenance">${ruleSourceUrl ? `<a class="verified-rule-source" href="${escapeHtml(ruleSourceUrl)}" target="_blank" rel="noopener noreferrer"><i data-lucide="shield-check" aria-hidden="true"></i><span>官方 HTTPS 來源</span><i data-lucide="external-link" aria-hidden="true"></i></a>` : ""}<span class="verified-rule-checked">最後查核：${escapeHtml(ruleCheckedAt)}</span></span></li>`).join("")}</ul>
+    <ul class="application-writing-rules-list">${rules.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}</ul>
+    ${pitfalls.map((item) => `<details class="writing-pitfall severity-${escapeHtml(item.severity)}"><summary><span><strong>${escapeHtml(item.badge_label.replace(/^⚠️\s*/, ""))}</strong>${escapeHtml(item.pitfall_title)}</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>${escapeHtml(item.detail_zh)}</p><p>格式與上限：${escapeHtml(item.format_and_limit)}。評分：${escapeHtml(item.scoring_weight)}。</p></details>`).join("")}
     ${hasLimit ? `<div id="application-writing-total" class="application-writing-total" role="status">
       <div class="application-writing-total-line"><span><strong data-writing-total>0</strong> 字 · <em data-writing-a4-pages>約 0.0 面 A4</em></span><small>整份合計 · 規定 ${escapeHtml(applicationWritingTargetLabel(rules))}</small></div>
       <span class="application-writing-bar" aria-hidden="true"><span></span></span>
       <p data-writing-message></p>
       <small>合計不含空白與換行，A4 頁數以每頁約 900 字估算，僅供排版防超頁參考；實際計算方式以學校規定為準。${rules.count_note ? escapeHtml(rules.count_note) : ""}</small>
     </div>` : ""}
-    ${ruleSourceUrl ? `<div class="application-writing-source-bar"><a class="application-writing-source" href="${escapeHtml(ruleSourceUrl)}" target="_blank" rel="noopener noreferrer"><i data-lucide="shield-check" aria-hidden="true"></i><span>官方 HTTPS 來源連結（${escapeHtml(ruleSourceUrl)}）</span><i data-lucide="external-link" aria-hidden="true"></i></a><span class="application-writing-checked-date">最後查核日期：${escapeHtml(ruleCheckedAt)}</span></div>` : ""}`;
+    ${ruleSourceUrl ? `<a class="application-writing-source" href="${escapeHtml(ruleSourceUrl)}" target="_blank" rel="noopener noreferrer"><i data-lucide="shield-check" aria-hidden="true"></i><span>官方 HTTPS 來源</span><i data-lucide="external-link" aria-hidden="true"></i></a>` : ""}`;
 }
 
 function updateApplicationWritingTotal(template) {
@@ -7890,12 +7883,12 @@ async function loadStudyPlanWorkbench({ homeSchool = activeHomeSchool(), targetP
       return payload;
     }
     state.studyPlanWorkbench = payload;
-    renderStudyPlanAntiPitfallHub();
     const activeTemplate = applicationTemplateById(state.activeApplicationTemplateId);
     if (activeTemplate && activeTemplate.id === "study-plan") {
       renderApplicationWritingRules(activeTemplate);
       updateApplicationFieldCounters(activeTemplate);
       renderWorkbenchStudyPlanAssistant(activeTemplate);
+      fillStudyPlanStepTips();
     }
     initIcons();
     return payload;
@@ -7906,226 +7899,35 @@ async function loadStudyPlanWorkbench({ homeSchool = activeHomeSchool(), targetP
   }
 }
 
-async function loadStagedNetworkEffects({ homeSchool = activeHomeSchool() } = {}) {
-  state.stagedNetworkLoading = true;
-  try {
-    const params = new URLSearchParams({ school: homeSchool });
-    const payload = await fetchJson(`/network-effects/status?${params}`);
-    if (normalize(activeHomeSchool()) !== normalize(homeSchool) && normalize(payload.school_name) !== normalize(activeHomeSchool())) {
-      return payload;
-    }
-    state.stagedNetworkStatus = payload;
-    renderStagedNetworkEffectsHub();
-    initIcons();
-    return payload;
-  } catch (_) {
-    return null;
-  } finally {
-    state.stagedNetworkLoading = false;
-  }
-}
-
-function renderStagedNetworkEffectsHub() {
-  const container = $("#staged-network-effects-hub");
-  if (!container) return;
-  const st = state.stagedNetworkStatus;
-  if (!st) {
-    container.innerHTML = `<div class="study-plan-hub-loading"><i data-lucide="loader" aria-hidden="true"></i><span>載入中…</span></div>`;
-    return;
-  }
-  const unlocked = Boolean(st.preference_heat_unlocked);
-  const threshold = Number(st.unlock_threshold_min || 30);
-  const activeCount = Number(st.active_plan_count || 0);
-  const progressPct = Math.min(100, Math.round((activeCount / threshold) * 100));
-  const pillarsMarkup = (st.solo_tool_pillars || []).map((p) => `
-    <article class="staged-solo-pillar-card">
-      <div>
-        <h4>${escapeHtml(p.title)}</h4>
-      </div>
-      <a class="secondary-button" href="${escapeHtml(p.action_url)}">${escapeHtml(p.action_label)}</a>
-    </article>`).join("");
-
-  const heatBoardMarkup = unlocked
-    ? `
-      <div class="staged-heat-board">
-        <div class="staged-heat-board-head">
-          <h4>${escapeHtml(st.short_name)} 同校志願熱度（${activeCount} 份計畫）</h4>
-          ${st.viral_last_week_share_body ? `
-            <button type="button" class="secondary-button" data-copy-viral-share="${escapeHtml(st.viral_last_week_share_body)}">
-              <i data-lucide="share-2" aria-hidden="true"></i>
-              <span>複製統計摘要</span>
-            </button>` : ""}
-        </div>
-        <div class="staged-heat-cards-grid">
-          ${(st.partner_preference_heat || []).map((item) => `
-            <article class="staged-heat-partner-card">
-              <div class="staged-heat-partner-top">
-                <span class="staged-heat-country">${escapeHtml(item.country_name_zh)}</span>
-                <span class="staged-heat-total">${item.total_interested_count} 人</span>
-              </div>
-              <h5><a href="${escapeHtml(item.partner_page_url)}">${escapeHtml(item.partner_name_zh)}</a></h5>
-              <div class="staged-heat-breakdown">
-                <span>第 1 志願 <strong>${item.first_choice_count}</strong></span>
-                <span>備選 <strong>${item.second_or_third_choice_count}</strong></span>
-              </div>
-              <div class="staged-heat-links">
-                <a href="${escapeHtml(item.partner_page_url)}#preference-heat">志願熱度</a>
-                <a href="${escapeHtml(item.partner_page_url)}#admitted-connect">跨校連線</a>
-              </div>
-            </article>`).join("")}
-        </div>
-      </div>`
-    : `
-      <div class="staged-solo-unlock-banner">
-        <strong>${escapeHtml(st.short_name)} 本季申請計畫：${activeCount} / ${threshold} 份（滿 ${threshold} 份開啟同校匿名熱度）</strong>
-        <div class="staged-solo-unlock-actions">
-          <button type="button" class="primary-button" data-submit-staged-preference-signal>
-            <i data-lucide="flame" aria-hidden="true"></i>
-            <span>匿名登記目標志願</span>
-          </button>
-          <a class="secondary-button" href="#credit-map">查看學分抵免地圖</a>
-        </div>
-      </div>`;
-
-  container.innerHTML = `
-    <div class="staged-network-header">
-      <div>
-        <h3 id="staged-network-effects-title">${escapeHtml(st.public_status_headline)}</h3>
-      </div>
-      <div class="staged-network-progress-box">
-        <span>${escapeHtml(st.short_name)} 實登計畫：<strong>${activeCount} / ${threshold}</strong></span>
-        <div class="staged-progress-bar"><span style="width:${progressPct}%"></span></div>
-      </div>
-    </div>
-    <div class="staged-solo-pillars-grid">${pillarsMarkup}</div>
-    ${heatBoardMarkup}
-  `;
-  initIcons();
-}
-
-async function submitStagedNetworkPreferenceSignal() {
-  const st = state.stagedNetworkStatus;
-  const homeId = st?.school_id || activeHomeSchool();
-  const targetPartner = state.applicationContext?.target_school
-    || state.studyPlanWorkbench?.selected_partner_lookup?.partner_school_name_zh
-    || "Technical University of Munich";
-  try {
-    const updated = await fetchJson("/network-effects/preference-signal", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        home_school: homeId,
-        first_choice_partner: targetPartner,
-        college_or_major: state.applicationProfile?.college || "跨領域申請者",
-        language_score_tag: "已建立讀書計畫",
-      }),
-    });
-    state.stagedNetworkStatus = updated;
-    renderStagedNetworkEffectsHub();
-    announce(
-      updated.preference_heat_unlocked
-        ? `🎉 ${updated.short_name} 已累積 ${updated.active_plan_count} 份申請計畫，正式解鎖站內志願熱度！`
-        : `已匿名計入 ${updated.short_name} 申請計畫（目前 ${updated.active_plan_count}/${updated.unlock_threshold_min} 份）`,
-      "success",
-    );
-  } catch (error) {
-    announce(error.message || "登記失敗，請稍後再試", "error");
-  }
-}
-
-function updateStudyPlanSandboxCounter() {
-  const wb = state.studyPlanWorkbench;
-  const box = $("#study-plan-sandbox-counter");
-  const textarea = $("#study-plan-sandbox-textarea");
-  if (!wb || !box || !textarea) return;
-  const text = textarea.value || "";
-  state.studyPlanSandboxText = text;
-  const count = applicationWrittenCount(text);
-  const charsPerPage = wb.estimated_chars_per_a4_page || 900;
-  const pages = (count / charsPerPage).toFixed(1);
-  const min = wb.min_chars;
-  const max = wb.max_chars || (wb.max_a4_pages_hint ? Math.round(wb.max_a4_pages_hint * charsPerPage) : null);
-  let statusText = "貼上或輸入你的讀書計畫草稿，即時換算字數與 A4 頁數";
-  let statusTone = "is-neutral";
-  if (count > 0) {
-    if (min && count < min) {
-      statusTone = "is-short";
-      statusText = `還差 ${applicationNumber(min - count)} 字達最低門檻（目前約 ${pages} 面 A4）`;
-    } else if (wb.max_chars && count > wb.max_chars) {
-      statusTone = "is-over";
-      statusText = `超過學校字數上限 ${applicationNumber(count - wb.max_chars)} 字！（目前約 ${pages} 面 A4）`;
-    } else if (wb.max_a4_pages_hint && count > wb.max_a4_pages_hint * charsPerPage) {
-      statusTone = "is-over";
-      statusText = `目前約 ${pages} 面 A4，小心超過 ${wb.short_name} ${wb.max_a4_pages_hint} 面 A4 上限！`;
-    } else {
-      statusTone = "is-ok";
-      statusText = `符合 ${wb.short_name} 篇幅範圍（目前約 ${pages} 面 A4）`;
-    }
-  }
-  box.className = `study-plan-sandbox-counter ${statusTone}`;
-  const countEl = box.querySelector("[data-sandbox-char-count]");
-  const pageEl = box.querySelector("[data-sandbox-page-count]");
-  const msgEl = box.querySelector("[data-sandbox-status-msg]");
-  if (countEl) countEl.textContent = `${applicationNumber(count)} 字`;
-  if (pageEl) pageEl.textContent = `約 ${pages} 面 A4${wb.max_a4_pages_hint ? `（上限 ${wb.max_a4_pages_hint} 面）` : ""}`;
-  if (msgEl) msgEl.textContent = statusText;
-}
-
-function renderPartnerCourseLookupCard(wb, { compact = false } = {}) {
+function renderPartnerCourseLookupCard(wb) {
   const lookup = wb?.selected_partner_lookup;
-  const featured = wb?.featured_partner_lookups || [];
-  const quickButtons = featured.map((item) => {
-    const isCurrent = lookup && item.institution_slug === lookup.institution_slug;
-    return `<button type="button" class="study-plan-partner-pill ${isCurrent ? "is-active" : ""}" data-study-plan-partner-quick="${escapeHtml(item.partner_school_name_zh)}">${escapeHtml(item.country_name_zh)} · ${escapeHtml(item.partner_school_name_zh)}</button>`;
-  }).join("");
-  if (!lookup) {
-    return `<div class="study-plan-partner-lookup-card">
-      <p class="workspace-empty">正在載入跨校姊妹校開課與門檻對照…</p>
-    </div>`;
-  }
+  if (!lookup) return '<p class="workspace-empty">正在載入姊妹校資料…</p>';
+  const others = (wb.featured_partner_lookups || []).filter((item) => item.institution_slug !== lookup.institution_slug);
   return `
-    <div class="study-plan-partner-lookup-card ${compact ? "is-compact" : ""}">
+    <div class="study-plan-partner-lookup-card">
       <div class="study-plan-partner-lookup-header">
-        <div>
-          <span class="section-kicker">對照 /partners 跨校姊妹校開課資訊</span>
-          <h4>${escapeHtml(lookup.country_name_zh)} · ${escapeHtml(lookup.partner_school_name_zh)} <small>${escapeHtml(lookup.partner_school_name_en)}</small></h4>
-        </div>
-        <a class="secondary-button study-plan-partner-link" href="${escapeHtml(lookup.cross_school_partner_path)}">
-          <i data-lucide="globe" aria-hidden="true"></i>
-          <span>開啟 ${escapeHtml(lookup.cross_school_partner_path.split("?")[0])} 跨校頁（全台 ${lookup.contracted_home_count} 校締約）</span>
-        </a>
+        <h4>${escapeHtml(lookup.partner_school_name_zh)} <small>${escapeHtml(lookup.country_name_zh)}，${escapeHtml(lookup.partner_school_name_en)}</small></h4>
+        <a class="study-plan-partner-link" href="${escapeHtml(lookup.cross_school_partner_path)}"><span>看學校頁（全台 ${lookup.contracted_home_count} 校有合作）</span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
       </div>
+      <dl class="study-plan-partner-meta-grid">
+        <div><dt>${escapeHtml(wb.short_name)}名額與期限</dt><dd>${escapeHtml(lookup.quota_summary)}</dd></div>
+        <div><dt>語檢門檻</dt><dd>${escapeHtml(lookup.language_requirement_summary)}</dd></div>
+        <div><dt>生活費與住宿</dt><dd>${escapeHtml(lookup.living_cost_hint || "請看學校頁的費用與住宿整理")}</dd></div>
+      </dl>
+      ${lookup.course_direction_points?.length ? `<div class="study-plan-partner-courses">
+        <h5>學長姐提過的課程方向</h5>
+        <ul>${lookup.course_direction_points.map((point) => `<li><strong>${escapeHtml(point.title)}</strong><p>${escapeHtml(point.summary_zh)}</p><a href="${escapeHtml(safeSourceUrl(point.source_url))}" target="_blank" rel="noopener noreferrer" class="verified-rule-source"><i data-lucide="external-link" aria-hidden="true"></i><span>${escapeHtml(point.source_title)}${point.last_checked_at ? `（查核：${escapeHtml(point.last_checked_at)}）` : ""}</span></a></li>`).join("")}</ul>
+      </div>` : ""}
+      ${lookup.suggested_course_plan_lines?.length ? `<div class="study-plan-partner-scaffold">
+        <div><strong>修課清單草稿</strong><pre class="study-plan-course-lines-preview">${escapeHtml(lookup.suggested_course_plan_lines.join("\n"))}</pre></div>
+        <button type="button" class="secondary-button" data-insert-partner-courses><span>帶入「預計修課與抵免規劃」</span></button>
+      </div>` : ""}
       <div class="study-plan-partner-search-row">
-        <div class="study-plan-partner-pills" role="group" aria-label="熱門姊妹校快速切換">${quickButtons}</div>
         <div class="study-plan-partner-search-box">
-          <input type="search" class="study-plan-partner-search-input" placeholder="搜尋其他姊妹校（如 早稻田、慕尼黑、京都）" value="${escapeHtml(state.studyPlanWorkbenchPartnerQuery)}" aria-label="搜尋姊妹校開課資訊" />
+          <input type="search" class="study-plan-partner-search-input" placeholder="換一所，例如早稻田、京都" value="${escapeHtml(state.studyPlanWorkbenchPartnerQuery)}" aria-label="搜尋姊妹校開課資訊" />
           <button type="button" class="secondary-button" data-search-study-plan-partner><i data-lucide="search" aria-hidden="true"></i><span>對照此校</span></button>
         </div>
-      </div>
-      <div class="study-plan-partner-meta-grid">
-        <div><span>${escapeHtml(wb.short_name)} 當期名額與期限</span><strong>${escapeHtml(lookup.quota_summary)}</strong></div>
-        <div><span>語檢門檻參考</span><strong>${escapeHtml(lookup.language_requirement_summary)}</strong></div>
-        <div><span>跨校生活費與住宿提醒</span><strong>${escapeHtml(lookup.living_cost_hint || "請點進 /partners 跨校頁查看各校費用與住宿整理")}</strong></div>
-      </div>
-      <div class="study-plan-partner-courses">
-        <h5><i data-lucide="book-open-check" aria-hidden="true"></i><span>跨校學長姐曾提及的課程方向（結構化重點摘要＋原文連結，絕不轉載全文）</span></h5>
-        <ul>
-          ${(lookup.course_direction_points || []).map((pt) => `
-            <li>
-              <strong>${escapeHtml(pt.label)}：</strong><span>${escapeHtml(pt.value_zh)}</span>
-              <a href="${escapeHtml(pt.source_url)}" target="_blank" rel="noopener noreferrer" class="verified-rule-source"><i data-lucide="external-link" aria-hidden="true"></i><span>${escapeHtml(pt.source_title || "原文來源")}（查核：${escapeHtml(pt.last_checked_at)}）</span></a>
-            </li>`).join("")}
-        </ul>
-      </div>
-      <div class="study-plan-partner-scaffold">
-        <div>
-          <strong>可直接帶入第 4 段「預計修課與抵免規劃」的修課清單草稿：</strong>
-          <pre class="study-plan-course-lines-preview">${escapeHtml((lookup.suggested_course_plan_lines || []).join("\n"))}</pre>
-        </div>
-        <button type="button" class="primary-button" data-insert-partner-courses>
-          <i data-lucide="sparkles" aria-hidden="true"></i>
-          <span>一鍵帶入第 4 段「預計修課與抵免規劃」</span>
-        </button>
+        ${others.length ? `<div class="study-plan-partner-pills" role="group" aria-label="熱門姊妹校快速切換">${others.map((item) => `<button type="button" class="study-plan-partner-pill" data-study-plan-partner-quick="${escapeHtml(item.partner_school_name_zh)}">${escapeHtml(item.partner_school_name_zh)}</button>`).join("")}</div>` : ""}
       </div>
     </div>`;
 }
@@ -8145,130 +7947,6 @@ function studyPlanStepLength(step) {
   return "不設建議字數";
 }
 
-function renderStudyPlanAntiPitfallHub() {
-  const container = $("#study-plan-anti-pitfall-hub");
-  if (!container) return;
-  const wb = state.studyPlanWorkbench;
-  if (!wb) {
-    container.innerHTML = `<div class="study-plan-hub-loading"><i data-lucide="loader" aria-hidden="true"></i><span>正在載入 ${escapeHtml(activeHomeSchool())} 讀書計畫防雷規定與 6 段式文件工作台…</span></div>`;
-    return;
-  }
-  const activeStep = (wb.six_step_guide || []).find((s) => s.step_number === state.studyPlanActiveStepNumber) || wb.six_step_guide?.[0];
-  const generationEnabled = applicationDocumentGenerationEnabled();
-  container.innerHTML = `
-    <div class="study-plan-anti-pitfall-header">
-      <div>
-        <div class="study-plan-anti-pitfall-badges">
-          <span class="pitfall-kicker-badge"><i data-lucide="shield-alert" aria-hidden="true"></i><span>母校讀書計畫防雷＋文件工作台</span></span>
-          <span class="pitfall-window-badge ${wb.in_next_10_weeks_window ? "is-active-window" : ""}">${wb.in_next_10_weeks_window ? "🔥 未來 10 週申請窗口學校" : "📌 當期官方簡章已核對"}</span>
-        </div>
-        <h3 id="study-plan-anti-pitfall-title">${escapeHtml(wb.short_name)} 交換讀書計畫防雷指南 ＆ 6 段式高分工作台</h3>
-        <p class="study-plan-anti-pitfall-subtitle">先核對 <strong>${escapeHtml(wb.school_name)}</strong> 最容易踩雷的評分佔比與格式規定，再用內建<strong>字數／A4 頁數計數器</strong>、<strong>6 段式高分寫作提示</strong>與 <strong><code>/partners</code> 姊妹校開課資訊</strong>動筆。</p>
-      </div>
-      <div class="study-plan-anti-pitfall-cta">
-        <button type="button" class="primary-button" data-open-study-plan-workbench>
-          <i data-lucide="file-pen-line" aria-hidden="true"></i>
-          <span>${generationEnabled ? `開啟 ${escapeHtml(wb.short_name)} 讀書計畫工作台` : `一鍵開啟 ${escapeHtml(wb.short_name)} 讀書計畫工作台`}</span>
-        </button>
-        <a class="secondary-button" href="${escapeHtml(wb.source_url)}" target="_blank" rel="noopener noreferrer">
-          <i data-lucide="shield-check" aria-hidden="true"></i>
-          <span>官方 HTTPS 簡章來源（查核：${escapeHtml(wb.last_checked_at)}）</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="study-plan-deadline-strip">
-      <div><span>校內線上報名截止日</span><strong>${escapeHtml(wb.online_deadline_text)}</strong></div>
-      <div><span>紙本繳件／核章截止日</span><strong>${escapeHtml(wb.paper_deadline_text)}</strong></div>
-      <div><span>讀書計畫佔比與字數／頁數上限</span><strong>${escapeHtml(wb.scoring_weight_headline)}</strong></div>
-    </div>
-
-    <div class="study-plan-pitfall-cards" role="list" aria-label="${escapeHtml(wb.short_name)} 簡章防雷重點">
-      ${(wb.pitfalls || []).map((p) => `
-        <article class="study-plan-pitfall-card severity-${escapeHtml(p.severity)}" role="listitem">
-          <div class="study-plan-pitfall-card-top">
-            <span class="pitfall-severity-tag">${escapeHtml(p.badge_label)}</span>
-            <span class="pitfall-weight-tag">配重：${escapeHtml(p.scoring_weight)}</span>
-          </div>
-          <h4>${escapeHtml(p.pitfall_title)}</h4>
-          <p>${escapeHtml(p.detail_zh)}</p>
-          <div class="study-plan-pitfall-card-meta">
-            <span><strong>格式／上限：</strong>${escapeHtml(p.format_and_limit)}</span>
-            <span class="study-plan-pitfall-provenance">
-              <a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener noreferrer"><i data-lucide="shield-check" aria-hidden="true"></i><span>官方 HTTPS 來源</span><i data-lucide="external-link" aria-hidden="true"></i></a>
-              <small>最後查核：${escapeHtml(p.last_checked_at)}</small>
-            </span>
-          </div>
-        </article>`).join("")}
-    </div>
-
-    <div class="study-plan-workbench-split">
-      <div class="study-plan-six-step-panel">
-        <div class="study-plan-panel-heading">
-          <div>
-            <span class="section-kicker">內建 6 段式高分寫作提示</span>
-            <h4>拒絕罐頭文！6 段式結構化寫作公式</h4>
-          </div>
-          <small>點擊各段可切換查看「❌ 忌寫罐頭文 vs. ✅ 高分公式」</small>
-        </div>
-        <div class="study-plan-step-tabs" role="tablist" aria-label="讀書計畫 6 段式架構">
-          ${(wb.six_step_guide || []).map((step) => `
-            <button type="button" role="tab" class="study-plan-step-tab ${step.step_number === (activeStep?.step_number || 1) ? "is-active" : ""}" aria-selected="${String(step.step_number === (activeStep?.step_number || 1))}" data-study-plan-step-select="${step.step_number}" data-study-plan-field-id="${escapeHtml(step.field_id)}">
-              <span>第 ${step.step_number} 段</span>
-              <strong>${escapeHtml(studyPlanStepShortTitle(step))}</strong>
-              <small>${escapeHtml(studyPlanStepLength(step))}</small>
-            </button>`).join("")}
-        </div>
-        ${activeStep ? `
-          <div class="study-plan-step-detail">
-            <div class="study-plan-step-detail-head">
-              <strong>${escapeHtml(activeStep.heading)}</strong>
-              <span>建議篇幅：${escapeHtml(studyPlanStepLength(activeStep))}</span>
-            </div>
-            <div class="study-plan-vs-grid">
-              <div class="study-plan-vs-bad">
-                <span>❌ 審查委員最怕看到的罐頭寫法</span>
-                <p>${escapeHtml(activeStep.anti_cliche_warning)}</p>
-              </div>
-              <div class="study-plan-vs-good">
-                <span>✅ 高分具體化寫作公式</span>
-                <p>${escapeHtml(activeStep.high_score_formula)}</p>
-              </div>
-            </div>
-          </div>` : ""}
-      </div>
-
-      <div class="study-plan-live-counter-panel">
-        <div class="study-plan-panel-heading">
-          <div>
-            <span class="section-kicker">內建 ${escapeHtml(wb.short_name)} 字數＆A4 頁數計數器</span>
-            <h4>即時字數與 A4 頁數防超頁試算</h4>
-          </div>
-          <span class="count-badge">${escapeHtml(wb.max_a4_pages_hint ? `上限 ${wb.max_a4_pages_hint} 面 A4` : wb.max_chars ? `上限 ${applicationNumber(wb.max_chars)} 字` : "即時換算")}</span>
-        </div>
-        <div id="study-plan-sandbox-counter" class="study-plan-sandbox-counter is-neutral" role="status">
-          <div class="study-plan-sandbox-metrics">
-            <strong data-sandbox-char-count>0 字</strong>
-            <span data-sandbox-page-count>約 0.0 面 A4${wb.max_a4_pages_hint ? `（上限 ${wb.max_a4_pages_hint} 面）` : ""}</span>
-          </div>
-          <p data-sandbox-status-msg>貼上或輸入你的讀書計畫草稿，即時換算字數與 A4 頁數</p>
-        </div>
-        <textarea id="study-plan-sandbox-textarea" class="study-plan-sandbox-textarea" rows="5" placeholder="在此貼上或試寫你的 ${escapeHtml(wb.short_name)} 讀書計畫草稿，立即測試是否超過 ${escapeHtml(wb.short_name)} 的字數或 A4 頁數限制…">${escapeHtml(state.studyPlanSandboxText)}</textarea>
-        <div class="study-plan-sandbox-actions">
-          <button type="button" class="primary-button" data-open-study-plan-workbench>
-            <i data-lucide="arrow-up-right" aria-hidden="true"></i>
-            <span>進入完整 6 段式工作台（匯出 Word / PDF）</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    ${renderPartnerCourseLookupCard(wb)}
-  `;
-  updateStudyPlanSandboxCounter();
-  initIcons();
-}
-
 function renderWorkbenchStudyPlanAssistant(template) {
   const container = $("#workbench-study-plan-assistant");
   if (!container) return;
@@ -8278,25 +7956,21 @@ function renderWorkbenchStudyPlanAssistant(template) {
     return;
   }
   const wb = state.studyPlanWorkbench;
+  const lookupOpen = Boolean(container.querySelector?.(".workbench-partner-lookup")?.open);
   container.hidden = false;
   container.innerHTML = `
-    <div class="workbench-assistant-box">
-      <div class="workbench-six-step-strip">
-        <div class="workbench-strip-head">
-          <strong><i data-lucide="Compass" aria-hidden="true"></i><span>6 段式高分寫作快速跳轉（點擊跳至該欄位）</span></strong>
-          <small>${escapeHtml(wb.scoring_weight_headline)}</small>
-        </div>
-        <div class="workbench-step-pills">
-          ${(wb.six_step_guide || []).map((step) => `
-            <button type="button" class="workbench-step-pill" data-workbench-jump-field="${escapeHtml(step.field_id)}" title="${escapeHtml(step.high_score_formula)}">
-              <span>${step.step_number}</span>
-              <strong>${escapeHtml(studyPlanStepShortTitle(step))}</strong>
-              <small>${escapeHtml(studyPlanStepLength(step))}</small>
-            </button>`).join("")}
-        </div>
-      </div>
-      ${renderPartnerCourseLookupCard(wb, { compact: true })}
-    </div>`;
+    <div class="workbench-step-pills" role="group" aria-label="跳到這一段">
+      ${(wb.six_step_guide || []).map((step) => `
+        <button type="button" class="workbench-step-pill" data-workbench-jump-field="${escapeHtml(step.field_id)}">
+          <span>${step.step_number}</span>
+          <strong>${escapeHtml(studyPlanStepShortTitle(step))}</strong>
+          <small>${escapeHtml(studyPlanStepLength(step))}</small>
+        </button>`).join("")}
+    </div>
+    <details class="workbench-partner-lookup" ${lookupOpen ? "open" : ""}>
+      <summary><span><strong>對照姊妹校</strong><small>名額、語檢門檻、課程方向</small></span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+      ${renderPartnerCourseLookupCard(wb)}
+    </details>`;
   initIcons();
 }
 
@@ -8324,12 +7998,7 @@ function insertPartnerCoursePlanIntoStudyPlan() {
     }
     courseInput.focus();
   }
-  const sandbox = $("#study-plan-sandbox-textarea");
-  if (sandbox && !courseInput) {
-    sandbox.value = sandbox.value ? `${sandbox.value}\n\n【預計修課與抵免規劃】\n${snippet}` : `【預計修課與抵免規劃】\n${snippet}`;
-    updateStudyPlanSandboxCounter();
-  }
-  announce(`已將 ${lookup.partner_school_name_zh} 開課方向與修課規劃帶入第 4 段「預計修課與抵免規劃」`, "success");
+  announce(`已將 ${lookup.partner_school_name_zh} 修課草稿帶入「預計修課與抵免規劃」`, "success");
 }
 
 function updateApplicationFieldCounters(template) {
@@ -8504,7 +8173,6 @@ function saveApplicationDocument(event) {
   if (template) renderApplicationAutofillStatus(template);
   if (template) announce(`${template.short_title}已儲存`, "success");
   renderApplicationPacket();
-  updateApplicationCenterSteps();
   renderApplicationJourney();
   renderPersonalPlanSnapshot();
 }
@@ -16557,7 +16225,6 @@ function bindEvents() {
   $("#application-generation-gate").addEventListener("click", (event) => {
     if (event.target.closest("[data-application-generation-login]")) openAuthDialog();
   });
-  $("#application-document-stage").addEventListener("change", event=>selectApplicationStage(event.target.value));
   $("#application-template-list").addEventListener("change", handlePacketSelection);
   $("#application-packet-list").addEventListener("change", handlePacketSelection);
   function handlePacketSelection(event) {
@@ -16575,7 +16242,6 @@ function bindEvents() {
       persistApplicationContext();
       renderApplicationTemplates();
       renderApplicationPacket();
-      updateApplicationCenterSteps();
       if (!checkbox.isConnected) {
         const replacement = [...document.querySelectorAll("[data-application-packet-template]")].find(input=>input.dataset.applicationPacketTemplate === template.id && input.getClientRects().length);
         if (replacement) replacement.focus({preventScroll:true});
@@ -16723,7 +16389,6 @@ function bindEvents() {
     renderApplicationReviewPreview(template);
     renderApplicationTemplates();
     renderApplicationPacket();
-    updateApplicationCenterSteps();
     const progress = $("#application-form-print-guide")?.querySelector(
       `[data-application-status-template="${template.id}"]`,
     );
@@ -17060,21 +16725,6 @@ function bindEvents() {
       copyVerifiedSchoolLineSummary(copyLineSummaryBtn.dataset.copyLineSummary);
       return;
     }
-    const openWorkbenchBtn = event.target.closest("[data-open-study-plan-workbench]");
-    if (openWorkbenchBtn) {
-      if (applicationDocumentGenerationEnabled()) {
-        window.location.hash = window.UniWayApplicationPath?.toolHref("application-form=study-plan") || "#application-form=study-plan";
-      } else {
-        openAuthDialog();
-      }
-      return;
-    }
-    const stepSelectBtn = event.target.closest("[data-study-plan-step-select]");
-    if (stepSelectBtn) {
-      state.studyPlanActiveStepNumber = Number(stepSelectBtn.dataset.studyPlanStepSelect) || 1;
-      renderStudyPlanAntiPitfallHub();
-      return;
-    }
     const jumpFieldBtn = event.target.closest("[data-workbench-jump-field]");
     if (jumpFieldBtn?.dataset.workbenchJumpField) {
       const fieldId = jumpFieldBtn.dataset.workbenchJumpField;
@@ -17104,25 +16754,8 @@ function bindEvents() {
       insertPartnerCoursePlanIntoStudyPlan();
       return;
     }
-    const stagedSignalBtn = event.target.closest("[data-submit-staged-preference-signal]");
-    if (stagedSignalBtn) {
-      submitStagedNetworkPreferenceSignal();
-      return;
-    }
-    const copyViralBtn = event.target.closest("[data-copy-viral-share]");
-    if (copyViralBtn?.dataset.copyViralShare) {
-      navigator.clipboard?.writeText(copyViralBtn.dataset.copyViralShare).then(() => {
-        announce("已複製 Dcard 校板／系級轉發文案！", "success");
-      }).catch(() => {});
-      return;
-    }
     const trigger = event.target.closest(".school-detail-trigger");
     if (trigger?.dataset.schoolName) openUniversityDetail(partnerByName(trigger.dataset.schoolName));
-  });
-  document.body.addEventListener("input", (event) => {
-    if (event.target.id === "study-plan-sandbox-textarea") {
-      updateStudyPlanSandboxCounter();
-    }
   });
   document.body.addEventListener("change", (event) => {
     const identitySelect = event.target.closest("[data-community-identity-select]");

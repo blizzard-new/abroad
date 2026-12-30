@@ -7665,9 +7665,11 @@ window.UniWayApplicationWorkspace = (() => {
   const tabGroups = [
     schedule,
     [['favorites','收藏與比較'], ['advisor','選校規劃'], ['eligibility','資格與志願']],
-    [['application-center','申請文件'], ['document-check','文件檢查'], ['writing-assistant','文件改寫'], ['documents','文件庫'], ['doc-review','專人健檢']],
+    [['application-center','申請文件'], ['document-check','文件檢查'], ['documents','文件庫'], ['doc-review','專人健檢']],
     results,
   ];
+  // Pages without a tab of their own stand under the tab they belong to.
+  const tabOf = {'application-form':'application-center', 'writing-assistant':'document-check'};
   let root, activePage, mounted = null, validationFrame = 0;
   function syncConditions() {
     const form = document.querySelector('#advisor-form');
@@ -7698,12 +7700,10 @@ window.UniWayApplicationWorkspace = (() => {
     details.innerHTML='<summary>依官方期限預留準備天數<i data-lucide="calendar-range" aria-hidden="true"></i></summary>';
     planning.before(details); details.append(planning);
     planning.querySelector('#planning-title').textContent='依期限預留準備天數';
-    for(const [selector,label] of [['.application-center-setup','申請設定與共用資料'],['#staged-network-effects-hub','更多申請資源']]) {
-      const content=root.querySelector(selector); if(!content)continue;
-      const disclosure=document.createElement('details');disclosure.className='level-tool-disclosure';disclosure.open=true;
-      const summary=document.createElement('summary');summary.textContent=label;disclosure.append(summary);
-      content.before(disclosure);disclosure.append(content);
-    }
+    const settings = document.querySelector('#application-context-panel');
+    const keepOpen = () => { settings.dataset.keepOpen = 'true'; };
+    settings.addEventListener('change', keepOpen, true);
+    settings.querySelector('summary').addEventListener('click', keepOpen);
     document.querySelector('#advisor-form').addEventListener('invalid', event => {
       for (let p=event.target.parentElement; p; p=p.parentElement) if (p.tagName==='DETAILS') p.open=true;
       if (!validationFrame) validationFrame=requestAnimationFrame(()=>{
@@ -7716,14 +7716,20 @@ window.UniWayApplicationWorkspace = (() => {
   }
   function release() {
     if (!mounted) return;
-    mounted.querySelectorAll('.level-tool-disclosure').forEach(d=>d.open=true);
     mounted.hidden=true; root.append(mounted); mounted=null;
   }
-  function show(page) { release(); activePage=page; render(); }
+  function show(page) {
+    release();
+    const entering = page==='application-center' && activePage!==page;
+    activePage=page; render();
+    if (!entering) return;
+    renderApplicationContextSummary({entering:true});
+    void window.UniWayApplicationPath.adoptForDocuments();
+  }
   function render() {
     if (!root) return;
     syncConditions();
-    const current=activePage==='application-form'?'application-center':activePage;
+    const current=tabOf[activePage]||activePage;
     const tabs=tabGroups.find(group=>group.some(([id])=>id===current));
     root.hidden=!!mounted || !tabs;
     const nav=root.querySelector('.application-tools-heading nav');
@@ -7744,7 +7750,7 @@ window.UniWayApplicationWorkspace = (() => {
     mounted=root.querySelector(`[data-university-page="${page}"]`);
     if (!mounted) return false;
     activePage=page; host.append(mounted); mounted.hidden=false; render();
-    mounted.querySelectorAll('.level-tool-disclosure').forEach(d=>d.open=false);
+    if (page==='application-center') renderApplicationContextSummary({entering:true});
     if (page==='application-form') {
       state.activeApplicationTemplateId=decodeURIComponent(tool.slice('application-form='.length));
       const template=applicationTemplateById(state.activeApplicationTemplateId);
@@ -10940,8 +10946,8 @@ function planContextMatches(){
   const want={...c,semester:term};
   return ['target_school','academic_year','application_round','semester','college','department','degree_level'].every(k=>(state.applicationContext[k]||'')===(want[k]||''));
 }
-async function applyPlanContext(){
-  const c=plan().context,term=({fall:'第一學期',spring:'第二學期',full_year:'一學年',undecided:''})[c.semester];
+async function applyPlanContext(c=plan().context){
+  const term=({fall:'第一學期',spring:'第二學期',full_year:'一學年',undecided:''})[c.semester];
   if(!await confirmPlanningTargetChange(c.target_school))return false;
   state.planningRequestId++;state.planningLoading=false;state.planningPreview=null;
   invalidateAllApplicationReviews();
@@ -10950,6 +10956,20 @@ async function applyPlanContext(){
   await loadApplicationTemplates();
   if(typeof renderPlanningWorkspace==='function')renderPlanningWorkspace();
   return true;
+}
+// 申請文件 starts from the student's latest plan, so a school chosen there is not asked for again. Once for each sign-in and
+// school, and never over a target or a reviewed document that is already there.
+let adoptedFor='';
+async function adoptForDocuments(){
+  const owner=key(),free=()=>owner===key()&&!state.applicationContext.target_school&&!Object.values(state.applicationSelections).some(item=>item?.reviewed_version);
+  if(location.hash!=='#application-center'||!state.account||!state.accountWorkspaceHasSynced||adoptedFor===owner||!free())return;
+  adoptedFor=owner;
+  try{
+    let list=window.UniWayPlanIndex?.current();
+    if(!list){list=await fetchJson('/account/application-paths'+query());if(owner!==key())return;window.UniWayPlanIndex?.accept(list);}
+    const latest=list.items.filter(item=>!item.archived).sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||''))[0];
+    if(latest&&free())await applyPlanContext(latest.context);
+  }catch(e){if(owner===key())adoptedFor='';}
 }
 function schoolWindowIcsHref(){
   return '/calendar/school-window.ics?school='+encodeURIComponent(activeHomeSchool());
@@ -11078,6 +11098,6 @@ function startTarget(schoolName){
   location.hash='#my-application?'+new URLSearchParams(existing?{plan:existing.id,view:'today'}:{target:schoolName});
 }
 
-return {init,show,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
+return {init,show,adoptForDocuments,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
 })();
 ;

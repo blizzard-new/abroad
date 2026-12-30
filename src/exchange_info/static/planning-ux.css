@@ -42,8 +42,6 @@ body.unified-shell .planning-task-duration input { width:70px; min-height:42px; 
 body.unified-shell #planning-update-durations { margin:14px 10px 0 0; }
 body.unified-shell .calendar-empty :is(button,a) { margin-top:12px; max-width:100%; min-height:42px; white-space:normal; }
 body.unified-shell .calendar-empty { padding:28px 20px; }
-body.unified-shell .document-stage-control { display:flex; align-items:center; gap:14px; margin:18px 0 8px; font-size:13px; font-weight:600; }
-body.unified-shell .document-stage-control select { min-width:0; flex:1; max-width:300px; min-height:44px; padding:10px 12px; border:1px solid var(--uw-line); border-radius:12px; background:var(--glass-surface); color:var(--uw-text); }
 body.unified-shell details.application-template-stage { display:block; margin:12px 0; border:1px solid var(--uw-line); border-radius:18px; background:var(--glass-surface); overflow:hidden; }
 body.unified-shell .application-template-stage > summary { margin:0; padding:18px; cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 body.unified-shell .application-template-stage-heading em { display:inline-block; font-size:10px; font-style:normal; font-weight:500; margin-left:10px; padding:3px 8px; border-radius:20px; color:var(--uw-blue-strong); background:var(--uw-blue-soft); }
@@ -77,8 +75,6 @@ body.unified-shell .packet-empty p { margin:0; color:var(--uw-muted); font-size:
   body.unified-shell .planning-next-action { align-items:flex-start; flex-wrap:wrap; padding:18px; gap:12px; }
   body.unified-shell .planning-next-action > div { flex-basis:calc(100% - 62px); }
   body.unified-shell .planning-next-action > :is(a,button) { width:100%; }
-  body.unified-shell .document-stage-control { flex-wrap:wrap; }
-  body.unified-shell .document-stage-control select { flex-basis:100%; max-width:none; }
   body.unified-shell .application-template-card { grid-template-columns:32px minmax(0,1fr); }
   body.unified-shell .application-template-actions { grid-column:2; }
   body.unified-shell .application-template-stage-heading em { display:none; }

@@ -145,19 +145,20 @@ def test_social_media_launch_drafts_and_frontend_contract_for_action3() -> None:
 
     html = (ROOT_DIR / "src" / "exchange_info" / "static" / "index.html").read_text(encoding="utf-8")
     js = (ROOT_DIR / "src" / "exchange_info" / "static" / "app.js").read_text(encoding="utf-8")
-    assert 'id="study-plan-anti-pitfall-hub"' in html
+    # The six steps live on the study plan form itself, not in a second copy on 申請文件.
+    assert 'id="study-plan-anti-pitfall-hub"' not in html
     assert 'id="workbench-study-plan-assistant"' in html
     assert "loadStudyPlanWorkbench" in js
     assert "data-writing-a4-pages" in js
     assert "data-insert-partner-courses" in js
 
 
-def test_study_plan_hub_and_assistant_render_the_six_steps_the_api_sends() -> None:
+def test_study_plan_tips_and_assistant_render_the_six_steps_the_api_sends() -> None:
     """The page renders the workbench payload as the API returns it.
 
     The six writing steps arrive as models.StudyPlanSixStepSection (`heading`, `recommended_min_chars`,
     `recommended_max_chars`, `anti_cliche_warning`). Reading fields the API does not send threw while rendering,
-    which left the hub on its loading text and made every later account sync report 同步失敗.
+    which left the page on its loading text and made every later account sync report 同步失敗.
     """
     payload = TestClient(create_app()).get("/application-center/study-plan-workbench", params={"school": "cgu"}).json()
     script = r"""
@@ -165,24 +166,26 @@ def test_study_plan_hub_and_assistant_render_the_six_steps_the_api_sends() -> No
     const source = fs.readFileSync(process.argv[1], "utf8");
     const payload = JSON.parse(fs.readFileSync(0, "utf8"));
     const take = (name) => (source.match(new RegExp("^function " + name + "\\([^]*?^}", "m")) || [""])[0];
-    const hub = { innerHTML: "" }, assistant = { innerHTML: "", hidden: true };
-    const $ = (selector) => selector === "#study-plan-anti-pitfall-hub" ? hub : assistant;
-    const state = { studyPlanWorkbench: payload, studyPlanActiveStepNumber: 1, studyPlanSandboxText: "" };
+    const assistant = { innerHTML: "", hidden: true };
+    const $ = () => assistant;
+    const state = { studyPlanWorkbench: payload };
     const activeHomeSchool = () => payload.school_name;
     const applicationDocumentGenerationEnabled = () => true;
     const renderPartnerCourseLookupCard = () => "";
-    const updateStudyPlanSandboxCounter = () => {};
     const initIcons = () => {};
     for (const name of ["escapeHtml", "applicationNumber", "studyPlanStepShortTitle", "studyPlanStepLength",
-      "renderStudyPlanAntiPitfallHub", "renderWorkbenchStudyPlanAssistant"]) eval(take(name));
+      "studyPlanStepTipsMarkup", "renderWorkbenchStudyPlanAssistant"]) eval(take(name));
 
-    renderStudyPlanAntiPitfallHub();
-    const first = payload.six_step_guide[0];
-    assert.match(hub.innerHTML, /data-study-plan-step-select="6"/);
-    assert.ok(hub.innerHTML.includes(`<strong>${escapeHtml(first.heading)}</strong>`), "the open step shows its heading");
-    assert.ok(hub.innerHTML.includes(escapeHtml(first.anti_cliche_warning)), "the open step shows its warning");
-    assert.ok(hub.innerHTML.includes(`建議篇幅：${first.recommended_min_chars}–${first.recommended_max_chars} 字`));
-    assert.ok(!hub.innerHTML.includes("undefined"));
+    // The ❌ / ✅ marks and 「高分公式：」 become section headings; the rest of the sentence stays as sent.
+    const plain = (value) => escapeHtml(value.replace(/^[❌✅]\s*(高分公式：)?/u, ""));
+    assert.equal(payload.six_step_guide.length, 6);
+    for (const step of payload.six_step_guide) {
+      const tips = studyPlanStepTipsMarkup(step.field_id, payload);
+      assert.ok(tips.includes(plain(step.anti_cliche_warning)), `${step.field_id} shows its warning`);
+      assert.ok(tips.includes(plain(step.high_score_formula)), `${step.field_id} shows its writing order`);
+      assert.ok(!tips.includes("undefined"));
+    }
+    assert.equal(studyPlanStepTipsMarkup("student_id", payload), "", "a field without a step has no tips");
 
     renderWorkbenchStudyPlanAssistant({ id: "study-plan" });
     assert.equal(assistant.hidden, false);

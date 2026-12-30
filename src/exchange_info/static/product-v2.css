@@ -6741,76 +6741,14 @@ h2[tabindex="-1"]:focus {
   line-height: 1.7;
 }
 
-.application-center-hero-mark {
-  z-index: 1;
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 50%;
-  color: var(--blue);
-  background: rgba(255, 255, 255, 0.58);
-  box-shadow: 0 18px 42px rgba(29, 83, 132, 0.14), inset 0 1px 0 white;
-  backdrop-filter: blur(20px);
-}
 
-.application-center-hero-mark svg {
-  width: 26px;
-  height: 26px;
-}
 
-.application-center-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 
-.application-center-steps li {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-faint);
-}
 
-.application-center-steps li:not(:last-child)::after {
-  height: 1px;
-  min-width: 20px;
-  flex: 1;
-  margin-inline: 12px;
-  content: "";
-  background: var(--line-strong);
-}
 
-.application-center-steps span {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  place-items: center;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: var(--glass-strong);
-  font-size: 13px;
-}
 
-.application-center-steps strong {
-  white-space: nowrap;
-  font-size: 14px;
-}
 
-.application-center-steps .is-active {
-  color: var(--blue);
-}
 
-.application-center-steps .is-active span {
-  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
-  background: var(--blue-soft);
-}
 
 .application-center-setup {
   display: grid;
@@ -7440,15 +7378,6 @@ h2[tabindex="-1"]:focus {
   box-shadow: 0 16px 34px rgba(35, 56, 79, 0.11), inset 0 1px 0 white;
 }
 
-.application-template-icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--blue);
-  background: var(--blue-soft);
-}
 
 .application-template-copy {
   display: grid;
@@ -7533,28 +7462,8 @@ h2[tabindex="-1"]:focus {
   height: 17px;
 }
 
-.application-template-progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-faint);
-  font-size: 12px;
-}
 
-.application-template-progress span {
-  width: 74px;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--surface-soft);
-}
 
-.application-template-progress i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--blue);
-}
 
 .application-template-open {
   display: grid;
@@ -9040,22 +8949,9 @@ h2[tabindex="-1"]:focus {
     font-size: 15px;
   }
 
-  .application-center-hero-mark {
-    display: none;
-  }
 
-  .application-center-steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 
-  .application-center-steps li {
-    justify-content: center;
-  }
 
-  .application-center-steps strong,
-  .application-center-steps li::after {
-    display: none;
-  }
 
   .application-context-fields,
   .application-profile-fields,
@@ -9134,9 +9030,6 @@ h2[tabindex="-1"]:focus {
     display: none;
   }
 
-  .application-template-progress span {
-    width: 50px;
-  }
 
   .application-form-header {
     gap: 12px;
@@ -10193,11 +10086,6 @@ h2[tabindex="-1"]:focus {
   line-height: 1.6;
 }
 
-.application-center-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
 @media (max-width: 1080px) {
   .advisor-layout,
@@ -10293,14 +10181,7 @@ h2[tabindex="-1"]:focus {
     white-space: normal;
   }
 
-  .application-center-hero-actions .secondary-button {
-    min-width: 44px;
-    padding-inline: 12px;
-  }
 
-  .application-center-hero-actions .secondary-button span {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

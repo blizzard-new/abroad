@@ -393,7 +393,6 @@ body.unified-shell .application-center-layout { grid-template-columns:minmax(0,1
 body.unified-shell .application-center-layout > :is(.application-template-area,.application-packet-panel) { grid-column:auto; }
 body.unified-shell .application-packet-panel { padding:24px; border-radius:24px; gap:18px; align-content:start; top:24px; max-height:calc(100dvh - 48px); grid-template-rows:auto auto auto minmax(0,1fr) auto auto; }
 body.unified-shell .packet-panel-heading { display:flex; align-items:center; gap:12px; }
-body.unified-shell .packet-panel-icon { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:14px; background:var(--glass-lilac); color:var(--uw-blue-strong); }
 body.unified-shell .packet-panel-heading > div { flex:1; }
 body.unified-shell .packet-panel-heading h3 { margin:4px 0 0; color:var(--uw-navy); font-size:20px; }
 body.unified-shell .packet-total { padding:7px 10px; border-radius:10px; background:var(--uw-blue-soft); color:var(--uw-blue-strong); font-size:12px; font-weight:700; }

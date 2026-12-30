@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/static/design-system.css?v=20261027-contrast-1-headings" />
     <link rel="stylesheet" href="/static/platform.css?v=20261229-tidy-1" />
     <link rel="stylesheet" href="/static/react-aria-school-picker.css?v=20261016-lattice-1" />
-    <link rel="stylesheet" href="/static/product-v2.css?v=20261229-tidy-1" />
+    <link rel="stylesheet" href="/static/product-v2.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/icon-motion.css?v=20261210-cwv-1" />
     <link rel="stylesheet" href="/static/mascot.css?v=20261213-wave1a-1" />
     <link rel="stylesheet" href="/static/advisor-mascot.css?v=20261213-wave1a-1" />
@@ -31,32 +31,32 @@
     <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1" />
     <link rel="stylesheet" href="/static/community-reader.css?v=20260930-discussion-2b" />
     <link rel="stylesheet" href="/static/community-feed.css?v=20260930-forum-1" />
-    <link rel="stylesheet" href="/static/glass-theme.css?v=20261029-midnight-1-headings" />
-    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261230-sky-1" />
-    <link rel="stylesheet" href="/static/planning-ux.css?v=20261008-regions-1" />
+    <link rel="stylesheet" href="/static/glass-theme.css?v=20261230-docs-1" />
+    <link rel="stylesheet" href="/static/platform-redesign.css?v=20261230-docs-1" />
+    <link rel="stylesheet" href="/static/planning-ux.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/application-journey.css?v=20261002-flow-1" />
-    <link rel="stylesheet" href="/static/application-workspace.css?v=20261102-1" />
+    <link rel="stylesheet" href="/static/application-workspace.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/document-workbench.css?v=20261117-workflow-mobile-1" />
     <link rel="stylesheet" href="/static/destination-tips.css?v=20261004-tips-2" />
     <link rel="stylesheet" href="/static/brand.css?v=20261004-logo-2" />
     <link rel="stylesheet" href="/static/feedback.css?v=20261008-4-headings" />
-    <link rel="stylesheet" href="/static/mobile-reading.css?v=20261027-search-first-1" media="(max-width: 700px)" />
+    <link rel="stylesheet" href="/static/mobile-reading.css?v=20261230-docs-1" media="(max-width: 700px)" />
     <link rel="stylesheet" href="/static/editorial-entry.css?v=20261020-2" />
     <link rel="stylesheet" href="/static/home-motion.css?v=20261207-home-clean-2" />
     <noscript><style>.boot-splash { display: none !important; }</style></noscript>
     <link rel="stylesheet" href="/static/application-path.css?v=20261117-workflow-mobile-1-headings" />
-    <link rel="stylesheet" href="/static/midnight-theme.css?v=20261116-home-clean-1-headings" />
+    <link rel="stylesheet" href="/static/midnight-theme.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/glide-select.css?v=20261210-cwv-1" />
-    <link rel="stylesheet" href="/static/application-level-tools.css?v=20261029-level-tools-3" />
+    <link rel="stylesheet" href="/static/application-level-tools.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/partner-space.css?v=20261111-globe-layout-1-headings" />
     <link rel="stylesheet" href="/static/ux-task-first.css?v=20261209-search-ux-1" />
     <link rel="stylesheet" href="/static/application-today.css?v=20261209-search-ux-1" />
-    <link rel="stylesheet" href="/static/metro.css?v=20261229-tidy-1" />
+    <link rel="stylesheet" href="/static/metro.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/partner-search-template.css?v=20261209-search-ux-1" />
     <link rel="stylesheet" href="/static/responsive.css?v=20261117-workflow-mobile-2" />
     <link rel="stylesheet" href="/static/midone-ui.css?v=20261228-midone-1" />
     <link rel="stylesheet" href="/static/login-aerie.css?v=20261229-suitcase-1" />
-    <link rel="stylesheet" href="/static/member-space.css?v=20261230-space-1" />
+    <link rel="stylesheet" href="/static/member-space.css?v=20261230-docs-1" />
     <link rel="stylesheet" href="/static/site-nav.css?v=20261230-space-1" />
   </head>
   <body class="global-home-mode unified-shell">
@@ -1761,26 +1761,17 @@
           </section>
 
           <section id="application-center" class="page-section application-center-section" data-university-page="application-center" aria-labelledby="application-center-title" hidden>
-            <header class="application-center-hero">
-              <div><h2 class="shell-section-title" id="application-center-title">申請文件</h2></div>
-              <div class="application-center-hero-actions"><a href="#document-check" class="secondary-button"><i data-lucide="scan-search" aria-hidden="true"></i><span>檢查已寫文件</span></a><div class="application-center-hero-mark" aria-hidden="true"><i data-lucide="file-check-2"></i></div></div>
-            </header>
+            <header class="application-center-hero"><h2 class="shell-section-title" id="application-center-title">申請文件</h2></header>
 
-            <ol class="application-center-steps" aria-label="申請文件處理流程">
-              <li class="is-active"><span>1</span><strong>建立申請</strong></li>
-              <li><span>2</span><strong>填寫文件</strong></li>
-              <li><span>3</span><strong>檢查簽核</strong></li>
-              <li><span>4</span><strong>下載列印</strong></li>
-            </ol>
-
-            <div class="application-center-setup">
-              <form id="application-context-form" class="application-context-form glass-panel">
-                <div class="workspace-heading"><span><i data-lucide="route" aria-hidden="true"></i><strong>申請設定</strong></span></div>
+            <div class="application-center-setup glass-panel">
+              <details id="application-context-panel" class="application-setup-row" open>
+                <summary><span><strong>申請設定</strong><small id="application-context-summary">先選目標學校，才列得出學校要的文件</small></span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+              <form id="application-context-form" class="application-context-form">
                 <div class="application-context-fields">
-                  <label><span>申請類型</span><select name="program_type"><option value="exchange">學期／學年交換</option><option value="dual_degree">雙聯學位</option><option value="internship">海外實習</option><option value="short_term_credit">境外短期學分課程</option></select></label>
                   <label><span>目標學校</span><select name="target_school" id="application-target-school"><option value="">尚未決定</option></select></label>
                   <label><span>學年度</span><input name="academic_year" maxlength="10" placeholder="例如 116" /></label>
                   <label><span>預計出國學期</span><select name="semester"><option value="">尚未決定</option><option value="第一學期">第一學期</option><option value="第二學期">第二學期</option><option value="一學年">一學年</option><option value="寒假／暑假">寒假／暑假</option></select></label>
+                  <label><span>申請類型</span><select name="program_type"><option value="exchange">學期／學年交換</option><option value="dual_degree">雙聯學位</option><option value="internship">海外實習</option><option value="short_term_credit">境外短期學分課程</option></select></label>
                 </div>
                 <fieldset id="ncu-document-state" class="application-context-fields" hidden>
                   <legend>外校錄取與住宿</legend>
@@ -1794,9 +1785,10 @@
                   <label><input type="checkbox" name="full_year" /><span><i data-lucide="calendar-range" aria-hidden="true"></i><strong>研修一學年以上</strong></span></label>
                 </div>
               </form>
+              </details>
 
-              <details id="application-profile-panel" class="application-profile-panel glass-panel">
-                <summary><span><i data-lucide="contact-round" aria-hidden="true"></i><span><strong>共用資料</strong><small id="application-profile-summary">尚未填寫</small></span></span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+              <details id="application-profile-panel" class="application-setup-row application-profile-panel">
+                <summary><span><strong>共用資料</strong><small id="application-profile-summary">填一次就會帶入每份文件</small></span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
                 <form id="application-profile-form" class="application-profile-form" autocomplete="on">
                   <div class="application-profile-fields">
                     <label><span>中文姓名</span><input name="student_name_zh" autocomplete="name" required /></label>
@@ -1834,37 +1826,30 @@
               </details>
             </div>
 
-            <section id="study-plan-anti-pitfall-hub" class="study-plan-anti-pitfall-hub glass-panel" aria-labelledby="study-plan-anti-pitfall-title" aria-live="polite"></section>
-
-            <section id="staged-network-effects-hub" class="staged-network-effects-hub glass-panel" aria-labelledby="staged-network-effects-title" aria-live="polite"></section>
-
-            <section class="application-requirement-catalog glass-panel" aria-labelledby="application-requirement-title">
-              <div class="concise-heading"><div><h3 id="application-requirement-title">當期文件與官方表格</h3></div><span id="application-requirement-count" class="count-badge">請選擇學校</span></div>
-              <p id="application-requirement-summary" class="application-requirement-summary">選擇目標學校後，會依學系、年度與梯次列出文件；沒有確認的份數或表格不會被當成正式版本。</p>
-              <div id="application-requirement-list" class="application-requirement-list" aria-live="polite"><p class="workspace-empty">尚未選擇目標學校。</p></div>
-            </section>
-
             <section id="application-generation-gate" class="application-generation-gate glass-panel" aria-live="polite" hidden></section>
 
             <div class="application-center-layout">
               <section class="application-template-area" aria-labelledby="application-template-title">
-                <div class="concise-heading"><h3 id="application-template-title">可填寫的準備工具</h3><span id="application-template-count" class="count-badge">--</span></div>
-                <label class="document-stage-control" for="application-document-stage"><span>先看這個階段</span><select id="application-document-stage"></select></label>
-                
+                <div class="concise-heading"><div><h3 id="application-template-title">可填寫的準備工具</h3><p class="application-template-lead">填好就能匯出 PDF 或 Word；不代表當期校方必備文件。</p></div><span id="application-template-count" class="count-badge"></span></div>
                 <div id="application-template-list" class="application-template-list" aria-live="polite"><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div></div>
               </section>
 
-              <aside class="application-packet-panel glass-panel" aria-labelledby="application-packet-title">
-                <div class="packet-panel-heading"><span class="packet-panel-icon"><i data-lucide="files" aria-hidden="true"></i></span><div><h3 id="application-packet-title">我的列印包</h3></div><span id="application-packet-total" class="packet-total">0 份</span></div>
-
+              <aside class="application-packet-panel glass-panel is-empty" aria-labelledby="application-packet-title">
+                <div class="packet-panel-heading"><div><h3 id="application-packet-title">我的列印包</h3></div><span id="application-packet-total" class="packet-total">0 份</span></div>
                 <div id="application-packet-progress" class="packet-progress" role="status"></div>
                 <div id="application-packet-list" class="application-packet-list"></div>
                 <div class="packet-panel-footer"><div id="application-packet-status" class="application-packet-status" role="status"></div>
                 <button id="download-application-packet" type="button" class="primary-button full-width"><i data-lucide="file-down" aria-hidden="true"></i><span>匯出列印包 PDF</span></button>
-                <button id="download-application-docx" type="button" class="secondary-button full-width"><i data-lucide="file-text" aria-hidden="true"></i><span>匯出 Word（每份文件一個檔）</span></button></div>
-                <details class="application-compact-help"><summary><span><i data-lucide="pen-line" aria-hidden="true"></i>列印提醒</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>親簽與核章處會保留空白。</p></details>
+                <button id="download-application-docx" type="button" class="secondary-button full-width"><i data-lucide="file-text" aria-hidden="true"></i><span>匯出 Word（每份文件一個檔）</span></button>
+                <small class="packet-note">親簽與核章的位置會留白。</small></div>
               </aside>
             </div>
+
+            <section class="application-requirement-catalog glass-panel" aria-labelledby="application-requirement-title">
+              <div class="concise-heading"><div><h3 id="application-requirement-title">當期文件與官方表格</h3></div><span id="application-requirement-count" class="count-badge"></span></div>
+              <p id="application-requirement-summary" class="application-requirement-summary">選好目標學校，這裡會列出學校要的文件；沒有確認的份數或表格不會被當成正式版本。</p>
+              <div id="application-requirement-list" class="application-requirement-list" aria-live="polite"></div>
+            </section>
           </section>
 
           <section id="document-check" class="page-section document-check-section" data-university-page="document-check" aria-labelledby="document-check-title" hidden>
@@ -1950,7 +1935,7 @@
                 <div id="application-autofill-status" class="application-autofill-status" role="status" aria-live="polite" hidden></div>
                 <div id="application-draft-sync-status" class="application-draft-sync-status" role="status" aria-live="polite"></div>
                 <section id="application-writing-rules" class="application-writing-rules" aria-labelledby="application-writing-rules-title" hidden></section>
-                <section id="workbench-study-plan-assistant" class="workbench-study-plan-assistant" aria-label="6段式高分寫作提示與姊妹校開課資訊對照" hidden></section>
+                <section id="workbench-study-plan-assistant" class="workbench-study-plan-assistant" aria-label="讀書計畫各段與姊妹校對照" hidden></section>
                 <div id="application-document-fields" class="application-document-fields"></div>
                 <section id="application-review-preview" class="application-review-preview" aria-labelledby="application-review-preview-title" aria-live="polite"></section>
                 <div id="application-document-form-status" class="form-status" role="status" aria-live="polite"></div>
@@ -2144,7 +2129,7 @@
       <form method="dialog"><h2 id="planning-target-change-title">改用這所學校規劃？</h2><p id="planning-target-change-summary"></p><ul id="planning-target-change-impact"></ul><footer><button id="planning-target-change-cancel" class="secondary-button" value="cancel">保留原目標</button><button class="primary-button" value="confirm">確認更換目標</button></footer></form>
     </dialog>
     <script src="/static/multi-plan.js?v=20261112-cgu-ux-1" defer></script>
-    <script src="/static/application-workspace.js?v=20261230-sky-1" defer></script>
+    <script src="/static/application-workspace.js?v=20261230-docs-1" defer></script>
     <script src="/static/application-journey.js?v=20261008-ncu-1" defer></script>
     <script src="/static/document-workbench.js?v=20261117-workflow-mobile-1" defer></script>
     <script src="/static/destination-tips.js?v=20261213-schools-1" defer></script>
@@ -2158,8 +2143,8 @@
     <script src="/static/application-path-template.js?v=20261230-sky-1" defer></script>
     <script src="/static/exchange-workspace.js?v=20261117-app-overview-2" defer></script>
     <script src="/static/member-space.js?v=20261230-space-1" defer></script>
-    <script src="/static/application-path.js?v=20261230-sky-1" defer></script>
-    <script src="/static/app.js?v=20261230-sky-1" defer></script>
+    <script src="/static/application-path.js?v=20261230-docs-1" defer></script>
+    <script src="/static/app.js?v=20261230-docs-1" defer></script>
     <script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>
     <script src="/static/platform-globe.js?v=20261210-cwv-1" defer></script>
     <script src="/static/platform-home.js?v=20261213-wave1a-1" defer></script>

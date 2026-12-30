@@ -1085,8 +1085,8 @@ function planContextMatches(){
   const want={...c,semester:term};
   return ['target_school','academic_year','application_round','semester','college','department','degree_level'].every(k=>(state.applicationContext[k]||'')===(want[k]||''));
 }
-async function applyPlanContext(){
-  const c=plan().context,term=({fall:'第一學期',spring:'第二學期',full_year:'一學年',undecided:''})[c.semester];
+async function applyPlanContext(c=plan().context){
+  const term=({fall:'第一學期',spring:'第二學期',full_year:'一學年',undecided:''})[c.semester];
   if(!await confirmPlanningTargetChange(c.target_school))return false;
   state.planningRequestId++;state.planningLoading=false;state.planningPreview=null;
   invalidateAllApplicationReviews();
@@ -1095,6 +1095,20 @@ async function applyPlanContext(){
   await loadApplicationTemplates();
   if(typeof renderPlanningWorkspace==='function')renderPlanningWorkspace();
   return true;
+}
+// 申請文件 starts from the student's latest plan, so a school chosen there is not asked for again. Once for each sign-in and
+// school, and never over a target or a reviewed document that is already there.
+let adoptedFor='';
+async function adoptForDocuments(){
+  const owner=key(),free=()=>owner===key()&&!state.applicationContext.target_school&&!Object.values(state.applicationSelections).some(item=>item?.reviewed_version);
+  if(location.hash!=='#application-center'||!state.account||!state.accountWorkspaceHasSynced||adoptedFor===owner||!free())return;
+  adoptedFor=owner;
+  try{
+    let list=window.UniWayPlanIndex?.current();
+    if(!list){list=await fetchJson('/account/application-paths'+query());if(owner!==key())return;window.UniWayPlanIndex?.accept(list);}
+    const latest=list.items.filter(item=>!item.archived).sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||''))[0];
+    if(latest&&free())await applyPlanContext(latest.context);
+  }catch(e){if(owner===key())adoptedFor='';}
 }
 function schoolWindowIcsHref(){
   return '/calendar/school-window.ics?school='+encodeURIComponent(activeHomeSchool());
@@ -1223,5 +1237,5 @@ function startTarget(schoolName){
   location.hash='#my-application?'+new URLSearchParams(existing?{plan:existing.id,view:'today'}:{target:schoolName});
 }
 
-return {init,show,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
+return {init,show,adoptForDocuments,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
 })();
