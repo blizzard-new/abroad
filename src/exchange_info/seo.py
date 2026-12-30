@@ -367,7 +367,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
             parts = [
                 lucide_marker,
                 picker_match.group(0),
-                '<script src="/static/home-pre-app.bundle.js?v=20261229-tidy-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261230-sky-1" defer></script>',
                 app_match.group(0),
                 '<script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',
@@ -599,7 +599,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
         article_head = structured_data(article_schema(article, settings.origin))
         article_head += structured_data(faq_schema(article, settings.origin))
     if path == "/guides" or article:
-        article_head += '<link rel="stylesheet" href="/static/seo-articles.css?v=20261119-1">'
+        article_head += '<link rel="stylesheet" href="/static/seo-articles.css?v=20261230-sky-1">'
     if extra_head:
         article_head += extra_head
     select_assets = (
@@ -615,8 +615,8 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 <link rel="stylesheet" href="/static/seo.css?v=20261229-tidy-1">{article_head}
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261029-1">
 {select_assets}
-<link rel="stylesheet" href="/static/site-nav.css?v=20261229-tidy-1">
-<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261229-tidy-1" defer></script></head>
+<link rel="stylesheet" href="/static/site-nav.css?v=20261230-sky-1">
+<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script></head>
 <body class="reading-shell"><a class="skip" href="#content">跳到內容</a>{reading_header(path)}
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}
 <aside class="notice">{NOTICE}</aside></main><footer class="reading-footer"><a href="/#home">返回 UniWay 首頁</a>

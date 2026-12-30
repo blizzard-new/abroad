@@ -22,6 +22,12 @@ The Web interface redistributes the following pinned runtime assets.
 - Earth imagery `src/exchange_info/static/assets/partner-map/earth-equirect.jpg` (home hero; the globe on the explore page is drawn from the country shapes above, not from a photograph): NASA Earth Observatory, Blue Marble Next Generation (https://visibleearth.nasa.gov/collection/1484/blue-marble), a U.S. government work distributed without copyright restriction (https://www.nasa.gov/nasa-brand-center/images-and-media/). Resampled from a 4096x2048 equirectangular copy by `scripts/build_earth_textures.py` (web-mercator reprojection to 3072 px, and a 2048x1024 texture); no other change.
 - Reproducible map vendor retrieval: `scripts/prepare_partner_map_assets.py`; asset SHA-256 hashes: `src/exchange_info/static/assets/partner-map/manifest.json`.
 
+## Gradient ASCII by React Bits (sign-in page of 我的申請)
+
+- Project: https://reactbits.dev/backgrounds/gradient-ascii (https://github.com/DavidHDev/react-bits)
+- License: MIT with the Commons Clause. Copyright (c) 2026 David Haz. The full text is at the top of `src/exchange_info/static/gradient-ascii.js`.
+- Changed for this site: rewritten without React, reduced to the horizon shape, with a height for the horizon, a pause and a lower idle frame rate added. It is used as part of this website; the component itself may not be sold.
+
 ## COBE 0.6.4 (home page globe)
 
 - Project: https://github.com/shuding/cobe (with its dependency Phenomenon 1.6.0, https://github.com/vaneenige/phenomenon)

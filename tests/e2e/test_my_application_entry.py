@@ -142,3 +142,53 @@ def test_the_sign_in_page_and_the_dashboard_fit_every_screen(page, live_server, 
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     open_navigation(page)
     expect(page.locator(ENTRY)).to_be_visible()
+
+
+def test_the_sky_behind_the_sign_in_page_comes_and_goes_with_it(page, live_server):
+    use_school(page)
+    loaded = []
+    page.on("request", lambda request: loaded.append(request.url) if "gradient-ascii" in request.url else None)
+    enter_public_site(page, live_server)
+    sky, body = page.locator(".gate-sky"), page.locator("body")
+    expect(sky).to_have_count(0)
+    assert not loaded
+    go(page, "my-application")
+    # A picture where WebGL 2 works, a plain gradient where it does not: never the white page.
+    expect(page.locator(".gate-sky canvas, .gate-sky.is-plain")).to_have_count(1)
+    assert len(loaded) == 1
+    box, height = sky.bounding_box(), page.evaluate("document.documentElement.scrollHeight")
+    assert box["y"] == 0 and box["height"] >= height - 1 and box["width"] == page.viewport_size["width"]
+    go(page, "partners")
+    expect(sky).to_have_count(0)
+    assert "gate-sky-on" not in body.get_attribute("class")
+    go(page, "favorites")
+    expect(sky).to_have_count(1)
+    sign_in(page, live_server)
+    page.reload()
+    expect(page.locator("#member-rail")).to_be_visible(timeout=30_000)
+    expect(sky).to_have_count(0)
+    assert len(loaded) == 1  # a signed-in student never fetches it
+
+
+def test_the_sign_in_page_stays_readable_without_webgl(page, live_server):
+    use_school(page)
+    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === "webgl2" ? null : get.call(this, type, ...rest); };""")
+    enter_public_site(page, live_server)
+    go(page, "my-application")
+    expect(page.locator(".gate-sky.is-plain")).to_have_count(1)
+    expect(page.locator(".gate-sky canvas")).to_have_count(0)
+    expect(page.locator("#member-gate").get_by_role("button", name="登入", exact=True)).to_be_visible()
+
+
+def test_the_sky_is_still_for_someone_who_asked_for_less_motion(page, live_server):
+    use_school(page)
+    page.emulate_media(reduced_motion="reduce")
+    enter_public_site(page, live_server)
+    go(page, "my-application")
+    expect(page.locator(".gate-sky canvas, .gate-sky.is-plain")).to_have_count(1)
+    clip = {"x": 0, "y": 150, "width": 300, "height": 200}
+    first = page.screenshot(clip=clip)
+    page.mouse.move(150, 250)
+    page.wait_for_timeout(600)
+    assert page.screenshot(clip=clip) == first

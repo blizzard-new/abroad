@@ -343,7 +343,7 @@ body.unified-shell #dashboard-view > #partners:has([data-partner-view="map"][ari
 
 body.unified-shell #partners.pr-explore .journey-search-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(18px, 2cqi, 28px); align-items: start; margin-top: 22px; }
 body.unified-shell #partners.pr-explore .journey-search-results { grid-column: 2; grid-row: 1; min-width: 0; }
-body.unified-shell #partners.pr-explore .pr-facets { grid-column: 1; grid-row: 1; position: sticky; top: 16px; margin: 0; padding: 18px; border: 1px solid var(--glass-edge); border-radius: 22px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+body.unified-shell #partners.pr-explore .pr-facets { grid-column: 1; grid-row: 1; position: sticky; top: 84px; margin: 0; padding: 18px; border: 1px solid var(--glass-edge); border-radius: 22px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .pr-facets > summary { display: none; list-style: none; }
 .pr-facets .filter-panel { display: grid; gap: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .pr-facets-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; }
@@ -546,7 +546,7 @@ body.unified-shell .pr-detail .school-detail-content { display: block; margin-to
 .pr-req-list .wait .pr-req-state { color: var(--glass-coral-strong); }
 .pr-req-rules { margin-top: 0; }
 
-.pr-booking { position: sticky; top: 16px; padding: 24px; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass-strong); box-shadow: var(--pr-shadow-collage); }
+.pr-booking { position: sticky; top: 84px; padding: 24px; border: 1px solid var(--glass-edge); border-radius: 24px; background: var(--glass-strong); box-shadow: var(--pr-shadow-collage); }
 .pr-booking > small { color: var(--uw-muted); font-size: 12px; font-weight: 700; }
 .pr-booking-fit { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 700; }
 .pr-booking-fit .lucide { flex: 0 0 auto; width: 18px; height: 18px; }
@@ -585,7 +585,7 @@ body.unified-shell .pr-booking .secondary-button { min-height: 48px; margin-top:
 html body.unified-shell[data-active-university-page="guide"]::before, html body.unified-shell[data-active-university-page="overview"]::before, html body.unified-shell[data-active-university-page="profile"]::before { background: var(--uw-page); }
 body.unified-shell #dashboard-view > #guide.pr-guide { container-type: inline-size; padding-top: 12px; }
 .pr-guide-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr) 220px; gap: clamp(20px, 3cqi, 48px); align-items: start; }
-.pr-guide-toc { position: sticky; top: 16px; padding: 8px 0; }
+.pr-guide-toc { position: sticky; top: 84px; padding: 8px 0; }
 .pr-guide-search { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--uw-line); border-radius: 10px; background: var(--uw-surface); color: var(--uw-muted); font-size: 13px; cursor: text; }
 body.unified-shell .pr-guide-toc .guide-plan-link { margin-top: 18px; min-height: 0; gap: 10px; padding: 12px 14px; border-radius: 12px; box-shadow: none; font-size: 13px; }
 .pr-guide-toc .guide-plan-link .guide-plan-icon { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; background: var(--uw-surface); color: var(--uw-blue-strong); }
@@ -662,7 +662,7 @@ html[data-theme="dark"] .pr-todo input:checked + .pr-todo-box { color: #14223f; 
 body.unified-shell .pr-guide-feedback button { min-height: 0; padding: 5px 12px; border: 1px solid var(--uw-line); border-radius: 999px; background: transparent; box-shadow: none; color: var(--uw-text); font: inherit; font-size: 13px; cursor: pointer; }
 body.unified-shell .pr-guide-feedback button[aria-pressed="true"] { border-color: var(--uw-blue-strong); background: var(--uw-blue-soft); color: var(--uw-blue-strong); }
 body.unified-shell .pr-guide-feedback .pr-report { margin-left: auto; padding: 0; border: 0; border-radius: 0; color: var(--uw-muted); text-decoration: underline; text-underline-offset: 3px; }
-.pr-guide-outline { position: sticky; top: 16px; padding-top: clamp(8px, 2cqi, 28px); }
+.pr-guide-outline { position: sticky; top: 84px; padding-top: clamp(8px, 2cqi, 28px); }
 .pr-guide-outline > small { display: block; margin-bottom: 10px; color: var(--uw-navy); font-size: 12px; font-weight: 700; }
 .pr-guide-outline nav a { display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--uw-line); color: var(--uw-muted); font-size: 13px; text-decoration: none; }
 .pr-guide-outline nav a.on { border-left-color: var(--uw-blue-strong); color: var(--uw-navy); }
@@ -879,7 +879,7 @@ body.unified-shell #community-hub#community-hub.pr-forum[data-forum-mode="boards
 /* ---------- 7. Profile (#profile): settings page ---------- */
 body.unified-shell #dashboard-view > #profile.pr-profile { container-type: inline-size; padding-top: 12px; }
 .pr-profile-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(16px, 3cqi, 48px); align-items: start; padding-bottom: 72px; }
-.pr-profile-nav { position: sticky; top: 16px; padding-top: 8px; }
+.pr-profile-nav { position: sticky; top: 84px; padding-top: 8px; }
 .pr-profile-user { display: flex; align-items: center; gap: 10px; padding: 6px 10px 16px; }
 body.unified-shell #profile .profile-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; background: var(--glass-lilac); color: var(--uw-lilac-ink); font-size: 14px; font-weight: 700; overflow: hidden; }
 body.unified-shell #profile .profile-avatar .lucide { width: 16px; height: 16px; }

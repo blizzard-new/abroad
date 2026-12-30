@@ -36,14 +36,40 @@ def test_the_bar_has_the_same_background_as_the_page_under_it(page, live_server,
     assert edge_step(page, ".site-bar", 0) <= 3, ("/guides", theme, width)
 
 
-def test_what_scrolls_under_the_bar_does_not_show_through(page, live_server):
+def glass(page, bar):
+    return page.locator(bar).evaluate("""bar => {
+      const box = bar.getBoundingClientRect(), before = getComputedStyle(bar, '::before'), edge = side => parseFloat(before[side]);
+      return { shown: before.opacity, blur: before.backdropFilter, radius: parseFloat(before.borderTopLeftRadius),
+               left: box.left + edge('left'), right: innerWidth - box.right + edge('right'), top: box.top + edge('top'), bottom: box.bottom - edge('bottom') };
+    }""")
+
+
+@pytest.mark.parametrize("path", ["/#home", "/guides"])
+@pytest.mark.parametrize("width", [390, 1280, 1905])
+def test_the_bar_floats_as_one_capsule_once_the_page_moves(page, live_server, width, path):
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": width, "height": 800})
     page.add_init_script(SCHOOL)
     enter_public_site(page, live_server)
-    clip = {"x": 200, "y": 0, "width": 150, "height": 60}
-    before = page.screenshot(clip=clip, animations="disabled")
-    page.evaluate("scrollTo(0, 700)")
+    page.goto(live_server.base_url + path)
+    bar = ".site-bar" if path == "/guides" else "#glass-navigation" if width > 900 else ".glass-mobile-header"
+    brand = page.locator(bar + " img").first
+    at_top, place = glass(page, bar), brand.bounding_box()
+    assert at_top["shown"] == "0"
+    page.evaluate("scrollTo({ top: 900, behavior: 'instant' })")
     expect(page.locator("html")).to_have_class(re.compile("is-scrolled"))
-    assert page.screenshot(clip=clip, animations="disabled") == before
+    page.wait_for_function("bar => getComputedStyle(document.querySelector(bar), '::before').opacity === '1'", arg=bar)
+    floating = glass(page, bar)
+    # clear of the window on every side, round at both ends, and what passes below is blurred
+    assert "blur(" in floating["blur"]
+    assert floating["radius"] >= (floating["bottom"] - floating["top"]) / 2 - 1
+    assert 4 <= floating["top"] <= 14 and abs(floating["left"] - floating["right"]) <= 1
+    assert floating["left"] >= (290 if width == 1905 else 6)
+    # the parts keep their place while the glass appears around them
+    assert abs(brand.bounding_box()["x"] - place["x"]) <= 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if width == 1905:  # the page can be used beyond the ends of the capsule
+        assert page.evaluate("bar => !document.elementFromPoint(140, 38).closest(bar)", bar)
 
 
 def test_menus_open_with_a_mouse_a_click_and_the_keyboard(page, live_server):
