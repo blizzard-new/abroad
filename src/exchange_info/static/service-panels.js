@@ -693,7 +693,6 @@
         closeDialog($("#season-pass-dialog"));
         showToast("申請季通行證已更新！", "success");
         if (state.loadedModules.has("credit-map")) loadCreditMap();
-        window.dispatchEvent(new CustomEvent("uniway:services-changed"));
       } catch (err) {
         reportWriteError(err, "登入後就能開通申請季通行證。");
       }
@@ -2259,17 +2258,6 @@
   window.UniWayServices = {
     mount,
     show,
-    async openSeasonPass({ accountId = "" } = {}) {
-      await ready;
-      await useAccount(accountId);
-      openSeasonPassDialog();
-    },
-    async openBookings({ accountId = "" } = {}) {
-      await ready;
-      await useAccount(accountId);
-      await loadMentorBookings();
-      openMentorBookingsDialog();
-    },
   };
 
   if (STANDALONE) {

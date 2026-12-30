@@ -26,7 +26,10 @@ window.UniWayTracker = (() => {
     let path = [];
     try { path = window.UniWayApplicationPath?.workbenchRows?.() || []; } catch (_) { path = []; }
     path.forEach((row) => rows.push(row));
-    plan.forEach((task) => rows.push({ key: task.id, title: task.title, status: ["todo", "preparing", "ready"].includes(task.status) ? task.status : "todo", school: task.schoolName || "", date: task.date || "", plan: true }));
+    // The open plan already lists what its school asks for, so the generic list for that school would repeat it.
+    // A task the student has dated, started or finished stays: it is their own record.
+    const covered = path[0] ? shortName(path[0].school) : "";
+    plan.filter((task) => task.date || task.status !== "todo" || !covered || shortName(task.schoolName) !== covered).forEach((task) => rows.push({ key: task.id, title: task.title, status: ["todo", "preparing", "ready"].includes(task.status) ? task.status : "todo", school: task.schoolName || "", date: task.date || "", plan: true }));
     (state.calendarEvents || []).filter((event) => event.origin !== "official" && event.title && parseLocalDate(event.date)).forEach((event) => {
       rows.push({
         key: `event-${event.id || `${event.title}-${event.date}`}`,

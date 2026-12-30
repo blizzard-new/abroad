@@ -2576,7 +2576,6 @@ function notificationOfficialSourceUrl(item) {
 }
 
 function renderNotificationCenter() {
-  window.UniWayMemberSpace?.figures();
   const button = $("#notification-button");
   const badge = $("#notification-badge");
   if (button) {
@@ -6071,7 +6070,7 @@ function renderCalendarInsightsSummary(events = calendarDisplayEvents()) {
 }
 
 function renderApplicationCalendar() {
-  window.UniWayMemberSpace?.figures();
+  window.UniWayMemberSpace?.dates();
   window.UniWayTracker?.render();
   renderVerifiedWindowCalendarHook();
   const grid = $("#application-calendar-grid");
@@ -10588,7 +10587,6 @@ function updateFavoriteCounts() {
 }
 
 function renderFavorites() {
-  window.UniWayMemberSpace?.figures();
   renderDiscoveryWorkspace();
 }
 
@@ -14023,7 +14021,6 @@ function renderGeneratedVaultCandidate() {
 }
 
 function renderPrivateVault() {
-  window.UniWayMemberSpace?.figures();
   const gate = $("#private-vault-gate");
   const content = $("#private-vault-content");
   const list = $("#private-vault-list");
@@ -15777,7 +15774,7 @@ function loadServicePanels() {
     }),
     new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/static/service-panels.js?v=20261229-tidy-1";
+      script.src = "/static/service-panels.js?v=20261230-sky-1";
       script.onload = resolve;
       script.onerror = () => { script.remove(); reject(new Error("service panels script")); };
       document.head.append(script);

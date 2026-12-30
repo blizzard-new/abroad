@@ -52,23 +52,22 @@ html body.unified-shell .service-page .md-table { width: 100%; }
 
 /* ---------- 3. Member space: a dark frame, the menu on it, one light panel for the page ---------- */
 html[data-skin="metro"] body.unified-shell.member-space {
-  --frame: #0b1d49;
+  --frame: #14294a;
   --frame-ink: #ffffff;
   --frame-ink-2: rgba(255, 255, 255, .8);
   --frame-line: rgba(255, 255, 255, .2);
   --frame-hover: rgba(255, 255, 255, .1);
   --panel: #f3f6fb;
-  --page-paint: linear-gradient(168deg, var(--frame) 0, #11337a 46%, #0c2459 100%);
-  background: var(--page-paint) fixed !important;
+  --page-paint: var(--frame);
+  background: var(--frame) !important;
 }
 html[data-theme="dark"][data-skin="metro"] body.unified-shell.member-space {
-  --frame: #080e1f;
+  --frame: #0c1a31;
   --panel: #0f131c;
-  --page-paint: linear-gradient(168deg, var(--frame) 0, #101f45 46%, #0a1228 100%);
 }
 html[data-skin="metro"] body.unified-shell.member-space::before { display: none; }
 html[data-skin="metro"] body.unified-shell.member-space :is(#main-content, .app-shell, .workspace, #dashboard-view, #application-workspace, #application-path) { background-color: transparent; background-image: none; }
-/* the top bar and the school switcher join the frame through the tokens the bar is already drawn with */
+/* the school switcher joins the frame through the tokens the bar is already drawn with */
 html[data-skin="metro"] body.unified-shell.member-space .page-back-bar { --mt-ground: transparent; --mt-ink: var(--frame-ink); --mt-ink-2: var(--frame-ink-2); --mt-rule: var(--frame-line); --mt-rule-strong: var(--frame-line); --mt-concourse: var(--frame-hover); }
 html[data-skin="metro"] body.unified-shell.member-space .page-back-bar :is(.route-back, #school-switcher) { border-color: var(--frame-line) !important; background: rgba(255, 255, 255, .07) !important; color: var(--frame-ink) !important; }
 html[data-skin="metro"] body.unified-shell.member-space .page-back-bar :is(.route-back, #school-switcher):hover { background: rgba(255, 255, 255, .14) !important; }
@@ -78,11 +77,6 @@ html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-s
 .member-rail[hidden] { display: none; }
 .member-rail a { text-decoration: none; }
 .member-rail svg { width: 19px; height: 19px; flex: none; }
-.member-rail-avatar {
-  display: grid; place-items: center; width: 40px; height: 40px; flex: none; overflow: hidden; border-radius: 50%; background: #fff; color: #11337a; font-weight: 700; font-size: 17px;
-}
-.member-rail-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
 /* the panel: whichever page of the space is open */
 html[data-skin="metro"] body.unified-shell.member-space #main-content #dashboard-view > :is(#application-path, #application-workspace, [data-university-page]):not(#member-gate) {
   box-sizing: border-box; width: calc(100% - 16px) !important; max-width: none !important; margin: 0 8px 16px !important; padding: 18px 14px 28px; border-radius: 20px; background: var(--panel); overflow: clip;
@@ -91,47 +85,65 @@ html[data-skin="metro"] body.unified-shell.member-space #application-path .app-s
 html[data-skin="metro"] body.unified-shell.member-space #application-workspace > :is(.page-section, .service-page) { padding-top: 12px; }
 /* what follows the panel sits on the frame */
 html[data-skin="metro"] body.unified-shell.member-space .site-data-note, html[data-skin="metro"] body.unified-shell.member-space .site-data-note :is(a, button, span, svg) { color: var(--frame-ink-2) !important; background: none !important; box-shadow: none; border-color: var(--frame-line); }
-html[data-skin="metro"]:has(body.member-space) { background: #0c2459; }
-html[data-skin="metro"][data-theme="dark"]:has(body.member-space) { background: #0a1228; }
+html[data-skin="metro"] body.unified-shell.member-space .site-data-note button { padding-inline: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+html[data-skin="metro"]:has(body.member-space) { background: #14294a; }
+html[data-skin="metro"][data-theme="dark"]:has(body.member-space) { background: #0c1a31; }
 
 @media (min-width: 1024px) {
-  body.member-space #dashboard-view { display: grid; grid-template-columns: 212px minmax(0, 1fr); align-items: start; box-sizing: border-box; width: calc(100% - 32px); max-width: 1480px; margin-inline: auto; }
+  body.member-space #dashboard-view { display: grid; grid-template-columns: 212px minmax(0, 1fr); align-items: start; box-sizing: border-box; width: calc(100% - 32px); max-width: 1480px; margin: 14px auto 0; }
   body.member-space #dashboard-view > * { grid-column: 2; min-width: 0; }
-  html[data-skin="metro"] body.unified-shell.member-space #main-content .page-back-bar { width: calc(100% - 32px) !important; max-width: 1480px !important; box-sizing: border-box; padding-left: 212px; margin-bottom: 14px; }
+  /* the school switcher is the head of the menu: it takes no row of its own and stays with the menu when the page moves */
+  html[data-skin="metro"] body.unified-shell.member-space #main-content .page-back-bar { position: sticky; top: 84px; z-index: 5; box-sizing: border-box; width: calc(100% - 32px) !important; max-width: 1480px !important; height: 52px; margin: 14px auto -66px !important; padding: 0; pointer-events: none; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher { width: 196px; min-height: 52px; pointer-events: auto; }
+  /* 返回 is the quiet last line of the menu. The menu always has five entries (46px each, 4px apart), so its place is fixed. */
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar .route-back-slot { position: absolute; top: 330px; left: 0; width: 198px; pointer-events: auto; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar :is(.route-back, #school-switcher).route-back { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 46px; padding: 0 14px; border: 0 !important; border-radius: 14px; background: transparent !important; color: var(--frame-ink-2) !important; font: 600 15px/1.3 var(--md-font-ui); }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar :is(.route-back, #school-switcher).route-back:hover { background: var(--frame-hover) !important; color: var(--frame-ink) !important; }
   html[data-skin="metro"] body.unified-shell.member-space #main-content #dashboard-view > :is(#application-path, #application-workspace, [data-university-page]):not(#member-gate) {
-    width: 100% !important; min-height: calc(100vh - 176px); margin: 0 0 24px !important; padding: 26px 30px 36px; border-radius: 26px;
+    width: 100% !important; min-height: calc(100vh - 116px); margin: 0 0 24px !important; padding: 26px 30px 36px; border-radius: 26px;
   }
-  html body.unified-shell #dashboard-view > .member-rail:not([hidden]) { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 84px; display: grid; gap: 14px; margin: -66px 0 40px; }
-  .member-rail-account { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px 0 6px; color: var(--frame-ink); }
-  .member-rail-account > span:last-child { display: grid; min-width: 0; }
-  .member-rail-account :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .member-rail-account strong { font-size: 15px; line-height: 1.4; }
-  .member-rail-account small { color: var(--frame-ink-2); font-size: 13px; }
+  html body.unified-shell #dashboard-view > .member-rail:not([hidden]) { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 84px; display: grid; margin: 0 0 40px; padding-top: 52px; }
   .member-rail-toggle { display: none; }
-  .member-rail-list { display: grid; gap: 4px; padding-top: 26px; }
+  .member-rail-list { display: grid; gap: 4px; padding-top: 22px; }
   .member-rail-list a {
     position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px 0 0 14px; color: var(--frame-ink-2); font: 600 15px/1.3 var(--md-font-ui);
   }
-  .member-rail-list a:hover { background: linear-gradient(90deg, var(--frame-hover), transparent); color: var(--frame-ink); }
+  .member-rail-list a:not([aria-current="page"]) { margin-right: 14px; border-radius: 14px; }
+  .member-rail-list a:hover { background: var(--frame-hover); color: var(--frame-ink); }
   .member-rail-list a:focus-visible { outline: 3px solid #9cc3ff; outline-offset: -3px; }
-  /* the open page's entry is a tab of the panel: same surface, with the two inner corners filled in */
-  .member-rail-list a[aria-current="page"] { background: var(--panel); color: var(--md-primary); }
-  .member-rail-list a[aria-current="page"]::before, .member-rail-list a[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
-  .member-rail-list a[aria-current="page"]::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--panel) 16px); }
-  .member-rail-list a[aria-current="page"]::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--panel) 16px); }
+  /* The open page's entry is a tab of the panel. It starts below the panel's own round corner, so it only ever meets a
+     straight edge. It runs 1px into the panel, and each inner corner is one cut shape that runs 1px into the tab: no two
+     shapes share an edge, so no hairline shows at 110, 125 or 150% zoom. */
+  .member-rail-list a[aria-current="page"], .member-rail-list a[aria-current="page"]:hover { background: var(--panel); color: var(--md-primary); }
+  .member-rail-list a[aria-current="page"] { margin-right: -1px; }
+  .member-rail-list a[aria-current="page"]::before, .member-rail-list a[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 19px; height: 19px; background: var(--panel); pointer-events: none; }
+  .member-rail-list a[aria-current="page"]::before { bottom: calc(100% - 1px); clip-path: path("M18 0 A18 18 0 0 1 0 18 V19 H19 V0 Z"); }
+  .member-rail-list a[aria-current="page"]::after { top: calc(100% - 1px); clip-path: path("M18 19 A18 18 0 0 0 0 1 V0 H19 V19 Z"); }
 }
 @media (max-width: 1023px) {
-  html body.unified-shell #dashboard-view > .member-rail:not([hidden]) { position: relative; z-index: 30; display: block; box-sizing: border-box; width: calc(100% - 32px); margin: 10px auto 14px; }
-  .member-rail-account { display: none; }
+  /* which school and which page: one row of two controls of the same height */
+  html[data-skin="metro"] body.unified-shell.member-space #main-content .page-back-bar { box-sizing: border-box; width: calc(50% - 20px) !important; height: 60px; margin: 0 0 -60px 16px !important; padding: 12px 0 0; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher { min-height: 48px; padding: 0 12px; border-radius: 12px; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher .school-switcher-icon { display: none; }
+  /* on the pages inside the space 返回 is the arrow at the start of the row */
+  html[data-skin="metro"] body.unified-shell.member-space:not([data-active-university-page="my-application"]) #main-content .page-back-bar { width: calc(50% - 4px) !important; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar .route-toolbar { display: flex; gap: 8px; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar .route-back { display: grid; place-items: center; width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 12px; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar .route-back > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher { flex: 1; min-width: 0; }
+  html[data-skin="metro"] body.unified-shell.member-space .page-back-bar #school-switcher strong { font: 600 15px/1.3 var(--md-font-ui); }
+  html body.unified-shell #dashboard-view > .member-rail:not([hidden]) { position: relative; z-index: 30; display: block; box-sizing: border-box; width: calc(50% - 20px); margin: 12px 16px 12px auto; }
+  html body.unified-shell:not([data-active-university-page="my-application"]) #dashboard-view > .member-rail:not([hidden]) { width: calc(50% - 36px); }
+  body.unified-shell:not([data-active-university-page="my-application"]) .member-rail-toggle > svg:first-child { display: none; }
   .member-rail-toggle {
-    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--frame-line); border-radius: 12px; background: rgba(255, 255, 255, .1); color: var(--frame-ink); font: 600 15px/1.3 var(--md-font-ui); text-align: start; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--frame-line); border-radius: 12px; background: rgba(255, 255, 255, .07); color: var(--frame-ink); font: 600 15px/1.3 var(--md-font-ui); text-align: start; cursor: pointer; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .member-rail-toggle:focus-visible { outline: 3px solid #9cc3ff; outline-offset: 2px; }
   .member-rail-toggle > span { flex: 1; }
   .member-rail-toggle .member-rail-chevron { transition: transform 160ms ease; }
   .member-rail.is-open .member-rail-chevron { transform: rotate(180deg); }
   .member-rail-list { display: none; }
-  .member-rail.is-open .member-rail-list { position: absolute; inset: calc(100% + 6px) 0 auto; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); box-shadow: var(--md-shadow-popup); }
+  .member-rail.is-open .member-rail-list { position: absolute; inset: calc(100% + 6px) 0 auto auto; width: min(280px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); box-shadow: var(--md-shadow-popup); }
   .member-rail-list a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: var(--md-radius-control); color: var(--md-ink-secondary); font: 600 15px/1.3 var(--md-font-ui); }
   .member-rail-list a[aria-current="page"] { background: color-mix(in srgb, var(--md-primary) 11%, var(--md-card)); color: var(--md-primary); }
   .member-rail-list a:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -1px; }
@@ -149,106 +161,73 @@ html body.unified-shell.member-space .application-tools-heading nav a { min-heig
 html body.unified-shell.member-space .application-tools-heading nav a[aria-current="page"] { background: var(--md-card); color: var(--md-ink); box-shadow: var(--md-shadow-control); }
 
 /* ---------- 4. Member space: first page ---------- */
-#application-path { --state-done: #0d8a5e; --state-started: #1769df; --state-todo: #cfd8e6; }
-html[data-theme="dark"] #application-path { --state-done: #1fa97a; --state-started: #4f94f9; --state-todo: #38425a; }
-#application-path :is(.member-figures, .member-aside, .member-charts)[hidden] { display: none; }
-#application-path #main.is-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; font-family: var(--md-font-ui); }
-#application-path #main.is-overview > * { min-width: 0; margin: 0; }
-html body.unified-shell #application-path .member-card { box-sizing: border-box; min-width: 0; margin: 0; padding: 18px 20px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); color: var(--md-ink); }
-html body.unified-shell #application-path .member-card h2 { margin: 0; color: var(--md-ink); font: 700 16px/1.4 var(--md-font-ui); letter-spacing: 0; }
-#application-path .member-card ul { margin: 0; padding: 0; list-style: none; }
-#application-path .member-card :is(strong, small) { display: block; }
-html body.unified-shell #application-path#application-path .member-card small { color: var(--md-muted); font-size: 13px; line-height: 1.5; }
-html body.unified-shell #application-path .member-card strong { font-size: 14.5px; font-weight: 600; line-height: 1.45; }
-
-/* the account in four numbers, one strip */
-.member-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
-html[data-skin] body.unified-shell #application-path .member-figure {
-  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; min-width: 0; padding: 16px 18px; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--md-ink);
-  font-family: var(--md-font-ui); text-align: start; text-decoration: none; cursor: pointer;
-}
-html[data-skin] body.unified-shell #application-path .member-figure + .member-figure { border-inline-start: 1px solid var(--md-border); }
-html[data-skin] body.unified-shell #application-path .member-figure:hover .member-figure-label { color: var(--md-primary); }
-html[data-skin] body.unified-shell #application-path .member-figure:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -3px; border-radius: var(--md-radius-box); }
-.member-figure-icon { --tone: var(--md-primary); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--tone) 14%, var(--md-card)); color: var(--tone); }
-.member-figure-icon[data-tone="rose"] { --tone: var(--md-danger); }
-.member-figure-icon[data-tone="amber"] { --tone: var(--md-warning); }
-.member-figure-icon[data-tone="violet"] { --tone: var(--md-sponsored); }
-.member-figure-icon svg { width: 16px; height: 16px; }
-.member-figure-label { overflow: hidden; color: var(--md-ink-secondary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-html body.unified-shell #application-path .member-figure strong { grid-column: 1 / -1; margin-top: 4px; color: var(--md-ink); font-size: 30px; font-weight: 700; line-height: 1.2; }
-.member-figure strong small { margin-inline-start: 5px; color: var(--md-muted); font-size: 14px; font-weight: 600; }
-.member-figure-note { grid-column: 1 / -1; overflow: hidden; color: var(--md-muted); font-size: 13px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
-
 /* a passing "reading your account" line must not push the page down and back up */
 html body.unified-shell.member-space #application-path .app-shell { position: relative; }
 html body.unified-shell.member-space #application-path .ap-status { position: absolute; top: 14px; right: 60px; margin: 0; padding: 0; }
 html body.unified-shell.member-space #application-path .ap-status #sync-message { color: var(--md-muted); font-size: 13.5px; }
 
-/* which plan, its pages and how far it is */
-html body.unified-shell.member-space #application-path #hub { display: grid; gap: 16px; }
+/* with a plan open the plan, or the task, is the page's title, and the other actions sit at the end of its line */
+html body.unified-shell.member-space #application-path .app-shell:has(:is(#hub, #level-view):not([hidden])) .app-header { position: absolute; top: 0; right: 0; z-index: 4; margin: 0; padding: 0; }
+html body.unified-shell.member-space #application-path .app-shell:has(:is(#hub, #level-view):not([hidden])) .header-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html body.unified-shell.member-space #application-path #hub { display: grid; gap: 16px; font-family: var(--md-font-ui); }
 html body.unified-shell.member-space #application-path #hub > * { min-width: 0; margin: 0 !important; }
 html body.unified-shell.member-space #application-path #hub > [hidden] { display: none; }
-html body.unified-shell.member-space #application-path .plan-strip { padding: 0; background: transparent; }
-html[data-skin="metro"] body.unified-shell.member-space #application-path .plan-strip select, html[data-skin="metro"] body.unified-shell.member-space #application-path .plan-strip .glide-select__trigger { background: var(--md-card); }
+html body.unified-shell.member-space #application-path .plan-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 24px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html body.unified-shell.member-space #application-path .plan-choice { grid-column: 1 / -1; padding-right: 60px; }
+html body.unified-shell.member-space #application-path .plan-choice .square-icon { display: none; }
+html body.unified-shell.member-space #application-path .plan-choice .glide-select { width: auto; max-width: 100%; }
+html[data-skin="metro"] body.unified-shell.member-space #application-path#application-path .plan-choice :is(select, .glide-select__trigger) { width: auto; max-width: 100%; min-height: 44px; padding: 0 10px; margin-left: -10px; border: 0; border-radius: 10px; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--md-ink); font: 700 24px/1.35 var(--md-font-ui); }
+html[data-skin="metro"] body.unified-shell.member-space #application-path .plan-choice .glide-select__trigger:hover { background: var(--md-accent-strong); }
+html body.unified-shell.member-space #application-path .hub-tabs { grid-area: 2 / 1; justify-self: start; gap: 4px; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 0; border-radius: 12px; background: var(--md-accent-strong); }
+html body.unified-shell.member-space #application-path .hub-tabs > a { min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: none; box-shadow: none; color: var(--md-ink-secondary); font: 600 15px/1 var(--md-font-ui); white-space: nowrap; }
+html body.unified-shell.member-space #application-path .hub-tabs > a.active { background: var(--md-card); color: var(--md-ink); box-shadow: var(--md-shadow-control); }
+html body.unified-shell.member-space #application-path .hub-tabs > a svg { display: none; }
+html body.unified-shell.member-space #application-path .plan-progress { grid-area: 2 / 2; display: grid; grid-template-columns: auto 160px; align-items: center; gap: 14px; width: auto; margin: 0; padding: 0; border: 0; color: var(--md-ink); }
+html body.unified-shell.member-space #application-path .plan-progress > div:first-child { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0; color: var(--md-ink-secondary); font-size: 14px; }
+html body.unified-shell.member-space #application-path .plan-progress strong { color: var(--md-ink); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body.unified-shell.member-space #application-path .plan-progress .meter { height: 8px; margin: 0; background: var(--md-accent-strong); }
+html body.unified-shell.member-space #application-path .map-toolbar { grid-column: 1 / -1; }
 
-html body.unified-shell.member-space #application-path .plan-progress .meter { background: var(--state-todo); }
+/* one card: what to do now, and the next dates beside it */
+html body.unified-shell.member-space #application-path .today { margin: 0; }
+html[data-skin="metro"] body.unified-shell.member-space #application-path .today-top { grid-template-columns: minmax(0, 1fr) minmax(260px, 34%); gap: 0; overflow: hidden; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus { align-content: center; gap: 6px; padding: 26px 28px; border: 0; border-radius: 0; background: none; color: var(--md-ink); }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus .today-label { color: var(--md-primary); font-size: 14px; font-weight: 600; }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus h2 { color: var(--md-ink); font: 700 24px/1.4 var(--md-font-ui); letter-spacing: 0; }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus :is(p, .today-why) { color: var(--md-ink-secondary); font-size: 15px; }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus .today-actions { margin-top: 12px; }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus .today-primary { min-height: 46px; padding: 0 22px; border-radius: 12px; background: var(--md-primary); color: #fff; font-size: 16px; }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus .today-primary:hover { background: var(--md-primary-hover, var(--md-primary)); filter: brightness(.94); }
+html[data-skin="metro"] body.unified-shell #application-path .today-focus .today-source { color: var(--md-ink-secondary); }
+html[data-skin="metro"] body.unified-shell #application-path .today-panel { align-content: center; gap: 4px; padding: 22px 24px; border: 0; border-inline-start: 1px solid var(--md-border); border-radius: 0; background: none; }
+html body.unified-shell #application-path .today-panel h3 { color: var(--md-muted); font: 600 14px/1.5 var(--md-font-ui); }
+html body.unified-shell #application-path .today-panel :is(p, .today-empty) { color: var(--md-ink); font-size: 15px; font-weight: 400; }
+html body.unified-shell #application-path .today-panel .today-date { font-size: 30px; font-weight: 700; }
+html body.unified-shell #application-path .today-panel .today-link { min-height: 36px; font-size: 14.5px; text-decoration: none; }
+html body.unified-shell #application-path .today-panel .today-link:hover { text-decoration: underline; }
+.today-own[hidden] { display: none; }
+.today-own { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--md-border); }
+#application-path .today-own ul { margin: 4px 0 0; padding: 0; list-style: none; }
+html body.unified-shell #application-path .today-own a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; color: var(--md-ink); font-size: 14px; text-decoration: none; }
+html body.unified-shell #application-path .today-own a:hover strong { color: var(--md-primary); }
+.today-own time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.today-own strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+html body.unified-shell #application-path .today-own small { color: var(--md-muted); font-size: 13px; white-space: nowrap; }
+html body.unified-shell #application-path .today-own small.is-soon { color: var(--md-warning); font-weight: 600; }
 
-/* what to do now */
-html[data-skin="metro"] body.unified-shell #application-path .today-focus { position: relative; border: 0; border-radius: var(--md-radius-box); background: linear-gradient(118deg, #0e2a66, #1a5fcb); color: #fff; }
-html[data-theme="dark"][data-skin="metro"] body.unified-shell #application-path .today-focus { background: linear-gradient(118deg, #12275a, #1b4fa6); }
-html[data-skin="metro"] body.unified-shell #application-path .today-focus :is(h2, p, .today-label, .today-source) { color: #fff; }
-html[data-skin="metro"] body.unified-shell #application-path .today-panel { border-color: var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
-
-/* progress by stage, and the share of tasks in each state */
-.member-charts { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
-html body.unified-shell #application-path .member-stages li > button {
-  display: grid; grid-template-columns: minmax(84px, 26%) minmax(0, 1fr) 46px; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0 6px; margin-inline: -6px; box-sizing: content-box; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--md-ink); font: 400 14.5px/1.35 var(--md-font-ui); text-align: start; cursor: pointer;
-}
-html body.unified-shell #application-path .member-stages li > button:hover { background: var(--md-accent); }
-html body.unified-shell #application-path .member-stages li > button:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: 0; }
-.member-stages ul { display: grid; gap: 2px; }
-#application-path .member-stages ul { margin-top: 12px; }
-.member-stage-name { font-weight: 600; }
-.member-stage-count { color: var(--md-muted); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
-.member-bar { display: flex; gap: 2px; height: 8px; }
-.member-bar i { min-width: 0; flex: 0 1 0; border-radius: 4px; }
-:is(.member-bar, .member-legend) i[data-part="done"] { background: var(--state-done); }
-:is(.member-bar, .member-legend) i[data-part="started"] { background: var(--state-started); }
-:is(.member-bar, .member-legend) i[data-part="todo"] { background: var(--state-todo); }
-.member-states { display: flex; flex-direction: column; }
-.member-donut { position: relative; width: 168px; margin: 14px auto 16px; }
-#application-path .member-donut svg { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
-.member-arc { fill: none; stroke-width: 15; }
-.member-arc[data-part="done"] { stroke: var(--state-done); }
-.member-arc[data-part="started"] { stroke: var(--state-started); }
-.member-arc[data-part="todo"] { stroke: var(--state-todo); }
-.member-donut p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; text-align: center; pointer-events: none; }
-.member-donut p span { color: var(--md-muted); font-size: 13px; }
-html body.unified-shell #application-path .member-donut p strong { font-size: 32px; font-weight: 700; line-height: 1.15; }
-.member-legend { display: grid; gap: 8px; }
-.member-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.member-legend i { width: 10px; height: 10px; border-radius: 50%; }
-.member-legend li > span:nth-of-type(2) { color: var(--md-muted); }
-.member-legend b { font-weight: 700; text-align: end; }
-html body.unified-shell #application-path .member-waiting { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 9px 12px; border-radius: 9px; background: color-mix(in srgb, var(--md-warning) 11%, var(--md-card)); color: var(--md-ink); font-size: 13.5px; line-height: 1.5; }
-.member-waiting svg { width: 16px; height: 16px; flex: none; color: var(--md-warning); }
-
-/* the checklist as a table: state filter above, one pill per row */
-html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 18px 20px 14px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
-html body.unified-shell.member-space #application-path #overview-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 8px; padding: 0; border: 0; }
-html body.unified-shell.member-space #application-path #overview-summary h2 { margin: 0; color: var(--md-ink); font: 700 16px/1.4 var(--md-font-ui); letter-spacing: 0; }
-.task-filter { display: flex; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: none; border-radius: 10px; background: var(--md-accent); }
-html body.unified-shell #application-path .task-filter button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--md-ink-secondary); font: 600 14px/1 var(--md-font-ui); white-space: nowrap; cursor: pointer; }
-html body.unified-shell #application-path .task-filter button span { color: var(--md-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-html body.unified-shell #application-path .task-filter button[aria-pressed="true"] { background: var(--md-card); color: var(--md-ink); box-shadow: var(--md-shadow-control); }
-html body.unified-shell #application-path .task-filter button:disabled { opacity: .5; cursor: default; }
-html body.unified-shell #application-path .task-filter button:focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: -2px; }
-html body.unified-shell.member-space #application-path .task-stage { padding: 0; border-top: 1px solid var(--md-border); scroll-margin-top: 90px; }
-html body.unified-shell.member-space #application-path .task-stage > summary { align-items: center; min-height: 52px; padding: 4px 8px; margin: 0 -8px; }
-html body.unified-shell.member-space #application-path .task-stage > summary h3 { font: 700 15px/1.4 var(--md-font-ui); }
-html body.unified-shell.member-space #application-path .task-stage > summary span { font-size: 14px; font-variant-numeric: tabular-nums; }
-html body.unified-shell.member-space #application-path .task-row { min-height: 54px; padding: 8px 4px; border-top: 1px solid var(--md-border); }
+/* the checklist: one line per stage, the open one shows its tasks */
+html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 18px 24px 16px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+html body.unified-shell.member-space #application-path #overview-summary { margin: 0 0 8px; padding: 0; border: 0; }
+html body.unified-shell.member-space #application-path #overview-summary h2 { margin: 0; color: var(--md-ink); font: 700 17px/1.4 var(--md-font-ui); letter-spacing: 0; }
+html body.unified-shell.member-space #application-path .task-stage { padding: 0; border-top: 1px solid var(--md-border); }
+html body.unified-shell.member-space #application-path .task-stage > summary { align-items: center; min-height: 48px; padding: 2px 8px; margin: 0 -8px; }
+html body.unified-shell.member-space #application-path .task-stage > summary h3 { color: var(--md-ink); font: 600 15px/1.4 var(--md-font-ui); }
+html body.unified-shell.member-space #application-path .task-stage[open] > summary h3 { font-weight: 700; }
+html body.unified-shell.member-space #application-path .task-stage > summary::before { content: ""; box-sizing: border-box; flex: none; width: 8px; height: 8px; margin: 0 3px 0 1px; border: solid var(--md-muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+html body.unified-shell.member-space #application-path .task-stage[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+html body.unified-shell.member-space #application-path .task-stage > summary span { color: var(--md-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+html body.unified-shell.member-space #application-path .task-stage.is-done > summary :is(h3, span) { color: var(--md-success); }
+html body.unified-shell.member-space #application-path .task-row { min-height: 50px; padding: 6px 4px 6px 22px; border-top: 1px solid var(--md-border); }
 html body.unified-shell.member-space #application-path .task-row strong { color: var(--md-ink); font-size: 15px; }
 html body.unified-shell.member-space #application-path .task-row > svg { width: 19px; height: 19px; }
 html body.unified-shell.member-space #application-path .task-pill { --tone: var(--md-muted); justify-self: end; padding: 4px 10px; border-radius: 7px; background: color-mix(in srgb, var(--tone) 12%, var(--md-card)); color: color-mix(in srgb, var(--tone) 78%, var(--md-ink)); font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
@@ -256,46 +235,20 @@ html body.unified-shell.member-space #application-path .task-pill:empty { displa
 html body.unified-shell.member-space #application-path .task-pill[data-tone="done"] { --tone: var(--md-success); }
 html body.unified-shell.member-space #application-path .task-pill[data-tone="started"] { --tone: var(--md-primary); }
 html body.unified-shell.member-space #application-path .task-pill[data-tone="wait"] { --tone: var(--md-warning); }
-html body.unified-shell.member-space #application-path .today-boundary { margin: 10px 0 0; color: var(--md-muted); font-size: 13px; }
+html body.unified-shell.member-space #application-path .today-boundary { margin: 12px 0 0; color: var(--md-muted); font-size: 13px; }
 
-/* right column: dates, notices, files, services */
-.member-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 16px; }
-#application-path .member-aside header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; padding: 0; }
-html body.unified-shell #application-path .member-aside header :is(a, button) { min-height: 32px; padding: 0 4px; display: inline-flex; align-items: center; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--md-primary); font: 600 13.5px/1 var(--md-font-ui); text-decoration: none; cursor: pointer; }
-html body.unified-shell #application-path .member-aside header :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
-html body.unified-shell #application-path .member-aside li > :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--md-ink); font-family: var(--md-font-ui); text-align: start; text-decoration: none; cursor: pointer; }
-html body.unified-shell #application-path .member-aside li > :is(a, button):hover strong { color: var(--md-primary); }
-html body.unified-shell #application-path .member-aside :is(a, button):focus-visible { outline: 3px solid var(--md-focus-ring); outline-offset: 1px; border-radius: 6px; }
-#application-path .member-aside li + li { border-top: 1px solid var(--md-border); }
-#application-path .member-aside li > * > span:not([class]) { flex: 1; min-width: 0; }
-#application-path .member-aside li strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-html body.unified-shell #application-path .member-none { margin: 0; padding: 4px 0 6px; color: var(--md-muted); font-size: 14px; line-height: 1.65; }
-.member-dates time { display: grid; justify-items: center; flex: none; width: 44px; padding: 5px 0; border-radius: 9px; background: var(--md-accent); color: var(--md-muted); font-size: 11.5px; line-height: 1.3; }
-.member-dates time b { color: var(--md-ink); font-size: 17px; line-height: 1.15; }
-html body.unified-shell #application-path#application-path .member-dates small.is-soon { color: var(--md-warning); font-weight: 600; }
-html body.unified-shell #application-path .member-aside .member-notices li > a { display: block; padding: 9px 0; }
-#application-path .member-notices .is-unread strong { font-weight: 700; }
-#application-path .member-notices li:not(.is-unread) strong { color: var(--md-ink-secondary); }
-.member-file-kind { display: grid; place-items: center; flex: none; width: 38px; height: 44px; border: 1px solid var(--md-border-strong); border-radius: 6px 12px 6px 6px; background: var(--md-accent); color: var(--md-ink-secondary); font-size: 10.5px; font-weight: 700; }
-.member-services svg { width: 19px; height: 19px; flex: none; color: var(--md-muted); }
-.member-services b { color: var(--md-ink-secondary); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-
-@media (min-width: 1280px) {
-  #application-path #main.is-overview { grid-template-columns: minmax(0, 1fr) 296px; }
-  #application-path #main.is-overview > * { grid-column: 1; }
-  #application-path #main.is-overview > .member-aside { grid-column: 2; grid-row: 1 / span 12; grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 760px) {
-  .member-figures, .member-charts, .member-aside { grid-template-columns: minmax(0, 1fr); }
-  .member-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* one line each on a phone, so the task to do now stays on the first screen */
-  html[data-skin] body.unified-shell #application-path .member-figure { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; min-height: 56px; padding: 8px 12px; column-gap: 8px; }
-  .member-figure-note { display: none; }
-  html[data-skin] body.unified-shell #application-path .member-figure:nth-child(odd) { border-inline-start: 0; }
-  html[data-skin] body.unified-shell #application-path .member-figure:nth-child(n + 3) { border-top: 1px solid var(--md-border); }
-  html body.unified-shell #application-path .member-figure strong { grid-column: auto; margin: 0; font-size: 20px; }
-  .member-figure strong small { margin-inline-start: 3px; font-size: 13px; }
-  html body.unified-shell #application-path .member-card, html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 16px; }
+  html body.unified-shell.member-space #application-path .plan-strip { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html[data-skin="metro"] body.unified-shell.member-space #application-path#application-path .plan-choice :is(select, .glide-select__trigger) { font-size: 19px; }
+  html body.unified-shell.member-space #application-path .hub-tabs { justify-self: stretch; }
+  html body.unified-shell.member-space #application-path .hub-tabs > a { flex: 1; justify-content: center; padding: 0 10px; }
+  html body.unified-shell.member-space #application-path .plan-progress { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); }
+  html[data-skin="metro"] body.unified-shell.member-space #application-path .today-top { grid-template-columns: minmax(0, 1fr); }
+  html[data-skin="metro"] body.unified-shell #application-path .today-focus { padding: 20px 18px; }
+  html[data-skin="metro"] body.unified-shell #application-path .today-focus h2 { font-size: 21px; }
+  html[data-skin="metro"] body.unified-shell #application-path .today-panel { padding: 16px 18px; border-inline-start: 0; border-top: 1px solid var(--md-border); }
+  html body.unified-shell.member-space #application-path #progress-view:not([hidden]) { padding: 16px 16px 14px; }
+  html body.unified-shell.member-space #application-path .task-row { padding-left: 4px; }
   html body.unified-shell.member-space #application-path .task-pill { justify-self: start; }
 }
 
@@ -373,6 +326,24 @@ html body.unified-shell.gate-sky-on .site-data-note.site-data-note button { bord
 /* ---------- What the older pages needed to be readable inside the panel ---------- */
 html body.unified-shell.member-space #application-workspace { align-content: start; }
 html body.unified-shell #application-path .sched-deadlines > .today-primary, html body.unified-shell #application-path .sched-deadlines > .today-link { margin: 14px 20px 0 0; }
+/* 時程: the official dates in one short card, then the list, then the planner closed until it is wanted */
+html body.unified-shell.member-space #application-path .sched-deadlines { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 20px; margin: 16px 0; padding: 18px 24px; border-color: var(--md-border); border-radius: var(--md-radius-box); }
+html body.unified-shell.member-space #application-path .sched-deadlines > :is(ol, .today-hint) { grid-column: 1 / -1; }
+html body.unified-shell.member-space #application-path .sched-deadlines .today-head { margin: 0; }
+html body.unified-shell.member-space #application-path .sched-deadlines[aria-labelledby] .today-head p { display: none; }
+html body.unified-shell.member-space #application-path .sched-deadlines .today-empty { grid-column: 1; margin: 0; color: var(--md-ink-secondary); font-weight: 400; }
+html body.unified-shell.member-space #application-path .sched-deadlines[aria-labelledby] > .today-link { grid-column: 1; margin: 0; }
+html body.unified-shell.member-space #application-path .sched-ics-bar { grid-area: 1 / 2 / span 2; margin: 0; padding: 0; border: 0; }
+html body.unified-shell.member-space #application-path .sched-ics-bar .sched-ics-link { min-height: 42px; padding: 0 14px; font-size: 15px; }
+html body.unified-shell.member-space .pr-tasklist-bar label { white-space: nowrap; }
+html body.unified-shell.member-space #schedule-legacy a.pr-task-title { display: block; min-height: 0; line-height: 1.6; }
+html body.unified-shell.member-space .planning-target-summary a.text-action, html body.unified-shell.member-space .planning-target-summary > a { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
+html:not([data-theme="dark"]) body.unified-shell.member-space .pr-navy-button.pr-navy-button { background: var(--md-primary) !important; }
+html body.unified-shell.member-space #main-content { padding-bottom: 0; }
+html body.unified-shell.member-space .site-data-note { align-items: center; }
+html body.unified-shell.member-space .pr-side-card header a { display: inline-flex; align-items: center; }
+/* the ⋯ button stands at the end of the task page's first line, so the plan's name stops before it */
+html body.unified-shell.member-space #application-path .level-topline { padding-inline-end: 58px; }
 html body.unified-shell .pr-navy-button, html body.unified-shell .pr-navy-button:is(:hover, :visited) { background: var(--uw-navy) !important; color: #fff !important; }
 html[data-theme="dark"] body.unified-shell .pr-navy-button { background: #2563eb !important; }
 html:not([data-theme="dark"]) body.unified-shell .md-badge-primary { --badge-color: var(--md-primary-hover); }
