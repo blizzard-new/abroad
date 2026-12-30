@@ -114,6 +114,10 @@ def test_the_bar_fits_with_an_open_menu_at_every_width(page, live_server, width)
     for left, right in zip(boxes, boxes[1:]):
         assert left["x"] + left["width"] <= right["x"] + 1, boxes
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # the old rail folded this label away up to 1100px and left an empty white button
+    label = page.locator("#account-button-label")
+    expect(label).to_be_visible()
+    assert label.bounding_box()["width"] >= 26
 
 
 def test_a_long_name_does_not_push_the_buttons_under_the_menu(page, live_server):

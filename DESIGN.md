@@ -46,6 +46,7 @@ Keep the existing region colours on the globe. Each of the 80 home universities 
 - Use 1px dividers and 12px control corners. Stronger boundaries belong to inputs and focus, not every panel.
 - Primary controls are at least 48px high. Keyboard focus remains a visible 3px outline. Native checkbox/radio semantics must be preserved.
 - Search has one clear primary action. Labels and controls stay grouped; secondary sorting and view controls are quieter.
+- **Long text never shares a row of narrow columns** (owner, 2026-12-30: 字都擠在一起). In the facts of a school page, facts up to about 18 Chinese characters stand side by side and fill their row; anything longer takes the full width, its label on the left and one line for each statement. `renderPrimaryFacts()` sorts them by the length of the text, so a new fact needs no rule of its own. On a phone every fact is a row.
 - Hide the redundant Back control only on the top-level search and 我的申請 screens. School detail and nested tools retain a return route.
 
 ## Trust and states
