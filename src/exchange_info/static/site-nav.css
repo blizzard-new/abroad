@@ -39,8 +39,9 @@ html[data-theme="dark"], html[data-skin="metro"] body.unified-shell:is(.member-s
   --bar-focus: #7cc4ff;
 }
 html[data-theme="dark"] { --bar-glass: rgba(15, 20, 31, .62); --bar-panel: #161e2e; --bar-panel-shadow: 0 28px 60px -18px rgba(0, 0, 0, .7); }
-/* the member space's white sheet passes below its bar: the glass keeps the blue of the frame */
-html:not([data-theme="dark"])[data-skin="metro"] body.unified-shell.member-space :is(#glass-navigation, .glass-mobile-header) { --bar-glass: rgba(14, 36, 92, .86); }
+/* half of this bar stands on the member space's frame and half on its light panel: glass would show both, so it is solid */
+html[data-skin="metro"] body.unified-shell.member-space :is(#glass-navigation, .glass-mobile-header) { --bar-glass: #203a63; }
+html[data-theme="dark"][data-skin="metro"] body.unified-shell.member-space :is(#glass-navigation, .glass-mobile-header) { --bar-glass: #16243d; }
 /* in the light theme their menus are light panels all the same */
 html:not([data-theme="dark"]) body:is(.member-space, .gate-sky-on) #glass-navigation .nav-panel {
   --bar-ink: #17233a; --bar-ink-2: #37445c; --bar-ink-3: #55627a; --bar-line: rgba(23, 35, 58, .16); --bar-hover: rgba(23, 35, 58, .09); --bar-focus: #1f62d8;

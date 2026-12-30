@@ -7659,12 +7659,14 @@ window.UniWayMultiPlan = (() => {
 window.UniWayApplicationWorkspace = (() => {
   const selection = ['advisor', 'favorites', 'eligibility'];
   const documents = ['application-center', 'application-form', 'document-check', 'documents', 'writing-assistant'];
-  const schedule = [['overview','時程'], ['calendar','日曆'], ['deadlines','官方期限'], ['budget','預算'], ['scholarships','補助']];
+  const schedule = [['calendar','日曆'], ['deadlines','官方期限'], ['budget','預算'], ['scholarships','補助']];
+  const results = [['survival-pack','落地生存包'], ['comeback-plan','落選復活計畫']];
   // Pages that belong together share one row of tabs; the side menu (member-space.js) lists the groups.
   const tabGroups = [
     schedule,
     [['favorites','收藏與比較'], ['advisor','選校規劃'], ['eligibility','資格與志願']],
     [['application-center','申請文件'], ['document-check','文件檢查'], ['writing-assistant','文件改寫'], ['documents','文件庫'], ['doc-review','專人健檢']],
+    results,
   ];
   let root, activePage, mounted = null, validationFrame = 0;
   function syncConditions() {
@@ -7687,7 +7689,7 @@ window.UniWayApplicationWorkspace = (() => {
     root = document.createElement('section'); root.id = 'application-workspace'; root.hidden = true;
     first.before(root);
     root.innerHTML = '<header class="application-tools-heading"><a href="#my-application"><i data-lucide="route" aria-hidden="true"></i>我的申請</a><nav aria-label="我的申請工具"></nav></header>';
-    [...selection, ...documents, 'doc-review', ...schedule.map(x=>x[0])].forEach(id => {
+    [...selection, ...documents, 'doc-review', 'overview', ...schedule.map(x=>x[0]), ...results.map(x=>x[0])].forEach(id => {
       const page = document.querySelector(`[data-university-page="${id}"]`);
       if (page) root.append(page);
     });
@@ -9357,7 +9359,7 @@ window.UniWayPlanIndex = (() => {
 
 /* === application-path-template.js === */
 /* Shared application workspace; no independent preview data. */
-window.UniWayApplicationPathTemplate =  "<div class=\"app-shell\">\n<div class=\"ap-status\"><span id=\"sync-message\" role=\"status\">正在讀取帳號進度</span></div>\n<header class=\"app-header\"><div class=\"header-title\"><img alt=\"\" height=\"32\" src=\"/static/assets/brand/uniway-mark.webp\" width=\"32\"/><div><h2 class=\"shell-section-title\">我的申請</h2></div></div><div class=\"header-actions\"><details class=\"ap-menu\"><summary aria-label=\"更多：新增計畫、封存計畫、重新載入\"><i data-lucide=\"more-horizontal\"></i></summary><div class=\"ap-menu-list\"><button class=\"quiet-button\" id=\"new-plan\"><i data-lucide=\"plus\"></i>新增計畫</button><button class=\"quiet-button\" id=\"archive-plan\" hidden>封存計畫</button><a class=\"quiet-button\" href=\"#map\"><i data-lucide=\"route\"></i>路徑地圖</a><button class=\"quiet-button\" id=\"source-info\"><i data-lucide=\"info\"></i>進度怎麼計算</button><button class=\"quiet-button\" id=\"refresh-path\"><i data-lucide=\"refresh-cw\"></i>重新載入</button></div></details></div></header>\n<div id=\"main\" tabindex=\"-1\">\n<section id=\"member-figures\" class=\"member-figures\" aria-label=\"帳號摘要\" hidden></section><div hidden=\"\" id=\"path-message\" role=\"status\"></div><div id=\"hub\">\n<section aria-label=\"目前申請計畫\" class=\"plan-strip\"><div class=\"plan-choice\"><span class=\"square-icon\"><i data-lucide=\"graduation-cap\"></i></span><div><label class=\"visually-hidden\" for=\"plan-select\">申請計畫</label><select id=\"plan-select\"></select><span class=\"visually-hidden\" id=\"plan-meta\"></span></div></div><nav aria-label=\"我的申請頁面\" class=\"hub-tabs\"><a data-tab=\"today\" href=\"#today\"><i data-lucide=\"list-checks\"></i>總覽</a><a data-tab=\"schedule\" href=\"#schedule\"><i data-lucide=\"calendar-range\"></i>時程</a><a data-tab=\"workspace\" href=\"#workspace\"><i data-lucide=\"clipboard-list\"></i>我的待辦</a><a data-tab=\"plans\" href=\"#plans\" hidden><i data-lucide=\"layout-list\"></i>計畫比較</a></nav>\n<div class=\"map-toolbar\" id=\"map-tools\"><div class=\"stage-picker\"><select aria-label=\"跳到階段\" id=\"stage-select\"></select></div><button class=\"quiet-button\" id=\"go-origin\"><i data-lucide=\"anchor\"></i>起點</button><button class=\"current-button\" id=\"go-current\"><i data-lucide=\"locate-fixed\"></i>開始下一步</button></div>\n<a class=\"plan-progress\" id=\"overall-progress-link\" href=\"#today\"><div><span>準備完成</span><strong id=\"overall-caption\"></strong></div><div id=\"overall-meter\"></div></a></section>\n<section aria-label=\"由下往上的申請路徑\" id=\"map-view\">\n<div class=\"map-layout\">\n<div class=\"map-panel\">\n<div aria-label=\"申請路徑，第一關在最下方，可向上捲動\" class=\"map-scroll\" id=\"map-scroll\" tabindex=\"0\"><div class=\"path-stages\" id=\"path-stages\"></div></div>\n<div class=\"map-caption\"><span><b class=\"dot done\"></b>已完成</span><span><b class=\"dot active\"></b>下一步</span><span><b class=\"dot\"></b>可提前辦理</span><span><i data-lucide=\"arrow-up\"></i>向上前進</span></div>\n</div>\n\n</div>\n</section>\n<section id=\"exchange-workspace-view\" aria-label=\"我的任務\" hidden></section>\n<section aria-label=\"今天\" hidden=\"\" id=\"today-view\"></section>\n<section id=\"member-charts\" class=\"member-charts\" aria-label=\"準備進度\" hidden></section>\n<section aria-label=\"計畫\" hidden=\"\" id=\"plans-view\"><div id=\"plans-dynamic\"></div><div id=\"plans-legacy\"></div></section>\n<a class=\"today-link\" id=\"subview-back\" data-back-plans hidden></a>\n<section aria-label=\"準備清單\" hidden=\"\" id=\"progress-view\"><div id=\"overview-summary\"></div><div id=\"overview-stages\"></div><p class=\"today-boundary\">進度是你自己的準備紀錄，不代表校方受理或錄取。</p></section>\n</div>\n<section aria-label=\"時程\" hidden=\"\" id=\"schedule-view\"><div id=\"schedule-dynamic\"></div><div id=\"schedule-legacy\"></div></section>\n<section aria-label=\"單關操作\" hidden=\"\" id=\"level-view\"></section>\n<aside id=\"member-aside\" class=\"member-aside\" aria-label=\"近況\" hidden></aside>\n</div>\n\n</div><div id=\"toast\" role=\"status\" hidden></div>\n<dialog id=\"plan-dialog\" aria-labelledby=\"plan-title\"><form id=\"plan-form\">\n<button type=\"button\" class=\"close-dialog icon-button\" aria-label=\"關閉建立計畫\"><i data-lucide=\"x\"></i></button><h2 id=\"plan-title\">新增申請計畫</h2>\n<label for=\"create-home\">母校</label><input id=\"create-home\" readonly>\n<label for=\"create-target\">交換學校</label><select id=\"create-target\" required></select>\n<fieldset class=\"ap-semester\"><legend>預計出發學期</legend><div id=\"create-semesters\" class=\"ap-semester-options\" role=\"radiogroup\" aria-label=\"預計出發學期\"></div><p id=\"create-derived\" class=\"preview-hint\" role=\"status\"></p></fieldset>\n<input id=\"create-year\" type=\"hidden\"><input id=\"create-departure\" type=\"hidden\"><input id=\"create-term\" type=\"hidden\" value=\"undecided\">\n<details class=\"ap-academic-fields\"><summary>更多條件（選填）</summary><p id=\"create-prefill-note\" class=\"preview-hint\" hidden></p><div class=\"ap-school-grid\"><div><label for=\"create-round\">申請梯次（選填）</label><input id=\"create-round\" maxlength=\"80\" placeholder=\"依官方公告填寫\"></div><div><label for=\"create-college\">學院（選填）</label><input id=\"create-college\" maxlength=\"120\"></div><div><label for=\"create-department\">系所（選填）</label><input id=\"create-department\" maxlength=\"120\"></div><div><label for=\"create-degree\">學制（選填）</label><input id=\"create-degree\" maxlength=\"80\" placeholder=\"例如 大學部\"></div></div></details>\n<label class=\"check-row\"><input type=\"checkbox\" id=\"import-existing\"><span>帶入可明確對應的舊準備進度</span></label><p id=\"create-error\" class=\"error-box\" role=\"alert\" hidden></p><button class=\"primary-button\" type=\"submit\">建立計畫<i data-lucide=\"plus\"></i></button></form></dialog>\n<dialog id=\"info-dialog\" aria-labelledby=\"info-title\"><button class=\"close-dialog icon-button\" aria-label=\"關閉說明\"><i data-lucide=\"x\"></i></button><h2 id=\"info-title\">個人準備進度</h2><p>任務依學校流程與這份計畫的條件產生。準備清單以適用任務計數；設定、選用寫作協助與校方通知不計入。</p><p>資料待確認或參考其他年度時，請展開官方來源核對。100% 不代表校方已受理或錄取。</p><p>進度透過登入帳號加密保存。只有伺服器確認後，才顯示完成。</p></dialog>";
+window.UniWayApplicationPathTemplate =  "<div class=\"app-shell\">\n<div class=\"ap-status\"><span id=\"sync-message\" role=\"status\">正在讀取帳號進度</span></div>\n<header class=\"app-header\"><div class=\"header-title\"><img alt=\"\" height=\"32\" src=\"/static/assets/brand/uniway-mark.webp\" width=\"32\"/><div><h2 class=\"shell-section-title\">我的申請</h2></div></div><div class=\"header-actions\"><details class=\"ap-menu\"><summary aria-label=\"更多：新增計畫、封存計畫、重新載入\"><i data-lucide=\"more-horizontal\"></i></summary><div class=\"ap-menu-list\"><button class=\"quiet-button\" id=\"new-plan\"><i data-lucide=\"plus\"></i>新增計畫</button><button class=\"quiet-button\" id=\"archive-plan\" hidden>封存計畫</button><a class=\"quiet-button\" href=\"#map\"><i data-lucide=\"route\"></i>路徑地圖</a><button class=\"quiet-button\" id=\"source-info\"><i data-lucide=\"info\"></i>進度怎麼計算</button><button class=\"quiet-button\" id=\"refresh-path\"><i data-lucide=\"refresh-cw\"></i>重新載入</button></div></details></div></header>\n<div id=\"main\" tabindex=\"-1\">\n<div hidden=\"\" id=\"path-message\" role=\"status\"></div><div id=\"hub\">\n<section aria-label=\"目前申請計畫\" class=\"plan-strip\"><div class=\"plan-choice\"><span class=\"square-icon\"><i data-lucide=\"graduation-cap\"></i></span><div><label class=\"visually-hidden\" for=\"plan-select\">申請計畫</label><select id=\"plan-select\"></select><span class=\"visually-hidden\" id=\"plan-meta\"></span></div></div><nav aria-label=\"我的申請頁面\" class=\"hub-tabs\"><a data-tab=\"today\" href=\"#today\"><i data-lucide=\"list-checks\"></i>總覽</a><a data-tab=\"schedule\" href=\"#schedule\"><i data-lucide=\"calendar-range\"></i>時程</a><a data-tab=\"workspace\" href=\"#workspace\"><i data-lucide=\"clipboard-list\"></i>我的待辦</a><a data-tab=\"plans\" href=\"#plans\" hidden><i data-lucide=\"layout-list\"></i>計畫比較</a></nav>\n<div class=\"map-toolbar\" id=\"map-tools\"><div class=\"stage-picker\"><select aria-label=\"跳到階段\" id=\"stage-select\"></select></div><button class=\"quiet-button\" id=\"go-origin\"><i data-lucide=\"anchor\"></i>起點</button><button class=\"current-button\" id=\"go-current\"><i data-lucide=\"locate-fixed\"></i>開始下一步</button></div>\n<a class=\"plan-progress\" id=\"overall-progress-link\" href=\"#today\"><div><span>準備完成</span><strong id=\"overall-caption\"></strong></div><div id=\"overall-meter\"></div></a></section>\n<section aria-label=\"由下往上的申請路徑\" id=\"map-view\">\n<div class=\"map-layout\">\n<div class=\"map-panel\">\n<div aria-label=\"申請路徑，第一關在最下方，可向上捲動\" class=\"map-scroll\" id=\"map-scroll\" tabindex=\"0\"><div class=\"path-stages\" id=\"path-stages\"></div></div>\n<div class=\"map-caption\"><span><b class=\"dot done\"></b>已完成</span><span><b class=\"dot active\"></b>下一步</span><span><b class=\"dot\"></b>可提前辦理</span><span><i data-lucide=\"arrow-up\"></i>向上前進</span></div>\n</div>\n\n</div>\n</section>\n<section id=\"exchange-workspace-view\" aria-label=\"我的任務\" hidden></section>\n<section aria-label=\"今天\" hidden=\"\" id=\"today-view\"></section>\n<section aria-label=\"計畫\" hidden=\"\" id=\"plans-view\"><div id=\"plans-dynamic\"></div><div id=\"plans-legacy\"></div></section>\n<a class=\"today-link\" id=\"subview-back\" data-back-plans hidden></a>\n<section aria-label=\"準備清單\" hidden=\"\" id=\"progress-view\"><div id=\"overview-summary\"></div><div id=\"overview-stages\"></div><p class=\"today-boundary\">進度是你自己的準備紀錄，不代表校方受理或錄取。</p></section>\n</div>\n<section aria-label=\"時程\" hidden=\"\" id=\"schedule-view\"><div id=\"schedule-dynamic\"></div><div id=\"schedule-legacy\"></div></section>\n<section aria-label=\"單關操作\" hidden=\"\" id=\"level-view\"></section>\n</div>\n\n</div><div id=\"toast\" role=\"status\" hidden></div>\n<dialog id=\"plan-dialog\" aria-labelledby=\"plan-title\"><form id=\"plan-form\">\n<button type=\"button\" class=\"close-dialog icon-button\" aria-label=\"關閉建立計畫\"><i data-lucide=\"x\"></i></button><h2 id=\"plan-title\">新增申請計畫</h2>\n<label for=\"create-home\">母校</label><input id=\"create-home\" readonly>\n<label for=\"create-target\">交換學校</label><select id=\"create-target\" required></select>\n<fieldset class=\"ap-semester\"><legend>預計出發學期</legend><div id=\"create-semesters\" class=\"ap-semester-options\" role=\"radiogroup\" aria-label=\"預計出發學期\"></div><p id=\"create-derived\" class=\"preview-hint\" role=\"status\"></p></fieldset>\n<input id=\"create-year\" type=\"hidden\"><input id=\"create-departure\" type=\"hidden\"><input id=\"create-term\" type=\"hidden\" value=\"undecided\">\n<details class=\"ap-academic-fields\"><summary>更多條件（選填）</summary><p id=\"create-prefill-note\" class=\"preview-hint\" hidden></p><div class=\"ap-school-grid\"><div><label for=\"create-round\">申請梯次（選填）</label><input id=\"create-round\" maxlength=\"80\" placeholder=\"依官方公告填寫\"></div><div><label for=\"create-college\">學院（選填）</label><input id=\"create-college\" maxlength=\"120\"></div><div><label for=\"create-department\">系所（選填）</label><input id=\"create-department\" maxlength=\"120\"></div><div><label for=\"create-degree\">學制（選填）</label><input id=\"create-degree\" maxlength=\"80\" placeholder=\"例如 大學部\"></div></div></details>\n<label class=\"check-row\"><input type=\"checkbox\" id=\"import-existing\"><span>帶入可明確對應的舊準備進度</span></label><p id=\"create-error\" class=\"error-box\" role=\"alert\" hidden></p><button class=\"primary-button\" type=\"submit\">建立計畫<i data-lucide=\"plus\"></i></button></form></dialog>\n<dialog id=\"info-dialog\" aria-labelledby=\"info-title\"><button class=\"close-dialog icon-button\" aria-label=\"關閉說明\"><i data-lucide=\"x\"></i></button><h2 id=\"info-title\">個人準備進度</h2><p>任務依學校流程與這份計畫的條件產生。準備清單以適用任務計數；設定、選用寫作協助與校方通知不計入。</p><p>資料待確認或參考其他年度時，請展開官方來源核對。100% 不代表校方已受理或錄取。</p><p>進度透過登入帳號加密保存。只有伺服器確認後，才顯示完成。</p></dialog>";
 ;
 
 /* === exchange-workspace.js === */
@@ -9645,7 +9647,7 @@ window.UniWayExchangeWorkspace = (() => {
 
 /* === member-space.js === */
 /* 我的申請 as the student's own space: the side menu shared by its pages, the sign-in page shown instead of them, and the
-   dashboard on its first page. Every number is read from the account; an empty account shows 0. */
+   student's own dates on its first page. */
 window.UniWayMemberSpace = (() => {
   "use strict";
   // One entry in the menu covers a group of pages; the pages inside a group are tabs at the top of the page itself.
@@ -9665,14 +9667,13 @@ window.UniWayMemberSpace = (() => {
     "writing-assistant": "documents",
     documents: "documents",
     "doc-review": "documents",
-    "survival-pack": "survival-pack",
-    "comeback-plan": "comeback-plan",
+    "survival-pack": "results",
+    "comeback-plan": "results",
   };
   const $ = (selector, root = document) => root.querySelector(selector);
   const rail = () => $("#member-rail");
   const pageOf = (hash) => (/^#application-form=/.test(hash) ? "application-form" : String(hash || "").replace(/^#/, "").split(/[?&=]/)[0]);
   let page = null;
-  let services = null; // { accountId, orders, bookings, pass } once read
 
   // ---------- Sign-in page ----------
   function gate(hash) {
@@ -9784,13 +9785,6 @@ window.UniWayMemberSpace = (() => {
     node.hidden = !visible;
     document.body.classList.toggle("member-space", visible);
     if (!visible) return;
-    const profile = state.account;
-    const name = profile.display_name || "我的帳號";
-    $(".member-rail-name", node).textContent = name;
-    $(".member-rail-school", node).textContent = state.homeSchool ? activeHomeSchool() : "尚未選擇母校";
-    $(".member-rail-avatar", node).innerHTML = profile.avatar_url
-      ? `<img src="${escapeHtml(profile.avatar_url)}" alt="" referrerpolicy="no-referrer" />`
-      : escapeHtml([...name][0] || "");
     node.querySelectorAll(".member-rail-list [data-member-area]").forEach((link) => {
       const current = link.dataset.memberArea === area;
       if (current) {
@@ -9801,179 +9795,32 @@ window.UniWayMemberSpace = (() => {
   }
 
   // ---------- First page ----------
-  // Everything here is read from the signed-in account. A list that is still loading or could not be read says so; it
-  // never shows 0 in place of "not known yet".
-  function upcomingEvents() {
-    return calendarDisplayEvents().filter((event) => event.status !== "ready" && calendarDaysUntil(event.date) >= 0);
-  }
-
-  function vaultFiles() {
-    if (!state.entitlements || state.privateVaultLoading) return { state: "loading", items: [] };
-    if (state.privateVaultError) return { state: "error", items: [] };
-    return { state: "ready", items: state.privateVault.items || [] };
-  }
-
-  function figure({ tag = "a", attrs, icon, tone, label, value, unit, note }) {
-    return `<${tag} class="member-figure" ${attrs}><span class="member-figure-icon" data-tone="${tone}"><i data-lucide="${icon}" aria-hidden="true"></i></span><span class="member-figure-label">${label}</span><strong>${value}<small>${unit}</small></strong><span class="member-figure-note">${escapeHtml(note)}</span></${tag}>`;
-  }
-
-  function figuresHtml() {
-    const events = upcomingEvents();
-    const favorites = activeSchoolSelections().size;
-    const vault = vaultFiles();
-    const unread = state.notificationUnreadCount || 0;
-    const vaultNote = { loading: "讀取中", error: "暫時讀不到" }[vault.state] || (vault.items.length ? `共 ${formatVaultBytes(state.privateVault.total_bytes)}` : "還沒有上傳");
-    return [
-      figure({ attrs: 'href="#favorites"', icon: "heart", tone: "rose", label: "收藏學校", value: favorites, unit: "所", note: favorites ? "比較與排志願" : "還沒有收藏" }),
-      figure({ attrs: 'href="#calendar"', icon: "calendar-range", tone: "blue", label: "近期日程", value: events.length, unit: "項", note: events.length ? `最近一項：${calendarCountdownLabel(events[0].date)}` : "日曆還是空的" }),
-      figure({ attrs: 'href="#documents"', icon: "folder", tone: "amber", label: "文件庫", value: vault.state === "ready" ? vault.items.length : "—", unit: "份", note: vaultNote }),
-      figure({ tag: "button", attrs: 'type="button" data-member-notifications', icon: "bell", tone: "violet", label: "未讀通知", value: unread, unit: "則", note: unread ? "打開通知" : "都看過了" }),
-    ].join("");
-  }
-
-  // Share of the plan's tasks by state. The three parts add up to the plan's own total, the number in 準備完成.
-  function donutHtml(plan) {
-    const parts = [
-      { id: "done", name: "已完成", value: plan.done },
-      { id: "started", name: "進行中", value: plan.started },
-      { id: "todo", name: "還沒開始", value: plan.total - plan.done - plan.started },
-    ];
-    const radius = 54;
-    const around = 2 * Math.PI * radius;
-    const gap = parts.filter((part) => part.value).length > 1 ? 3 : 0;
-    const share = (part) => Math.round((part.value / plan.total) * 100);
-    let offset = 0;
-    const arcs = parts.filter((part) => part.value).map((part) => {
-      const length = (part.value / plan.total) * around;
-      const arc = `<circle class="member-arc" data-part="${part.id}" cx="70" cy="70" r="${radius}" stroke-dasharray="${Math.max(length - gap, 1).toFixed(2)} ${around.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"><title>${part.name} ${part.value} 項，${share(part)}%</title></circle>`;
-      offset += length;
-      return arc;
-    }).join("");
-    return `<section class="member-card member-states" aria-labelledby="member-states-title">
-        <h2 id="member-states-title">項目狀態</h2>
-        <div class="member-donut"><svg viewBox="0 0 140 140" aria-hidden="true">${arcs}</svg><p><span>準備項目</span><strong>${plan.total}</strong></p></div>
-        <ul class="member-legend">${parts.map((part) => `<li><i data-part="${part.id}" aria-hidden="true"></i><span>${part.name}</span><span>${part.value} 項</span><b>${share(part)}%</b></li>`).join("")}</ul>
-        ${plan.waiting ? `<p class="member-waiting"><i data-lucide="lock-keyhole" aria-hidden="true"></i>${plan.waiting} 項要先完成前面的步驟</p>` : ""}
-      </section>`;
-  }
-
-  function stagesHtml(plan) {
-    return `<section class="member-card member-stages" aria-labelledby="member-stages-title">
-        <h2 id="member-stages-title">各階段進度</h2>
-        <ul>${plan.stages.map((stage) => `<li><button type="button" data-open-stage="${escapeHtml(stage.title)}" aria-label="${escapeHtml(stage.title)}，完成 ${stage.done} 項，進行中 ${stage.started} 項，共 ${stage.total} 項。查看這個階段">
-            <span class="member-stage-name">${escapeHtml(stage.title)}</span>
-            <span class="member-bar" title="已完成 ${stage.done} 項，進行中 ${stage.started} 項，共 ${stage.total} 項">${stage.done ? `<i data-part="done" style="flex-grow:${stage.done}"></i>` : ""}${stage.started ? `<i data-part="started" style="flex-grow:${stage.started}"></i>` : ""}${stage.total > stage.done + stage.started ? `<i data-part="todo" style="flex-grow:${stage.total - stage.done - stage.started}"></i>` : ""}</span>
-            <span class="member-stage-count">${stage.done} / ${stage.total}</span>
-          </button></li>`).join("")}</ul>
-      </section>`;
-  }
-
-  function sideCard(title, action, body) {
-    return `<section class="member-card"><header><h2>${title}</h2>${action}</header>${body}</section>`;
-  }
-
-  function datesCard() {
-    const events = upcomingEvents().slice(0, 4);
-    const body = events.length
-      ? `<ul class="member-dates">${events.map((event) => {
-          const date = parseLocalDate(event.date);
-          const soon = calendarDaysUntil(event.date) <= 14;
-          return `<li><a href="${escapeHtml(event.workspaceTaskHref || "#calendar")}"><time datetime="${escapeHtml(event.date)}"><b>${date.getDate()}</b>${date.getMonth() + 1} 月</time><span><strong>${escapeHtml(event.title)}</strong><small${soon ? ' class="is-soon"' : ""}>${calendarCountdownLabel(event.date)}</small></span></a></li>`;
-        }).join("")}</ul>`
-      : '<p class="member-none">日曆還是空的。加入截止日後，最近的幾項會出現在這裡。</p>';
-    return sideCard("近期日程", '<a href="#calendar">看日曆</a>', body);
-  }
-
-  function noticesCard() {
-    const items = (state.notifications || []).slice(0, 4);
-    const body = items.length
-      ? `<ul class="member-notices">${items.map((item) => `<li${item.read_at ? "" : ' class="is-unread"'}><a href="${escapeHtml(notificationActionUrl(item))}" data-open-notification="${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><small>${item.read_at ? "" : "未讀，"}${escapeHtml(formatDateOnly(item.created_at))}</small></a></li>`).join("")}</ul>`
-      : '<p class="member-none">目前沒有通知。官方規定或期限有變動時會通知你。</p>';
-    return sideCard("最近通知", '<button type="button" data-member-notifications>看全部</button>', body);
-  }
-
-  function filesCard() {
-    const vault = vaultFiles();
-    const latest = (item) => (item.versions || []).at(-1) || {};
-    const kind = (name) => (/\.([a-z0-9]{2,4})$/i.exec(name || "")?.[1] || "檔案").toUpperCase();
-    const body = vault.state !== "ready"
-      ? `<p class="member-none">${vault.state === "error" ? "暫時讀不到文件，請稍後再試。" : "讀取中"}</p>`
-      : vault.items.length
-        ? `<ul class="member-files">${vault.items.slice(0, 3).map((item) => `<li><a href="#documents"><span class="member-file-kind" aria-hidden="true">${escapeHtml(kind(latest(item).file_name))}</span><span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(vaultCategoryLabel(item.category))}，${formatVaultBytes(latest(item).size_bytes)}</small></span></a></li>`).join("")}</ul>`
-        : '<p class="member-none">還沒有文件。上傳的檔案會加密，只有你看得到。</p>';
-    return sideCard("我的文件", '<a href="#documents">打開文件庫</a>', body);
-  }
-
-  function servicesCard() {
-    const known = services && services.accountId === state.account?.id ? services : null;
-    const count = (value, unit) => (known && value !== null ? `${value} ${unit}` : "—");
-    const pass = known?.pass?.is_active ? `剩 ${Number(known.pass.days_remaining) || 0} 天` : known?.pass ? "未開通" : "—";
-    return `<section class="member-card"><header><h2>找人幫忙</h2></header>
-      <ul class="member-services">
-        <li><a href="#doc-review"><i data-lucide="file-check-2" aria-hidden="true"></i><span><strong>文件健檢站</strong><small>專人批註，48 小時交件</small></span><b>${count(known?.orders, "筆")}</b></a></li>
-        <li><button type="button" data-member-bookings><i data-lucide="calendar-check" aria-hidden="true"></i><span><strong>學長姐預約</strong><small>30 分鐘一對一</small></span><b>${count(known?.bookings, "筆")}</b></button></li>
-        <li><button type="button" data-member-pass><i data-lucide="sparkles" aria-hidden="true"></i><span><strong>申請季通行證</strong><small>NT$490，一次付費用 120 天</small></span><b>${pass}</b></button></li>
-      </ul></section>`;
-  }
-
-  async function loadServices({ force = false } = {}) {
-    const accountId = state.account?.id;
-    if (!accountId || (!force && services?.accountId === accountId)) return;
-    services = { accountId, orders: null, bookings: null, pass: null };
-    const read = (url) => fetchJson(url).catch(() => null);
-    const size = (data) => (Array.isArray(data) ? data.length : Array.isArray(data?.items) ? data.items.length : Array.isArray(data?.bookings) ? data.bookings.length : null);
-    const [orders, bookings, pass] = await Promise.all([
-      read("/api/services/document-review/orders"),
-      read("/api/services/mentors/bookings"),
-      read("/api/services/season-pass"),
-    ]);
-    if (state.account?.id !== accountId) return;
-    services = { accountId, orders: size(orders), bookings: size(bookings), pass };
-    figures();
-  }
-
-  // Redrawn whenever one of its sources changes, but only when the result differs, so focus and hover survive.
-  function draw(selector, html) {
-    const node = $(selector);
-    if (!node || node.hidden || node.memberHtml === html) return;
-    const focused = node.contains(document.activeElement) ? [...node.querySelectorAll("a, button")].indexOf(document.activeElement) : -1;
-    node.memberHtml = html;
-    node.innerHTML = html;
-    initIcons(node);
-    if (focused >= 0) node.querySelectorAll("a, button")[focused]?.focus({ preventScroll: true });
-  }
-
+  // The page shows each thing once: the plan's progress in its header, one task to do, the next dates, the checklist.
+  // application-path.js draws all of it but the dates in the student's own calendar, which are read from the account here.
   let drawing = 0;
-  function figures() {
-    if (drawing || !$("#member-figures") || $("#member-figures").hidden) return;
+  function dates() {
+    if (drawing || !$("#member-dates")) return;
     drawing = requestAnimationFrame(() => {
       drawing = 0;
-      if (!state.account) return;
-      draw("#member-figures", figuresHtml());
-      draw("#member-aside", datesCard() + noticesCard() + filesCard() + servicesCard());
+      const node = $("#member-dates");
+      if (!node || !state.account) return;
+      const events = calendarDisplayEvents()
+        .filter((event) => event.status !== "ready" && calendarDaysUntil(event.date) >= 0 && !(event.origin === "official" && event.date === node.dataset.official)) // that one is right above
+        .slice(0, 3);
+      const html = events.length
+        ? `<h3>你的日曆</h3><ul>${events.map((event) => `<li><a href="${escapeHtml(event.workspaceTaskHref || "#calendar")}"><time datetime="${escapeHtml(event.date)}">${formatCalendarDate(event.date, { month: "numeric", day: "numeric" })}</time><strong>${escapeHtml(event.title)}</strong><small${calendarDaysUntil(event.date) <= 14 ? ' class="is-soon"' : ""}>${calendarCountdownLabel(event.date)}</small></a></li>`).join("")}</ul>`
+        : "";
+      if (node.memberHtml === html) return;
+      node.memberHtml = html;
+      node.innerHTML = html;
+      node.hidden = !html;
     });
-  }
-
-  // application-path.js calls this whenever it redraws: with the open plan's counts, or without them on the empty page.
-  function overview(visible, plan = null) {
-    const show = Boolean(visible && state.account);
-    const charts = Boolean(show && plan?.total);
-    $("#application-path #main")?.classList.toggle("is-overview", show);
-    [["#member-figures", show], ["#member-aside", show], ["#member-charts", charts]].forEach(([selector, on]) => {
-      const node = $(selector);
-      if (node) node.hidden = !on;
-    });
-    if (!show) return;
-    if (charts) draw("#member-charts", stagesHtml(plan) + donutHtml(plan));
-    figures();
-    void loadServices();
   }
 
   function refresh() {
-    if (services && services.accountId !== state.account?.id) services = null;
     renderRail();
     renderGate();
-    figures();
+    dates();
   }
 
   function show(nextPage) {
@@ -9994,32 +9841,14 @@ window.UniWayMemberSpace = (() => {
       return;
     }
     if (rail()?.classList.contains("is-open") && !event.target.closest("#member-rail")) closeMenu();
-    if (event.target.closest("[data-member-notifications]")) {
-      event.stopPropagation();
-      document.querySelector("#notification-button")?.click();
-      return;
-    }
-    const service = event.target.closest("[data-member-bookings], [data-member-pass]");
-    if (!service) return;
-    service.disabled = true;
-    try {
-      await loadServicePanels();
-      if (service.matches("[data-member-pass]")) await window.UniWayServices.openSeasonPass(serviceContext());
-      else await window.UniWayServices.openBookings(serviceContext());
-    } catch (_) {
-      announce("沒有連上，請再試一次。", "error", true);
-    } finally {
-      service.disabled = false;
-    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !rail()?.classList.contains("is-open")) return;
     closeMenu();
     $(".member-rail-toggle", rail()).focus();
   });
-  window.addEventListener("uniway:services-changed", () => void loadServices({ force: true }));
 
-  return { gate, show, refresh, overview, figures };
+  return { gate, show, refresh, dates };
 })();
 ;
 
@@ -10216,16 +10045,6 @@ function totals(list=levels()){
   const counted=list.filter(required),done=counted.filter(isDone).length;
   return {value:done,total:counted.length,done,count:counted.length,started:counted.filter(l=>status(l)==='started').length,pending:list.filter(l=>!l.external&&l.conditional&&record(l.id).applicable==null).length};
 }
-// done / started / todo for one task, by the same rules as totals(); used by the checklist and by the charts above it.
-const taskState=l=>isDone(l)?'done':status(l)==='started'?'started':'todo';
-function summary(){
-  if(!view)return null;
-  const counted=levels().filter(required),byStage=new Map();
-  const count=list=>({total:list.length,done:list.filter(l=>taskState(l)==='done').length,started:list.filter(l=>taskState(l)==='started').length});
-  for(const l of counted){if(!byStage.has(l.stageTitle))byStage.set(l.stageTitle,[]);byStage.get(l.stageTitle).push(l);}
-  return {...count(counted),waiting:counted.filter(l=>taskState(l)!=='done'&&missing(l).length).length,
-    stages:[...byStage].map(([title,list])=>({title,...count(list)}))};
-}
 const key=()=>[state.account?.id||'',state.authSessionEpoch,activeHomeSchool()].join('|');
 const query=()=>'?'+new URLSearchParams({home_school:activeHomeSchool()});
 const pathUrl=()=>'/account/application-paths/'+encodeURIComponent(plan().id);
@@ -10252,7 +10071,6 @@ function toast(text,error=false,action=null){
 function message(text,action='',extra=''){
   $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;$('#archive-plan').hidden=true;
   $('#path-message').innerHTML='<div id="empty-view" class="ap-empty">'+icon('route')+'<p>'+esc(text)+'</p>'+(action?'<div class="ap-empty-actions">'+action+'</div>':'')+extra+'</div>';icons();
-  window.UniWayMemberSpace?.overview(active&&route().get('view')!=='schedule');
 }
 function emptyShortlistHtml(){
   const order=(typeof discoveryData==='function'?discoveryData()?.preference_order:[])||[];
@@ -10320,8 +10138,6 @@ function init(){
     const calToggle=e.target.closest('[data-calendar-todo-toggle]');
     if(calToggle){if(typeof updateCalendarTaskStatus==='function')updateCalendarTaskStatus(calToggle.dataset.calendarTodoToggle,'ready');if(active&&route().get('view')==='today')renderToday();window.UniWayTracker?.render();return;}
     const restoreBtn=e.target.closest('[data-restore-plan]');if(restoreBtn)restorePlan(restoreBtn.dataset.restorePlan);
-    const filter=e.target.closest('[data-task-filter]');if(filter){filterTasks(filter.dataset.taskFilter);return;}
-    const stageBar=e.target.closest('[data-open-stage]');if(stageBar){openStage(stageBar.dataset.openStage);return;}
     if(e.target.closest('.ap-menu-list button'))e.target.closest('.ap-menu').open=false;
     const link=e.target.closest('#path-tool-host a[href^="#"]');
     if(link){const url=toolHref(link.getAttribute('href').slice(1));if(url){e.preventDefault();location.hash=url;}}
@@ -10412,7 +10228,7 @@ function render(){
   else if(tab==='schedule'){activeId=null;renderSchedule();}
   else if(tab==='workspace'){activeId=null;renderExchangeWorkspace();}
   else{activeId=null;renderMap();requestAnimationFrame(()=>{if(mapPosition!==null&&mapPositionPlan===plan().id)$('#map-scroll').scrollTop=mapPosition;else scrollMap(n?.id,'instant');});}
-  window.UniWayMemberSpace?.overview(tab==='today',summary());
+  window.UniWayMemberSpace?.dates();
   icons();
 }
 function error(text){const el=$('#level-error');if(el){el.hidden=false;el.textContent=text;el.tabIndex=-1;el.focus();}else toast(text,true);}
@@ -11147,8 +10963,6 @@ function showScheduleWithoutPlan(loggedOut=false){
 }
 function renderSchedule(){
   adoptSchedule();
-  const settings=document.querySelector('#planning-deadline-settings');
-  if(settings&&!settings.dataset.opened){settings.open=true;settings.dataset.opened='1';}
   const list=levels().filter(l=>confirmedDeadline(l)&&!l.external&&status(l)!=='skipped'&&!isDone(l)).sort((a,b)=>a.official_deadline_at.localeCompare(b.official_deadline_at)).slice(0,5);
   const source=levels().flatMap(urls)[0];
   const fmt=(d,o)=>d.toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',...o});
@@ -11214,12 +11028,12 @@ function workbenchRows(){
     school,date:t.due_date||'',plan:false,href:href('workspace','','schedule')+'&task='+encodeURIComponent(t.id)}));
   return [...started.map(l=>row(l,'preparing')),...ready.map(l=>row(l,'todo')),...all.filter(isDone).map(l=>row(l,'ready')),...own];
 }
-// 今天: one task to do now, the next confirmed deadline, where the student is, and what comes next.
+// One task to do now and the next dates, in one card; the checklist follows it.
 // It reads the same plan as the checklist and the map; nothing here is stored separately.
 function deadlineHtml(due,source){
-  if(!due)return '<h3>下一個已確認的官方期限</h3><p class="today-empty">目前沒有已確認的期限。</p>'+(source?'<a class="today-link" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">查看官方公告'+icon('arrow-up-right')+'</a>':'');
+  if(!due)return '<h3>下一個官方期限</h3><p class="today-empty">目前沒有已確認的期限。</p>'+(source?'<a class="today-link" href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">查看官方公告'+icon('arrow-up-right')+'</a>':'');
   const d=new Date(due.official_deadline_at),tz={timeZone:'Asia/Taipei'},past=d<new Date(),left=Math.ceil((d-Date.now())/86400000);
-  return '<h3>下一個已確認的官方期限</h3><p class="today-date">'+d.toLocaleDateString('zh-TW',{...tz,month:'numeric',day:'numeric'})+'</p><p><b>'+d.toLocaleDateString('zh-TW',{...tz,weekday:'short'})+' '+d.toLocaleTimeString('zh-TW',{...tz,hour:'2-digit',minute:'2-digit',hour12:false})+'</b> <span class="today-pill '+(past?'late':left<=14?'soon':'')+'">'+(past?'已過期':left<=0?'今天截止':'還有 '+left+' 天')+'</span></p><p>'+esc(due.title)+'</p><a class="today-link" href="'+href('level',due.id,'today')+'">前往這一項'+icon('arrow-right')+'</a>';
+  return '<h3>下一個官方期限</h3><p class="today-date">'+d.toLocaleDateString('zh-TW',{...tz,month:'numeric',day:'numeric'})+'</p><p><b>'+d.toLocaleDateString('zh-TW',{...tz,weekday:'short'})+' '+d.toLocaleTimeString('zh-TW',{...tz,hour:'2-digit',minute:'2-digit',hour12:false})+'</b> <span class="today-pill '+(past?'late':left<=14?'soon':'')+'">'+(past?'已過期':left<=0?'今天截止':'還有 '+left+' 天')+'</span></p><p>'+esc(due.title)+'</p><a class="today-link" href="'+href('level',due.id,'today')+'">前往這一項'+icon('arrow-right')+'</a>';
 }
 function renderToday(){
   const n=next(),all=levels(),resume=n&&n.kind!=='checks'&&(status(n)==='started'||drafts.has(draftKey(n.id)));
@@ -11228,22 +11042,10 @@ function renderToday(){
   $('#today-view').innerHTML='<div class="today"><div class="today-top"><section class="today-focus" aria-labelledby="today-focus-title"><span class="today-label">'+(n?'現在做這件事':'目前進度')+'</span><h2 id="today-focus-title">'+esc(n?n.title:'已完成已知的準備事項')+'</h2>'+
       (n&&n.prompt?'<p>'+esc(n.prompt.length>110?n.prompt.slice(0,110)+'…':n.prompt):n?.kind==='checks'?'<p>'+(n.progress.total-n.progress.value)+' 項條件還需要你的資料或確認。':'')+(why==='下一項可開始的準備。'?'':'<p class="today-why">'+esc(why)+'</p>')+
       '<div class="today-actions">'+(n?'<a class="today-primary" href="'+href('level',n.id,'today')+'">'+(resume?'繼續':'開始')+icon('arrow-right')+'</a>':'')+(n&&urls(n)[0]?'<a class="today-source" href="'+esc(urls(n)[0])+'" target="_blank" rel="noopener noreferrer">官方來源'+icon('arrow-up-right')+'</a>':'')+'</div></section>'+
-      '<aside class="today-panel" aria-label="期限">'+deadlineHtml(due,source)+'</aside></div></div>';
-}
-let taskFilter='all';
-function filterTasks(next){taskFilter=next;renderOverview();$('[data-task-filter="'+taskFilter+'"]')?.focus();}
-function openStage(title){
-  taskFilter='all';renderOverview();
-  const stage=$$('.task-stage').find(node=>node.dataset.stage===title);if(!stage)return;
-  stage.open=true;
-  stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  stage.querySelector('summary').focus({preventScroll:true});
+      '<aside class="today-panel" aria-label="期限">'+deadlineHtml(due,source===urls(n||{})[0]?'':source)+'<div id="member-dates" class="today-own" data-official="'+(due?new Date(due.official_deadline_at).toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}):'')+'" hidden></div></aside></div></div>';
 }
 function renderOverview(){
-  const tally=summary(),counts={all:tally.total,started:tally.started,todo:tally.total-tally.started-tally.done,done:tally.done};
-  if(taskFilter!=='all'&&!counts[taskFilter])taskFilter='all';
-  $('#overview-summary').innerHTML='<h2>準備清單</h2><div class="task-filter" role="group" aria-label="依狀態篩選">'+
-    [['all','全部'],['started','進行中'],['todo','還沒開始'],['done','已完成']].map(([id,name])=>'<button type="button" data-task-filter="'+id+'" aria-pressed="'+(taskFilter===id)+'"'+(counts[id]?'':' disabled')+'>'+name+'<span>'+counts[id]+'</span></button>').join('')+'</div>';
+  $('#overview-summary').innerHTML='<h2>準備清單</h2>';
   const groups=new Map();
   for(const l of levels()){
     if(setup(l))continue;
@@ -11252,11 +11054,10 @@ function renderOverview(){
   }
   const n=next();
   const groupOrder=([title])=>title==='校方通知紀錄'?1:title==='選用寫作協助'?2:0;
-  const filtered=taskFilter!=='all',shown=list=>filtered?list.filter(l=>required(l)&&taskState(l)===taskFilter):list;
-  $('#overview-stages').innerHTML=[...groups].map(([title,items])=>[title,items,shown(items)]).filter(([,,rows])=>rows.length).sort((a,b)=>groupOrder(a)-groupOrder(b)).map(([title,items,rows])=>{
+  $('#overview-stages').innerHTML=[...groups].sort((a,b)=>groupOrder(a)-groupOrder(b)).map(([title,items])=>{
     const optional=title==='選用寫作協助',external=items.every(l=>l.external);
-    const st=totals(items),open=filtered||!optional&&!external&&(items.some(l=>l.id===n?.id)||(!n&&st.done<st.count));
-    return '<details class="task-stage" data-stage="'+esc(title)+'" '+(open?'open':'')+'><summary><h3>'+esc(title)+'</h3><span>'+(external?'自行記錄':optional?'選用':st.done+' / '+st.count)+'</span></summary>'+rows.map(l=>{
+    const st=totals(items),finished=!optional&&!external&&st.count>0&&st.done===st.count,open=!optional&&!external&&(items.some(l=>l.id===n?.id)||(!n&&st.done<st.count));
+    return '<details class="task-stage'+(finished?' is-done':'')+'" '+(open?'open':'')+'><summary><h3>'+esc(title)+'</h3><span>'+(external?'自行記錄':optional?'選用':st.done+' / '+st.count)+'</span></summary>'+items.map(l=>{
       const s=status(l),pending=l.conditional&&record(l.id).applicable==null;
       const isCguNotice=l.external&&l.id.startsWith('cgu-');
       const label=isCguNotice?(hasContent(l)?record(l.id).value:(l.cgu_level_type==='oia_notice'?'待國際處更新':'待合作校通知')):l.external?(hasContent(l)?'已記錄':'等待通知'):s==='skipped'?'不適用':pending?'待確認適用性':s==='done'?'':l.kind==='checks'&&l.progress.value?l.progress.value+' / '+l.progress.total+' 符合':s==='started'?'進行中':missing(l).length?'待前置事項':'';
@@ -11277,6 +11078,6 @@ function startTarget(schoolName){
   location.hash='#my-application?'+new URLSearchParams(existing?{plan:existing.id,view:'today'}:{target:schoolName});
 }
 
-return {init,show,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,summary,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
+return {init,show,refresh,refreshEmpty,clear,toolHref,formToolActive,returnToLevelConfirm,selectTarget,startTarget,resumeOAuth,workbenchRows,workbenchTotals,workspaceCalendarEvents,syncPreferences,ensureTargetPreference,hasActivePlan,addPersonalTodo,togglePersonalTodo,hasRecoverableDrafts:()=>drafts.size>0};
 })();
 ;

@@ -15,7 +15,9 @@ def test_legacy_tool_routes_have_no_duplicate_stage_guide(page, signed_in, live_
         expect(page.locator(shown)).to_be_visible()
         expect(page.locator('#application-journey-steps, #planning-next-action, #application-workspace-tool-menu')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    page.locator('.application-tools-heading a[href="#overview"]').click()
+    # The calendar's own tabs stay with dates and money; 時程 is a tab of 總覽, one click away in the side menu.
+    expect(page.locator('.application-tools-heading a[href="#overview"]')).to_have_count(0)
+    page.goto(f'{live_server.base_url}/#overview')
     expect(page.locator('#tracker-title')).to_have_text('待辦與期限')
 
 

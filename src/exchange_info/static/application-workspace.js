@@ -2,12 +2,14 @@
 window.UniWayApplicationWorkspace = (() => {
   const selection = ['advisor', 'favorites', 'eligibility'];
   const documents = ['application-center', 'application-form', 'document-check', 'documents', 'writing-assistant'];
-  const schedule = [['overview','時程'], ['calendar','日曆'], ['deadlines','官方期限'], ['budget','預算'], ['scholarships','補助']];
+  const schedule = [['calendar','日曆'], ['deadlines','官方期限'], ['budget','預算'], ['scholarships','補助']];
+  const results = [['survival-pack','落地生存包'], ['comeback-plan','落選復活計畫']];
   // Pages that belong together share one row of tabs; the side menu (member-space.js) lists the groups.
   const tabGroups = [
     schedule,
     [['favorites','收藏與比較'], ['advisor','選校規劃'], ['eligibility','資格與志願']],
     [['application-center','申請文件'], ['document-check','文件檢查'], ['writing-assistant','文件改寫'], ['documents','文件庫'], ['doc-review','專人健檢']],
+    results,
   ];
   let root, activePage, mounted = null, validationFrame = 0;
   function syncConditions() {
@@ -30,7 +32,7 @@ window.UniWayApplicationWorkspace = (() => {
     root = document.createElement('section'); root.id = 'application-workspace'; root.hidden = true;
     first.before(root);
     root.innerHTML = '<header class="application-tools-heading"><a href="#my-application"><i data-lucide="route" aria-hidden="true"></i>我的申請</a><nav aria-label="我的申請工具"></nav></header>';
-    [...selection, ...documents, 'doc-review', ...schedule.map(x=>x[0])].forEach(id => {
+    [...selection, ...documents, 'doc-review', 'overview', ...schedule.map(x=>x[0]), ...results.map(x=>x[0])].forEach(id => {
       const page = document.querySelector(`[data-university-page="${id}"]`);
       if (page) root.append(page);
     });

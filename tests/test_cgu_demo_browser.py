@@ -1438,10 +1438,12 @@ def test_my_application_phase2_tabs_gates_docs_schedule_and_shared_preferences(p
     page.locator('#cgu-doc-level-bridge button[data-cgu-sim-remove="online_form"]').click()
     expect(page.locator('#overall-caption')).to_contain_text('0 / 16')
 
-    # L: Slimmed view=schedule hides redundant disclosures while keeping deadlines, tracker, and buffer-day form
+    # L: Slimmed view=schedule hides redundant disclosures while keeping deadlines, tracker, and buffer-day form (one click away)
     ready(page, demo_url, f'#my-application?plan={plan_id}&view=schedule')
     expect(page.locator('#sched-deadlines-title')).to_be_visible()
     expect(page.locator('#my-applications')).to_be_visible()
+    expect(page.locator('#planning-schedule-form')).to_be_hidden()
+    page.locator('#planning-deadline-settings > summary').click()
     expect(page.locator('#planning-schedule-form')).to_be_visible()
     expect(page.locator('#planning-preparation-days')).to_be_visible()
     expect(page.locator('#application-plan-details')).to_be_hidden()

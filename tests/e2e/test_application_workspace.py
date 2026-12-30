@@ -54,7 +54,10 @@ def test_workspace_navigation_preserves_draft_target_and_old_routes(page, live_s
     expect(page.locator("#application-journey-steps")).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if width > 900:
-        assert workspace.bounding_box()["x"] > page.locator("#glass-navigation").bounding_box()["x"] + page.locator("#glass-navigation").bounding_box()["width"]
+        # The bar runs along the top, and the menu of the member space stands to the left of the page.
+        bar, menu, page_box = (part.bounding_box() for part in (page.locator("#glass-navigation"), page.locator("#member-rail"), workspace))
+        assert page_box["y"] >= bar["y"] + bar["height"]
+        assert page_box["x"] >= menu["x"] + menu["width"] - 1
     assert errors == []
     capture(page, f"application-workspace-{width}.png")
 
