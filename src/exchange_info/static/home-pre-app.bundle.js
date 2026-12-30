@@ -9726,7 +9726,7 @@ window.UniWayMemberSpace = (() => {
   function renderGate() {
     const host = $("#member-gate");
     const shown = Boolean(host) && page === "member-gate";
-    showSky(shown && !["pending", "unavailable"].includes(state.authRestoreState));
+    showSky(shown && state.authRestoreState === "anonymous");
     if (!shown) return;
     const target = pageOf(stripHashParams());
     const name = target === "my-application" ? "" : UNIVERSITY_PAGE_TITLES[target] || "";
