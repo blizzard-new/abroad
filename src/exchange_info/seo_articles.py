@@ -254,6 +254,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "alicante-university-exchange-courses-visa-budget": (("/partners/spain/university-of-alicante", "阿利坎特大學跨校申請頁"), ("/partners/spain", "西班牙合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
     "kmu-exchange-summer-programs-scholarships": (("/schools/kmu", "高雄醫學大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "charles-university-exchange-courses-visa-budget": (("/partners/czechia/charles-university", "查理大學跨校申請頁"), ("/partners/czechia", "捷克合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
+    "ndhu-exchange-application-pioneer-grants": (("/schools/ndhu", "國立東華大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
+    "polimi-exchange-courses-visa-housing-budget": (("/partners/italy/politecnico-di-milano", "米蘭理工大學跨校申請頁"), ("/partners/italy", "義大利合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
 }
 
 
