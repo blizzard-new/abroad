@@ -86,7 +86,8 @@ def test_documents_show_current_phase_and_only_selected_print_items(page, live_s
     checkbox.check()
     expect(page.locator('.application-packet-row')).to_have_count(1)
     expect(page.locator('#download-application-packet')).to_be_disabled()
-    page.locator('#application-document-stage').select_option('返國後')
+    page.locator('.application-template-stage[data-document-stage="返國後"] > summary').click()
+    expect(page.locator('.application-template-stage[open]')).to_have_count(1)
     expect(page.locator('.application-template-stage[open]')).to_have_attribute('data-document-stage','返國後')
     assert page.evaluate('state.account.application_stage') == 'exploring'
     expect(page.locator('.application-packet-row')).to_have_count(1)

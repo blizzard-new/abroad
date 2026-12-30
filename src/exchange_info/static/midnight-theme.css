@@ -21,8 +21,7 @@ html body.unified-shell :is(
   .application-workspace-stages [aria-current], .application-workspace-tools [aria-current],
   .partner-view-switch button[aria-pressed="true"], .pr-mode-switch button[aria-pressed="true"],
   .pr-view-toggle button[aria-pressed="true"], .pr-views button[aria-pressed="true"],
-  .pr-profile-nav button[aria-current], .calendar-day.is-selected,
-  .study-plan-step-tab.is-active, .study-plan-partner-pill.is-active,
+  .pr-profile-nav button[aria-current], .calendar-day.is-selected, .study-plan-partner-pill.is-active,
   .verified-hook-pill, .verified-window-status-pill.tone-upcoming
 ) {
   background: var(--uw-accent); color: var(--uw-on-accent);
@@ -38,7 +37,7 @@ html body.unified-shell .pr-detail .detail-tabs button[aria-selected="true"] {
   background: var(--uw-accent); color: var(--uw-on-accent); border-color: var(--uw-accent-edge);
 }
 html body.unified-shell .glass-navigation-rail .application-nav-group > summary:has(a[aria-current="page"]) a,
-html body.unified-shell :is(.application-workspace-stages [aria-current], .study-plan-step-tab.is-active) :is(small, strong, span, b),
+html body.unified-shell :is(.application-workspace-stages [aria-current]) :is(small, strong, span, b),
 html body.unified-shell .application-nav-group > summary:has(a[aria-current="page"]) .application-nav-chevron {
   color: var(--uw-on-accent); background-color: transparent;
 }

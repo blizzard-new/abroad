@@ -785,6 +785,8 @@ def test_ncu_housing_and_admission_conditions_are_visible_saved_and_period_scope
     expect(page.locator("#boot-splash")).to_be_hidden(timeout=60_000)
     expect(page.locator("#ncu-host-admission")).to_have_value("accepted")
     expect(page.locator("#ncu-housing-choice")).to_have_value("off_campus")
+    # With a target school saved, the settings come back as one line; open them to change the semester.
+    page.locator("#application-context-panel > summary").click()
     form = page.locator("#application-context-form")
     form.locator('[name="semester"]').select_option("第二學期")
     expect(page.locator("#ncu-host-admission")).to_have_value("unknown")

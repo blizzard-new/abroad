@@ -367,7 +367,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
             parts = [
                 lucide_marker,
                 picker_match.group(0),
-                '<script src="/static/home-pre-app.bundle.js?v=20261230-space-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261230-docs-1" defer></script>',
                 app_match.group(0),
                 '<script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',
@@ -613,7 +613,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/static/brand-tokens.css?v=20261029-midnight-1">
 <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1">
 <link rel="stylesheet" href="/static/seo.css?v=20261229-tidy-1">{article_head}
-<link rel="stylesheet" href="/static/midnight-theme.css?v=20261029-1">
+<link rel="stylesheet" href="/static/midnight-theme.css?v=20261230-docs-1">
 {select_assets}
 <link rel="stylesheet" href="/static/site-nav.css?v=20261230-space-1">
 <script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script></head>

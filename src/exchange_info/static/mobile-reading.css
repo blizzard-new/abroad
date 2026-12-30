@@ -261,29 +261,9 @@
     line-height: 1.7;
   }
 
-  #application-workspace .application-center-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
 
-  #application-workspace .application-center-steps li {
-    min-width: 0;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 12px;
-  }
 
-  #application-workspace .application-center-steps strong {
-    display: block;
-    white-space: normal;
-    font-size: 14px;
-    line-height: 1.6;
-  }
 
-  #application-workspace .application-center-intro {
-    font-size: 16px;
-    line-height: 1.8;
-  }
 
   /* Community cards should be readable before opening the full story. */
   body.unified-shell #community-hub#community-hub.pr-forum .community-post-card h3 {
