@@ -517,11 +517,16 @@ body.unified-shell .school-detail-view .pr-gallery .school-detail-photo-source {
 
 .pr-detail-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(28px, 4cqi, 64px); align-items: start; margin-top: clamp(24px, 3cqi, 40px); }
 .pr-detail-main { min-width: 0; }
-body.unified-shell .pr-detail .detail-primary-facts { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 170px), 1fr)); gap: 0; margin: 0; padding: 0; border: 1px solid var(--uw-line); border-radius: 20px; background: var(--glass-strong); overflow: hidden; box-shadow: none; }
-body.unified-shell .pr-detail .detail-primary-facts > div { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 16px; border: 0; border-radius: 0; background: transparent; box-shadow: 1px 0 0 0 var(--uw-line), 0 1px 0 0 var(--uw-line); }
-.pr-detail .detail-primary-facts .lucide { width: 20px; height: 20px; color: var(--uw-blue-strong); }
-.pr-detail .detail-primary-facts span { color: var(--uw-muted); font-size: 12px; }
-.pr-detail .detail-primary-facts strong { color: var(--uw-navy); font-size: 14px; line-height: 1.55; font-weight: 700; overflow-wrap: anywhere; }
+/* Short facts side by side, then one full-width row for each sentence: the label on the left, the words beside it. */
+body.unified-shell .pr-detail .detail-primary-facts { position: static; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; border: 1px solid var(--uw-line); border-radius: 20px; background: var(--glass-strong); overflow: hidden; box-shadow: none; }
+body.unified-shell .pr-detail .detail-primary-facts > div { display: grid; grid-column: span var(--span, 6); grid-template-columns: 20px minmax(0, 1fr); align-content: start; gap: 4px 12px; min-width: 0; min-height: 0; padding: 18px 20px; border: 0; border-radius: 0; background: transparent; box-shadow: 1px 0 0 0 var(--uw-line), 0 1px 0 0 var(--uw-line); }
+body.unified-shell .pr-detail .detail-primary-facts > div.is-long { grid-column: 1 / -1; grid-template-columns: 20px 112px minmax(0, 1fr); }
+.pr-detail .detail-primary-facts .lucide { width: 20px; height: 20px; margin-top: 2px; color: var(--uw-blue-strong); }
+.pr-detail .detail-primary-facts span { color: var(--uw-muted); font-size: 14px; font-weight: 500; line-height: 1.7; }
+.school-detail-view.pr-detail .detail-primary-facts > div > :is(strong, ul) { grid-column: 2; margin: 0; padding: 0; color: var(--uw-navy); font-size: 16px; font-weight: 700; line-height: 1.6; list-style: none; overflow-wrap: anywhere; }
+.school-detail-view.pr-detail .detail-primary-facts > .is-long > :is(strong, ul) { grid-column: 3; max-width: 44em; font-size: 15px; font-weight: 500; line-height: 1.75; }
+.pr-detail .detail-primary-facts .is-long li + li { margin-top: 4px; }
+.school-detail-view.pr-detail .detail-primary-facts .text-highlight { font-size: inherit; line-height: inherit; }
 body.unified-shell .pr-detail .detail-tabs { position: static; display: flex; gap: 24px; margin: 32px 0 0; padding: 0; border: 0; border-bottom: 1px solid var(--uw-line); border-radius: 0; background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
 .pr-detail .detail-tabs::-webkit-scrollbar { display: none; }
 body.unified-shell .pr-detail .detail-tabs button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 10px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: var(--uw-muted); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -867,6 +872,14 @@ body.unified-shell #community-hub#community-hub.pr-forum[data-forum-mode="boards
 
 @media (max-width: 900px) {
   body.unified-shell #community-hub#community-hub.pr-forum .global-community-feed { columns: 2 150px; }
+}
+@media (max-width: 1199px) { body.unified-shell .pr-detail .detail-primary-facts > div { gap: 4px 10px; padding-inline: 14px; } }
+/* on a phone every fact is a row: a short one beside its label, a sentence under it */
+@media (max-width: 700px) {
+  body.unified-shell .pr-detail .detail-primary-facts > div { grid-column: 1 / -1; grid-template-columns: 20px 84px minmax(0, 1fr); padding: 14px 16px; }
+  body.unified-shell .pr-detail .detail-primary-facts > div.is-long { grid-template-columns: 20px minmax(0, 1fr); }
+  .school-detail-view.pr-detail .detail-primary-facts > div > :is(strong, ul) { grid-column: 3; }
+  .school-detail-view.pr-detail .detail-primary-facts > .is-long > :is(strong, ul) { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
   body.unified-shell #community-hub#community-hub.pr-forum .community-search { order: 1; margin-left: 0; width: 100%; }

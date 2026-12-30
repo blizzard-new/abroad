@@ -10583,10 +10583,26 @@ function toggleApplication(schoolName) {
   scheduleCalendarConflictAnalysis();
 }
 
+// How much room a text needs, in Chinese characters: a Latin letter or digit takes about half of one.
+const textWidth = (value) => [...String(value ?? "")].reduce((total, char) => total + (/[\u2e80-\uffef]/.test(char) ? 1 : 0.55), 0);
+
+// One line for each statement, split at the semicolons outside brackets. Nothing is left out.
+function factLines(value) {
+  const lines = [""];
+  let depth = 0;
+  for (const char of String(value ?? "")) {
+    if ("（(【[".includes(char)) depth += 1;
+    if ("）)】]".includes(char)) depth = Math.max(0, depth - 1);
+    if (char === "\n" || (!depth && "；;".includes(char))) lines.push("");
+    else lines[lines.length - 1] += char;
+  }
+  return lines.map((line) => line.trim()).filter(Boolean);
+}
+
 function renderPrimaryFacts(item, destinationProfile = state.destinationCache.get(item.school_name)) {
   const eligibility = partnerEligibilityStatus(item);
   const deadline = partnerDeadlineReference(item);
-  const baseLang = partnerLanguageRequirement(item);
+  const baseLang = partnerLanguageRequirement(item, 240);
   const homeHasToeic = activeHomeSchool() === "長庚大學"
     || state.eligibilityProfile?.languageTest === "toeic"
     || discoveryCriteria?.test === "toeic"
@@ -10594,16 +10610,23 @@ function renderPrimaryFacts(item, destinationProfile = state.destinationCache.ge
   const langValue = homeHasToeic && cguPartnerToeicStatus(item, "") === "no_toeic"
     ? `${baseLang}（此校未列多益；各檢定無官方換算表，僅考多益者請另備該校指定檢定）`
     : baseLang;
-  return [
+  const facts = [
     ["我的資格", eligibility.label, eligibility.icon, eligibility.tone],
     [deadline.label, deadline.value, "calendar-clock", "deadline"],
     ["語言門檻", langValue, "languages", "language"],
     ["生活費參考", truncate(destinationProfile?.cost_summary || "官方費用待查核", 130), "wallet-cards", "cost"],
     ["交換名額", item.quota || (item.quota_status === "reference_only" ? (activeHomeSchool() === "淡江大學" ? "本期名額未核實" : "本季未開放") : item.quota_status === "not_published" ? "名額空白，待確認" : "依公告"), "users", "quota"],
     ["研修期間", localizedPartnerValue(item, "study_period", "study_period"), "calendar-range", "period"],
-  ]
-    .map(([label, value, icon, tone]) => `<div class="${tone || ""}"><i data-lucide="${icon}" aria-hidden="true"></i><span>${escapeHtml(label)}</span><strong>${highlightHtml(value)}</strong></div>`)
-    .join("");
+  ];
+  // Short facts share the first row and always fill it; a sentence gets the full width below, never a narrow column.
+  const short = facts.filter(([, value]) => textWidth(value) <= 18);
+  const spans = { 1: [6], 2: [3, 3], 3: [2, 2, 2], 4: [3, 3, 3, 3], 5: [2, 2, 2, 3, 3], 6: [2, 2, 2, 2, 2, 2] }[short.length];
+  const cell = ([label, value, icon, tone], span) => {
+    const lines = span ? [value] : factLines(value);
+    const text = lines.length > 1 ? `<ul>${lines.map((line) => `<li>${highlightHtml(line)}</li>`).join("")}</ul>` : `<strong>${highlightHtml(value)}</strong>`;
+    return `<div class="${tone || ""}${span ? "" : " is-long"}"${span ? ` style="--span:${span}"` : ""}><i data-lucide="${icon}" aria-hidden="true"></i><span>${escapeHtml(label)}</span>${text}</div>`;
+  };
+  return [...short.map((fact, index) => cell(fact, spans[index])), ...facts.filter((fact) => !short.includes(fact)).map((fact) => cell(fact))].join("");
 }
 
 function partnerEligibilityStatus(item) {
@@ -10615,8 +10638,8 @@ function partnerEligibilityStatus(item) {
   return { label: `${match.risks.join("、") || "目前條件不符"}`, icon: "triangle-alert", tone: "needs-review" };
 }
 
-function partnerLanguageRequirement(item) {
-  if (item.language_requirement) return truncate(item.language_requirement, 110);
+function partnerLanguageRequirement(item, limit = 110) {
+  if (item.language_requirement) return truncate(item.language_requirement, limit);
   const parts = partnerSummaryPoints(item, "eligibility_points");
   const language = parts.filter((part) => /TOEIC|IELTS|TOEFL|Duolingo|英文|英語|語文|語言|CEFR|JLPT|TOPIK/i.test(part));
   const compact = language.slice(0, 2).map((point) =>
@@ -10630,7 +10653,7 @@ function partnerLanguageRequirement(item) {
       .replace(/\s+/g, " ")
       .trim()
   );
-  return truncate(compact.join("；") || "合作校未明確標示，請開啟官方來源", 110);
+  return truncate(compact.join("；") || "合作校未明確標示，請開啟官方來源", limit);
 }
 
 function renderProgramOptions(item) {

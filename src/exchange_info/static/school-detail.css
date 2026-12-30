@@ -306,6 +306,11 @@ body.school-detail-open .workspace {
 .school-detail-view .university-facts { gap: 0 24px; padding: 22px; border-radius: 18px; background: var(--uw-surface-soft); }
 .school-detail-view .university-fact { padding: 16px 0; border-color: var(--uw-line); }
 .school-detail-view .partner-student-summary { margin-top: 32px; }
+.school-detail-view .partner-summary-groups { grid-template-columns: minmax(0, 1fr); }
+.school-detail-view .partner-summary-group:is(*, :first-child) { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 4px 24px; align-items: start; padding: 20px 0; }
+.school-detail-view .partner-summary-group + .partner-summary-group { border-top: 1px solid var(--uw-line); border-left: 0; }
+.school-detail-view .partner-summary-group .student-point-list { margin-top: 0; }
+@media (max-width: 700px) { .school-detail-view .partner-summary-group:is(*, :first-child) { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .school-detail-view .detail-source-links { margin-top: 24px; }
 
 .school-detail-view .detail-side-column {
@@ -423,7 +428,7 @@ html[data-theme="dark"] .school-detail-view {
   .school-detail-view .quick-decision-card { grid-template-columns: 1fr; }
   .school-detail-view .quick-decision-card ul { grid-column: 1; grid-row: auto; margin-left: 40px; }
   .school-detail-view .quick-decision-heading h3 { font-size: 22px; }
-  .school-detail-view .university-facts { padding: 8px 16px; }
+  .school-detail-view .university-facts { grid-template-columns: minmax(0, 1fr); padding: 8px 16px; }
   .school-detail-view .tracker-checklist { grid-template-columns: 1fr; }
   .school-detail-view .school-detail-content { scroll-margin-top: 138px; }
 }
