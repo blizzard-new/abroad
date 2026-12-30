@@ -9693,7 +9693,7 @@ window.UniWayMemberSpace = (() => {
   function loadSky() {
     skyScript ||= new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/static/gradient-ascii.js?v=20261230-gate-1";
+      script.src = "/static/gradient-ascii.js?v=20261230-rise-1";
       script.onload = resolve;
       script.onerror = () => { script.remove(); skyScript = null; reject(new Error("gradient-ascii script")); };
       document.head.append(script);
@@ -9725,7 +9725,7 @@ window.UniWayMemberSpace = (() => {
     const plain = () => { own.picture = null; host.classList.remove("is-open"); host.classList.add("is-plain"); };
     loadSky().then(() => {
       if (sky !== own) return;
-      own.picture = window.UniWayGradientAscii.mount(host, { lift: 0.2, onOpen: () => host.classList.add("is-open"), onLost: plain });
+      own.picture = window.UniWayGradientAscii.mount(host, { calm: () => [...document.querySelectorAll(".member-gate-main, .member-gate-open, .site-data-note")], onOpen: () => host.classList.add("is-open"), onLost: plain });
       if (own.picture) rest();
       else plain();
     }).catch(plain);

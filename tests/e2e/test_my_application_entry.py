@@ -293,6 +293,10 @@ def test_the_sky_is_still_for_someone_who_asked_for_less_motion(page, live_serve
     enter_public_site(page, live_server)
     go(page, "my-application")
     expect(page.locator(".gate-sky.is-open, .gate-sky.is-plain")).to_have_count(1, timeout=30_000)
+    page.wait_for_timeout(500)
+    # the light covers the page down to its bottom edge, not only the part above the words
+    foot = Image.open(BytesIO(page.screenshot(clip={"x": 0, "y": page.viewport_size["height"] - 60, "width": 60, "height": 60}))).convert("RGB")
+    assert foot.resize((1, 1)).getpixel((0, 0))[2] > 90
     clip = {"x": 0, "y": 150, "width": 300, "height": 200}
     first = page.screenshot(clip=clip)
     page.mouse.move(150, 250)

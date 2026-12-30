@@ -1,8 +1,8 @@
-/* The sky behind the sign-in page of 我的申請: a blue glow over a dark horizon, drawn in characters that scramble under the
-   pointer. Loaded only when that page opens (member-space.js), and never needed to read or use it.
+/* The picture behind the sign-in page of 我的申請: blue light that rises from the bottom of the page to its top, drawn in
+   characters that scramble under the pointer. Loaded only when that page opens (member-space.js), and never needed to read or use it.
 
-   Adapted from "Gradient ASCII" by React Bits (https://reactbits.dev/backgrounds/gradient-ascii) without React, reduced to
-   its horizon shape, with a height for the horizon, a pause and a lower idle frame rate added.
+   Adapted from "Gradient ASCII" by React Bits (https://reactbits.dev/backgrounds/gradient-ascii) without React, with its
+   own rising light in place of the shapes, and a calm area behind the words, a pause and a lower idle frame rate added.
 
    MIT + Commons Clause License Condition v1.0
 
@@ -36,7 +36,7 @@
 */
 window.UniWayGradientAscii = (() => {
   "use strict";
-  const COLORS = ["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"];
+  const COLORS = ["#1e3fd8", "#2a6cf0", "#38bdf8", "#8fd6ff"];
   const CHARACTERS = [..." =+xX0S8#@"];
   const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
   const CELL = 18; // the height of one character, in CSS pixels
@@ -46,12 +46,12 @@ window.UniWayGradientAscii = (() => {
   const GLYPH_OPACITY = 0.85;
   const GLOW = 0.2;
   const FLICKER = 0.45;
-  const SOFTNESS = 0.5;
   const FLOW = 0.5;
   const GRADIENT_OPACITY = 0.9;
   const GRAIN = 0.08;
   const SCRAMBLE_RADIUS = 0.16;
   const INTRO_SECONDS = 0.7;
+  const MAX_CALM = 3;
   const MAX_CLICKS = 4;
   const CLICK_LIFE = 1.2;
   const MAX_TRAIL = 24;
@@ -83,10 +83,9 @@ precision highp float;
 precision highp int;
 uniform float uAspect;
 uniform float uTime;
-uniform float uLift;
+uniform vec4 uCalm[3];
 uniform vec3 uRamp[8];
 uniform int uCount;
-uniform float uSoftness;
 uniform float uFlow;
 uniform vec4 uTrail[24];
 uniform float uRadius;
@@ -133,20 +132,26 @@ vec3 encode(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
-vec3 horizon(vec2 p, float time, out float order) {
-  float span = 0.5 * max(uAspect, 1.0);
-  float x = p.x / span;
-  // the horizon swells and rolls from side to side, upwards more than down: the words stand below it
-  float swell = 0.03 + 0.07 * sin(time * 0.9) + 0.06 * sin(x * 2.6 - time * 1.3) + 0.03 * sin(x * 5.2 + time * 1.7);
-  float arch = -0.17 - 0.2 * x * x + swell;
-  float soft = mix(0.05, 0.22, uSoftness);
-  float edge = p.y - arch;
-  float rim = 0.38 * smoothstep(-soft, 0.42, edge);
-  vec2 sun = vec2(0.42 * sin(time * 0.5) * span, 0.58 + 0.08 * sin(time * 0.7));
-  float spread = length((p - sun) / vec2(0.95 * span, 0.75));
-  float sky = mix(0.55, 1.0, smoothstep(0.2, 0.95, spread));
-  order = clamp(edge * 1.3, 0.0, 1.0);
-  return vec3(rim, sky, smoothstep(0.18, 0.62, edge));
+// crest after crest climbs the page, bent from side to side, with clouds that climb with it
+float light(vec2 p, float time, vec2 warp) {
+  float x = p.x / (0.5 * max(uAspect, 1.0));
+  float height = p.y + 0.5;
+  float bend = 0.15 * sin(x * 2.1 + time * 0.55) + 0.07 * sin(x * 4.7 - time * 0.8);
+  float crest = 0.5 + 0.5 * sin(6.2832 * ((height - bend - time * 0.22) * 1.2 + warp.y * uFlow * 1.4));
+  float cloud = noise(vec2(p.x * 2.4, p.y * 2.4 - time * 0.6) + warp * 1.5) - 0.5;
+  return clamp(0.13 + 0.52 * crest * crest + 0.75 * cloud + 0.14 * x * x + 0.2 * smoothstep(0.4, 0.0, height), 0.0, 1.0);
+}
+
+// 1 behind the words, falling slowly to 0 away from them
+float calm(vec2 p) {
+  float fade = clamp(uAspect * 0.2, 0.16, 0.34);
+  float most = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec4 box = uCalm[i];
+    if (box.z <= 0.0) continue;
+    most = max(most, 1.0 - smoothstep(0.0, fade, length(max(abs(p - box.xy) - box.zw, 0.0))));
+  }
+  return most;
 }
 
 vec4 tone(float t) {
@@ -158,16 +163,13 @@ vec4 tone(float t) {
 void main() {
   vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
   float time = uTime;
-  vec2 q = p - vec2(0.0, uLift);
   vec2 warp = vec2(
-    noise(q * 1.6 + vec2(0.0, time * 0.3)),
-    noise(q * 1.6 + vec2(4.3, -time * 0.24))
+    noise(p * 1.6 + vec2(0.0, -time * 0.4)),
+    noise(p * 1.6 + vec2(4.3, -time * 0.3))
   ) - 0.5;
-  q += warp * uFlow * 0.5;
-  float order = 0.0;
-  vec3 shape = horizon(q, time, order);
+  float quiet = calm(p);
 
-  float reveal = clamp((uIntro * 1.45 - order) / 0.45, 0.0, 1.0);
+  float reveal = clamp((uIntro * 1.45 - vUv.y) / 0.45, 0.0, 1.0); // opens from the bottom too
   reveal = reveal * reveal * (3.0 - 2.0 * reveal);
 
   float scramble = 0.0;
@@ -183,13 +185,13 @@ void main() {
     float d = length(p - c.xy);
     scramble = max(scramble, exp(-pow((d - c.z * 0.75) / 0.06, 2.0)) * c.w);
   }
-  vec2 t = clamp(shape.xy * mix(0.7, 1.0, reveal), 0.0, 1.0);
-  vec4 mixed = mix(tone(t.x), tone(t.y), shape.z);
+  float t = light(p, time, warp);
+  vec4 mixed = tone(mix(t, 0.4 * (1.0 - exp(-2.4 * t)), quiet)); // still moving there, never bright
   vec3 color = encode(labToRgb(mixed.rgb));
   float alpha = mixed.a * reveal;
   float dither = (hash12(gl_FragCoord.xy + uFrame * 13.7) - 0.5) / 255.0;
   outColor = clamp(vec4(color * alpha + dither, alpha + dither), 0.0, 1.0);
-  outAux = vec4(reveal, scramble, 0.0, 1.0);
+  outAux = vec4(reveal, scramble, quiet, 1.0);
 }`;
 
   const GLYPHS = `
@@ -236,7 +238,7 @@ vec4 glyphAt(vec2 px) {
   float present = step(pick, uDensity * mix(1.0, 0.3 + tone * 1.1, 0.55));
   float cutoff = smoothstep(0.03, 0.1, value);
   float coverage = sampleGlyph(index, local, coord);
-  float alpha = uOpacity * present * cutoff * coverage * mix(1.0, 0.35 + 0.65 * level, 0.55);
+  float alpha = uOpacity * present * cutoff * coverage * mix(1.0, 0.35 + 0.65 * level, 0.55) * (1.0 - 0.55 * aux.b);
   vec3 light = field.rgb * 0.55 + vec3(0.03) * field.a;
   return vec4(light * alpha, 0.6 * field.a * alpha);
 }
@@ -395,12 +397,12 @@ void main() {
     return texture;
   };
 
-  /* Draws into `host` until dispose() is called. `lift` raises the horizon, as a share of the height, and more on a page
-     taller than wide. Returns null, and leaves the host as it was, where WebGL 2 is missing or drawn by the processor,
+  /* Draws into `host` until dispose() is called. `calm` gives the elements (three at most) whose words the light must
+     stay dim behind. Returns null, and leaves the host as it was, where WebGL 2 is missing or drawn by the processor,
      which would hold up the whole page.
      The browser prepares the drawing beside the page where it can; `onOpen` is called when the opening is over, and `onLost`
      if it cannot be prepared or the browser takes the context away. */
-  function mount(host, { lift = 0, onOpen, onLost } = {}) {
+  function mount(host, { calm = () => [], onOpen, onLost } = {}) {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
     if (!gl) return null;
@@ -426,7 +428,7 @@ void main() {
         onLost?.();
         return;
       }
-      picture = paint(host, canvas, gl, programs, { lift, onOpen, onLost });
+      picture = paint(host, canvas, gl, programs, { calm, onOpen, onLost });
       if (resting) picture.pause(true);
     };
     waiting = window.setTimeout(prepare, 0);
@@ -445,7 +447,7 @@ void main() {
     };
   }
 
-  function paint(host, canvas, gl, [field, halo, blur, composite], { lift, onOpen, onLost }) {
+  function paint(host, canvas, gl, [field, halo, blur, composite], { calm, onOpen, onLost }) {
     host.append(canvas);
     const vao = gl.createVertexArray();
     const fieldTarget = createTarget(gl, 2);
@@ -453,6 +455,7 @@ void main() {
     const haloB = createTarget(gl, 1);
     const atlas = buildAtlas(gl);
     const ramp = new Float32Array(24);
+    const calmData = new Float32Array(MAX_CALM * 4);
     COLORS.forEach((color, i) => ramp.set(toLab([1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255)), i * 3));
 
     let still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -522,10 +525,9 @@ void main() {
       const f = field.uniforms;
       gl.uniform1f(f.uAspect, view.width / view.height);
       gl.uniform1f(f.uTime, time);
-      gl.uniform1f(f.uLift, view.height > view.width ? lift + 0.08 : lift); // on a phone the words start higher up
+      gl.uniform4fv(f.uCalm, calmData);
       gl.uniform3fv(f.uRamp, ramp);
       gl.uniform1i(f.uCount, COLORS.length);
-      gl.uniform1f(f.uSoftness, SOFTNESS);
       gl.uniform1f(f.uFlow, FLOW);
       gl.uniform4fv(f.uTrail, trailData);
       gl.uniform1f(f.uRadius, SCRAMBLE_RADIUS);
@@ -623,6 +625,13 @@ void main() {
       view.ratio = clamp(Math.sqrt((MAX_PIXELS * quality) / (view.width * view.height)), 0.5, Math.min(window.devicePixelRatio || 1, 2));
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+      const frameBox = host.getBoundingClientRect();
+      calmData.fill(0);
+      calm().slice(0, MAX_CALM).forEach((element, i) => {
+        const box = element.getBoundingClientRect();
+        const h = view.height;
+        calmData.set([((box.left + box.right) / 2 - frameBox.left - view.width / 2) / h, 0.5 - ((box.top + box.bottom) / 2 - frameBox.top) / h, box.width / 2 / h, box.height / 2 / h], i * 4);
+      });
       const part = (divisor) => [Math.max(1, Math.round(canvas.width / divisor)), Math.max(1, Math.round(canvas.height / divisor))];
       sizeTarget(gl, fieldTarget, ...part(2));
       sizeTarget(gl, haloA, ...part(4));
