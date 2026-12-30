@@ -305,7 +305,7 @@ def test_the_navigation_is_one_bar_across_the_top(page, live_server) -> None:
         }"""
     )
     bar = boxes["bar"]
-    assert bar[0] == 0 and bar[1] == 0 and abs(bar[2] - 1440) <= 1 and bar[3] <= 76, bar
+    assert bar[1] == 0 and bar[2] - bar[0] == 1320 and abs(bar[0] - (1440 - bar[2])) <= 1 and bar[3] <= 76, bar
     assert boxes["brand"][0] < boxes["links"][0][0], "the logo comes first, at the left"
     assert len(boxes["links"]) == 5, "首頁、學校搜尋、論壇, then 工具 and 指南"
     middles = [round((link[1] + link[3]) / 2) for link in boxes["links"]]
@@ -315,10 +315,10 @@ def test_the_navigation_is_one_bar_across_the_top(page, live_server) -> None:
     # Nothing in the page hides under it.
     first = page.evaluate("document.querySelector('.page-back-bar').getBoundingClientRect().top")
     assert first >= bar[3] - 1, (first, bar)
-    # Hovering it does not widen it into a column.
-    page.mouse.move(60, 30)
+    # Hovering it does not change its width.
+    page.mouse.move(100, 30)
     page.wait_for_timeout(300)
-    assert page.evaluate("document.querySelector('#glass-navigation').getBoundingClientRect().width") >= 1439
+    assert page.evaluate("document.querySelector('#glass-navigation').getBoundingClientRect().width") == 1320
 
 
 def test_application_workspace_tools_are_available_on_demand(page, live_server) -> None:
