@@ -23,7 +23,7 @@
 .article-heading .lead, .article-takeaways { overflow-wrap: anywhere; }
 .article-byline { color: var(--muted); font-size: .85rem; line-height: 1.9; }
 .article-layout { display: grid; grid-template-columns: 220px minmax(0, 820px); gap: 2rem; justify-content: center; }
-.article-toc { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto; }
+.article-toc { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; }
 .article-toc details { background: var(--glass-surface); padding: 1.3rem; border: 1px solid var(--line); border-radius: .8rem; }
 .article-toc summary { font-size: .96rem; }
 .article-toc ol { padding-left: 1.2rem; margin-bottom: 0; font-size: .85rem; line-height: 1.75; }

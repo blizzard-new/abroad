@@ -105,7 +105,7 @@ def test_the_navigation_is_a_top_bar_on_classic_and_metro_pages_alike(page, live
     page.set_viewport_size({"width": 1440, "height": 900})
     enter_public_site(page, live_server, route)
     bar = page.locator("#glass-navigation").bounding_box()
-    assert bar["x"] == 0 and bar["y"] == 0 and bar["width"] >= 1439 and bar["height"] <= 76
+    assert bar["x"] == 60 and bar["y"] == 0 and bar["width"] == 1320 and bar["height"] <= 76
     links = [page.locator(f'#glass-navigation a[data-public-route="{name}"]').bounding_box() for name in ("home", "partners", "forum")]
     assert len({round(box["y"]) for box in links}) == 1 and links[0]["x"] < links[1]["x"] < links[2]["x"]
 

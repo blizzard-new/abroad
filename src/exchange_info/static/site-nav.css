@@ -1,6 +1,6 @@
-/* The navigation bar: one design for the app and for server-written pages. It has no colour of its own: it shows the same
-   background as the page under it. The public pages stand in a capsule at its centre, and 我的申請 (the signed-in space) is
-   set apart at the right end. The older sheets style the same elements with !important, so the selectors repeat the bar's id
+/* The navigation bar: one design for the app and for server-written pages. At the top of a page it has no ground of its own:
+   its parts stand on the page, the public pages in a capsule at the centre and 我的申請 (the signed-in space) set apart at the
+   right end. Once the page moves, the bar floats over it as one capsule of frosted glass, clear of the window's edges. The older sheets style the same elements with !important, so the selectors repeat the bar's id
    and the boxes below say it too. */
 
 :root {
@@ -19,9 +19,13 @@
   --bar-panel-shadow: 0 24px 56px -20px rgba(23, 35, 58, .38);
   --bar-font: Poppins, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --bar-cta: linear-gradient(100deg, #2358dd, #0b75a3);
+  --bar-glass: rgba(255, 255, 255, .7);
+  --bar-glass-shadow: 0 14px 34px -20px rgba(23, 35, 58, .45);
 }
-/* on a dark page: the dark theme, and the member space's frame */
-html[data-theme="dark"], html[data-skin="metro"] body.unified-shell.member-space :is(#glass-navigation, .glass-mobile-header) {
+/* on a dark page: the dark theme, the member space's frame, and the sky of its sign-in page */
+html[data-theme="dark"], html[data-skin="metro"] body.unified-shell:is(.member-space, .gate-sky-on) :is(#glass-navigation, .glass-mobile-header) {
+  --bar-glass: rgba(9, 16, 36, .74);
+  --bar-glass-shadow: 0 14px 34px -18px rgba(0, 0, 0, .7);
   --bar-ink: #ffffff;
   --bar-ink-2: rgba(255, 255, 255, .84);
   --bar-ink-3: rgba(255, 255, 255, .72);
@@ -34,24 +38,27 @@ html[data-theme="dark"], html[data-skin="metro"] body.unified-shell.member-space
   --bar-ok: #7fe0b6;
   --bar-focus: #7cc4ff;
 }
-html[data-theme="dark"] { --bar-panel: #161e2e; --bar-panel-shadow: 0 28px 60px -18px rgba(0, 0, 0, .7); }
-/* the member space's menus are light panels, like the page they open over */
-html:not([data-theme="dark"]) body.member-space #glass-navigation .nav-panel {
+html[data-theme="dark"] { --bar-glass: rgba(15, 20, 31, .62); --bar-panel: #161e2e; --bar-panel-shadow: 0 28px 60px -18px rgba(0, 0, 0, .7); }
+/* the member space's white sheet passes below its bar: the glass keeps the blue of the frame */
+html:not([data-theme="dark"])[data-skin="metro"] body.unified-shell.member-space :is(#glass-navigation, .glass-mobile-header) { --bar-glass: rgba(14, 36, 92, .86); }
+/* in the light theme their menus are light panels all the same */
+html:not([data-theme="dark"]) body:is(.member-space, .gate-sky-on) #glass-navigation .nav-panel {
   --bar-ink: #17233a; --bar-ink-2: #37445c; --bar-ink-3: #55627a; --bar-line: rgba(23, 35, 58, .16); --bar-hover: rgba(23, 35, 58, .09); --bar-focus: #1f62d8;
 }
 
-/* The app's bar stays in place while the page moves under it, so it paints the page's own background once more: the same
-   layer, as large as the window, of which only the strip behind the bar is kept. No seam shows, and no text runs through. */
-body.unified-shell { --page-paint: var(--uw-page-bg); }
-html[data-skin="metro"] body.unified-shell:not(.member-space) { --page-paint: var(--mt-ground); }
-@media (min-width: 901px) {
-  #glass-navigation.glass-navigation-rail::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; display: block; height: 100vh; background: var(--page-paint); clip-path: inset(0 0 calc(100% - 68px)); pointer-events: none; }
+/* The glass: a layer behind the bar's own parts, which do not move when it appears. */
+:is(#glass-navigation.glass-navigation-rail, .glass-mobile-header, .site-bar)::before {
+  content: ""; position: absolute; z-index: -1; inset: var(--bar-inset); display: block; box-sizing: border-box; border: 1px solid var(--bar-line); border-radius: 31px; opacity: 0;
+  background: var(--bar-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--bar-glass-shadow); transition: opacity 180ms ease; pointer-events: none;
 }
+@media (min-width: 901px) { #glass-navigation.glass-navigation-rail, .site-bar { --bar-inset: 6px 0; } }
 @media (max-width: 900px) {
-  body.unified-shell .glass-mobile-header::before { content: ""; position: absolute; z-index: -1; inset: 0; display: block; background: var(--page-paint); background-position: 0 0; background-size: 100vw 100vh; background-repeat: no-repeat; pointer-events: none; }
+  .glass-mobile-header, .site-bar { --bar-inset: 3px 6px; }
+  #glass-navigation.glass-navigation-rail::before { content: none; }
 }
-/* a line appears only once something has scrolled under the bar */
-html.is-scrolled body.unified-shell :is(#glass-navigation.glass-navigation-rail, .glass-mobile-header) { box-shadow: 0 1px 0 var(--bar-line) !important; }
+/* the sky is too bright at the top for words of any colour, so the glass is there from the start */
+:is(html.is-scrolled body, body.gate-sky-on) :is(#glass-navigation.glass-navigation-rail, .glass-mobile-header, .site-bar)::before, .site-bar.is-open::before { opacity: 1; }
+@media (prefers-reduced-transparency: reduce) { :root, html[data-theme="dark"] { --bar-glass: var(--bar-panel); } }
 
 .nav-menu > summary { list-style: none; cursor: pointer; }
 .site-bar .nav-menu.nav-menu { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -71,18 +78,24 @@ html.is-scrolled body.unified-shell :is(#glass-navigation.glass-navigation-rail,
 /* ---------- Wide: the bar ---------- */
 @media (min-width: 901px) {
   html body.unified-shell #glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail, html body.reading-shell .site-bar.site-bar {
-    display: flex !important; align-items: center !important; box-sizing: border-box; height: 68px !important; padding: 0 24px !important; gap: 12px !important;
+    display: flex !important; align-items: center !important; box-sizing: border-box; height: 68px !important; padding: 0 8px 0 18px !important; gap: 12px !important;
     border: 0 !important; border-radius: 0 !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none; color: var(--bar-ink);
+    transition: translate 180ms ease;
   }
-  html body.reading-shell .site-bar.site-bar { position: relative; z-index: 60; max-width: none; margin: 0; }
+  /* as wide as the pages' own column with a little to spare on each side; the page shows, and can be used, beyond both ends */
+  html body.unified-shell #glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail { inset: 0 max(12px, calc(50% - 660px)) auto !important; }
+  html body.reading-shell .site-bar.site-bar { position: sticky; z-index: 60; top: 0; max-width: none; margin: 0 max(12px, calc(50% - 660px)); }
+  html:is(.is-scrolled, :has(body.gate-sky-on)) body :is(#glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail, .site-bar.site-bar) { translate: 0 4px; }
   html body.unified-shell #glass-navigation#glass-navigation#glass-navigation .uniway-header-brand strong, html body.reading-shell .site-bar .brand { color: var(--bar-ink) !important; }
 
   /* the capsule: centred on the bar, whatever stands left and right of it */
   :is(#glass-navigation#glass-navigation#glass-navigation .uniway-public-nav, #site-menu#site-menu#site-menu) { position: static !important; order: 9; flex: 0 0 auto !important; width: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill {
     position: absolute; z-index: 2; top: 11px; left: 50%; display: flex; align-items: center; gap: 2px; box-sizing: border-box; height: 46px; padding: 0 4px; transform: translateX(-50%);
-    border: 1px solid var(--bar-line); border-radius: 999px; background: var(--bar-fill);
+    border: 1px solid var(--bar-line); border-radius: 999px; background: var(--bar-fill); transition: background-color 180ms ease, border-color 180ms ease;
   }
+  /* inside the glass, the one capsule is enough */
+  :is(html.is-scrolled body, body.gate-sky-on) :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill { border-color: transparent; background: none; }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill > a, :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-menu > summary {
     display: flex !important; align-items: center; justify-content: center; gap: 5px !important; box-sizing: border-box; height: 36px !important; padding: 0 17px !important; border-radius: 999px !important;
     color: var(--bar-ink-2) !important; font: 500 15px/1 var(--bar-font) !important; white-space: nowrap;
@@ -93,7 +106,7 @@ html.is-scrolled body.unified-shell :is(#glass-navigation.glass-navigation-rail,
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-menu[open] .nav-menu-chevron { transform: rotate(180deg); }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill > a:hover, :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-menu > summary:hover,
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-menu[open] > summary { background: var(--bar-hover) !important; color: var(--bar-ink) !important; }
-  :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) :is(.nav-pill > a, .nav-menu > summary)[aria-current] { background: var(--bar-on) !important; box-shadow: var(--bar-on-shadow); color: var(--bar-on-ink) !important; font-weight: 700 !important; }
+  :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) :is(.nav-pill > a, .nav-menu > summary)[aria-current] { background: var(--bar-on) !important; box-shadow: var(--bar-on-shadow) !important; color: var(--bar-on-ink) !important; font-weight: 700 !important; }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill > a > span { color: inherit !important; }
 
   /* the right end */
@@ -178,13 +191,15 @@ html.is-scrolled body.unified-shell :is(#glass-navigation.glass-navigation-rail,
 @keyframes nav-panel-in { from { opacity: 0; translate: 0 -6px; } }
 
 @media (min-width: 1440px) {
-  body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button { max-width: 176px !important; }
+  body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button { max-width: 140px !important; }
 }
 
 /* Below 1280px the capsule cannot stand in the middle without meeting the right end: it follows the name instead. */
 @media (min-width: 901px) and (max-width: 1279px) {
-  html body.unified-shell #glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail, html body.reading-shell .site-bar.site-bar { padding: 0 16px !important; gap: 8px !important; }
-  :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill { left: 158px; transform: none; }
+  html body.unified-shell #glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail, html body.reading-shell .site-bar.site-bar { padding: 0 8px 0 14px !important; gap: 8px !important; }
+  html body.unified-shell #glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail { inset-inline: 8px !important; }
+  html body.reading-shell .site-bar.site-bar { margin-inline: 8px; }
+  :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill { left: 150px; transform: none; }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-pill > a, :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-menu > summary { padding: 0 13px !important; }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-panel { left: 0; transform: none; }
 }
@@ -201,8 +216,9 @@ html[data-skin="metro"] body.unified-shell:not(#none#none#none#none)::before { c
 @media (max-width: 900px) {
   /* the bar at the top of the app and of the server-written pages */
   html body.unified-shell:not(#none#none) .glass-mobile-header, html body.reading-shell .site-bar.site-bar {
-    border: 0 !important; background: none !important; color: var(--bar-ink);
+    border: 0 !important; background: none !important; color: var(--bar-ink); transition: translate 180ms ease;
   }
+  html:is(.is-scrolled, :has(body.gate-sky-on)) body :is(.glass-mobile-header, .site-bar.site-bar) { translate: 0 4px; }
   html body.unified-shell:not(#none#none) .glass-mobile-header { width: auto; margin: 0 !important; padding: 9px 14px !important; border-radius: 0 !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html body.unified-shell:not(#none#none) .glass-mobile-header :is(a:not(.mobile-guide-link), a:not(.mobile-guide-link) strong) { color: var(--bar-ink) !important; }
   html body.unified-shell:not(#none#none) .glass-mobile-header .icon-button { border: 1px solid var(--bar-line) !important; border-radius: 50% !important; background: var(--bar-fill) !important; box-shadow: none; color: var(--bar-ink) !important; }
@@ -235,13 +251,14 @@ html[data-skin="metro"] body.unified-shell:not(#none#none#none#none)::before { c
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) a.nav-cta > span { display: inline !important; color: inherit !important; font: inherit !important; }
   :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) a.nav-cta > :is(svg, .lucide) { display: block !important; width: 18px; height: 18px; color: inherit !important; }
 
-  html body.reading-shell .site-bar.site-bar { position: relative; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: none; margin: 0; padding: 9px 14px; border-radius: 0; box-shadow: none; }
+  html body.reading-shell .site-bar.site-bar { position: sticky; z-index: 60; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: none; margin: 0; padding: 9px 14px 9px 20px; border-radius: 0; box-shadow: none; }
   .site-bar .brand { color: var(--bar-ink); }
   .site-bar .reading-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .site-bar .reading-menu-toggle:not([hidden]) { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--bar-line); border-radius: 50%; background: var(--bar-fill); color: var(--bar-ink); cursor: pointer; }
   .site-bar .reading-menu-toggle svg { width: 20px; height: 20px; }
-  .site-bar #site-menu { order: 3; display: block; width: 100%; margin: 0; padding: 8px 0 12px; overflow: visible; }
+  .site-bar #site-menu { order: 3; display: block; box-sizing: border-box; width: 100%; max-height: calc(100dvh - 84px); margin: 0; padding: 8px 0 12px; overflow: auto; overscroll-behavior: contain; }
   .site-bar.has-toggle:not(.is-open) #site-menu { display: none; }
+  .site-bar.is-open { --bar-glass: var(--bar-panel); }
   .site-bar .nav-menu.nav-menu { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--bar-line); }
   #site-menu#site-menu#site-menu .nav-menu > summary { color: var(--bar-ink-3); }
   #site-menu#site-menu#site-menu a[aria-current="page"]:not(.nav-cta) { background: var(--bar-hover) !important; }
@@ -253,4 +270,6 @@ html[data-theme="dark"] .site-bar .reading-theme-toggle .is-moon, html:not([data
 .site-bar .brand img { flex: none; }
 :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) :is(a, .nav-menu)[hidden], :is(#glass-navigation#glass-navigation#glass-navigation, #site-menu#site-menu#site-menu) .nav-panel-foot:has(> a[hidden]) { display: none !important; }
 @media print { .site-bar { display: none; } }
-@media (prefers-reduced-motion: reduce) { .nav-menu-chevron, .nav-feature > img, .nav-cta svg { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .nav-menu-chevron, .nav-feature > img, .nav-cta svg, .nav-pill, .site-bar, .glass-mobile-header, #glass-navigation.glass-navigation-rail::before, .glass-mobile-header::before, .site-bar::before { transition: none !important; } }
+/* the bar stands over the page: a heading that a link leads to stops below it */
+html:has(body.reading-shell) { scroll-padding-top: 84px; }

@@ -1724,7 +1724,7 @@ window.UniWayDiscoveryUI = {
 /* The menus of the navigation bar, on the app and on server-written pages. A mouse opens them on hover, a click or a key
    press opens and keeps them; without this file they are plain disclosures. In the narrow layout they are open lists. */
 (() => {
-  // The bar has the page's own background; a line under it says that something has scrolled beneath.
+  // At the top of a page the bar stands on the page itself; once the page moves, it floats above as a glass capsule.
   const mark = () => document.documentElement.classList.toggle("is-scrolled", window.scrollY > 4);
   window.addEventListener("scroll", mark, { passive: true });
   mark();
@@ -9679,9 +9679,56 @@ window.UniWayMemberSpace = (() => {
     return !state.account && MEMBER_PAGES.has(pageOf(stripHashParams(hash)));
   }
 
+  // The picture behind it (gradient-ascii.js) is fetched and drawn only while a signed-out visitor is on this page.
+  let sky = null;
+  let skyScript = null;
+  function loadSky() {
+    skyScript ||= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/static/gradient-ascii.js?v=20261230-sky-1";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); skyScript = null; reject(new Error("gradient-ascii script")); };
+      document.head.append(script);
+    });
+    return skyScript;
+  }
+
+  function showSky(on) {
+    document.body.classList.toggle("gate-sky-on", on);
+    if (!on) {
+      sky?.dialog.disconnect();
+      sky?.picture?.dispose();
+      sky?.host.remove();
+      sky = null;
+      return;
+    }
+    if (sky) return;
+    const host = document.createElement("div");
+    host.className = "gate-sky";
+    host.setAttribute("aria-hidden", "true");
+    document.body.append(host);
+    const own = { host, picture: null, dialog: null };
+    const authDialog = $("#auth-dialog");
+    // the sign-in window blurs what is behind it, so nothing there needs to move
+    const rest = () => own.picture?.pause(!authDialog.hidden);
+    own.dialog = new MutationObserver(rest);
+    own.dialog.observe(authDialog, { attributes: true, attributeFilter: ["hidden"] });
+    sky = own;
+    const plain = () => { own.picture = null; host.classList.add("is-plain"); };
+    // not before the loading screen is gone: it would hide the opening, and the page comes first
+    loadSky().then(() => appReady).then(() => {
+      if (sky !== own) return;
+      own.picture = window.UniWayGradientAscii.mount(host, { lift: 0.2, onLost: plain });
+      if (own.picture) rest();
+      else plain();
+    }).catch(plain);
+  }
+
   function renderGate() {
     const host = $("#member-gate");
-    if (!host || page !== "member-gate") return;
+    const shown = Boolean(host) && page === "member-gate";
+    showSky(shown && state.authRestoreState === "anonymous");
+    if (!shown) return;
     const target = pageOf(stripHashParams());
     const name = target === "my-application" ? "" : UNIVERSITY_PAGE_TITLES[target] || "";
     if (state.authRestoreState === "pending") {
@@ -9704,15 +9751,15 @@ window.UniWayMemberSpace = (() => {
             <button type="button" class="md-btn md-btn-outline md-secondary" data-gate-auth="register">建立帳號</button>
           </div>
         </div>
-        <div class="member-gate-open">
-          <h2>不用登入就能看</h2>
+        <nav class="member-gate-open" aria-labelledby="member-gate-open-title">
+          <h2 id="member-gate-open-title">不用登入就能看</h2>
           <ul>
             <li><a href="#partners"><i data-lucide="search" aria-hidden="true"></i><span><strong>學校搜尋</strong><small>合作學校、名額與語言門檻</small></span></a></li>
             <li><a href="#credit-map"><i data-lucide="map" aria-hidden="true"></i><span><strong>學分抵免地圖</strong><small>其他同學的抵免結果</small></span></a></li>
             <li><a href="#deadlines"><i data-lucide="calendar-clock" aria-hidden="true"></i><span><strong>官方期限</strong><small>各校公告的截止日</small></span></a></li>
             <li><a href="#forum"><i data-lucide="messages-square" aria-hidden="true"></i><span><strong>論壇</strong><small>心得、學長姐與二手轉讓</small></span></a></li>
           </ul>
-        </div>
+        </nav>
       </div>`;
     initIcons(host);
   }

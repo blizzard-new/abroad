@@ -66,7 +66,8 @@ def test_verified_catalog_search_map_and_saved_school(page, live_server, width):
     expect(page.locator(".workspace-sync-control")).to_be_visible()
     if width > 900:
         bar = page.locator("#glass-navigation").bounding_box()
-        assert bar["x"] == 0 and bar["width"] == width and bar["height"] <= 76
+        # it stands in a column of its own, as far from the left edge as from the right
+        assert bar["width"] <= 1320 and abs(bar["x"] * 2 + bar["width"] - width) <= 1 and bar["height"] <= 76
     expect(page.locator("#account-workspace-sync-label")).to_have_text("已同步")
     page.locator('.uniway-public-nav [data-public-route="partners"]').click()
     page.locator('[data-partner-view="list"]').click()

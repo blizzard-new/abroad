@@ -1,7 +1,7 @@
 /* The menus of the navigation bar, on the app and on server-written pages. A mouse opens them on hover, a click or a key
    press opens and keeps them; without this file they are plain disclosures. In the narrow layout they are open lists. */
 (() => {
-  // The bar has the page's own background; a line under it says that something has scrolled beneath.
+  // At the top of a page the bar stands on the page itself; once the page moves, it floats above as a glass capsule.
   const mark = () => document.documentElement.classList.toggle("is-scrolled", window.scrollY > 4);
   window.addEventListener("scroll", mark, { passive: true });
   mark();

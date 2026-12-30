@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src/exchange_info/static"
 LOCK = ROOT / "tests/static_asset_versions.json"
-SOURCES = [STATIC / "index.html", STATIC / "privacy.html", STATIC / "terms.html", STATIC / "app.js", ROOT / "src/exchange_info/seo.py"]
+SOURCES = [STATIC / "index.html", STATIC / "privacy.html", STATIC / "terms.html", STATIC / "app.js", STATIC / "member-space.js", ROOT / "src/exchange_info/seo.py"]
 REFERENCE = re.compile(r"/static/([A-Za-z0-9_./-]+\.(?:js|css))\?v=([A-Za-z0-9._-]+)")
 
 
