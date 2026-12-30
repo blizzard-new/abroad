@@ -214,7 +214,15 @@ def test_llms_txt_maps_public_pages_with_absolute_urls_and_the_availability_cave
         "https://app.uniway-tw.com/llms-full.txt",
     }
     assert expected <= set(urls)
-    assert not any("/guides/ai-english-" in url for url in urls)
+    for slug in NOINDEX_GUIDE_SLUGS:
+        assert f"https://app.uniway-tw.com/guides/{slug}" not in urls
+    for slug in (
+        "toeic-listening-reading-preparation",
+        "toeic-part-five-word-forms",
+        "toeic-part-five-prepositions-conjunctions",
+        "ai-english-vocabulary-practice",
+    ):
+        assert f"https://app.uniway-tw.com/guides/{slug}" in urls
     assert response.text.index("## 年度公開交換數據") < response.text.index("## 交換學生免費工具") < response.text.index("## 核心交換申請、費用與補助指南") < response.text.index("## 母校交換指南")
     # Partner pages number in the thousands and belong in the sitemap, not here.
     assert not any("/partners/" in url and "/schools/" in url for url in urls)
