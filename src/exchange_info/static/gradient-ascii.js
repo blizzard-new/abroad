@@ -59,6 +59,8 @@ window.UniWayGradientAscii = (() => {
   const TRAIL_STEP = 0.015;
   const IDLE_FRAME = 1000 / 30; // the sky drifts slowly: half the frames look the same and cost half the battery
   const MAX_PIXELS = 2_600_000;
+  const SLOW_GAP = 45; // milliseconds between two frames from which a device counts as struggling
+  const SLOW_LIMIT = 12;
 
   const VERTEX = `#version 300 es
 out vec2 vUv;
@@ -363,6 +365,12 @@ void main() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   };
 
+  // failIfMajorPerformanceCaveat is meant for this, but Chrome lets its own software drawing through.
+  const drawnByProcessor = (gl) => {
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    return Boolean(info) && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  };
+
   const buildAtlas = (gl) => {
     const canvas = document.createElement("canvas");
     canvas.width = ATLAS_W * CHARACTERS.length;
@@ -386,11 +394,16 @@ void main() {
   };
 
   /* Draws into `host` until dispose() is called. `lift` raises the horizon, as a share of the height. Returns null, and
-     leaves the host as it was, where WebGL 2 is missing; `onLost` is called if the browser takes the context away. */
+     leaves the host as it was, where WebGL 2 is missing or drawn by the processor, which would hold up the whole page.
+     `onLost` is called if the browser takes the context away. */
   function mount(host, { lift = 0, onLost } = {}) {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
     if (!gl) return null;
+    if (drawnByProcessor(gl)) {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return null;
+    }
     const programs = [FIELD, HALO, BLUR, COMPOSITE].map((source) => link(gl, source));
     const [field, halo, blur, composite] = programs;
     if (!programs.every((item) => item && resolve(gl, item))) {
@@ -406,7 +419,7 @@ void main() {
     const ramp = new Float32Array(24);
     COLORS.forEach((color, i) => ramp.set(toLab([1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255)), i * 3));
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const view = { width: 1, height: 1, ratio: 1 };
     const clickData = new Float32Array(MAX_CLICKS * 4);
     const clicks = [];
@@ -419,6 +432,9 @@ void main() {
     let grainClock = 0;
     let raf = 0;
     let last = 0;
+    let tick = 0;
+    let slow = 0;
+    let quality = 1;
     let paused = false;
     let disposed = false;
 
@@ -519,6 +535,7 @@ void main() {
     const frame = (now) => {
       raf = 0;
       if (disposed || paused || document.hidden || gl.isContextLost()) return;
+      if (struggling(now)) return ease();
       const lively = intro < 1 || trail.length || clicks.length;
       if (!lively && last && now - last < IDLE_FRAME - 2) return wake();
       const seconds = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
@@ -535,6 +552,24 @@ void main() {
       draw();
       wake();
     };
+    const struggling = (now) => {
+      const gap = tick ? now - tick : 0;
+      tick = now;
+      slow = Math.max(0, slow + (gap > SLOW_GAP ? 1 : -1));
+      return slow > SLOW_LIMIT;
+    };
+    // Fewer pixels first; a device that cannot keep up even then gets one finished picture.
+    const ease = () => {
+      slow = 0;
+      quality /= 2;
+      if (quality < 0.2) {
+        still = true;
+        intro = 1;
+        trailData.fill(0);
+        clickData.fill(0);
+      }
+      resize();
+    };
     // Someone who asked for less motion gets one finished picture, drawn again only when the window changes size.
     function wake() {
       if (!raf && !disposed && !paused && !still && !document.hidden) raf = requestAnimationFrame(frame);
@@ -544,7 +579,7 @@ void main() {
       if (disposed || gl.isContextLost()) return;
       view.width = Math.max(1, host.clientWidth);
       view.height = Math.max(1, host.clientHeight);
-      view.ratio = clamp(Math.sqrt(MAX_PIXELS / (view.width * view.height)), 0.75, Math.min(window.devicePixelRatio || 1, 2));
+      view.ratio = clamp(Math.sqrt((MAX_PIXELS * quality) / (view.width * view.height)), 0.5, Math.min(window.devicePixelRatio || 1, 2));
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
       const part = (divisor) => [Math.max(1, Math.round(canvas.width / divisor)), Math.max(1, Math.round(canvas.height / divisor))];
@@ -586,7 +621,7 @@ void main() {
       clicks.length = Math.min(clicks.length, MAX_CLICKS);
       wake();
     };
-    const onVisibility = () => { last = 0; wake(); };
+    const onVisibility = () => { last = 0; tick = 0; wake(); };
 
     function dispose() {
       if (disposed) return;
@@ -611,7 +646,7 @@ void main() {
       onLost?.();
     });
     resize();
-    return { dispose, pause(value) { paused = value; last = 0; wake(); } };
+    return { dispose, pause(value) { paused = value; last = 0; tick = 0; wake(); } };
   }
 
   return { mount };

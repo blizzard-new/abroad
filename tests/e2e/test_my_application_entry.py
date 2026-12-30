@@ -144,8 +144,19 @@ def test_the_sign_in_page_and_the_dashboard_fit_every_screen(page, live_server, 
     expect(page.locator(ENTRY)).to_be_visible()
 
 
+# The page turns down WebGL that the processor draws, which is all a test machine has. The first script hides that, so the
+# picture is drawn; the other two stand for the visitors who do not get it.
+HIDE_RENDERER = """const find = WebGL2RenderingContext.prototype.getExtension;
+WebGL2RenderingContext.prototype.getExtension = function (name) { return name === "WEBGL_debug_renderer_info" ? null : find.call(this, name); };"""
+NO_WEBGL = """const get = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === "webgl2" ? null : get.call(this, type, ...rest); };"""
+NO_GRAPHICS_CARD = """const read = WebGL2RenderingContext.prototype.getParameter;
+WebGL2RenderingContext.prototype.getParameter = function (name) { return name === 37446 ? "Google SwiftShader" : read.call(this, name); };"""
+
+
 def test_the_sky_behind_the_sign_in_page_comes_and_goes_with_it(page, live_server):
     use_school(page)
+    page.add_init_script(HIDE_RENDERER)
     loaded = []
     page.on("request", lambda request: loaded.append(request.url) if "gradient-ascii" in request.url else None)
     enter_public_site(page, live_server)
@@ -170,10 +181,10 @@ def test_the_sky_behind_the_sign_in_page_comes_and_goes_with_it(page, live_serve
     assert len(loaded) == 1  # a signed-in student never fetches it
 
 
-def test_the_sign_in_page_stays_readable_without_webgl(page, live_server):
+@pytest.mark.parametrize("machine", [NO_WEBGL, NO_GRAPHICS_CARD], ids=["no-webgl", "no-graphics-card"])
+def test_the_sign_in_page_stays_readable_without_the_picture(page, live_server, machine):
     use_school(page)
-    page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === "webgl2" ? null : get.call(this, type, ...rest); };""")
+    page.add_init_script(machine)
     enter_public_site(page, live_server)
     go(page, "my-application")
     expect(page.locator(".gate-sky.is-plain")).to_have_count(1)
@@ -183,6 +194,7 @@ def test_the_sign_in_page_stays_readable_without_webgl(page, live_server):
 
 def test_the_sky_is_still_for_someone_who_asked_for_less_motion(page, live_server):
     use_school(page)
+    page.add_init_script(HIDE_RENDERER)
     page.emulate_media(reduced_motion="reduce")
     enter_public_site(page, live_server)
     go(page, "my-application")

@@ -9715,7 +9715,8 @@ window.UniWayMemberSpace = (() => {
     own.dialog.observe(authDialog, { attributes: true, attributeFilter: ["hidden"] });
     sky = own;
     const plain = () => { own.picture = null; host.classList.add("is-plain"); };
-    loadSky().then(() => {
+    // not before the loading screen is gone: it would hide the opening, and the page comes first
+    loadSky().then(() => appReady).then(() => {
       if (sky !== own) return;
       own.picture = window.UniWayGradientAscii.mount(host, { lift: 0.2, onLost: plain });
       if (own.picture) rest();
