@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 
 from exchange_info.legal_pages import TERMS_VERSION
 
-from .conftest import open_navigation
+from .conftest import open_sign_in
 
 PROVIDERS = [
     {"provider": "email", "enabled": False},
@@ -13,7 +13,6 @@ PROVIDERS = [
     {"provider": "facebook", "enabled": False},
     {"provider": "apple", "enabled": False},
 ]
-ACCOUNT_BUTTON = "#account-button:visible, #global-mobile-account-button:visible, #mobile-account-button:visible"
 
 
 def prepare(page, live_server):
@@ -33,9 +32,7 @@ def open_dialog(page, live_server):
     page.goto(f"{live_server.base_url}/#home")
     page.reload()  # the same address twice is not a navigation, so a dialog left open would stay open
     page.wait_for_load_state("networkidle", timeout=60_000)
-    open_navigation(page)
-    page.locator(ACCOUNT_BUTTON).first.click()
-    expect(page.locator("#auth-dialog")).to_be_visible()
+    open_sign_in(page)
 
 
 def test_google_waits_for_the_tick_then_goes_on_with_the_version(page, live_server):

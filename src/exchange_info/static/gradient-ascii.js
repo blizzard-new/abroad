@@ -45,13 +45,13 @@ window.UniWayGradientAscii = (() => {
   const DENSITY = 0.8;
   const GLYPH_OPACITY = 0.85;
   const GLOW = 0.2;
-  const FLICKER = 0.2;
+  const FLICKER = 0.45;
   const SOFTNESS = 0.5;
   const FLOW = 0.5;
   const GRADIENT_OPACITY = 0.9;
   const GRAIN = 0.08;
-  const SCRAMBLE_RADIUS = 0.1;
-  const INTRO_SECONDS = 2.4;
+  const SCRAMBLE_RADIUS = 0.16;
+  const INTRO_SECONDS = 0.7;
   const MAX_CLICKS = 4;
   const CLICK_LIFE = 1.2;
   const MAX_TRAIL = 24;
@@ -136,11 +136,13 @@ vec3 encode(vec3 c) {
 vec3 horizon(vec2 p, float time, out float order) {
   float span = 0.5 * max(uAspect, 1.0);
   float x = p.x / span;
-  float arch = -0.17 - 0.2 * x * x + 0.02 * sin(time * 0.6);
+  // the horizon swells and rolls from side to side, upwards more than down: the words stand below it
+  float swell = 0.03 + 0.07 * sin(time * 0.9) + 0.06 * sin(x * 2.6 - time * 1.3) + 0.03 * sin(x * 5.2 + time * 1.7);
+  float arch = -0.17 - 0.2 * x * x + swell;
   float soft = mix(0.05, 0.22, uSoftness);
   float edge = p.y - arch;
   float rim = 0.38 * smoothstep(-soft, 0.42, edge);
-  vec2 sun = vec2(0.08 * sin(time * 0.31) * span, 0.58);
+  vec2 sun = vec2(0.42 * sin(time * 0.5) * span, 0.58 + 0.08 * sin(time * 0.7));
   float spread = length((p - sun) / vec2(0.95 * span, 0.75));
   float sky = mix(0.55, 1.0, smoothstep(0.2, 0.95, spread));
   order = clamp(edge * 1.3, 0.0, 1.0);
@@ -161,7 +163,7 @@ void main() {
     noise(q * 1.6 + vec2(0.0, time * 0.3)),
     noise(q * 1.6 + vec2(4.3, -time * 0.24))
   ) - 0.5;
-  q += warp * uFlow * 0.18;
+  q += warp * uFlow * 0.5;
   float order = 0.0;
   vec3 shape = horizon(q, time, order);
 
@@ -393,10 +395,12 @@ void main() {
     return texture;
   };
 
-  /* Draws into `host` until dispose() is called. `lift` raises the horizon, as a share of the height. Returns null, and
-     leaves the host as it was, where WebGL 2 is missing or drawn by the processor, which would hold up the whole page.
-     `onLost` is called if the browser takes the context away. */
-  function mount(host, { lift = 0, onLost } = {}) {
+  /* Draws into `host` until dispose() is called. `lift` raises the horizon, as a share of the height, and more on a page
+     taller than wide. Returns null, and leaves the host as it was, where WebGL 2 is missing or drawn by the processor,
+     which would hold up the whole page.
+     The browser prepares the drawing beside the page where it can; `onOpen` is called when the opening is over, and `onLost`
+     if it cannot be prepared or the browser takes the context away. */
+  function mount(host, { lift = 0, onOpen, onLost } = {}) {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
     if (!gl) return null;
@@ -405,11 +409,43 @@ void main() {
       return null;
     }
     const programs = [FIELD, HALO, BLUR, COMPOSITE].map((source) => link(gl, source));
-    const [field, halo, blur, composite] = programs;
-    if (!programs.every((item) => item && resolve(gl, item))) {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      return null;
-    }
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    let picture = null;
+    let waiting = 0;
+    let gone = false;
+    let resting = false;
+    const prepare = () => {
+      waiting = 0;
+      if (parallel && !programs.every((item) => !item || gl.getProgramParameter(item.program, parallel.COMPLETION_STATUS_KHR))) {
+        waiting = window.setTimeout(prepare, 8);
+        return;
+      }
+      if (gl.isContextLost() || !programs.every((item) => item && resolve(gl, item))) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        gone = true;
+        onLost?.();
+        return;
+      }
+      picture = paint(host, canvas, gl, programs, { lift, onOpen, onLost });
+      if (resting) picture.pause(true);
+    };
+    waiting = window.setTimeout(prepare, 0);
+    return {
+      dispose() {
+        if (gone) return;
+        gone = true;
+        window.clearTimeout(waiting);
+        if (picture) picture.dispose();
+        else gl.getExtension("WEBGL_lose_context")?.loseContext();
+      },
+      pause(value) {
+        resting = value;
+        picture?.pause(value);
+      },
+    };
+  }
+
+  function paint(host, canvas, gl, [field, halo, blur, composite], { lift, onOpen, onLost }) {
     host.append(canvas);
     const vao = gl.createVertexArray();
     const fieldTarget = createTarget(gl, 2);
@@ -473,7 +509,12 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    let opened = false;
     const draw = () => {
+      if (intro === 1 && !opened) {
+        opened = true;
+        onOpen?.();
+      }
       gl.bindVertexArray(vao);
       gl.disable(gl.BLEND);
 
@@ -481,7 +522,7 @@ void main() {
       const f = field.uniforms;
       gl.uniform1f(f.uAspect, view.width / view.height);
       gl.uniform1f(f.uTime, time);
-      gl.uniform1f(f.uLift, lift);
+      gl.uniform1f(f.uLift, view.height > view.width ? lift + 0.08 : lift); // on a phone the words start higher up
       gl.uniform3fv(f.uRamp, ramp);
       gl.uniform1i(f.uCount, COLORS.length);
       gl.uniform1f(f.uSoftness, SOFTNESS);
@@ -539,10 +580,10 @@ void main() {
       const lively = intro < 1 || trail.length || clicks.length;
       if (!lively && last && now - last < IDLE_FRAME - 2) return wake();
       const seconds = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
-      last = now;
-      time += seconds * 0.5;
+      time += seconds * 0.8;
       glyphTime += seconds;
-      intro = Math.min(1, intro + seconds / INTRO_SECONDS);
+      intro = Math.min(1, intro + (last ? now - last : 16) / 1000 / INTRO_SECONDS); // by the clock, also where frames are few
+      last = now;
       grainClock += seconds;
       if (grainClock > 1 / 24) {
         grainClock = 0;

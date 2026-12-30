@@ -620,14 +620,21 @@ def signed_in(request: pytest.FixtureRequest, page: Page, live_server: LiveServe
     return sign_in(page, live_server, school=marker.args[0] if marker else None)
 
 
-def login_through_web(page: Page, live_server: LiveServer, email: str) -> None:
-    enter_public_site(page, live_server)
+def open_sign_in(page: Page) -> None:
+    """登入 in the bar leads to the sign-in page of 我的申請; its own button opens the form."""
     open_navigation(page)
     page.locator(
         "#account-button:visible, "
         "#global-mobile-account-button:visible, "
         "#mobile-account-button:visible"
     ).first.click()
+    page.locator("#member-gate").get_by_role("button", name="登入", exact=True).click()
+    page.locator("#auth-dialog").wait_for(state="visible", timeout=10_000)
+
+
+def login_through_web(page: Page, live_server: LiveServer, email: str) -> None:
+    enter_public_site(page, live_server)
+    open_sign_in(page)
     page.locator("#login-form input[name=email]").fill(email)
     page.locator("#login-form input[name=password]").fill("CodexE2E!2026")
     with page.expect_response(

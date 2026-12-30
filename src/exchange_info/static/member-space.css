@@ -269,10 +269,12 @@ html body.unified-shell #dashboard-view > .member-gate-page:not([hidden]) { widt
 /* signed out: a blue sky over a dark horizon, as tall as the page. It moves with the words, which stand below the horizon,
    so they are on dark ground at every window size and in both themes. */
 html:has(body.gate-sky-on), html body.unified-shell.gate-sky-on { background: #050b1a !important; }
-.gate-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #050b1a; pointer-events: none; animation: gate-sky-in 260ms ease-out; }
+.gate-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #050b1a; pointer-events: none; }
 .gate-sky canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.gate-sky.is-plain { background: radial-gradient(130% 113% at 50% 118%, #050b1a 66%, #1e3fd8 83%, #38bdf8 100%); }
-@keyframes gate-sky-in { from { opacity: 0; } }
+/* there from the first moment; it goes when the drawn sky has opened over it, and stays where nothing can be drawn */
+.gate-sky::before { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 113% at 50% 118%, #050b1a 66%, #1e3fd8 83%, #38bdf8 100%); }
+@media (orientation: portrait) { .gate-sky::before { background: radial-gradient(130% 113% at 50% 110%, #050b1a 66%, #1e3fd8 83%, #38bdf8 100%); } }
+.gate-sky.is-open::before { opacity: 0; transition: opacity 400ms ease-in-out; }
 body.gate-sky-on {
   --gate-ink: #ffffff; --gate-ink-2: rgba(224, 233, 255, .88); --gate-line: rgba(186, 206, 255, .22);
   --md-focus-ring: #7cc4ff;
@@ -303,10 +305,8 @@ html body.unified-shell.gate-sky-on #member-gate .member-gate-actions .md-btn-ou
 .member-gate-open strong { font-size: 15px; line-height: 1.5; }
 .member-gate-open small { color: var(--gate-ink-2); font-size: 13px; line-height: 1.55; }
 
-/* the page's own controls stand on the bright part: dark glass, like the bar above them */
-html body.unified-shell.gate-sky-on .page-back-bar :is(.route-back, #school-switcher) { border: 1px solid rgba(255, 255, 255, .2) !important; background: rgba(9, 16, 36, .74) !important; box-shadow: none !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff !important; }
-html body.unified-shell.gate-sky-on .page-back-bar :is(.route-back, #school-switcher):hover { background: rgba(9, 16, 36, .88) !important; }
-html body.unified-shell.gate-sky-on .page-back-bar :is(.route-back, #school-switcher) :is(strong, small, span, svg) { color: #fff !important; }
+/* one thing to do here: no way back and no choice of school beside it (owner, 2026-12-30) */
+html body.unified-shell[data-active-university-page="member-gate"] .page-back-bar { display: none !important; }
 html body.unified-shell.gate-sky-on .page-back-bar #school-switcher .school-switcher-icon { background: rgba(255, 255, 255, .16) !important; }
 /* 登入 is the light button here, so 我的申請 keeps its colour although it is the page in view */
 html body.unified-shell.gate-sky-on #glass-navigation#glass-navigation#glass-navigation a.nav-cta[aria-current="page"] { border-color: transparent !important; background: var(--bar-cta) !important; color: #fff !important; }
@@ -314,13 +314,14 @@ body.gate-sky-on .site-data-note, body.gate-sky-on .site-data-note :is(a, button
 html body.unified-shell.gate-sky-on .site-data-note.site-data-note button { border: 0 !important; background: none !important; box-shadow: none !important; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 800px) {
   html body.unified-shell #dashboard-view > .member-gate-page:not([hidden]) { width: calc(100% - 32px) !important; }
+  html body.unified-shell.gate-sky-on #dashboard-view > .member-gate-page:not([hidden]) { padding-top: 30svh; } /* the sky gets its own room above the words */
   .member-gate-open ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .member-gate-open li:nth-child(odd) { border-inline-start: 0; }
   .member-gate-open li:nth-child(n + 3) { border-top: 1px solid var(--gate-line); }
   .member-gate-open a { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px; }
   .member-gate-actions .md-btn { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .gate-sky { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gate-sky::before { transition: none !important; } }
 
 /* ---------- What the older pages needed to be readable inside the panel ---------- */
 html body.unified-shell.member-space #application-workspace { align-content: start; }
