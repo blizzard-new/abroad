@@ -21,11 +21,13 @@ Implements Action 2 (【築護城河】打造跨校外國大學頁):
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import threading
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -54,7 +56,7 @@ from .staged_network_effects import (
     render_partner_network_effects_upper_html,
 )
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, resolve_university
-from .verified_window_deadlines import get_verified_school_window_card
+from .verified_window_deadlines import CATALOG_LAST_CHECKED_AT, get_verified_school_window_card
 
 COPYRIGHT_COMPLIANCE_NOTICE = (
     "【著作權與資料合規聲明】本頁所有跨校生活費、住宿、修課方向與學長姐經驗皆由 UniWay 以自有結構化方式重新整理重點摘要，"
@@ -774,6 +776,8 @@ def _canonical_en_key(value: str, country_zh: str) -> str:
             tok = "university"
         elif tok == "institue":
             tok = "institute"
+        elif tok == "fiance":
+            tok = "finance"
         elif tok == "sciences":
             tok = "science"
         normalized_tokens.append(tok)
@@ -1055,7 +1059,7 @@ def build_cross_school_entity_index(
                     enumerate(dedup_en),
                     key=lambda item: (
                         0 if "Technical University" in item[1] else 1,
-                        1 if re.search(r"\b(?:univesity|universtity|institue)\b", item[1], re.I) else 0,
+                        1 if re.search(r"\b(?:univesity|universtity|institue|fiance)\b", item[1], re.I) else 0,
                         1 if item[1].lower().startswith("the ") else 0,
                         1 if _ACRONYM_PARENS_RE.search(item[1]) or _TRAILING_COMMA_ACRONYM_RE.search(item[1]) else 0,
                         1 if re.search(r"\bApplied Science\b(?!s)|\bWoman'?s\b", item[1], re.I) else 0,
@@ -1234,10 +1238,10 @@ def _build_home_agreement(
 
 
 _BUNDLED_DIGEST_INDEX_LOCK = threading.Lock()
-_BUNDLED_DIGEST_INDEX: tuple[int, dict[str, list[tuple[str, str, CrossSchoolStructuredPoint]]]] | None = None
+_BUNDLED_DIGEST_INDEX: tuple[int, dict[str, list[tuple[str, str, str, CrossSchoolStructuredPoint]]]] | None = None
 
 
-def _get_bundled_digest_index() -> dict[str, list[tuple[str, str, CrossSchoolStructuredPoint]]]:
+def _get_bundled_digest_index() -> dict[str, list[tuple[str, str, str, CrossSchoolStructuredPoint]]]:
     global _BUNDLED_DIGEST_INDEX
     digests, sources = load_bundled_experience_digests()
     src_id = id(sources)
@@ -1246,7 +1250,7 @@ def _get_bundled_digest_index() -> dict[str, list[tuple[str, str, CrossSchoolStr
     with _BUNDLED_DIGEST_INDEX_LOCK:
         if _BUNDLED_DIGEST_INDEX is not None and _BUNDLED_DIGEST_INDEX[0] == src_id:
             return _BUNDLED_DIGEST_INDEX[1]
-        by_country: dict[str, list[tuple[str, str, CrossSchoolStructuredPoint]]] = {}
+        by_country: dict[str, list[tuple[str, str, str, CrossSchoolStructuredPoint]]] = {}
         for url, meta in sources.items():
             digest = digests.get(url)
             if digest is None:
@@ -1257,6 +1261,7 @@ def _get_bundled_digest_index() -> dict[str, list[tuple[str, str, CrossSchoolStr
             meta_school = meta.get("school_name", "")
             m_zh = _norm_zh_key(meta_school, meta_country)
             m_en = _norm_en_key(meta_school, meta_country)
+            m_cen = _canonical_en_key(meta_school, meta_country)
             bullets: list[str] = []
             for sec in digest.sections[:3]:
                 if sec.points:
@@ -1275,7 +1280,7 @@ def _get_bundled_digest_index() -> dict[str, list[tuple[str, str, CrossSchoolStr
                 source_url=url,
                 source_published_at=digest.written_at,
             )
-            by_country.setdefault(meta_country, []).append((m_zh, m_en, point))
+            by_country.setdefault(meta_country, []).append((m_zh, m_en, m_cen, point))
         _BUNDLED_DIGEST_INDEX = (src_id, by_country)
         return by_country
 
@@ -1287,10 +1292,15 @@ def _match_bundled_digests_for_entity(entity: AggregatedPartnerEntity) -> list[C
     results: list[CrossSchoolStructuredPoint] = []
     entity_zh_norm = _norm_zh_key(entity.school_name_zh, entity.country_name_zh)
     entity_en_norm = _norm_en_key(entity.school_name_en, entity.country_name_zh)
-    for m_zh, m_en, point in candidates:
-        if entity_zh_norm and m_zh and (entity_zh_norm == m_zh or entity_zh_norm in m_zh or m_zh in entity_zh_norm):
+    entity_cen = _canonical_en_key(entity.school_name_en, entity.country_name_zh)
+    for m_zh, m_en, m_cen, point in candidates:
+        # Use exact normalized matches (never substring matching) so distinct campuses or
+        # similarly named schools (e.g., Anyang vs Hanyang, Yonsei Mirae vs Yonsei) do not collide.
+        if entity_zh_norm and m_zh and entity_zh_norm == m_zh:
             results.append(point)
-        elif entity_en_norm and m_en and (entity_en_norm == m_en or entity_en_norm in m_en or m_en in entity_en_norm):
+        elif entity_en_norm and m_en and entity_en_norm == m_en:
+            results.append(point)
+        elif entity_cen and m_cen and entity_cen == m_cen:
             results.append(point)
     return results
 
@@ -1605,10 +1615,7 @@ def build_cross_school_partner_page_data(
         school_name_en=entity.school_name_en,
         display_title=entity.display_title,
         official_website=entity.official_website,
-        source_record_date=max(
-            (row.checked_at.date() for rows in entity.home_rows.values() for row in rows if row.checked_at),
-            default=None,
-        ),
+        source_record_date=date.fromisoformat(_entity_lastmod_iso(entity)),
         selected_home_id=selected_home_id,
         selected_home_agreement=selected_agreement,
         contracted_home_count=len(contracted_agreements),
@@ -1663,24 +1670,110 @@ def _is_substantive_threshold_text(value: str | None, min_len: int) -> bool:
     return len(cleaned) >= min_len
 
 
+INDEXABLE_MIN_HOME_RATIO = 0.10  # >=10% of supported Taiwan universities (80 -> >=8 homes)
+INDEXABLE_MIN_HOME_FLOOR = 2     # Small synthetic test catalogues still require >=2 homes
+
+# Verified high-value cross-school partner pages retained in /sitemaps/partners.xml
+# (served with ``index, follow``) even when contracting home count is below the 10%
+# consensus threshold: curated specs, dedicated editorial guide clusters, and verified
+# Bing Search / AI citation winners from weekly Search Console & Bing audits.
+INDEXABLE_PARTNER_ALLOWLIST: frozenset[tuple[str, str]] = frozenset({
+    ("austria", "university-of-salzburg"),
+    ("austria", "university-of-vienna"),
+    ("belgium", "universite-de-mons"),
+    ("canada", "university-of-waterloo"),
+    ("finland", "university-of-jyvaeskylae"),
+    ("france", "burgundy-school-of-business"),
+    ("france", "universite-jean-moulin-lyon3"),
+    ("france", "universite-lumiere-lyon2"),
+    ("germany", "goethe-university-frankfurt"),
+    ("germany", "lmu-munich"),
+    ("germany", "technical-university-of-munich"),
+    ("italy", "politecnico-di-milano"),
+    ("japan", "kokushikan-university"),
+    ("japan", "sophia-university"),
+    ("lithuania", "ism-university-of-management-and-economics"),
+    ("mainland-china", "liaoning-university"),
+    ("netherlands", "utrecht-university"),
+    ("new-zealand", "university-of-auckland"),
+    ("spain", "jaume-i-university"),
+    ("spain", "university-of-alicante"),
+    ("sweden", "lund-university"),
+    ("switzerland", "zurich-university-of-applied-sciences"),
+    ("turkey", "koc-university"),
+    ("united-kingdom", "university-of-leeds"),
+})
+
+
+def indexable_partner_min_home_count(total_supported_homes: int | None = None) -> int:
+    """Return the minimum number of contracting Taiwan universities required for consensus indexing."""
+    total = len(SUPPORTED_UNIVERSITIES) if total_supported_homes is None else total_supported_homes
+    return max(INDEXABLE_MIN_HOME_FLOOR, math.ceil(total * INDEXABLE_MIN_HOME_RATIO))
+
+
+def _entity_lastmod_iso(entity: AggregatedPartnerEntity) -> str:
+    """Derive a verified YYYY-MM-DD lastmod date from real partner/curated/window-card check dates.
+
+    Prefers entity-specific partner record or curated check dates so distinct partner pages retain
+    authentic per-school modification dates; falls back to contracting home-university window-card
+    check dates (and finally CATALOG_LAST_CHECKED_AT) only when no row-level check date exists.
+    """
+    direct_dates: list[str] = []
+    for rows in entity.home_rows.values():
+        for row in rows:
+            if row.checked_at is not None:
+                direct_dates.append(row.checked_at.date().isoformat())
+    if entity.curated is not None:
+        for pt in (
+            *entity.curated.living_cost_points,
+            *entity.curated.housing_points,
+            *entity.curated.course_points,
+            *entity.curated.experience_points,
+        ):
+            if pt.last_checked_at:
+                direct_dates.append(pt.last_checked_at)
+    valid_direct = [d for d in direct_dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
+    if valid_direct:
+        return max(valid_direct)
+
+    fallback_dates: list[str] = []
+    for home_id in entity.home_rows:
+        card = get_verified_school_window_card(home_id)
+        if card is not None:
+            for fact in (card.online_deadline, card.paper_deadline, card.study_plan_limit):
+                if fact and fact.last_checked_at:
+                    fallback_dates.append(fact.last_checked_at)
+    valid_fallback = [d for d in fallback_dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
+    return max(valid_fallback) if valid_fallback else CATALOG_LAST_CHECKED_AT
+
+
 def evaluate_cross_school_partner_indexability(entity: AggregatedPartnerEntity) -> tuple[bool, str]:
     """Classify whether a /partners/{country}/{institution} page passes the indexation quality gate.
 
     Indexable tiers (included in /sitemaps/partners.xml and served with ``index, follow``):
-    - ``curated_or_experience``: Curated cross-school intelligence or matched student experience digests.
-    - ``multi_home_open``: >= 2 contracting Taiwan universities, >= 1 ``open`` (current-list) row,
-      and at least one substantive threshold field (published quota, language requirement, or eligibility).
-    - ``multi_home_rich``: >= 3 contracting Taiwan universities with substantive threshold fields
-      for genuine multi-school comparison even between recruitment cycles.
+    - ``curated``: Hand-curated cross-school intelligence (living cost, housing, courses).
+    - ``allowlist_high_demand``: Explicitly verified high-demand / editorial-linked / Bing-cited
+      multi-school partner pages (>= 2 contracting Taiwan universities).
+    - ``verified_experience_multi_home``: Multi-school partners (>= 2 homes) with exact-matched
+      structured experience digests.
+    - ``multi_home_consensus``: Broad cross-school consensus partners contracted by at least
+      10% of supported Taiwan universities (``>= 8`` homes at 80 supported schools; ``>= 2`` in
+      small synthetic test catalogues) with substantive threshold fields.
 
-    All remaining single-school or non-open thin reference pages remain HTTP 200 for student browsing
-    but are excluded from /sitemaps/partners.xml and marked ``noindex, follow``.
+    All remaining thin single-home or below-consensus long-tail pages remain HTTP 200 for student
+    browsing with intact canonicals, but are excluded from /sitemaps/partners.xml and served with
+    ``<meta name="robots" content="noindex, follow">`` so Googlebot focuses crawl & quality budget
+    on core pages and high-value multi-school hubs.
     """
-    if entity.curated is not None or _match_bundled_digests_for_entity(entity):
-        return True, "curated_or_experience"
+    if entity.curated is not None:
+        return True, "curated"
     home_count = len(entity.home_rows)
     if home_count < 2:
         return False, "thin_single_home"
+    if (entity.country_slug, entity.institution_slug) in INDEXABLE_PARTNER_ALLOWLIST:
+        return True, "allowlist_high_demand"
+    if _match_bundled_digests_for_entity(entity):
+        return True, "verified_experience_multi_home"
     all_rows = [row for rows in entity.home_rows.values() for row in rows]
     has_substantive = any(
         row.quota_status == "published"
@@ -1690,12 +1783,9 @@ def evaluate_cross_school_partner_indexability(entity: AggregatedPartnerEntity) 
     )
     if not has_substantive:
         return False, "thin_no_substantive_thresholds"
-    has_open = any(row.availability_status == "open" for row in all_rows)
-    if has_open:
-        return True, "multi_home_open"
-    if home_count >= 3:
-        return True, "multi_home_rich"
-    return False, "thin_non_open_reference"
+    if home_count >= indexable_partner_min_home_count():
+        return True, "multi_home_consensus"
+    return False, "thin_below_consensus_threshold"
 
 
 def is_cross_school_partner_indexable(
@@ -1716,7 +1806,7 @@ def list_indexable_cross_school_partners(
     *,
     catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
     require_complete: bool = False,
-) -> list[tuple[str, str | None]]:
+) -> list[tuple[str, str]]:
     """Return sorted (canonical_path, lastmod_iso) entries that pass the quality gate for partners.xml."""
     entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
     qualified: list[AggregatedPartnerEntity] = []
@@ -1731,14 +1821,7 @@ def list_indexable_cross_school_partners(
             ent.institution_slug,
         )
     )
-    entries: list[tuple[str, str | None]] = []
-    for ent in qualified:
-        record_date = max(
-            (row.checked_at.date() for rows in ent.home_rows.values() for row in rows if row.checked_at),
-            default=None,
-        )
-        entries.append((ent.canonical_path, record_date.isoformat() if record_date else None))
-    return entries
+    return [(ent.canonical_path, _entity_lastmod_iso(ent)) for ent in qualified]
 
 
 def build_cross_school_partner_directory(
