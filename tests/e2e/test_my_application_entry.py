@@ -129,6 +129,9 @@ def test_the_chosen_entry_runs_into_the_panel_without_a_seam(page, live_server, 
     middle, edge = round(chosen["y"] + chosen["height"] / 2), round(chosen["x"] + chosen["width"])
     colours = {row.getpixel((x, middle)) for x in range(edge - 12, edge + 12)}
     assert len(colours) == 1, colours
+    # The paint around them is one picture that stands still while the page moves; nothing covers it with a flat colour.
+    paint = page.evaluate("() => [getComputedStyle(document.documentElement).backgroundAttachment, getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).backgroundImage]")
+    assert set(paint[0].split(", ")) == {"fixed"} and paint[1:] == ["rgba(0, 0, 0, 0)", "none"], paint
 
 
 def test_a_new_account_sees_one_first_step_and_no_sample_data(page, live_server):

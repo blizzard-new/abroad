@@ -655,7 +655,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 <link rel="stylesheet" href="/static/seo.css?v=20261229-tidy-1">{article_head}
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261230-docs-1">
 {select_assets}
-<link rel="stylesheet" href="/static/site-nav.css?v=20261230-facts-1">
+<link rel="stylesheet" href="/static/site-nav.css?v=20261231-steps-1">
 <script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script></head>
 <body class="reading-shell"><a class="skip" href="#content">跳到內容</a>{reading_header(path)}
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}

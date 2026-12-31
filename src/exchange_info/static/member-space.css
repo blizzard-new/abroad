@@ -52,17 +52,16 @@ html body.unified-shell .service-page .md-table { width: 100%; }
 
 /* ---------- 3. Member space: a dark frame, the menu on it, one light panel for the page ---------- */
 html[data-skin="metro"] body.unified-shell.member-space {
-  --frame: #14294a;
+  --frame: #1b2960;
   --frame-ink: #ffffff;
   --frame-ink-2: rgba(255, 255, 255, .8);
   --frame-line: rgba(255, 255, 255, .2);
   --frame-hover: rgba(255, 255, 255, .1);
   --panel: #f3f6fb;
-  --page-paint: var(--frame);
   background: var(--frame) !important;
 }
 html[data-theme="dark"][data-skin="metro"] body.unified-shell.member-space {
-  --frame: #0c1a31;
+  --frame: #101838;
   --panel: #0f131c;
 }
 html[data-skin="metro"] body.unified-shell.member-space::before { display: none; }
@@ -86,8 +85,26 @@ html[data-skin="metro"] body.unified-shell.member-space #application-workspace >
 /* what follows the panel sits on the frame */
 html[data-skin="metro"] body.unified-shell.member-space .site-data-note, html[data-skin="metro"] body.unified-shell.member-space .site-data-note :is(a, button, span, svg) { color: var(--frame-ink-2) !important; background: none !important; box-shadow: none; border-color: var(--frame-line); }
 html[data-skin="metro"] body.unified-shell.member-space .site-data-note button { padding-inline: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
-html[data-skin="metro"]:has(body.member-space) { background: #14294a; }
-html[data-skin="metro"][data-theme="dark"]:has(body.member-space) { background: #0c1a31; }
+/* The frame's paint: royal blue from the top left, violet light and thin arcs from the foot of the menu. It is on <html> and
+   fixed, so it stands still while the page moves, and the bar, the menu and the foot of the page all stand on the same paint. */
+html[data-skin="metro"]:has(body.member-space) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='none' stroke='%23b9c4ff' stroke-opacity='.09'%3E%3Ccircle cx='150' cy='470' r='90'/%3E%3Ccircle cx='150' cy='470' r='116'/%3E%3Ccircle cx='150' cy='470' r='142'/%3E%3Ccircle cx='150' cy='470' r='168'/%3E%3Ccircle cx='150' cy='470' r='194'/%3E%3Ccircle cx='150' cy='470' r='220'/%3E%3Ccircle cx='150' cy='470' r='246'/%3E%3Ccircle cx='150' cy='470' r='272'/%3E%3Ccircle cx='150' cy='470' r='298'/%3E%3Ccircle cx='150' cy='470' r='324'/%3E%3Ccircle cx='150' cy='470' r='350'/%3E%3Ccircle cx='150' cy='470' r='376'/%3E%3Ccircle cx='150' cy='470' r='402'/%3E%3Ccircle cx='150' cy='470' r='428'/%3E%3C/svg%3E") left bottom no-repeat,
+    radial-gradient(560px 520px at 230px 106%, rgba(98, 78, 204, .62), rgba(98, 78, 204, 0) 74%),
+    radial-gradient(760px 460px at 100% 108%, rgba(98, 78, 204, .5), rgba(98, 78, 204, 0) 74%),
+    radial-gradient(1100px 760px at 0 0, #2c429b, rgba(44, 66, 155, 0) 72%),
+    linear-gradient(180deg, #1d2c69, #141f48 62%, #192150) #1b2960;
+  background-attachment: fixed;
+}
+html[data-skin="metro"][data-theme="dark"]:has(body.member-space) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='none' stroke='%23b9c4ff' stroke-opacity='.09'%3E%3Ccircle cx='150' cy='470' r='90'/%3E%3Ccircle cx='150' cy='470' r='116'/%3E%3Ccircle cx='150' cy='470' r='142'/%3E%3Ccircle cx='150' cy='470' r='168'/%3E%3Ccircle cx='150' cy='470' r='194'/%3E%3Ccircle cx='150' cy='470' r='220'/%3E%3Ccircle cx='150' cy='470' r='246'/%3E%3Ccircle cx='150' cy='470' r='272'/%3E%3Ccircle cx='150' cy='470' r='298'/%3E%3Ccircle cx='150' cy='470' r='324'/%3E%3Ccircle cx='150' cy='470' r='350'/%3E%3Ccircle cx='150' cy='470' r='376'/%3E%3Ccircle cx='150' cy='470' r='402'/%3E%3Ccircle cx='150' cy='470' r='428'/%3E%3C/svg%3E") left bottom no-repeat,
+    radial-gradient(560px 520px at 230px 106%, rgba(84, 66, 178, .5), rgba(84, 66, 178, 0) 74%),
+    radial-gradient(1100px 760px at 0 0, #1c2b69, rgba(28, 43, 105, 0) 72%),
+    linear-gradient(180deg, #131c42, #0c1229 62%, #10153a) #101838;
+  background-attachment: fixed;
+}
+html[data-skin="metro"]:has(body.member-space) body.unified-shell.member-space { background: transparent !important; }
 
 @media (min-width: 1024px) {
   body.member-space #dashboard-view { display: grid; grid-template-columns: 212px minmax(0, 1fr); align-items: start; box-sizing: border-box; width: calc(100% - 32px); max-width: 1480px; margin: 14px auto 0; }

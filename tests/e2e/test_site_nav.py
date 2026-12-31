@@ -78,6 +78,7 @@ def test_menus_open_with_a_mouse_a_click_and_the_keyboard(page, live_server):
     tools, guides = page.locator("#nav-tools"), page.locator("#nav-guides")
     tools.locator("summary").hover()
     expect(tools.locator(".nav-panel")).to_be_visible()
+    page.wait_for_function("() => document.querySelector('#nav-tools .nav-feature-map img').naturalWidth > 0")
     guides.locator("summary").hover()
     expect(guides.locator(".nav-panel")).to_be_visible()
     expect(tools.locator(".nav-panel")).to_be_hidden()
