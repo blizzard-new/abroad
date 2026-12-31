@@ -106,3 +106,43 @@ def test_the_questions_can_be_passed_over(page, live_server):
     page.keyboard.press("Escape")
     page.get_by_role("link", name="先逛全部學校", exact=True).click()
     expect(page.locator("#partners")).to_be_visible()
+
+
+def test_an_account_that_already_has_a_plan_can_fill_in_and_change_its_conditions(page, live_server):
+    page.add_init_script(f"localStorage.setItem('exchange-guide-home-school', '{SCHOOL}')")
+    session = sign_in(page, live_server, school=SCHOOL)
+    headers = {"Authorization": f"Bearer {session['access_token']}"}
+    partners = requests.get(f"{live_server.base_url}/student-dashboard", params={"school": SCHOOL}, timeout=20).json()["partner_universities"]
+    requests.post(f"{live_server.base_url}/account/application-paths", headers=headers, timeout=20, json={
+        "revision": 0, "home_school": SCHOOL, "target_school": partners[0]["school_name"], "academic_year": "116",
+        "departure_year": "2027", "semester": "fall", "college": "工學院", "department": "資訊工程學系", "degree_level": "大學部",
+    }).raise_for_status()
+    enter_public_site(page, live_server, "my-application")
+    form, plan, line = page.locator(QUESTION), page.locator("#today-view"), page.locator("#plan-conditions .condition-line")
+
+    # What the plan knows is filled in already; the plan waits behind the questions.
+    expect(form).to_be_visible(timeout=20_000)
+    expect(page.locator("#setup-department")).to_have_value("資訊工程學系")
+    expect(plan).to_be_hidden()
+    page.get_by_role("button", name="之後再填，先看計畫").click()
+    expect(plan).to_be_visible()
+    expect(line).to_contain_text("還沒填")
+    line.get_by_role("button", name="填寫").click()
+    form.get_by_role("button", name="下一步").click()
+    expect(page.locator("input[name=setup-term]:checked")).to_have_value("2027-fall")
+    form.get_by_role("button", name="下一步").click()
+    page.locator("#setup-academic-score").fill("88")
+    form.get_by_role("button", name="儲存我的條件").click()
+    expect(line).to_contain_text("平均 88")
+    expect(plan).to_be_visible()
+    page.wait_for_function("() => document.querySelector('#account-workspace-sync-label')?.textContent === '已同步'")
+    assert saved_conditions(live_server, session)["academic_score"] == 88
+
+    # Next visit: the plan, with the conditions as one line that can be changed.
+    page.reload()
+    expect(line).to_contain_text("平均 88", timeout=20_000)
+    expect(plan).to_be_visible()
+    line.get_by_role("button", name="修改").click()
+    expect(page.locator("#setup-college")).to_have_value("工學院")
+    page.get_by_role("button", name="先不改，回到計畫").click()
+    expect(plan).to_be_visible()

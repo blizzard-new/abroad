@@ -635,12 +635,19 @@ function accountNeedsSchool() {
   return Boolean(state.account && !state.account.is_platform_admin && !state.account.catalog_home_university);
 }
 
+/** 我的申請 is always about the account's own school: a school picked for browsing, or named by a shared link, stays outside. */
+function ownSchoolOfRoute() {
+  const own = !state.account?.is_platform_admin && state.account?.catalog_home_university;
+  return own && window.UniWayMemberSpace?.owns(window.location.hash) ? own : "";
+}
+
 function alignAccountSchool() {
   const accountSchool = !state.account?.is_platform_admin && state.account?.catalog_home_university;
   if (accountSchool) {
     const url = new URL(window.location.href);
     const sharedHome = url.searchParams.get("home");
-    const school = state.supportedUniversities.some((item) => item.school_name === sharedHome)
+    const own = ownSchoolOfRoute();
+    const school = !own && state.supportedUniversities.some((item) => item.school_name === sharedHome)
       ? sharedHome : accountSchool;
     state.homeSchool = school;
     state.selectedHomeSchool = school;
@@ -648,7 +655,7 @@ function alignAccountSchool() {
     // A valid shared choice selects a public catalogue, not an account identity.
     // During boot the registry may still be loading; leave the incoming query
     // intact so boot can validate it after both account and registry resolve.
-    if (!sharedHome) {
+    if (!sharedHome || own) {
       url.searchParams.set("home", school);
       window.UniWayNavigation.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     }
@@ -15831,7 +15838,7 @@ function restoreUniversityDetailRoute() {
 function handleLocationRoute() {
   const filtersChanged = window.location.search !== partnerUrlSearch ? readPartnerUrl() : false;
   const rawRouteHome = extractRouteHomeParam();
-  const routeHome = resolveSupportedHomeSchool(rawRouteHome) || rawRouteHome;
+  const routeHome = ownSchoolOfRoute() || resolveSupportedHomeSchool(rawRouteHome) || rawRouteHome;
   if (routeHome && routeHome !== activeHomeSchool() && state.supportedUniversities.some((item) => item.school_name === routeHome)) setHomeSchool(routeHome);
   if (restoreUniversityDetailRoute()) return;
   if (state.activeSchool) closeUniversityDetail({ updateHistory: false });
@@ -17206,7 +17213,7 @@ async function boot() {
     await promptForAccountSchool();
   }
   const rawSharedHome = extractRouteHomeParam();
-  const sharedHome = resolveSupportedHomeSchool(rawSharedHome) || rawSharedHome;
+  const sharedHome = ownSchoolOfRoute() || resolveSupportedHomeSchool(rawSharedHome) || rawSharedHome;
   if (sharedHome && state.supportedUniversities.some((item) => item.school_name === sharedHome)) setHomeSchool(sharedHome, { reload: false });
   if (!deferHomeLoc) aiStatusManager.start(30000);
   await loadDashboard();
