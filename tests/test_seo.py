@@ -294,8 +294,12 @@ def test_partner_status_evidence_and_untrusted_text_are_preserved(tmp_path, monk
         assert "歷史／參考資料" in soup.get_text() and "已截止" in soup.get_text()
         assert "歷史名額" in soup.get_text() and "GPA 3.0 & 以上" in soup.get_text()
         assert not soup.select('a[href^="javascript:"]')
-        # Inline content stays inert; the only executable scripts are our own theme control and navigation menus.
-        assert [s.get("src", "").split("?")[0] for s in soup.select('script:not([type="application/ld+json"])')] == ["/static/reading-theme.js", "/static/site-nav.js"]
+        # Inline content stays inert; the only executable scripts are our own theme control, navigation menus, and public telemetry.
+        assert [s.get("src", "").split("?")[0] for s in soup.select('script:not([type="application/ld+json"])')] == [
+            "/static/reading-theme.js",
+            "/static/site-nav.js",
+            "/static/public-page-telemetry.js",
+        ]
         ld_scripts = soup.select('script:not([src])')
         assert [tag.get("type") for tag in ld_scripts] == [
             "application/ld+json", "application/ld+json", "application/ld+json",
