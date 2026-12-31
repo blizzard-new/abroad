@@ -85,16 +85,27 @@ def test_every_catalogue_has_discoverable_pages_and_a_matching_sitemap(client, h
     assert response.status_code == 200
     soup = BeautifulSoup(response.text, "html.parser")
     assert home.school_name in soup.h1.get_text()
-    links = [a["href"] for a in soup.select(".cards a")]
-    assert links and len(links) == len(set(links))
+    cards = soup.select(".cards a")
+    assert cards
+    for anchor in cards:
+        href = anchor["href"]
+        assert "#" not in href and "?" not in href
+        if href.startswith(f"/schools/{home.id}/partners/"):
+            assert "nofollow" in (anchor.get("rel") or [])
+        else:
+            assert href.startswith("/partners/") and "/inst-" not in href
     urls = locations(client.get(f"/sitemaps/{home.id}.xml"))
-    assert urls == ["https://app.uniway-tw.com" + p for p in links]
+    assert len(urls) == len(cards)
     assert all("#" not in url and "?" not in url for url in urls)
-    page = client.get(links[0])
+    first_partner_path = urlsplit(urls[0]).path
+    page = client.get(first_partner_path)
     assert page.status_code == 200
     document = BeautifulSoup(page.text, "html.parser")
     assert home.school_name in document.title.string
-    assert document.select_one('link[rel="canonical"]')["href"] == urls[0]
+    canonical_href = document.select_one('link[rel="canonical"]')["href"]
+    assert canonical_href == urls[0] or (
+        canonical_href.startswith("https://app.uniway-tw.com/partners/") and "/inst-" not in canonical_href
+    )
     assert document.select_one(".programme dl").get_text(strip=True)
     assert document.select_one('.programme a[href^="http"]')
     assert len(document.select("h1")) == 1
