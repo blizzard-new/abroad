@@ -31,10 +31,10 @@ window.UniWayHome = (() => {
   }
 
   function partnerCities() {
-    const dashboard = state.dashboard;
-    if (!dashboard?.partner_universities) return [];
+    const partners = Array.isArray(state.dashboard?.partner_universities) ? state.dashboard.partner_universities : [];
+    if (!partners.length) return [];
     const cities = new Map();
-    for (const item of dashboard.partner_universities) {
+    for (const item of partners) {
       const place = item.location;
       if (place?.geocode_status !== "verified" || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) continue;
       const key = `${place.latitude.toFixed(1)},${place.longitude.toFixed(1)}`;
@@ -112,7 +112,7 @@ window.UniWayHome = (() => {
   }
 
   function renderSchools(host) {
-    const schools = state.supportedUniversities || [];
+    const schools = Array.isArray(state.supportedUniversities) ? state.supportedUniversities : [];
     const total = schools.reduce((sum, item) => sum + (item.partner_count || 0), 0);
     const count = String(schools.length || 6);
     const set = (selector, text) => { const node = host.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; };
@@ -149,8 +149,8 @@ window.UniWayHome = (() => {
 
   // Partners of the school that is open, or of the default catalogue while none is chosen.
   function currentPartners() {
-    if (!state.dashboard) return [];
-    return !state.homeSchool || state.dashboard.school_name === state.homeSchool ? state.dashboard.partner_universities || [] : [];
+    if (!state.dashboard || !Array.isArray(state.dashboard.partner_universities)) return [];
+    return !state.homeSchool || state.dashboard.school_name === state.homeSchool ? state.dashboard.partner_universities : [];
   }
 
   function availabilityGroup(item) {
@@ -190,7 +190,7 @@ window.UniWayHome = (() => {
       const deadlineFact = deadline ? (isCgu ? `合作校截止 ${monthDay(deadline)}（適用已獲提名者）` : `截止 ${monthDay(deadline)}`) : "";
       const facts = [quota ? `名額 ${quota}` : "", deadlineFact].filter(Boolean).join(" · ");
       return `<a class="pr-mini-row" href="#school=${encodeURIComponent(item.school_name)}">
-        <span class="pr-mini-thumb"${image ? ` style="background-image:url('${html(image)}')"` : ""}></span>
+        <span class="pr-mini-thumb">${image ? `<img src="${html(image)}" alt="" width="56" height="42" loading="lazy" decoding="async" fetchpriority="low" aria-hidden="true" />` : ""}</span>
         <span class="pr-mini-text"><strong>${html(shortName(item.school_name))}</strong><small>${html([item.country, item.location?.city].filter(Boolean).join("・"))}${facts ? ` · ${html(facts)}` : ""}</small></span>
         <span class="pr-tag ${ok ? "pr-tag-ok" : "pr-tag-warn"}">${html(label)}</span></a>`;
     }).join("");
@@ -228,7 +228,8 @@ window.UniWayHome = (() => {
   function verifiedHomePeriodEvents() {
     const today = localDateKey();
     const isCgu = Boolean(window.cguDemoStorageIsolated) || activeHomeSchool() === "長庚大學";
-    return (state.dashboard?.application_periods || [])
+    const periods = Array.isArray(state.dashboard?.application_periods) ? state.dashboard.application_periods : [];
+    return periods
       .filter((period) => period.scope === "home_application" && period.date_status === "verified_exact" && period.deadline_at && period.status !== "closed")
       .map((period) => {
         const parsed = new Date(period.deadline_at);
@@ -425,7 +426,7 @@ window.UniWayHome = (() => {
 
   function renderStage(host, list) {
     const schoolName = state.dashboard?.school_name || state.homeSchool || "";
-    const schools = state.supportedUniversities || [];
+    const schools = Array.isArray(state.supportedUniversities) ? state.supportedUniversities : [];
     const totalPartners = schools.reduce((sum, item) => sum + (item.partner_count || 0), 0);
     const catalogueSummary = schools.length && totalPartners
       ? `全臺 ${formatNumber(schools.length)} 校 · ${formatNumber(totalPartners)} 間合作校`
@@ -524,15 +525,21 @@ window.UniWayHome = (() => {
   function render() {
     scheduled = 0;
     const host = root();
-    if (!host || typeof state === "undefined" || !state.supportedUniversities) return;
+    if (!host || typeof state === "undefined" || !Array.isArray(state.supportedUniversities)) return;
     const globeState = host.querySelector("[data-home-globe]")?.dataset.state || "";
-    const key = JSON.stringify([
-      state.supportedUniversities.map((item) => [item.school_name, item.partner_count]), state.homeSchool,
-      state.dashboard?.school_name, state.dashboard?.partner_universities?.length, Boolean(land), globeState,
-      state.account?.id || "", state.account?.application_stage || "", [...(state.applications || [])], Boolean(state.eligibilityProfile),
-      localDateKey(), state.calendarEvents?.length || 0, state.destinationProfiles?.length || 0, state.workflowCache?.size || 0,
-      state.documentReadiness, state.budgetPlans, state.budgetSchool || "",
-    ]);
+    const schoolSum = state.supportedUniversities.reduce((sum, item) => sum + (item?.partner_count || 0), 0);
+    const key = [
+      state.supportedUniversities.length, schoolSum, state.homeSchool || "",
+      state.dashboard?.school_name || "", Array.isArray(state.dashboard?.partner_universities) ? state.dashboard.partner_universities.length : 0,
+      land ? 1 : 0, globeState, state.account?.id || "", state.account?.application_stage || "",
+      state.applications ? [...state.applications].join(",") : "", state.eligibilityProfile ? 1 : 0,
+      localDateKey(), Array.isArray(state.calendarEvents) ? state.calendarEvents.length : 0,
+      Array.isArray(state.destinationProfiles) ? state.destinationProfiles.length : 0,
+      state.workflowCache?.size || 0,
+      state.documentReadiness ? Object.keys(state.documentReadiness).length : 0,
+      state.budgetPlans ? Object.keys(state.budgetPlans).length : 0,
+      state.budgetSchool || "",
+    ].join("|");
     if (key === lastKey) return;
     lastKey = key;
     renderSchools(host);
@@ -540,7 +547,7 @@ window.UniWayHome = (() => {
     renderMaps(host);
     const schoolCard = host.querySelector("#home-board-school-description");
     if (schoolCard) schoolCard.textContent = `${activeUniversityProfile().short_name || "校內"}學生的交換申請資訊與討論。`;
-    initIcons();
+    initIcons(host);
   }
 
   function schedule() {
@@ -595,7 +602,7 @@ window.UniWayHome = (() => {
     if (name && name !== selectedStageSchool) {
       selectedStageSchool = name;
       renderStageDetail(host, currentPartners());
-      initIcons();
+      initIcons(host.querySelector("#home-stage-detail") || host);
     }
   }, { passive: true });
   document.addEventListener("submit", (event) => {

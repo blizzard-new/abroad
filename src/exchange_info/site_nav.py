@@ -47,7 +47,7 @@ def latest_guides_html() -> str:
         return f'<time datetime="{day.isoformat()}">{day.year} 年 {day.month} 月 {day.day} 日</time>'
 
     def picture(article: Article) -> str:
-        return f'<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" alt="{escape(article.image_alt)}">'
+        return f'<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" fetchpriority="low" alt="{escape(article.image_alt)}">'
 
     rows = "".join(f'<a href="/guides/{a.slug}">{picture(a)}<span>{escape(short_title(a))}</span>{when(a)}</a>' for a in rest)
     return (f'<a class="nav-feature" href="/guides/{first.slug}">{picture(first)}<span class="nav-feature-tag">最新</span>'
