@@ -381,7 +381,7 @@ def test_advisor_waits_for_login_and_clears_private_conditions_on_logout(
         "window.localStorage.getItem('exchange-guide-eligibility-profile')"
     ) is None
     # A visitor sees no form to fill in, only what the space is and how to sign in.
-    expect(page.locator("#member-gate-title")).to_have_text("登入後使用選校規劃")
+    expect(page.locator("#member-gate-title")).to_have_text("登入後使用推薦學校")
     expect(page.locator("#advisor-form")).to_be_hidden()
     assert advisor_requests == []
     page.locator("#member-gate").get_by_role("button", name="登入", exact=True).click()

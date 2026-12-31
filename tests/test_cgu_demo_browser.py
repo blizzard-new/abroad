@@ -938,7 +938,7 @@ def test_demo_script_end_to_end_student_and_oia_workflow(page, demo_url):
 
     # Requirement A: empty #my-application without any active plan hides #cgu-my-application-sim
     page.goto(f'{demo_url}/#my-application', wait_until='domcontentloaded')
-    expect(page.locator('#path-message')).to_contain_text('從你的交換目標開始')
+    expect(page.locator('#path-message')).to_contain_text('我已有目標')
     sim_hub = page.locator('#cgu-my-application-sim')
     expect(sim_hub).to_be_hidden()
 
@@ -1686,7 +1686,7 @@ def test_cgu_plan_dialog_round_sync_and_non_116_1_deadlines(browser, demo_url):
         page.on('pageerror', lambda err: errors.append(str(err)))
 
         ready(page, demo_url, '#my-application')
-        expect(page.locator('#path-message')).to_contain_text('從你的交換目標開始')
+        expect(page.locator('#path-message')).to_contain_text('我已有目標')
         page.locator('#path-message [data-path-new]').click()
         dialog = page.locator('#plan-dialog')
         expect(dialog).to_be_visible()

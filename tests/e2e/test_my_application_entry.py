@@ -129,6 +129,9 @@ def test_the_chosen_entry_runs_into_the_panel_without_a_seam(page, live_server, 
     middle, edge = round(chosen["y"] + chosen["height"] / 2), round(chosen["x"] + chosen["width"])
     colours = {row.getpixel((x, middle)) for x in range(edge - 12, edge + 12)}
     assert len(colours) == 1, colours
+    # The paint around them is one picture that stands still while the page moves; nothing covers it with a flat colour.
+    paint = page.evaluate("() => [getComputedStyle(document.documentElement).backgroundAttachment, getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).backgroundImage]")
+    assert set(paint[0].split(", ")) == {"fixed"} and paint[1:] == ["rgba(0, 0, 0, 0)", "none"], paint
 
 
 def test_a_new_account_sees_one_first_step_and_no_sample_data(page, live_server):
@@ -136,7 +139,7 @@ def test_a_new_account_sees_one_first_step_and_no_sample_data(page, live_server)
     sign_in(page, live_server)
     enter_public_site(page, live_server, "my-application")
     path = page.locator("#application-path")
-    expect(path.get_by_text("從你的交換目標開始")).to_be_visible()
+    expect(path.get_by_role("heading", name="你念哪個系所？")).to_be_visible()
     # Counters, charts and cards that repeat other pages do not come back.
     expect(page.locator(".member-figure, #member-figures, #member-charts, #member-aside")).to_have_count(0)
     assert "示意" not in path.inner_text()

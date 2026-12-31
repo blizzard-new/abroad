@@ -4,7 +4,7 @@ import requests
 
 from playwright.sync_api import expect
 
-from .conftest import login_through_web, expand_details
+from .conftest import expand_details, login_through_web, open_saved_conditions
 from .test_web_next_phase import _wait_for_workspace, _auth_headers
 
 
@@ -45,6 +45,7 @@ def test_complete_conditions_reach_new_device_and_clear_stays_cleared(page,brows
         for selector,value in [('college','工學院'),('department','資訊工程學系'),('academic-score','88.5'),('language-test','ielts'),('language-score','7'),('current-year','大三'),('monthly-budget','42000'),('country','日本'),('target-term','2027-spring')]:
             expect(second.locator(f'#advisor-{selector}')).to_have_value(value)
         expect(second.locator('#advisor-scholarship')).to_be_checked()
+        open_saved_conditions(second)
         # A remote update loads the saved snapshot, without overwriting the first device's draft.
         expand_details(page, "#advisor-qualification-fields")
         page.locator('#advisor-academic-score').fill('93')
@@ -88,6 +89,7 @@ def test_conflicting_submissions_keep_one_snapshot_and_tell_student(page,browser
     assert page.evaluate('state.eligibilityProfile?.academicScore')==85, page.evaluate("({home:activeHomeSchool(),loaded:state.accountWorkspaceLoadedSchool,profile:state.eligibilityProfile,draft:document.querySelector('#advisor-form').dataset.draftOwner})")
     page.evaluate("location.hash='#advisor'")
     expect(page.locator('#advisor-academic-score')).to_have_value('85')
+    open_saved_conditions(page)
     context=browser.new_context(viewport={'width':390,'height':956})
     second=context.new_page()
     held=[]
@@ -101,6 +103,7 @@ def test_conflicting_submissions_keep_one_snapshot_and_tell_student(page,browser
         login_through_web(second,live_server,email)
         second.evaluate("location.hash='#advisor'")
         expect(second.locator('#advisor-language-score')).to_have_value('7')
+        open_saved_conditions(second)
         page.route('**/account/workspace',hold_first_write)
         expand_details(page, "#advisor-qualification-fields")
         page.locator('#advisor-academic-score').fill('93')

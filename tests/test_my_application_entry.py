@@ -28,7 +28,7 @@ def test_everything_about_one_application_is_in_the_side_menu_and_not_in_the_bar
     assert 'id="application-tools"' not in HTML
     side = BeautifulSoup(HTML, "html.parser").select_one("nav#member-rail")
     assert [a["href"] for a in side.select("a[href]")] == [
-        "#my-application", "#calendar", "#favorites", "#application-center", "#survival-pack"]
+        "#my-application", "#favorites", "#application-center", "#calendar", "#survival-pack"], "the menu follows the order of an application"
     assert 'data-public-route="overview"' not in HTML
     assert 'id="tracker-title">準備與時程</h2>' in HTML
     # Tools remain real pages; the level can move their existing forms into its host.

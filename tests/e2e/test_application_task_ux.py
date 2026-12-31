@@ -196,8 +196,8 @@ def test_expired_draft_never_crosses_account_boundary(page, live_server):
 def test_school_detail_starts_plan_directly_and_repeat_creation_is_idempotent(page, live_server):
     verified_login(page, live_server)
     page.evaluate('location.hash="#my-application"')
-    expect(page.get_by_role('link', name='找適合的學校', exact=True)).to_be_visible()
-    page.get_by_role('link', name='找適合的學校', exact=True).click()
+    expect(page.get_by_role('link', name='先逛全部學校', exact=True)).to_be_visible()
+    page.get_by_role('link', name='先逛全部學校', exact=True).click()
     page.locator('[data-partner-view="list"]').click()
     page.locator('#partner-search').fill('Lincoln')
     page.locator('#partner-table .school-detail-trigger:visible').first.click()

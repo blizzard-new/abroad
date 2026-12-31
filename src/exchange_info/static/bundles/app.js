@@ -167,6 +167,7 @@ planningPreview: null,
 planningRequestId: 0,
 planningLoading: false,
 planningRecommendationKey: "",
+planningRecommendationFailed: false,
 planningPlanProfileKey: "",
 advisorLoading: false,
 conditionsRequestId: 0,
@@ -292,7 +293,7 @@ guide: "申請指南",
 profile: "個人中心",
 feedback: "用戶評價",
 overview: "我的申請",
-advisor: "選校規劃",
+advisor: "推薦學校",
 partners: "找交換學校",
 favorites: "收藏與比較",
 calendar: "申請日曆",
@@ -3835,6 +3836,7 @@ announce(`帳號同步暫時無法使用：${errorMessage}`, "error");
 if (authenticatedRequestContextIsCurrent(requestContext)) {
 state.accountWorkspaceLoadingCount = Math.max(0, state.accountWorkspaceLoadingCount - 1);
 renderAccountWorkspaceSyncStatus();
+window.UniWayApplicationPath?.refreshEmpty?.();
 void window.UniWayApplicationPath?.adoptForDocuments();
 }
 }
@@ -4720,13 +4722,13 @@ return `
 </div>
 </div>`;
 }
-function partnerMatch(item, profile = state.eligibilityProfile) {
+function partnerMatch(item, profile = state.eligibilityProfile, { anyTerm = false } = {}) {
 const reasons = [];
 const risks = [];
 let score = 0;
 const availability = partnerAvailabilityMeta(item);
 if (availability.pending) risks.push(availability.hint);
-if (availability.blocked) {
+if (availability.blocked && !anyTerm) {
 return {
 score: -100,
 tone: "blocked",
@@ -4851,8 +4853,11 @@ state.advisorPlan = plan;
 state.planningPlanProfileKey = profileKey;
 renderRecommendedMatches();
 renderPlanningNextAction();
+window.UniWayApplicationWorkspace?.showRecommendations?.();
 initIcons();
 } catch (_) {
+state.planningRecommendationFailed = true;
+if (planningProfileKey() === profileKey) window.UniWayApplicationWorkspace?.showRecommendations?.({ failed: true });
 }
 }
 function renderApplicationJourney() {
@@ -13945,8 +13950,7 @@ return;
 state.advisorPlan = plan;
 delete form.dataset.draftOwner;
 if (payload.college || payload.degree_level || payload.academic_score !== null || payload.academic_gpa !== null || payload.class_rank_percent !== null || payload.language_test || payload.jlpt_level) {
-const threshold = languageThreshold(payload.language_test);
-state.eligibilityProfile = {
+applyStudentConditions({
 academicYear,
 applicationRound,
 college: payload.college,
@@ -13967,31 +13971,8 @@ monthlyBudget: payload.monthly_budget || 0,
 scholarshipNeeded: payload.needs_scholarship,
 teachingLanguage: payload.preferred_teaching_language || "",
 courseInterests: payload.course_interests || "",
-};
-try {
-window.localStorage.setItem(STORAGE_KEYS.eligibility, JSON.stringify(state.eligibilityProfile));
-} catch (_) {
-}
-if (state.applicationContext.college !== payload.college || state.applicationContext.department !== (payload.department || "") || state.applicationContext.degree_level !== payload.degree_level) {
-invalidateAllApplicationReviews();
-state.applicationContext = { ...state.applicationContext, college:payload.college || "", department:payload.department || "", degree_level:payload.degree_level || "", semester:semesterFromTargetTerm(payload.target_term) || state.applicationContext.semester };
-persistApplicationContext();
-}
-const semester = semesterFromTargetTerm(payload.target_term);
-if (semester && semester !== state.applicationContext.semester) { invalidateAllApplicationReviews(); state.applicationContext.semester = semester; persistApplicationContext(); }
-restoreApplicationContextForm();
-state.personalApplicationPlan = null;
-$("#eligibility-result").innerHTML = '<p>條件已更新。選擇本次年度、梯次與志願後，重新核對資格。</p>';
-state.planningPlanProfileKey = planningProfileKey();
-state.planningRecommendationKey = JSON.stringify([planningProfileKey(),state.applicationContext.target_school]);
-restoreEligibilityForm();
+}, plan);
 $("#advisor-profile-status").textContent = "已保存條件";
-state.planningPreview = null;
-state.planningRequestId += 1;
-state.planningLoading = false;
-scheduleAccountWorkspaceSync();
-renderPersonalPlanSnapshot();
-renderRecommendedMatches();
 }
 renderAdvisorResult(state.advisorPlan);
 renderRecommendedMatches();
@@ -14008,6 +13989,37 @@ button.disabled = false;
 button.removeAttribute("aria-busy");
 }
 }
+}
+function applyStudentConditions(profile, plan = null) {
+state.eligibilityProfile = profile;
+try {
+window.localStorage.setItem(STORAGE_KEYS.eligibility, JSON.stringify(profile));
+} catch (_) {
+}
+const before = state.applicationContext;
+const semester = semesterFromTargetTerm(profile.targetTerm) || before.semester;
+const context = { ...before, college: profile.college || "", department: profile.department || "", degree_level: profile.degree || "", semester };
+if (["college", "department", "degree_level", "semester"].some((name) => (before[name] || "") !== (context[name] || ""))) {
+invalidateAllApplicationReviews();
+state.applicationContext = context;
+persistApplicationContext();
+}
+restoreApplicationContextForm();
+state.advisorPlan = plan;
+if (!plan) $("#advisor-result-content").replaceChildren();
+state.personalApplicationPlan = null;
+$("#eligibility-result").innerHTML = '<p>條件已更新。選擇本次年度、梯次與志願後，重新核對資格。</p>';
+state.planningPlanProfileKey = plan ? planningProfileKey() : "";
+state.planningRecommendationKey = plan ? JSON.stringify([planningProfileKey(), state.applicationContext.target_school]) : "";
+restoreEligibilityForm();
+renderAdvisorForm();
+state.planningPreview = null;
+state.planningRequestId += 1;
+state.planningLoading = false;
+scheduleAccountWorkspaceSync();
+window.UniWayDiscoveryUI?.prefillCriteriaFormFromProfile?.();
+renderPersonalPlanSnapshot();
+renderRecommendedMatches();
 }
 function advisorTaskAction(task) {
 if (task.due_date) return `<button type="button" class="secondary-button" data-advisor-calendar="${escapeHtml(task.id)}"><i data-lucide="calendar-plus" aria-hidden="true"></i><span>加入日曆</span></button>`;

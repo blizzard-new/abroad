@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from exchange_info.ccu_student_view import fetch_ccu_partner_universities
 
-from .conftest import enter_public_site, expand_details
+from .conftest import enter_public_site, expand_details, open_saved_conditions
 from .test_open_catalog import attach_session, sign_in_cookie, wait_until
 
 HOME = "國立中正大學"
@@ -33,7 +33,7 @@ def test_actual_degree_select_and_current_year_in_both_modes(page, live_server, 
     wait_until(page, "homeCollegeOptions().includes('教育學院') && homeCollegeOptions().includes('法學院')")
     page.locator("#application-target-school").select_option(partner.school_name)
     wait_until(page, "state.applicationContext.target_school === " + repr(partner.school_name))
-    for college, degree, year, status in [
+    for round_, (college, degree, year, status) in enumerate([
         ("法學院", "研究所", "博士班", "fail"),
         ("法學院", "研究所", "", "needs_confirmation"),
         ("法學院", "研究所", "碩士班", "pass"),
@@ -41,8 +41,10 @@ def test_actual_degree_select_and_current_year_in_both_modes(page, live_server, 
         ("法學院", "博士班", "博士班", "fail"),
         ("教育學院", "大學部", "大三", "pass"),
         ("教育學院", "研究所", "", "pass"),
-    ]:
+    ]):
         page.evaluate("location.hash='#advisor'")
+        if round_:  # the round before saved its conditions
+            open_saved_conditions(page)
         expect(page.locator("#advisor-form")).to_be_visible()
         page.locator("#advisor-college").select_option(college)
         department = page.locator("#advisor-department")

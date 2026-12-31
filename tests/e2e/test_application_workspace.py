@@ -2,7 +2,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import expand_details
+from .conftest import expand_details, open_saved_conditions
 from .test_planning_workspace import create_target
 from .test_glass_theme import capture
 
@@ -21,6 +21,8 @@ def test_workspace_navigation_preserves_draft_target_and_old_routes(page, live_s
     page.locator("#planning-deadline-settings > summary").click()
     expect(page.locator("#planning-schedule-form")).to_be_hidden()
     page.evaluate("location.hash='#advisor'")
+    # Choosing the target saved the conditions, so they are one line here until 修改.
+    open_saved_conditions(page)
     expect(workspace.locator("#advisor-form")).to_be_visible()
     expand_details(page, "#advisor-form > .advisor-more-fields:not(#advisor-qualification-fields)")
     page.locator("#advisor-question").fill("保留我的問題草稿")
@@ -69,6 +71,7 @@ def test_saved_conditions_keep_application_period_when_refreshing_recommendation
     _, target = create_target(page, live_server)
     workspace = page.locator("#application-workspace")
     page.evaluate("location.hash='#advisor'")
+    open_saved_conditions(page)
     page.get_by_text("更多偏好", exact=True).click()
     page.locator("#advisor-current-year").select_option("大三")
     with page.expect_response(lambda response: response.url.endswith("/advisor/plan") and response.request.method == "POST") as refreshed:
@@ -88,6 +91,7 @@ def test_saved_conditions_keep_application_period_when_refreshing_recommendation
     page.evaluate("location.hash='#advisor'")
     expect(page.locator("#advisor-department")).to_have_value(department)
     expect(page.locator("#advisor-current-year")).to_have_value("大三")
+    open_saved_conditions(page)
     with page.expect_response(lambda response: response.url.endswith("/advisor/plan") and response.request.method == "POST") as refreshed:
         page.locator("#advisor-submit").click()
     assert refreshed.value.ok

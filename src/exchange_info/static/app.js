@@ -166,6 +166,7 @@ const state = {
   planningRequestId: 0,
   planningLoading: false,
   planningRecommendationKey: "",
+  planningRecommendationFailed: false,
   planningPlanProfileKey: "",
   advisorLoading: false,
   conditionsRequestId: 0,
@@ -293,7 +294,7 @@ const UNIVERSITY_PAGE_TITLES = {
   profile: "個人中心",
   feedback: "用戶評價",
   overview: "我的申請",
-  advisor: "選校規劃",
+  advisor: "推薦學校",
   partners: "找交換學校",
   favorites: "收藏與比較",
   calendar: "申請日曆",
@@ -4075,6 +4076,7 @@ async function loadAccountWorkspace({ homeSchool = activeHomeSchool() } = {}) {
     if (authenticatedRequestContextIsCurrent(requestContext)) {
       state.accountWorkspaceLoadingCount = Math.max(0, state.accountWorkspaceLoadingCount - 1);
       renderAccountWorkspaceSyncStatus();
+      window.UniWayApplicationPath?.refreshEmpty?.();
       void window.UniWayApplicationPath?.adoptForDocuments();
     }
   }
@@ -5023,13 +5025,14 @@ function renderPartnerAvailabilityNotice(item) {
     </div>`;
 }
 
-function partnerMatch(item, profile = state.eligibilityProfile) {
+/** `anyTerm` compares the conditions alone, for a school whose places this term are closed or not yet published. */
+function partnerMatch(item, profile = state.eligibilityProfile, { anyTerm = false } = {}) {
   const reasons = [];
   const risks = [];
   let score = 0;
   const availability = partnerAvailabilityMeta(item);
   if (availability.pending) risks.push(availability.hint);
-  if (availability.blocked) {
+  if (availability.blocked && !anyTerm) {
     return {
       score: -100,
       tone: "blocked",
@@ -5162,9 +5165,12 @@ async function refreshPlanningRecommendations() {
     state.planningPlanProfileKey = profileKey;
     renderRecommendedMatches();
     renderPlanningNextAction();
+    window.UniWayApplicationWorkspace?.showRecommendations?.();
     initIcons();
   } catch (_) {
     // Keep the explicit retry link; a reload may retry this rules-only request.
+    state.planningRecommendationFailed = true;
+    if (planningProfileKey() === profileKey) window.UniWayApplicationWorkspace?.showRecommendations?.({ failed: true });
   }
 }
 
@@ -14833,8 +14839,7 @@ async function submitAdvisorPlan(event) {
     state.advisorPlan = plan;
     delete form.dataset.draftOwner;
     if (payload.college || payload.degree_level || payload.academic_score !== null || payload.academic_gpa !== null || payload.class_rank_percent !== null || payload.language_test || payload.jlpt_level) {
-      const threshold = languageThreshold(payload.language_test);
-      state.eligibilityProfile = {
+      applyStudentConditions({
         academicYear,
         applicationRound,
         college: payload.college,
@@ -14855,32 +14860,8 @@ async function submitAdvisorPlan(event) {
         scholarshipNeeded: payload.needs_scholarship,
         teachingLanguage: payload.preferred_teaching_language || "",
         courseInterests: payload.course_interests || "",
-      };
-      try {
-        window.localStorage.setItem(STORAGE_KEYS.eligibility, JSON.stringify(state.eligibilityProfile));
-      } catch (_) {
-        // The advisor result still applies for this session.
-      }
-      if (state.applicationContext.college !== payload.college || state.applicationContext.department !== (payload.department || "") || state.applicationContext.degree_level !== payload.degree_level) {
-        invalidateAllApplicationReviews();
-        state.applicationContext = { ...state.applicationContext, college:payload.college || "", department:payload.department || "", degree_level:payload.degree_level || "", semester:semesterFromTargetTerm(payload.target_term) || state.applicationContext.semester };
-        persistApplicationContext();
-      }
-      const semester = semesterFromTargetTerm(payload.target_term);
-      if (semester && semester !== state.applicationContext.semester) { invalidateAllApplicationReviews(); state.applicationContext.semester = semester; persistApplicationContext(); }
-      restoreApplicationContextForm();
-      state.personalApplicationPlan = null;
-      $("#eligibility-result").innerHTML = '<p>條件已更新。選擇本次年度、梯次與志願後，重新核對資格。</p>';
-      state.planningPlanProfileKey = planningProfileKey();
-      state.planningRecommendationKey = JSON.stringify([planningProfileKey(),state.applicationContext.target_school]);
-      restoreEligibilityForm();
+      }, plan);
       $("#advisor-profile-status").textContent = "已保存條件";
-      state.planningPreview = null;
-      state.planningRequestId += 1;
-      state.planningLoading = false;
-      scheduleAccountWorkspaceSync();
-      renderPersonalPlanSnapshot();
-      renderRecommendedMatches();
     }
     renderAdvisorResult(state.advisorPlan);
     renderRecommendedMatches();
@@ -14897,6 +14878,41 @@ async function submitAdvisorPlan(event) {
       button.removeAttribute("aria-busy");
     }
   }
+}
+
+/** The student's one set of conditions, wherever it was filled in: 我的申請, 推薦學校 or 資格與志願 all read it back.
+ * `plan` is the recommendation made from exactly these conditions; without one the pages ask for a new one. */
+function applyStudentConditions(profile, plan = null) {
+  state.eligibilityProfile = profile;
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.eligibility, JSON.stringify(profile));
+  } catch (_) {
+    // The conditions still apply for this session.
+  }
+  const before = state.applicationContext;
+  const semester = semesterFromTargetTerm(profile.targetTerm) || before.semester;
+  const context = { ...before, college: profile.college || "", department: profile.department || "", degree_level: profile.degree || "", semester };
+  if (["college", "department", "degree_level", "semester"].some((name) => (before[name] || "") !== (context[name] || ""))) {
+    invalidateAllApplicationReviews();
+    state.applicationContext = context;
+    persistApplicationContext();
+  }
+  restoreApplicationContextForm();
+  state.advisorPlan = plan;
+  if (!plan) $("#advisor-result-content").replaceChildren();
+  state.personalApplicationPlan = null;
+  $("#eligibility-result").innerHTML = '<p>條件已更新。選擇本次年度、梯次與志願後，重新核對資格。</p>';
+  state.planningPlanProfileKey = plan ? planningProfileKey() : "";
+  state.planningRecommendationKey = plan ? JSON.stringify([planningProfileKey(), state.applicationContext.target_school]) : "";
+  restoreEligibilityForm();
+  renderAdvisorForm();
+  state.planningPreview = null;
+  state.planningRequestId += 1;
+  state.planningLoading = false;
+  scheduleAccountWorkspaceSync();
+  window.UniWayDiscoveryUI?.prefillCriteriaFormFromProfile?.();
+  renderPersonalPlanSnapshot();
+  renderRecommendedMatches();
 }
 
 function advisorTaskAction(task) {

@@ -3,7 +3,7 @@ import pytest
 import requests
 from playwright.sync_api import expect
 
-from .conftest import expand_details
+from .conftest import expand_details, open_saved_conditions
 from .test_glass_theme import verified_login, capture
 from .test_planning_workspace import create_target
 from .test_web_next_phase import _auth_headers
@@ -88,6 +88,8 @@ def test_real_response_after_edit_is_not_applied_or_saved(page,live_server,endpo
         return response;
       };
     }""",endpoint)
+    if endpoint == '/advisor/plan':
+        open_saved_conditions(page)
     page.locator('#advisor-submit').click()
     page.wait_for_function("() => typeof window.releaseConditionsResponse==='function'")
     expand_details(page, "#advisor-qualification-fields")

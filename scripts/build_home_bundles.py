@@ -151,6 +151,7 @@ PRE_APP_SCRIPTS: tuple[str, ...] = (
     "application-path-template.js",
     "exchange-workspace.js",
     "member-space.js",
+    "first-steps.js",
     "application-path.js",
 )
 
