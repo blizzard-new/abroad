@@ -315,15 +315,59 @@ def guide_index() -> str:
     return body + '</div>'
 
 
+ORGANIZATION_DESCRIPTION = "UniWay 是獨立的交換學生資訊整理平台，並非大學或政府單位，不保證名額、錄取或補助。"
+SOCIAL_PROFILES: tuple[str, ...] = (
+    "https://www.instagram.com/uniway.tw/",
+    "https://www.threads.com/@uniway.tw",
+    "https://www.youtube.com/@Uniway-k7k",
+)
+
+
+def organization_entity(origin: str) -> dict:
+    """Unified site-wide Organization JSON-LD node with @id, logo, and sameAs."""
+    clean_origin = origin.rstrip("/")
+    return {
+        "@type": "Organization",
+        "@id": clean_origin + "/#organization",
+        "name": "UniWay",
+        "url": clean_origin + "/",
+        "description": ORGANIZATION_DESCRIPTION,
+        "logo": {
+            "@type": "ImageObject",
+            "url": clean_origin + "/static/assets/brand/apple-touch-icon.png",
+            "width": 180,
+            "height": 180,
+        },
+        "sameAs": list(SOCIAL_PROFILES),
+    }
+
+
 def article_schema(article: Article, origin: str) -> dict:
-    return {"@context": "https://schema.org", "@type": "Article", "headline": article.title,
-            "description": article.description, "inLanguage": "zh-Hant", "articleSection": article.category,
-            "datePublished": article.published.isoformat(), "dateModified": article.modified.isoformat(),
-            "mainEntityOfPage": origin + "/guides/" + article.slug,
-            "image": {"@type": "ImageObject", "url": origin + article.image_path, "width": 1536, "height": 1024},
-            "author": {"@type": "Organization", "name": "UniWay 編輯團隊", "url": origin + "/editorial-policy"},
-            "publisher": {"@type": "Organization", "@id": origin + "/#organization", "name": "UniWay", "url": origin + "/"},
-            "citation": [source.url for source in article.sources]}
+    clean_origin = origin.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": article.title,
+        "description": article.description,
+        "inLanguage": "zh-Hant",
+        "articleSection": article.category,
+        "datePublished": article.published.isoformat(),
+        "dateModified": article.modified.isoformat(),
+        "mainEntityOfPage": clean_origin + "/guides/" + article.slug,
+        "image": {"@type": "ImageObject", "url": clean_origin + article.image_path, "width": 1536, "height": 1024},
+        "author": {
+            "@type": "Organization",
+            "name": "UniWay 編輯團隊",
+            "url": clean_origin + "/editorial-policy",
+            "parentOrganization": {"@id": clean_origin + "/#organization"},
+        },
+        "publisher": organization_entity(clean_origin),
+        "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": [".article-heading h1", ".article-heading [data-core-conclusion]", ".article-takeaways"],
+        },
+        "citation": [source.url for source in article.sources],
+    }
 
 
 def faq_schema(article: Article, origin: str) -> dict:
