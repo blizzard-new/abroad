@@ -452,7 +452,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         ):
             parts = [
                 lucide_marker,
-                '<script src="/static/home-pre-app.bundle.js?v=20261231-olds-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261231-direct-2" defer></script>',
                 '<script src="/static/bundles/app.js?v=20261231-olds-3" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261231-cwv-1" defer></script>',
             ]

@@ -2111,6 +2111,7 @@ syncDetail();
 }
 }
 function syncDetail() {
+if (!api) return;
 const id = api.context().active ? new URLSearchParams(location.search).get("discussion") || "" : "";
 const dialog = $("#discussion-reader");
 if (!id) {

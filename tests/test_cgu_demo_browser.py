@@ -1244,6 +1244,49 @@ def test_return_report_validation_print_approval_mobile_overflow_and_reset(page,
     assert page.request.get(demo_url + '/account/notifications').json()['items'] == []
 
 
+# Records every page section that is on screen without the loading screen in front of it.
+RECORD_UNCOVERED_PAGES = """
+window.uncoveredPages = [];
+const record = () => {
+  const splash = document.querySelector('#boot-splash');
+  if (document.body && !(splash && splash.getClientRects().length)) {
+    for (const node of document.querySelectorAll('[data-university-page]')) {
+      const name = node.dataset.universityPage;
+      if (node.getClientRects().length && !window.uncoveredPages.includes(name)) window.uncoveredPages.push(name);
+    }
+  }
+  requestAnimationFrame(record);
+};
+requestAnimationFrame(record);
+"""
+
+
+@pytest.mark.parametrize(('route', 'title', 'next_route', 'next_title'), [
+    ('school-connector', '#cgu-connector-spec-title', 'ask-oia', '#cgu-ask-oia-title'),
+    ('ask-oia', '#cgu-ask-oia-title', 'return-report', '#cgu-return-report-title'),
+    ('return-report', '#cgu-return-report-title', 'oia-view', '#cgu-oia-console-title'),
+    ('oia-view', '#cgu-oia-console-title', 'school-connector', '#cgu-connector-spec-title'),
+])
+def test_demo_only_pages_open_directly_by_address(page, demo_url, route, title, next_route, next_title):
+    # The `page` fixture also fails this test on any page error.
+    page.add_init_script(RECORD_UNCOVERED_PAGES)
+    ready(page, demo_url, f'#{route}')
+    expect(page.locator(title)).to_be_visible()
+    assert page.evaluate('uncoveredPages') == [route]
+
+    # Only the demo's own hashchange listener fills in the next page.
+    page.evaluate('route => { location.hash = route; }', next_route)
+    expect(page.locator(next_title)).to_be_visible()
+    expect(page.locator(title)).not_to_be_visible()
+
+
+@pytest.mark.parametrize('hidden_hash', ['#feedback', '#board=%E5%9C%8B%E7%AB%8B%E8%87%BA%E7%81%A3%E5%A4%A7%E5%AD%B8'])
+def test_hidden_community_addresses_open_home_without_page_errors(page, demo_url, hidden_hash):
+    ready(page, demo_url, hidden_hash)
+    expect(page.locator('#home-landing')).to_be_visible()
+    assert page.evaluate('location.hash') == '#home'
+
+
 def test_formal_product_presentation_hides_demo_jargon_and_supports_present_mode(page, demo_url):
     ready(page, demo_url)
     expect(page.locator('#cgu-demo-tools-panel')).not_to_be_visible()
