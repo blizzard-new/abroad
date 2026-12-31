@@ -44,7 +44,15 @@ from .ncu_student_view import ncu_window_cache_boundary
 from .seo_changes import ContentChanges
 from .seo_quality import digest, material_content
 from .seo_guides import COUNTRIES, GUIDES, country_slug
-from .seo_articles import ARTICLES, Article, article_schema, faq_schema, guide_index, render_article
+from .seo_articles import (
+    ARTICLES,
+    REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS,
+    Article,
+    article_schema,
+    faq_schema,
+    guide_index,
+    render_article,
+)
 from .site_nav import LATEST_GUIDES_MARKER, latest_guides_html, reading_header
 from .seo_analytics import analytics_markup
 from .public_ai_api import register_public_ai_api_routes
@@ -53,10 +61,16 @@ from .tools_and_data import WAVE1_PATHS, append_tools_and_data_llms, register_to
 
 DEFAULT_ORIGIN = "https://app.uniway-tw.com"
 HOME_TITLE = "UniWay｜交換學生申請、合作學校與選校資訊"
-HOME_DESCRIPTION = "UniWay 整理全台 80 所大學交換學生申請與海外合作校資訊，免登入查詢名額狀態、語言檢定門檻、費用預算與校內截止日，實際申請規定以各校最新官方公告為準。"
+HOME_DESCRIPTION = (
+    "UniWay 整理全台 80 所大學交換學生申請規定與海外合作校資訊，免登入即可依母校或國家篩選姊妹校當期名額狀態、托福／雅思／多益／日檢門檻、"
+    "一學期生活費預算、獎學金與校內甄選截止日，並附國際處原始官方來源，實際資格與規定以各校最新公告為準。"
+)
 NOTICE = "UniWay 是獨立資訊整理平台，並非校方。合作關係不等於當期開放申請；資格、名額、期限與文件請以母校國際處及合作校最新公告為準。"
 _SECONDARY_GUIDE_PREFIXES = ("ai-", "toefl-", "toeic-", "ielts-")
-NOINDEX_GUIDE_SLUGS = frozenset(slug for slug in ARTICLES if slug.startswith(_SECONDARY_GUIDE_PREFIXES))
+NOINDEX_GUIDE_SLUGS = frozenset(
+    slug for slug in ARTICLES
+    if slug.startswith(_SECONDARY_GUIDE_PREFIXES) and slug not in REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS
+)
 INDEXABLE_GUIDE_SLUGS = tuple(slug for slug in ARTICLES if slug not in NOINDEX_GUIDE_SLUGS)
 EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in GUIDES), *WAVE1_PATHS)
 INDEXABLE_EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in INDEXABLE_GUIDE_SLUGS), *WAVE1_PATHS)
@@ -149,6 +163,8 @@ FEATURED_CROSS_SCHOOL_PARTNERS_LLMS: tuple[tuple[str, str], ...] = (
 
 
 def is_noindex_guide(slug: str) -> bool:
+    if slug in REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS:
+        return False
     return slug in NOINDEX_GUIDE_SLUGS or slug.startswith(_SECONDARY_GUIDE_PREFIXES)
 
 
@@ -404,11 +420,11 @@ def _partition_guide_slugs() -> tuple[list[str], list[str]]:
     seen = set(core_priority)
     core_rest = [
         slug for slug in ARTICLES
-        if slug not in seen and not slug.startswith(_SECONDARY_GUIDE_PREFIXES)
+        if slug not in seen and not is_noindex_guide(slug)
     ]
     secondary = [
         slug for slug in ARTICLES
-        if slug not in seen and slug.startswith(_SECONDARY_GUIDE_PREFIXES)
+        if slug not in seen and is_noindex_guide(slug)
     ]
     return core_priority + core_rest, secondary
 
@@ -864,6 +880,85 @@ def build_cross_school_partner_title(
     return f"{short_text(base_name, budget)}{minimal_suffix}"
 
 
+PARTNER_CTR_META_OVERRIDES: dict[tuple[str, str], tuple[str, str]] = {
+    (
+        "lithuania",
+        "ism-university-of-management-and-economics",
+    ): (
+        "立陶宛 ISM 經濟管理學院交換｜清大、北商大、臺北大學門檻與名額｜UniWay",
+        "立陶宛 ISM 經濟管理學院交換門檻一覽：清大、北商大、臺北大學共 3 校締約，採 TOEFL iBT 73–79 或 IELTS 5.5–6.0，免繳姊妹校學費。免登入並排比對各母校名額、維爾紐斯生活費、宿舍與英文商管課程摘要，實際資格與規定以各校官方公告為準。",
+    ),
+    (
+        "lithuania",
+        "vilnius-university",
+    ): (
+        "立陶宛維爾紐斯大學交換｜全台 14 校名額、D 類簽證與宿舍預算｜UniWay",
+        "立陶宛維爾紐斯大學交換免繳姊妹校學費：整合臺大、清大、陽明交大、成大、師大等 14 所台灣大學名額與語檢門檻（VU 基準 B2／TOEFL 72／IELTS 5.5）。免登入比對立陶宛 D 類簽證財力、85 歐元起宿舍與生活費摘要，實際規定以各校官方公告為準。",
+    ),
+    (
+        "finland",
+        "university-of-jyvaeskylae",
+    ): (
+        "芬蘭于韋斯屈萊大學交換｜全台 3 校名額、居留證與宿舍預算｜UniWay",
+        "芬蘭于韋斯屈萊大學（JYU）交換整理：臺師大、陽明交大、中山醫 3 校締約，JYU 免繳官方英檢（建議 B1–B2）並提供 KOAS／Soihtu 雙邊宿舍優先配額。免登入核對芬蘭居留證 600 歐元規費、各母校門檻與 5 個月生活費，實際以各校官方公告為準。",
+    ),
+    (
+        "japan",
+        "university-of-tsukuba",
+    ): (
+        "日本筑波大學交換｜全台 19 校名額、週 8 節簽證課表與宿舍費｜UniWay",
+        "日本筑波大學交換跨校對照：整合臺大、中央、師大、輔大、臺北大學等 19 所台灣大學締約名額與語檢門檻，涵蓋特別聽講週 8 節簽證課表、AB／ABC 模組規則與一の矢宿舍費參考。免登入核對校內截止日與修課方向摘要，實際資格與名額以各校官方公告為準。",
+    ),
+}
+
+
+def build_cross_school_partner_meta(data: Any) -> tuple[str, str]:
+    """Build CTR-optimized <title> (<=65c) and rich <meta description> (118..154c) for a cross-school partner page."""
+    override = PARTNER_CTR_META_OVERRIDES.get((data.country_slug, data.institution_slug))
+    if override is not None and data.contracted_home_count >= 3:
+        return override
+
+    title = build_cross_school_partner_title(
+        data.school_name_zh,
+        data.school_name_en,
+        data.contracted_home_count,
+    )
+    zh_clean = " ".join((data.school_name_zh or "").split())
+    display_clean = " ".join((data.display_title or "").split())
+    has_zh = bool(re.search(r"[\u3400-\u9fff]{2,}", zh_clean))
+    if len(display_clean) <= 36:
+        desc_school = display_clean
+    elif has_zh and len(zh_clean) <= 30:
+        desc_school = zh_clean
+    else:
+        desc_school = short_text(display_clean, 32)
+
+    def _homes_phrase(max_names: int) -> str:
+        sample = "、".join(a.home_short_name for a in data.contracted_home_schools[:max_names])
+        if data.contracted_home_count > max_names:
+            return f"{sample}等 {data.contracted_home_count} 所台灣大學"
+        return f"{sample}（共 {data.contracted_home_count} 校）"
+
+    candidates = [
+        (
+            f"免登入查詢{_homes_phrase(4)}赴{data.country_name_zh}{desc_school}交換學生名額、托福／雅思／多益語檢門檻與校內申請截止日，"
+            "一次並排對照各母校受理狀態、一學期生活費預算、住宿資訊、修課方向、獎學金與官方來源摘要，實際資格與名額以各校官方公告為準。"
+        ),
+        (
+            f"免登入查詢{_homes_phrase(3)}赴{data.country_name_zh}{desc_school}交換名額、語檢門檻與校內截止日，"
+            "一次並排對照各母校受理狀態、一學期生活費預算、住宿資訊、修課方向與官方來源摘要，實際資格與名額以各校官方公告為準。"
+        ),
+        (
+            f"免登入查詢{_homes_phrase(3)}赴{data.country_name_zh}{zh_clean if has_zh else short_text(desc_school, 24)}交換名額、語檢門檻與校內截止日，"
+            "一次對照跨校受理狀態、生活費、住宿與修課方向摘要，實際資格與名額以各校官方公告為準。"
+        ),
+    ]
+    for candidate in candidates:
+        if len(candidate) <= 154:
+            return title, candidate
+    return title, short_text(candidates[-1], 152)
+
+
 @dataclass(frozen=True)
 class _SitemapSnapshot:
     payload: bytes
@@ -1048,8 +1143,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         body = render_cross_school_partner_directory_body(directory_data)
         faqs = build_cross_school_directory_faqs(directory_data)
         description = (
-            f"免登入查詢 UniWay 跨校外國合作大學總覽，整合全台 {len(universities)} 所大學共 {directory_data.total_partner_count} 所海外合作校"
-            f"（{directory_data.multi_school_partner_count} 所多校締約），並排比較名額、語檢門檻、校內截止日與生活費摘要，以各校官方公告為準。"
+            f"免登入查詢 UniWay 跨校外國合作大學總覽，整合全台 {len(universities)} 所大學共 {directory_data.total_partner_count} 所海外姊妹校"
+            f"（其中 {directory_data.multi_school_partner_count} 所為多校共同締約），一次並排比對各母校當期名額狀態、語檢門檻、校內申請截止日、生活費預算與住宿摘要，實際規定以各校官方公告為準。"
         )
         resp = page(
             settings,
@@ -1093,12 +1188,15 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         body = render_cross_school_partner_directory_body(directory_data)
         faqs = build_cross_school_directory_faqs(directory_data)
         description = (
-            f"免登入查詢全台 {len(universities)} 所大學赴{c_name}交換之 {directory_data.total_partner_count} 所海外合作大學"
-            f"（其中 {directory_data.multi_school_partner_count} 所為多校共同締約），並排比對各母校名額狀態、語檢門檻、生活費與住宿摘要，以各校官方公告為準。"
+            f"赴{c_name}交換學生有哪些姊妹校可選？免登入查詢全台 {len(universities)} 所大學赴{c_name}共 {directory_data.total_partner_count} 所海外合作大學"
+            f"（其中 {directory_data.multi_school_partner_count} 所為多校共同締約），一次並排比對各母校名額狀態、托福／雅思／多益語檢門檻、校內截止日、生活費與住宿摘要並附官方來源，實際規定以各校公告為準。"
         )
+        country_title = f"{c_name}交換學生合作大學｜{directory_data.total_partner_count} 校名額、語檢門檻與生活費｜UniWay"
+        if len(country_title) > PARTNER_TITLE_MAX_LEN:
+            country_title = f"{c_name}交換學生合作大學｜{directory_data.total_partner_count} 校門檻總覽｜UniWay"
         resp = page(
             settings,
-            f"{c_name}交換大學跨校門檻與經驗總覽｜UniWay",
+            country_title,
             description,
             canonical_country_path,
             body,
@@ -1171,18 +1269,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             # Always 301-redirect legacy hashes, inst-* aliases, and merged duplicate slugs
             # to the clean canonical URL without propagating ?home= query parameters.
             return RedirectResponse(data.canonical_path, status_code=301)
-        title = build_cross_school_partner_title(
-            data.school_name_zh,
-            data.school_name_en,
-            data.contracted_home_count,
-        )
-        desc_school = short_text(data.display_title, 44)
-        sample_homes = "、".join(a.home_short_name for a in data.contracted_home_schools[:4])
-        homes_phrase = f"{sample_homes}等 {data.contracted_home_count} 所台灣大學" if data.contracted_home_count > 4 else f"{sample_homes}（共 {data.contracted_home_count} 校）"
-        description = (
-            f"免登入查詢{homes_phrase}赴{data.country_name_zh}{desc_school}交換名額、語檢門檻與校內截止日，"
-            "一次對照跨校生活費、住宿與修課方向摘要，實際資格與名額以各校官方公告為準。"
-        )
+        title, description = build_cross_school_partner_meta(data)
         indexable_partner = is_cross_school_partner_indexable(
             country_slug=data.country_slug,
             institution_slug=data.institution_slug,
@@ -1258,8 +1345,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             ),
         ]
         description = (
-            f"免費免登入查詢全台 {len(universities)} 所台灣大學交換學生合作校名單、當期名額狀態、語言檢定門檻與校內甄選時程，"
-            "並附各校國際處原始官方來源，實際資格與名額以各校官方公告為準。"
+            f"免費免登入查詢全台 {len(universities)} 所台灣公私立大學出國交換合作校名單、當期名額開放狀態、托福／雅思／多益／日檢語檢門檻、"
+            "讀書計畫規定與校內甄選申請截止日，每校均附國際處原始官方簡章連結、跨校比較與免費換算工具，實際資格與名額以各校最新公告為準。"
         )
         body = f'<p class="eyebrow">交換學生・從母校開始</p><h1>全台大學交換學生申請指南｜{len(universities)} 所母校合作學校總覽</h1>'
         body += f'<section class="overview" aria-label="核心結論摘要"><p data-core-conclusion><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
@@ -1326,8 +1413,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                         for rows in groups.values())
         title = f"{u.school_name}交換學生｜合作校名單、申請門檻與時程｜UniWay"
         description = (
-            f"免登入查詢{u.school_name}（{u.short_name}）共 {len(groups)} 所海外交換合作校（{len(partners)} 筆方案，涵蓋 {country_count} 國／地區），"
-            "快速比對當期名額狀態、語檢門檻、費用預算與校內甄選截止日，實際資格與名額以各校官方公告為準。"
+            f"免登入查詢{u.school_name}（{u.short_name}）共 {len(groups)} 所海外交換合作校（{len(partners)} 筆方案，涵蓋 {country_count} 國／地區，名單列載 {open_groups} 所），"
+            "一次核對各校名額狀態、語檢門檻、讀書計畫、生活費預算與校內截止日，並附國際處官方簡章與跨校比較入口，實際規定以各校公告為準。"
         )
         geo_summary = (
             f"{u.school_name}收錄 {len(groups)} 所海外合作校、{country_count} 國（名單列載 {open_groups} 所），"
@@ -1583,8 +1670,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             ),
         ]
         description = (
-            f"免登入比較{country_names}等 {len(COUNTRIES)} 大熱門交換國家的全台 {len(universities)} 校合作方案，"
-            "一次核對授課語言、語檢門檻、住宿生活費預算與官方簽證來源，實際規定以各校官方公告為準。"
+            f"免登入比較{country_names}等 {len(COUNTRIES)} 大熱門交換國家的全台 {len(universities)} 所台灣大學海外合作方案，"
+            "一次核對各國授課語言與語檢門檻、一學期住宿生活費預算、獎學金與官方簽證入境來源，並附母校方案與跨校總覽對照，實際規定以各校官方公告為準。"
         )
         body = '<h1>交換學生國家專區</h1>'
         body += f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
@@ -1669,8 +1756,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             ),
         ]
         description = (
-            f"免登入查詢赴{name}交換學生指南，彙整全台 {len(matches)} 所台灣大學共 {count} 個合作校方案頁，"
-            "涵蓋授課語言與語檢門檻核對、住宿生活費預算規劃及官方簽證來源，實際名額與規定以各校官方公告為準。"
+            f"免登入查詢赴{name}交換學生完整指南，彙整全台 {len(matches)} 所台灣大學共 {count} 個海外合作校方案頁（名單列載 {open_total} 筆），"
+            "一次核對授課語言與語檢門檻、一學期住宿生活費預算、獎學金與官方簽證來源，並附母校方案與跨校總覽對照，實際名額與規定以各校官方公告為準。"
         )
         parts = [
             f'<h1>{name}交換學生：母校選項、申請條件與生活費規劃</h1>',
@@ -1758,8 +1845,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             return _cached_html_response(hit[0], hit[1])
         body = guide_index()
         description = (
-            f"免登入閱讀 UniWay 共 {len(INDEXABLE_GUIDE_SLUGS)} 篇原創台灣交換學生申請指南，涵蓋校內甄選資格、語檢門檻、一學期費用預算、"
-            "學海獎學金補助、選課學分抵免與宿舍檢查表，所有申請規定以各校官方公告為準。"
+            f"免登入閱讀 UniWay 共 {len(INDEXABLE_GUIDE_SLUGS)} 篇原創台灣大學生交換指南，完整涵蓋校內甄選資格、托福／雅思／多益語檢門檻、"
+            "一學期費用預算試算、學海獎學金補助、選課與 ECTS 學分抵免、簽證居留、宿舍租屋清單與免費換算工具，所有規定以各校官方公告為準。"
         )
         resp = page(settings, "交換學生資格、費用與文件指南｜UniWay", description, "/guides", body, [("首頁", "/"), ("申請指南", "/guides")])
         etag = _weak_etag(resp.body)
@@ -1807,8 +1894,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
 <h2>平台角色</h2><p>UniWay 是獨立資訊整理與申請規劃工具，並非大學或政府單位，不保證名額、錄取或補助。學校與來源連結不代表合作背書。</p>
 <p><a href="/schools">查閱母校與合作校資料</a> · <a href="/guides">閱讀申請準備指南</a></p>'''
         description = (
-            f"說明 UniWay 如何整理全台 {len(universities)} 所大學交換學生公開資料，清楚區分當期名額、歷史參考與待確認欄位，"
-            "公開來源查核標準、著作權摘要原則與錯誤更正回報流程，實際申請規定以各校官方公告為準。"
+            f"說明 UniWay 如何整理與查核全台 {len(universities)} 所大學交換學生公開資料，清楚區分名單列載、合作協議參考、歷史資料與待確認欄位，"
+            "完整公開官方來源查核標準、著作權摘要規範、配圖授權原則與錯誤更正回報流程，協助學生核對每筆依據，實際申請規定以各校最新公告為準。"
         )
         return page(settings, "資料來源、編輯與更正政策｜UniWay", description, "/editorial-policy", body, [("首頁", "/"), ("資料編輯政策", "/editorial-policy")])
 

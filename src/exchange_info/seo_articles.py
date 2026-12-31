@@ -146,8 +146,44 @@ def article_card(article: Article) -> str:
 
 
 _SECONDARY_ARTICLE_PREFIXES = ("ai-", "toefl-", "toeic-", "ielts-")
+REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS: frozenset[str] = frozenset({
+    "toeic-listening-reading-preparation",
+    "toeic-part-five-word-forms",
+    "toeic-part-five-prepositions-conjunctions",
+    "ai-english-vocabulary-practice",
+})
 
 ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
+    "exchange-housing-checklist": (
+        ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"),
+        ("/data/destination-costs", "12 國生活費與住宿預算公開數據"),
+        ("/guides/exchange-budget", "交換學生一學期預算與付款時間軸"),
+    ),
+    "toeic-listening-reading-preparation": (
+        ("/data/toeic-friendly-partners", "接受多益成績的海外交換合作校總表"),
+        ("/data/language-requirements", "全台 80 校交換語言門檻分數段公開調查"),
+        ("/tools/language-score-converter", "免費工具：托福／雅思／多益／CEFR 選校門檻對照"),
+        ("/guides/exchange-eligibility", "交換學生資格與語檢門檻三層核對表"),
+    ),
+    "toeic-part-five-word-forms": (
+        ("/data/toeic-friendly-partners", "接受多益成績的海外交換合作校總表"),
+        ("/data/language-requirements", "全台 80 校交換語言門檻分數段公開調查"),
+        ("/tools/language-score-converter", "免費工具：托福／雅思／多益／CEFR 選校門檻對照"),
+        ("/guides/toeic-listening-reading-preparation", "交換生多益聽讀準備、門檻對照與四週計畫"),
+    ),
+    "toeic-part-five-prepositions-conjunctions": (
+        ("/data/toeic-friendly-partners", "接受多益成績的海外交換合作校總表"),
+        ("/data/language-requirements", "全台 80 校交換語言門檻分數段公開調查"),
+        ("/tools/language-score-converter", "免費工具：托福／雅思／多益／CEFR 選校門檻對照"),
+        ("/guides/toeic-part-five-word-forms", "交換生多益 Part 5 詞性題判斷與自編題解析"),
+    ),
+    "ai-english-vocabulary-practice": (
+        ("/data/toeic-friendly-partners", "接受多益成績的海外交換合作校總表"),
+        ("/data/language-requirements", "全台 80 校交換語言門檻分數段公開調查"),
+        ("/tools/language-score-converter", "免費工具：托福／雅思／多益／CEFR 選校門檻對照"),
+        ("/tools/study-plan-checker", "免費讀書計畫體檢工具"),
+        ("/guides/exchange-study-plan", "交換學生讀書計畫四段寫法與檢查表"),
+    ),
     "ects-exchange-course-load": (
         ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"),
         ("/guides/exchange-credit-transfer", "交換學生學分抵免完整指南"),
@@ -269,7 +305,10 @@ def guide_index() -> str:
         # Surface core exchange guides first within each category ahead of secondary exam/practice articles.
         cat_articles = sorted(
             (a for a in ARTICLES.values() if a.category == category),
-            key=lambda a: (1 if a.slug.startswith(_SECONDARY_ARTICLE_PREFIXES) else 0, a.slug),
+            key=lambda a: (
+                1 if (a.slug.startswith(_SECONDARY_ARTICLE_PREFIXES) and a.slug not in REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS) else 0,
+                a.slug,
+            ),
         )
         body += f'<section id="category-{i}"><h2>{category}</h2><ul class="editorial-cards">'
         body += "".join(article_card(a) for a in cat_articles) + '</ul></section>'
