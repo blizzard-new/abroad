@@ -110,10 +110,10 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="ects-credit-converter",
         kind="tool",
         short_title="ECTS 學分換算器",
-        title="歐洲 ECTS 學分換算器｜台灣、美國、日本學分對照與最低修課試算｜UniWay",
+        title="ECTS 學分換算器（2026）｜歐洲 ECTS 折算台灣學分公式與對照表｜UniWay",
         h1="歐洲 ECTS 學分換算器",
-        description="免登入即時換算歐洲 ECTS 與台灣學分（常見 2 ECTS 折算 1 學分）、美國學期與學季制及日本単位，自動估算 25–30 小時學習量與母校最低修課門檻緩衝課數，支援一鍵複製純文字與 Markdown 結果，實際抵免以各校官方公告為準。",
-        core_conclusion="歐洲全日制一學期標準為 30 ECTS，台灣與美國多以 2 ECTS 折算 1 學分，實際抵免以各校最新官方公告為準。",
+        description="ECTS 學分怎麼換算台灣學分？常見標準為 2 ECTS 折算 1 台灣學分（歐洲一學期 30 ECTS ≈ 15 學分）。免登入即時對照台灣、美國與日本単位、25–30 小時學習量與最低修課緩衝，支援一鍵複製結果，實際抵免以各校最新官方公告為準。",
+        core_conclusion="歐洲 ECTS 學分多以 2:1 折算台灣學分，一學期 30 ECTS 約 15 學分，實際抵免以各校最新官方公告為準。",
     ),
     "/tools/gpa-converter": PageMetaSpec(
         path="/tools/gpa-converter",
@@ -757,9 +757,10 @@ def render_core_summary_and_citation_box(
         f"UniWay（2026）。《{spec.h1}》。取自 {full_url}"
         f"（資料庫統計更新日：{verified_date}；{MANDATORY_DISCLAIMER}）"
     )
+    badge_heading = "一分鐘數據結論" if spec.kind in ("data", "data_hub") else "一分鐘核心規則"
     return f"""<section class="uw-tldr-bar" data-answer-capsule aria-label="核心事實摘要與一鍵引用">
   <div class="uw-tldr-main">
-    <span class="uw-tldr-badge">核心結論</span>
+    <h2 class="uw-tldr-badge">{badge_heading}</h2>
     <p class="uw-core-text" data-core-conclusion>{escape(conclusion)}</p>
   </div>
   <button type="button" class="uw-btn uw-btn-sm uw-btn-outline uw-tldr-copy-btn" data-copy-target="uw-citation-code">複製引用</button>
@@ -1128,10 +1129,14 @@ def render_faq_section(faqs: Sequence[tuple[str, str]], heading: str = "常見�
         f'<details class="uw-faq-item"><summary>{escape(q)}</summary><div class="uw-faq-answer"><p>{escape(a)}</p></div></details>'
         for q, a in faqs
     )
+    full_heading = heading if "官方" in heading or "依據" in heading else f"{heading}與官方資料依據"
+    capsule = "本頁彙整台灣 80 校公開簡章與常見申請疑問，僅供事前試算規劃，實際資格、名額與期限以各校最新官方公告為準。"
     return (
         f'<details class="uw-drawer" id="faq">'
-        f'<summary>{escape(heading)}（{len(faqs)} 題）</summary>'
-        f'<div class="uw-drawer-body"><div class="uw-faq-list">{items_html}</div></div>'
+        f'<summary><h2 class="uw-drawer-h2">{escape(full_heading)}（{len(faqs)} 題）</h2></summary>'
+        f'<div class="uw-drawer-body">'
+        f'<p class="uw-section-capsule" data-section-capsule>{escape(capsule)}</p>'
+        f'<div class="uw-faq-list">{items_html}</div></div>'
         f"</details>"
     )
 
@@ -1499,6 +1504,27 @@ class ToolsDataCacheCoordinator:
         return thread
 
 
+_INLINE_GEO_METHODOLOGY_RE = re.compile(
+    r'(<details\s+class="uw-drawer"[^>]*\bdata-geo-methodology\b[^>]*>\s*)'
+    r'<summary>(?!<h2\b)(.*?)</summary>(\s*<div class="uw-drawer-body">)',
+    re.DOTALL,
+)
+_METHODOLOGY_SECTION_CAPSULE = (
+    "本區整理操作方式、計算公式與資料分類口徑，未公布欄位標註待確認，實際規定以各校最新官方公告為準。"
+)
+
+
+def normalize_geo_methodology_drawers(body: str) -> str:
+    """Ensure every inline data-geo-methodology drawer exposes an <h2> heading and 40-60 char SSR capsule."""
+    capsule_html = (
+        f'<p class="uw-section-capsule" data-section-capsule>{escape(_METHODOLOGY_SECTION_CAPSULE)}</p>'
+    )
+    return _INLINE_GEO_METHODOLOGY_RE.sub(
+        lambda m: f'{m.group(1)}<summary><h2 class="uw-drawer-h2">{m.group(2)}</h2></summary>{m.group(3)}{capsule_html}',
+        body,
+    )
+
+
 def render_methodology_drawer(
     heading: str,
     points: Sequence[str],
@@ -1510,8 +1536,10 @@ def render_methodology_drawer(
     items = "".join(f"<li>{escape(p)}</li>" for p in points if p and p.strip())
     return (
         f'<details class="uw-drawer" data-geo-methodology{id_attr}>'
-        f"<summary>{escape(heading)}</summary>"
-        f'<div class="uw-drawer-body"><ul class="uw-plain-list">{items}</ul></div>'
+        f'<summary><h2 class="uw-drawer-h2">{escape(heading)}</h2></summary>'
+        f'<div class="uw-drawer-body">'
+        f'<p class="uw-section-capsule" data-section-capsule>{escape(_METHODOLOGY_SECTION_CAPSULE)}</p>'
+        f'<ul class="uw-plain-list">{items}</ul></div>'
         "</details>"
     )
 

@@ -104,6 +104,23 @@ window.UniWayGlobeBackdrop = (() => {
     }
   }
 
+  let cobeLoadPromise = null;
+  function ensureCobeLoaded() {
+    if (typeof window.UniWayCobe === "function") return Promise.resolve(true);
+    if (cobeLoadPromise) return cobeLoadPromise;
+    const src = document.querySelector('meta[name="uniway-lazy-js-cobe"]')?.getAttribute("content");
+    if (!src) return Promise.resolve(false);
+    cobeLoadPromise = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => resolve(typeof window.UniWayCobe === "function");
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+    return cobeLoadPromise;
+  }
+
   function start() {
     if (failed || !host || !visible) return;
     const width = host.clientWidth, height = host.clientHeight;
@@ -111,8 +128,18 @@ window.UniWayGlobeBackdrop = (() => {
     const key = `${width}x${height}x${window.devicePixelRatio}`;
     if (globe && key === sized) return;
     stop();
-    if (typeof window.UniWayCobe !== "function") { fallBack("no-cobe"); return; }
     if (!hasHardwareGl()) { fallBack(`software:${rendererName.slice(0, 60) || "no-webgl"}`); return; }
+    if (typeof window.UniWayCobe !== "function") {
+      if (document.querySelector('meta[name="uniway-lazy-js-cobe"]')) {
+        ensureCobeLoaded().then((ok) => {
+          if (ok) start();
+          else fallBack("no-cobe");
+        });
+        return;
+      }
+      fallBack("no-cobe");
+      return;
+    }
     const mobile = window.innerWidth <= MOBILE_BREAKPOINT;
     const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : MAX_DPR);
     // The globe's centre sits on the bottom edge of the canvas, so only its upper half is drawn.

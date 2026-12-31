@@ -1004,23 +1004,66 @@ function formatDateOnly(value) {
   }).format(date);
 }
 
+let deferredIconQueue = [];
+let deferredIconTimer = 0;
+
+function flushDeferredIcons() {
+  deferredIconTimer = 0;
+  if (!window.lucide || !deferredIconQueue.length) {
+    deferredIconQueue = [];
+    return;
+  }
+  const batch = deferredIconQueue.splice(0, 45);
+  let pending = false;
+  for (let i = 0; i < batch.length; i += 1) {
+    const el = batch[i];
+    if (!el.isConnected || el.tagName === "svg") continue;
+    const name = el.getAttribute("data-lucide");
+    if (!name) continue;
+    el.setAttribute("data-lucide-pending", name);
+    pending = true;
+  }
+  if (pending) {
+    try {
+      window.lucide.createIcons({ nameAttr: "data-lucide-pending", attrs: { "aria-hidden": "true" } });
+    } finally {
+      document.querySelectorAll("[data-lucide-pending]").forEach((el) => el.removeAttribute("data-lucide-pending"));
+    }
+  }
+  if (deferredIconQueue.length) {
+    deferredIconTimer = window.setTimeout(flushDeferredIcons, 0);
+  }
+}
+
 function initIcons(root = document) {
   if (window.lucide) {
     // Replacing a rendered SVG between pointerdown and pointerup discards the
     // click. Background form/catalogue renders must preserve existing targets.
     const scope = root && typeof root.querySelectorAll === "function" ? root : document;
+    const nodes = [...scope.querySelectorAll("[data-lucide]:not(svg)")];
+    if (!nodes.length) return;
+    const shouldChunk = scope === document && nodes.length > 48;
     let pending = false;
-    scope.querySelectorAll("[data-lucide]:not(svg)").forEach((element) => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const element = nodes[i];
       const name = element.getAttribute("data-lucide");
-      if (!name) return;
+      if (!name) continue;
+      if (shouldChunk && element.closest("[hidden]")) {
+        deferredIconQueue.push(element);
+        continue;
+      }
       element.setAttribute("data-lucide-pending", name);
       pending = true;
-    });
-    if (!pending) return;
-    try {
-      window.lucide.createIcons({ nameAttr: "data-lucide-pending", attrs: { "aria-hidden": "true" } });
-    } finally {
-      scope.querySelectorAll("[data-lucide-pending]").forEach((element) => element.removeAttribute("data-lucide-pending"));
+    }
+    if (pending) {
+      try {
+        window.lucide.createIcons({ nameAttr: "data-lucide-pending", attrs: { "aria-hidden": "true" } });
+      } finally {
+        scope.querySelectorAll("[data-lucide-pending]").forEach((element) => element.removeAttribute("data-lucide-pending"));
+      }
+    }
+    if (deferredIconQueue.length && !deferredIconTimer) {
+      deferredIconTimer = window.setTimeout(flushDeferredIcons, 0);
     }
   }
 }
@@ -1231,7 +1274,9 @@ function readStoredState() {
 
 async function loadSupportedUniversities() {
   try {
-    state.supportedUniversities = await fetchJson("/universities");
+    const payload = await fetchJson("/universities");
+    if (!Array.isArray(payload) || !payload.length) throw new Error("invalid universities payload");
+    state.supportedUniversities = payload;
   } catch (_) {
     state.supportedUniversities = [
       {
@@ -1756,9 +1801,10 @@ function schoolBadge(item) {
 }
 
 function renderSchoolOptions(query = "") {
+  const allUniversities = Array.isArray(state.supportedUniversities) ? state.supportedUniversities : [];
   if (window.UniWaySchoolPicker) {
     window.UniWaySchoolPicker.update({
-      schools: state.supportedUniversities.map((item) => {
+      schools: allUniversities.map((item) => {
         const badge = schoolBadge(item);
         return { ...item, badgeText: badge.text, badgeTint: badge.tint };
       }),
@@ -1770,8 +1816,8 @@ function renderSchoolOptions(query = "") {
   const container = $("#school-options");
   if (!container) return;
   const normalizedQuery = normalize(query);
-  const universities = state.supportedUniversities.filter((item) => {
-    const text = normalize([item.school_name, item.short_name, item.english_name, ...(item.aliases || [])].filter(Boolean).join(" "));
+  const universities = allUniversities.filter((item) => {
+    const text = normalize([item.school_name, item.short_name, item.english_name, ...(Array.isArray(item.aliases) ? item.aliases : [])].filter(Boolean).join(" "));
     return !normalizedQuery || text.includes(normalizedQuery);
   });
   $("#school-search-empty").hidden = universities.length > 0;
@@ -1788,16 +1834,19 @@ function renderSchoolOptions(query = "") {
         </button>`;
     })
     .join("");
-  initIcons();
+  initIcons(container);
 }
 
-function openSchoolOnboarding() {
-  renderSchoolOptions();
+async function openSchoolOnboarding() {
   const onboarding = $("#school-onboarding");
   const activeElement = document.activeElement;
   state.onboardingReturnFocus = activeElement instanceof HTMLElement && activeElement !== document.body
     ? activeElement
     : null;
+  if (!window.UniWaySchoolPicker && document.querySelector('meta[name="uniway-lazy-js-picker"]')) {
+    await Promise.all([ensureViewStylesLoaded(), ensureSchoolPickerLoaded()]);
+  }
+  renderSchoolOptions();
   onboarding.hidden = false;
   $("#school-switcher")?.setAttribute("aria-expanded", "true");
   document.body.classList.add("onboarding-open");
@@ -1815,10 +1864,10 @@ function openSchoolOnboarding() {
 
 // A Google account whose address does not name a school picks one right after signing in.
 function promptForAccountSchool() {
-  if (!accountNeedsSchool()) return;
+  if (!accountNeedsSchool()) return Promise.resolve();
   state.chooseSchoolForAccount = true;
   if (state.homeSchool) state.selectedHomeSchool = state.homeSchool;
-  openSchoolOnboarding();
+  return openSchoolOnboarding();
 }
 
 async function saveAccountSchool(school) {
@@ -2402,6 +2451,8 @@ const AUTH_DEFAULT_REASON = "接著處理你的收藏、文件與期限。";
 
 // `reason` says what signing in leads to, so someone sent here from a member-only page knows why they are asked.
 function openAuthDialog(mode = "login", { remindTerms = false, reason = "" } = {}) {
+  void ensureViewStylesLoaded();
+  void ensureLoginAerieLoaded();
   renderDiscoveryRecents();
   setAuthMode(mode);
   const reasonNode = $("#auth-reason");
@@ -9602,9 +9653,10 @@ function filteredPartners({ ignore = "", sort = true } = {}) {
       coupledAcademicScopeMatches(item, state.college, state.degree) !== false && (ignore === "criteria" || discoveryCriteriaMatch(item))
     );
   };
-  let partners = state.dashboard.partner_universities.filter((item) => basePredicate(item, false));
+  const rawPartners = Array.isArray(state.dashboard?.partner_universities) ? state.dashboard.partner_universities : [];
+  let partners = rawPartners.filter((item) => basePredicate(item, false));
   if (!partners.length && rawQuery && !isPureZhuyinQuery(rawQuery)) {
-    partners = state.dashboard.partner_universities.filter((item) => basePredicate(item, true));
+    partners = rawPartners.filter((item) => basePredicate(item, true));
   }
   if (!sort) return partners;
   if (state.partnerSort === "deadline") {
@@ -9820,7 +9872,7 @@ function renderPartnerTable() {
           '<div class="pr-empty-actions"><button type="button" class="primary-button pr-empty-clear" data-partner-clear-query>清除搜尋重新輸入</button></div>',
         );
       } else if (rawQuery) {
-        const allForHome = state.dashboard?.partner_universities || [];
+        const allForHome = Array.isArray(state.dashboard?.partner_universities) ? state.dashboard.partner_universities : [];
         const unfilteredMatches = allForHome.filter((it) => partnerMatchesQuery(it, rawQuery, { allowFuzzyTypo: true })).length;
         const suggested = correctedSearchQuery(rawQuery);
         const cSlug = window.UniWayRegions?.countrySlug?.(suggested) || window.UniWayRegions?.countrySlug?.(rawQuery) || "";
@@ -9891,7 +9943,7 @@ function renderPartnerTable() {
   if (window.location.hash === "#partners") writePartnerUrl();
   syncPartnerView();
   window.UniWayExplore?.render();
-  initIcons();
+  initIcons($("#partner-table"));
 }
 
 function partnerCardBadge(availability, match) {
@@ -15633,7 +15685,18 @@ function ensureDeferredRouteData(hash) {
 
 function applyAppRoute({ loadFeed = true, resetScroll = true } = {}) {
   let hash = stripHashParams(window.location.hash || "#home");
-  if (hash !== "#home") ensureDeferredRouteData(hash);
+  if (hash !== "#home") {
+    ensureDeferredRouteData(hash);
+    void ensureViewStylesLoaded();
+    void ensureViewScriptsLoaded().then((justLoaded) => {
+      if (!justLoaded) return;
+      window.UniWayExplore?.render?.();
+      window.UniWayDetail?.render?.();
+      window.UniWayGuide?.refresh?.();
+      window.UniWayTracker?.render?.();
+      window.UniWayProfile?.refresh?.();
+    });
+  }
   // Old links to the services page keep their fragment through the redirect; this one has a page of its own.
   if (hash === "#oia-portal") {
     window.location.replace("/oia");
@@ -15959,14 +16022,27 @@ function bindEvents() {
     state.globalCommunityTopic = button.dataset.globalCommunityTopic;
     window.UniWayCommunity.updateFilters({ topic: state.globalCommunityTopic });
   });
-  $("#global-community-search").addEventListener("input", (event) => {
-    window.clearTimeout(state.globalCommunityTimer);
-    const query = event.target.value.trim();
-    state.globalCommunityTimer = window.setTimeout(() => {
-      state.globalCommunityQuery = query;
-      window.UniWayCommunity.updateFilters({ q: state.globalCommunityQuery });
-    }, 280);
-  });
+  const communitySearchInput = $("#global-community-search");
+  if (communitySearchInput) {
+    let communityComposing = false;
+    const scheduleCommunitySearch = (rawValue) => {
+      window.clearTimeout(state.globalCommunityTimer);
+      const query = String(rawValue ?? "").trim();
+      state.globalCommunityTimer = window.setTimeout(() => {
+        state.globalCommunityQuery = query;
+        window.UniWayCommunity.updateFilters({ q: state.globalCommunityQuery });
+      }, 280);
+    };
+    communitySearchInput.addEventListener("compositionstart", () => { communityComposing = true; });
+    communitySearchInput.addEventListener("compositionend", (event) => {
+      communityComposing = false;
+      scheduleCommunitySearch(event.target.value);
+    });
+    communitySearchInput.addEventListener("input", (event) => {
+      if (communityComposing || event.isComposing) return;
+      scheduleCommunitySearch(event.target.value);
+    });
+  }
   $("#global-community-feed").addEventListener("submit", async (event) => {
     const form = event.target.closest(".post-comment-form");
     if (!form) return;
@@ -16006,7 +16082,19 @@ function bindEvents() {
   });
 
   $("#onboarding-close")?.addEventListener("click", dismissSchoolOnboarding);
-  $("#school-search")?.addEventListener("input", (event) => renderSchoolOptions(event.target.value));
+  const schoolSearchInput = $("#school-search");
+  if (schoolSearchInput) {
+    let schoolComposing = false;
+    schoolSearchInput.addEventListener("compositionstart", () => { schoolComposing = true; });
+    schoolSearchInput.addEventListener("compositionend", (event) => {
+      schoolComposing = false;
+      renderSchoolOptions(event.target.value);
+    });
+    schoolSearchInput.addEventListener("input", (event) => {
+      if (schoolComposing || event.isComposing) return;
+      renderSchoolOptions(event.target.value);
+    });
+  }
   // Choosing a school is a single click: it saves the choice (for a new account) and opens that school's page.
   $("#school-options")?.addEventListener("click", async (event) => {
     const option = event.target.closest("[data-home-school]");
@@ -16014,11 +16102,34 @@ function bindEvents() {
   });
   document.addEventListener("keydown", handleOnboardingKeydown);
 
-  $("#partner-search").addEventListener("input", (event) => {
-    state.partnerQuery = event.target.value;
-    state.partnerLimit = partnerPageSize();
-    renderPartnerTable();
-  });
+  const partnerSearchInput = $("#partner-search");
+  if (partnerSearchInput) {
+    let partnerComposing = false;
+    let partnerSearchTimer = 0;
+    const applyPartnerSearchQuery = (rawValue, { immediate = false } = {}) => {
+      window.clearTimeout(partnerSearchTimer);
+      const nextValue = String(rawValue ?? "");
+      state.partnerQuery = nextValue;
+      state.partnerLimit = partnerPageSize();
+      if (immediate) {
+        renderPartnerTable();
+        return;
+      }
+      partnerSearchTimer = window.setTimeout(() => {
+        partnerSearchTimer = 0;
+        renderPartnerTable();
+      }, 60);
+    };
+    partnerSearchInput.addEventListener("compositionstart", () => { partnerComposing = true; });
+    partnerSearchInput.addEventListener("compositionend", (event) => {
+      partnerComposing = false;
+      applyPartnerSearchQuery(event.target.value, { immediate: true });
+    });
+    partnerSearchInput.addEventListener("input", (event) => {
+      if (partnerComposing || event.isComposing) return;
+      applyPartnerSearchQuery(event.target.value);
+    });
+  }
 
   ["availability", "region", "country", "college", "degree"].forEach((name) => {
     $(`#${name}-filter`).addEventListener("change", (event) => {
@@ -16839,6 +16950,146 @@ function bindEvents() {
 }
 
 let appShellHydrationPromise = null;
+const deferredAssetPromises = new Map();
+
+function yieldToMain() {
+  if (typeof window.scheduler?.yield === "function") {
+    return window.scheduler.yield();
+  }
+  if (typeof MessageChannel === "function") {
+    return new Promise((resolve) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => resolve();
+      channel.port2.postMessage(null);
+    });
+  }
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
+}
+
+function loadDeferredStylesheet(metaName, beforeElementId = "") {
+  if (deferredAssetPromises.has(metaName)) return deferredAssetPromises.get(metaName);
+  const href = document.querySelector(`meta[name="${metaName}"]`)?.getAttribute("content");
+  if (!href) {
+    const resolved = Promise.resolve(false);
+    deferredAssetPromises.set(metaName, resolved);
+    return resolved;
+  }
+  const existing = document.querySelector(`link[rel="stylesheet"][href="${href}"]`);
+  if (existing) {
+    const resolved = Promise.resolve(true);
+    deferredAssetPromises.set(metaName, resolved);
+    return resolved;
+  }
+  const promise = new Promise((resolve) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.deferredCss = metaName;
+    link.addEventListener("load", () => resolve(true), { once: true });
+    link.addEventListener("error", () => resolve(false), { once: true });
+    const anchor = beforeElementId ? document.getElementById(beforeElementId) : null;
+    if (anchor && anchor.parentNode) anchor.before(link);
+    else document.head.appendChild(link);
+  });
+  deferredAssetPromises.set(metaName, promise);
+  return promise;
+}
+
+function loadDeferredScript(metaName) {
+  if (deferredAssetPromises.has(metaName)) return deferredAssetPromises.get(metaName);
+  const src = document.querySelector(`meta[name="${metaName}"]`)?.getAttribute("content");
+  if (!src) {
+    const resolved = Promise.resolve(false);
+    deferredAssetPromises.set(metaName, resolved);
+    return resolved;
+  }
+  const existing = document.querySelector(`script[src="${src}"]`);
+  if (existing) {
+    const resolved = Promise.resolve(false);
+    deferredAssetPromises.set(metaName, resolved);
+    return resolved;
+  }
+  const promise = new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = false;
+    script.dataset.deferredJs = metaName;
+    script.addEventListener("load", () => resolve(true), { once: true });
+    script.addEventListener("error", () => resolve(false), { once: true });
+    document.head.appendChild(script);
+  });
+  deferredAssetPromises.set(metaName, promise);
+  return promise;
+}
+
+function ensureViewStylesLoaded() {
+  return Promise.all([
+    loadDeferredStylesheet("uniway-css-views-1", "uniway-css-core"),
+    loadDeferredStylesheet("uniway-css-views-2", "uniway-css-tail"),
+    loadDeferredStylesheet("uniway-css-views-3", "uniway-css-nav"),
+  ]);
+}
+
+function ensureHomeFontsLoaded() {
+  return loadDeferredStylesheet("uniway-css-fonts");
+}
+
+function ensureViewScriptsLoaded() {
+  return loadDeferredScript("uniway-lazy-js-views");
+}
+
+function ensureSchoolPickerLoaded() {
+  if (window.UniWaySchoolPicker) return Promise.resolve(false);
+  return loadDeferredScript("uniway-lazy-js-picker");
+}
+
+function ensureLoginAerieLoaded() {
+  if (window.UniWayAerieLogin) return Promise.resolve(false);
+  return loadDeferredScript("uniway-lazy-js-aerie");
+}
+
+function ensureHomeMotionLoaded() {
+  if (window.UniWayHomeMotion) return Promise.resolve(false);
+  return loadDeferredScript("uniway-lazy-js-motion");
+}
+
+function bindDeferredAssetIntentPrefetch() {
+  const warmFromTarget = (target) => {
+    if (!(target instanceof Element)) return;
+    if (target.closest("[data-home-pick-school], #school-switcher")) {
+      void ensureViewStylesLoaded();
+      void ensureSchoolPickerLoaded();
+      return;
+    }
+    if (target.closest("[data-sign-in], #account-button, #global-mobile-account-button, #mobile-account-button")) {
+      void ensureViewStylesLoaded();
+      void ensureLoginAerieLoaded();
+      return;
+    }
+    const navLink = target.closest('a[href^="#"]');
+    if (navLink) {
+      const href = navLink.getAttribute("href") || "";
+      if (href && href !== "#home" && href !== "#main-content") {
+        void ensureViewStylesLoaded();
+        void ensureViewScriptsLoaded();
+      }
+    }
+  };
+  document.addEventListener("pointerenter", (event) => warmFromTarget(event.target), { capture: true, passive: true });
+  document.addEventListener("focusin", (event) => warmFromTarget(event.target), { capture: true, passive: true });
+}
+
+function schedulePostHomeDeferredAssets() {
+  const trigger = () => {
+    void ensureHomeFontsLoaded();
+    void ensureHomeMotionLoaded();
+  };
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(() => window.setTimeout(trigger, 0));
+  } else {
+    window.setTimeout(trigger, 0);
+  }
+}
 
 async function ensureAppShellHydrated() {
   if (document.querySelector("#partners")) return true;
@@ -16889,7 +17140,13 @@ async function ensureAppShellHydrated() {
 }
 
 async function boot() {
-  await ensureAppShellHydrated();
+  const startsOnHome = isOnHomeLandingRoute() && !new URLSearchParams(window.location.search).has("view");
+  const bootPrefetches = [ensureAppShellHydrated()];
+  if (!startsOnHome) {
+    bootPrefetches.push(ensureViewStylesLoaded(), ensureViewScriptsLoaded(), ensureHomeFontsLoaded());
+  }
+  await Promise.all(bootPrefetches);
+  await yieldToMain();
   ensureRuntimeLoadingOverlay();
   if (!window.location.hash || window.location.hash === "#community-hub") {
     window.UniWayNavigation.replaceState({}, "", new URLSearchParams(window.location.search).has("view") ? "#partners" : window.location.hash ? "#forum" : "#home");
@@ -16910,11 +17167,13 @@ async function boot() {
   initDiscussionReader();
   applyAppRoute({ loadFeed: false, resetScroll: false });
   bindEvents();
+  bindDeferredAssetIntentPrefetch();
   window.UniWayJourney.bind();
   initDiscovery();
   renderGlobalCommunityTopics();
   renderGlobalCommunityIdentitySelector();
   initIcons();
+  await yieldToMain();
   const deferHomeLoc = isOnHomeLandingRoute();
   const bootSchoolHint = extractRouteHomeParam() || activeHomeSchool();
   if (canAccessPartnerCatalog() && bootSchoolHint) {
@@ -16944,7 +17203,7 @@ async function boot() {
   await Promise.all(bootLoads);
   if (state.pendingSchoolPrompt) {
     state.pendingSchoolPrompt = false;
-    promptForAccountSchool();
+    await promptForAccountSchool();
   }
   const rawSharedHome = extractRouteHomeParam();
   const sharedHome = resolveSupportedHomeSchool(rawSharedHome) || rawSharedHome;
@@ -16957,13 +17216,14 @@ async function boot() {
     await loadApplicationTemplates();
   }
   applyAppRoute({ loadFeed: false, resetScroll: false });
-  if (isPersonalizedRoute() && !state.homeSchool && !window.UniWayMemberSpace?.gate(window.location.hash)) initializeSchoolOnboarding();
+  if (isPersonalizedRoute() && !state.homeSchool && !window.UniWayMemberSpace?.gate(window.location.hash)) await initializeSchoolOnboarding();
   // The loading screen stays until the page is completely ready, so nothing inside it is still "loading" when it goes.
   // These four do not depend on each other, so they run together (one failing does not hold the others back).
   await Promise.allSettled([loadGlobalCommunity(), loadCoverage(), loadDestinationProfiles(), state.periodOptionsReady]);
   bootPrefetch.clear();
   scheduleDeferredLocalization();
   scheduleSchoolImagesLoad();
+  schedulePostHomeDeferredAssets();
 }
 
 // The loading screen goes when starting is over, however it ended; it can never stay in front of the page for good.

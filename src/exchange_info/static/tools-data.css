@@ -818,13 +818,34 @@ main details.uw-inline-more > summary::after,
 .uw-tldr-badge {
   flex-shrink: 0;
   display: inline-block;
+  margin: 0;
   padding: 0.14rem 0.52rem;
   border-radius: 999px;
   background: var(--uw-blue-soft);
   color: var(--uw-blue-strong);
   font-size: 0.78rem;
   font-weight: 800;
+  line-height: 1.4;
   letter-spacing: 0.02em;
+}
+
+.uw-drawer-h2 {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.uw-section-capsule {
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.85rem;
+  border-left: 3px solid var(--uw-blue-strong);
+  border-radius: 8px;
+  background: var(--uw-surface-soft);
+  color: var(--uw-navy);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.55;
 }
 
 .uw-tldr-copy-btn {

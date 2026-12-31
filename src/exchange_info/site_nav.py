@@ -47,7 +47,7 @@ def latest_guides_html() -> str:
         return f'<time datetime="{day.isoformat()}">{day.year} 年 {day.month} 月 {day.day} 日</time>'
 
     def picture(article: Article) -> str:
-        return f'<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" alt="{escape(article.image_alt)}">'
+        return f'<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" fetchpriority="low" alt="{escape(article.image_alt)}">'
 
     rows = "".join(f'<a href="/guides/{a.slug}">{picture(a)}<span>{escape(short_title(a))}</span>{when(a)}</a>' for a in rest)
     return (f'<a class="nav-feature" href="/guides/{first.slug}">{picture(first)}<span class="nav-feature-tag">最新</span>'
@@ -74,7 +74,7 @@ def reading_header(path: str) -> str:
 <a class="brand" href="/#home" aria-label="UniWay 首頁"><img src="/static/assets/brand/uniway-mark.webp?v=20261004-logo-2" alt="UniWay 標誌" width="40" height="40"><strong>UniWay</strong></a>
 <nav id="site-menu" aria-label="主導覽"><div class="nav-pill"><a href="/#home">首頁</a><a href="/#partners">學校搜尋</a><a href="/#forum">論壇</a>
 <details class="nav-menu" id="nav-tools">{summary("工具", ("/tools", "/data", "/schools"))}<div class="nav-panel">
-<a class="nav-feature nav-feature-map" href="/#credit-map"><img src="/static/assets/nav/credit-map.webp?v=20261231-map-1" alt="" width="786" height="846" loading="lazy" decoding="async" /><span class="nav-feature-title">學分抵免地圖</span><small>查看同學登錄的抵免結果</small></a><div class="nav-list">{tool_rows}</div>
+<a class="nav-feature nav-feature-map" href="/#credit-map"><img src="/static/assets/nav/credit-map.webp?v=20261231-map-1" alt="攤開的地圖，路線從學士帽圖釘走到打勾的終點" width="786" height="846" loading="lazy" decoding="async" fetchpriority="low" /><span class="nav-feature-title">學分抵免地圖</span><small>查看同學登錄的抵免結果</small></a><div class="nav-list">{tool_rows}</div>
 <div class="nav-panel-foot"><span>用過之後，說說你的想法。</span><a href="/#feedback">用戶評價{arrow}</a></div></div></details>
 <details class="nav-menu" id="nav-guides">{summary("指南", ("/guides", "/destinations", "/partners"))}<div class="nav-panel">{latest_guides_html()}
 <div class="nav-panel-foot"><span class="nav-panel-links"><a href="/destinations"{here("/destinations")}>國家專區</a><a href="/partners"{here("/partners")}>跨校大學</a></span><a href="/guides"{here("/guides")}>全部指南{arrow}</a></div></div></details></div>

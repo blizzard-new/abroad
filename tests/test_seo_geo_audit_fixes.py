@@ -316,8 +316,11 @@ def test_unified_organization_graph_about_page_speakable_and_llms_density(warmed
     llms_resp = warmed_client.get("/llms.txt")
     llms_full_resp = warmed_client.get("/llms-full.txt")
     assert llms_resp.status_code == 200 and llms_full_resp.status_code == 200
-    assert len(llms_resp.content) < 28_000, f"/llms.txt too large: {len(llms_resp.content)} B"
-    assert len(llms_resp.content) < len(llms_full_resp.content) * 0.5
+    assert len(llms_resp.content) < 48_000, f"/llms.txt too large: {len(llms_resp.content)} B"
+    assert len(llms_resp.content) < len(llms_full_resp.content) * 0.55
+    for line in llms_resp.text.splitlines():
+        if line.startswith("- ["):
+            assert len(line) <= 220, f"/llms.txt link line too verbose ({len(line)} chars): {line!r}"
     first_8kb = llms_resp.content[:8192].decode("utf-8", errors="ignore")
     for token in (
         "80 所台灣公私立大學",

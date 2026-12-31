@@ -108,9 +108,13 @@ def test_destinations_pages_are_slim_cached_and_preserve_ssr_content(client):
     soup = BeautifulSoup(japan.text, "html.parser")
     assert soup.select_one("table.cs-agreement-table") is not None
     assert "生活費" in japan.text and "不是當期名額" in japan.text
-    assert soup.select_one('a[href^="/schools/cgu/partners/"]') is not None
-    assert soup.select_one('a[href^="/schools/ntu/partners/"]') is not None
+    assert soup.select_one('a[href^="/partners/japan/"]') is not None
+    assert soup.select_one('a[href="/schools/cgu"]') is not None
     assert soup.select_one('a[href="/schools/ntu"]') is not None
+    assert not [
+        a for a in soup.select('a[href^="/schools/"]')
+        if "/partners/" in a["href"] and "nofollow" not in (a.get("rel") or [])
+    ]
 
     for slug in COUNTRIES:
         resp = client.get(f"/destinations/{slug}")
@@ -144,7 +148,7 @@ def test_destination_cache_invalidates_when_partner_data_changes(monkeypatch, tm
     with TestClient(app) as browser:
         r1 = browser.get("/destinations/japan")
         assert r1.status_code == 200
-        assert f"/schools/ntu/partners/{partner_id(current[0])}" in r1.text
+        assert "/partners/japan/waseda-university" in r1.text
         etag1 = r1.headers["etag"]
         assert browser.get("/destinations/japan", headers={"If-None-Match": etag1}).status_code == 304
 
