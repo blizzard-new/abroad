@@ -39,6 +39,7 @@ from .tools_and_data_core import (
     get_partners_latest_checked,
     get_real_deadlines_latest_date,
     match_partner_schools_for_home,
+    normalize_geo_methodology_drawers,
     render_compliance_strip,
     render_core_summary_and_citation_box,
     render_faq_section,
@@ -410,7 +411,7 @@ def register_tools_and_data_routes(
             spec.title,
             spec.description,
             spec.path,
-            body,
+            normalize_geo_methodology_drawers(body),
             breadcrumbs,
             extra_head=assets_head + schemas,
         )
@@ -438,7 +439,7 @@ def register_tools_and_data_routes(
             spec.title,
             spec.description,
             spec.path,
-            body,
+            normalize_geo_methodology_drawers(body),
             breadcrumbs,
             extra_head=assets_head + schemas,
         )
@@ -670,32 +671,34 @@ def register_tools_and_data_routes(
 
 {render_related_links_section(spec.path)}
 
-<div class="uw-drawers-stack">
-  <details class="uw-drawer">
-    <summary>常見 ECTS 與台灣／美國／日本學分對照表</summary>
-    <div class="uw-drawer-body">
-      <div class="uw-table-wrap" tabindex="0" role="region" aria-label="ECTS 與台灣美國日本學分對照表">
-        <table class="uw-data-table">
-          <caption class="uw-sr-only">以常見基準 2 ECTS = 1 台灣學分估算之對照表</caption>
-          <thead>
-            <tr>
-              <th scope="col">歐洲 ECTS</th>
-              <th scope="col">台灣學分</th>
-              <th scope="col">美國 Semester</th>
-              <th scope="col">日本単位</th>
-              <th scope="col">總學習時數</th>
-              <th scope="col">常見課程規模</th>
-            </tr>
-          </thead>
-          <tbody>{ref_rows}</tbody>
-        </table>
-      </div>
-    </div>
-  </details>
+<section class="uw-tool-card" aria-labelledby="ects-table-heading">
+  <div class="uw-tool-header">
+    <h2 id="ects-table-heading">ECTS 與台灣學分換算對照表（常見 2:1 折算）</h2>
+  </div>
+  <p class="uw-section-capsule" data-section-capsule>台灣多數大學以 2 ECTS 折算 1 學分，1 ECTS 約 25–30 小時，建議比低標多修 1 門課防退選。</p>
+  <div class="uw-table-wrap" tabindex="0" role="region" aria-label="ECTS 與台灣美國日本學分對照表">
+    <table class="uw-data-table">
+      <caption class="uw-sr-only">以常見基準 2 ECTS = 1 台灣學分估算之對照表</caption>
+      <thead>
+        <tr>
+          <th scope="col">歐洲 ECTS</th>
+          <th scope="col">台灣學分</th>
+          <th scope="col">美國 Semester</th>
+          <th scope="col">日本単位</th>
+          <th scope="col">總學習時數</th>
+          <th scope="col">常見課程規模</th>
+        </tr>
+      </thead>
+      <tbody>{ref_rows}</tbody>
+    </table>
+  </div>
+</section>
 
+<div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
-    <summary>換算公式與各國學分制度說明</summary>
+    <summary><h2 class="uw-drawer-h2">換算公式與各國學分制度說明</h2></summary>
     <div class="uw-drawer-body">
+      <p class="uw-section-capsule" data-section-capsule>歐洲 ECTS 以學習總時數計算，台灣與美國學期制多以 2:1 折算，實際學分抵免仍以各校最新官方公告為準。</p>
       <ul>
         <li><strong>歐洲 ECTS：</strong>全日制 1 學年為 60 ECTS、1 學期為 30 ECTS，1 ECTS 約代表 25–30 小時總學習工作量。</li>
         <li><strong>台灣／美國學期制：</strong>最常見折算為 <code>台灣／美國學分 = ECTS ÷ 2</code>；美國學季制（Quarter）約為 <code>Semester × 1.5</code>。</li>

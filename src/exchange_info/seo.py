@@ -77,7 +77,7 @@ NOINDEX_GUIDE_SLUGS = frozenset(
 INDEXABLE_GUIDE_SLUGS = tuple(slug for slug in ARTICLES if slug not in NOINDEX_GUIDE_SLUGS)
 EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in GUIDES), *WAVE1_PATHS)
 INDEXABLE_EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in INDEXABLE_GUIDE_SLUGS), *WAVE1_PATHS)
-TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261230-remittance-cite-1"><script src="/static/tools-data.js?v=20261230-remittance-cite-1" defer></script>'
+TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261231-geo-h2-1"><script src="/static/tools-data.js?v=20261230-remittance-cite-1" defer></script>'
 AVAILABILITY = {
     "open": "名單列載（請另確認本期受理時窗）", "agreement_only": "合作協議參考，非本期名額",
     "departmental_reference": "院系合作參考", "not_open": "未開放", "needs_confirmation": "待確認",
@@ -331,7 +331,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         noscript_block = f"\n    {noscript_match.group(0)}" if noscript_match else ""
         core_links = (
             '<link id="uniway-css-base" rel="stylesheet" href="/static/home-base.bundle.css?v=20261231-cwv-1" />\n'
-            '    <link id="uniway-css-core" rel="stylesheet" href="/static/home-core.bundle.css?v=20261231-cwv-1" />\n'
+            '    <link id="uniway-css-core" rel="stylesheet" href="/static/home-core.bundle.css?v=20261231-hub-1" />\n'
             '    <link id="uniway-css-tail" rel="stylesheet" href="/static/home-tail.bundle.css?v=20261231-cwv-1" />\n'
             f'    <link id="uniway-css-nav" rel="stylesheet" href="{nav_css_match.group(1)}" />'
             f"{noscript_block}"
@@ -703,7 +703,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261230-docs-1">
 {select_assets}
 <link rel="stylesheet" href="/static/site-nav.css?v=20261230-facts-1">
-<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script></head>
+<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script><script src="/static/public-page-telemetry.js?v=20261231-telemetry-1" defer></script></head>
 <body class="reading-shell"><a class="skip" href="#content">跳到內容</a>{reading_header(path)}
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}
 <aside class="notice">{NOTICE}</aside></main><footer class="reading-footer"><a href="/#home">返回 UniWay 首頁</a>
