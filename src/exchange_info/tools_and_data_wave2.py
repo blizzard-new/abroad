@@ -1633,9 +1633,12 @@ def register_wave2_routes(
         toeic800 = by_id["toeic-800"]["partner_page_hits"]
         jlptn2 = by_id["jlpt-n2"]["partner_page_hits"]
 
+        lang_conclusion = (
+            f"全台{len(SUPPORTED_UNIVERSITIES)}校明確門檻：雅思6.5有{ielts65:,}頁、多益800有{toeic800:,}頁、日檢N2有{jlptn2:,}頁，以官方公告為準。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=survey['latest_checked'])}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=survey['latest_checked'], conclusion_override=lang_conclusion)}
 
 <section class="uw-kpi-grid" aria-label="主流檢定分數段達標合作校頁面數">
   <div class="uw-kpi-box uw-kpi-highlight">
@@ -1789,9 +1792,14 @@ def register_wave2_routes(
         if not rows_html:
             rows_html = "<tr><td colspan='6'>找不到符合篩選條件的海外合作大學，請重設國家或關鍵字。</td></tr>"
 
+        top_conclusion = (
+            f"全台 {len(SUPPORTED_UNIVERSITIES)} 校跨校歸併 {top_data['total_unique_entities']:,} 所外校，榜首締約 {top_data['items'][0]['contracted_count']} 校、共 {top_data['multi_school_entities']:,} 所跨校合作，以官方公告為準。"
+            if top_data["items"]
+            else None
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=top_data['latest_checked'])}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=top_data['latest_checked'], conclusion_override=top_conclusion)}
 
 <section class="uw-kpi-grid" aria-label="全台跨校海外姊妹校規模摘要">
   <div class="uw-kpi-box uw-kpi-highlight">

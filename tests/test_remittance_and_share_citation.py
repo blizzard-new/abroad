@@ -94,9 +94,9 @@ def test_housing_remittance_page_seo_ssr_fraud_checklist_and_links(client):
     assert len(title_text) <= 65, f"Title too long ({len(title_text)} chars): {title_text}"
     assert "交換學生住宿費如何付" in title_text
 
-    # <meta description> answers directly in first 60 chars and stays within 60-140 chars
+    # <meta description> answers directly in first 60 chars and stays within 115-155 chars
     desc = soup.select_one('meta[name="description"]')["content"]
-    assert 60 <= len(desc) <= 140
+    assert 115 <= len(desc) <= 155
     assert "免登入" in desc
     first_60 = desc[:60]
     assert "銀行電匯" in first_60 and "海外刷卡" in first_60

@@ -665,9 +665,12 @@ def register_wave3_data_routes(
             for c in ds["countries"][:15]
         )
 
+        toeic_conclusion = (
+            f"全台 {ds['home_with_toeic_count']} 所母校共 {ds['total_rows']:,} 筆方案明確列載多益門檻，去重 {ds['unique_foreign_count']:,} 所海外大學，實際資格以官方公告為準。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'], conclusion_override=toeic_conclusion)}
 <section class="uw-tool-card" aria-labelledby="tf-heading">
   <div class="uw-tool-header">
     <h2 id="tf-heading">篩選明確列載 TOEIC 門檻之合作校（符合 <span id="toeic-visible-count">{len(rows)}</span> 筆，預覽前 {len(shown)} 筆）</h2>
@@ -798,9 +801,12 @@ def register_wave3_data_routes(
                 f"<td>{escape(r['grants_note'])}<div class='uw-cell-sub'><a href='{escape(r['calc_url'])}'>帶入預算試算器 →</a></div></td></tr>"
             )
 
+        dc_conclusion = (
+            f"比較 {ds['count']} 國交換一學期基準費用 NT$ {ds['min_twd']:,}–{ds['max_twd']:,}（{ds['fx_date']}），實際以官方公告為準。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['fx_date'])}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['fx_date'], conclusion_override=dc_conclusion)}
 <section class="uw-tool-card" aria-labelledby="dc-heading">
   <div class="uw-tool-header">
     <h2 id="dc-heading">12 國一學期交換總花費與補助並排對照（顯示 <span id="dc-visible-count">{len(rows)}</span> 國）</h2>
@@ -938,9 +944,12 @@ def register_wave3_data_routes(
         if not tbody_html:
             tbody_html = "<tr><td colspan='5'>找不到符合此篩選條件的合作校，請調整國家或語檢條件。</td></tr>"
 
+        et_conclusion = (
+            f"非英語系 {ds['country_count']} 國共 {ds['total_institutions']:,} 所海外大學明確列載英語門檻或英語授課組別，實際資格以各校官方公告為準。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'])}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=ds['latest_checked'], conclusion_override=et_conclusion)}
 <section class="uw-tool-card" aria-labelledby="et-heading">
   <div class="uw-tool-header">
     <h2 id="et-heading">檢索非英語系國家之英語交換大學（符合 <span id="et-visible-count">{len(items)}</span> 所，預覽前 {len(shown)} 所）</h2>
@@ -1067,9 +1076,12 @@ def register_wave3_data_routes(
         if not school_html:
             school_html = "<tr><td colspan='3'>找不到符合關鍵字的台灣大學，請重設搜尋條件。</td></tr>"
 
+        st_conclusion = (
+            f"彙整 {len(ds['national_and_foreign'])} 項全國與外國政府獎助及全台 {len(ds['school_grants'])} 校校內交換補助官方入口，實際資格與金額以官方公告為準。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date, conclusion_override=st_conclusion)}
 <section class="uw-tool-card" aria-labelledby="st-heading">
   <div class="uw-tool-header">
     <h2 id="st-heading">全國性與外國政府機構交換獎學金一覽表</h2>
