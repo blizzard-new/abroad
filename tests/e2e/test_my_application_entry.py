@@ -7,7 +7,7 @@ import requests
 from PIL import Image
 from playwright.sync_api import expect
 
-from .conftest import enter_public_site, open_navigation, sign_in
+from .conftest import enter_public_site, open_navigation, pass_over_conditions, sign_in
 
 NTPU = "國立臺北大學"
 ENTRY = '.uniway-public-nav a[data-public-route="my-application"]'
@@ -188,6 +188,7 @@ def test_a_new_account_sees_one_first_step_and_no_sample_data(page, live_server)
 
 
 def open_a_plan(page, live_server):
+    pass_over_conditions(page)
     session = sign_in(page, live_server, school="長庚大學")
     made = requests.post(f"{live_server.base_url}/account/application-paths", timeout=20,
                          json={"home_school": "長庚大學", "target_school": "林肯大學 Lincoln University", "academic_year": "116",
@@ -362,3 +363,20 @@ def test_the_sky_is_still_for_someone_who_asked_for_less_motion(page, live_serve
     page.mouse.move(150, 250)
     page.wait_for_timeout(600)
     assert page.screenshot(clip=clip) == first
+
+
+def test_my_application_has_no_school_button_and_stays_with_the_accounts_own_school(page, live_server):
+    sign_in(page, live_server, school="長庚大學")
+    enter_public_site(page, live_server, "partners")
+    expect(page.locator("#school-switcher-label")).to_have_text("長庚大學")
+    page.evaluate("setHomeSchool('國立中央大學')")  # what picking a school in 學校搜尋 does
+    expect(page.locator("#school-switcher-label")).to_have_text("國立中央大學")
+    for route in ("my-application", "favorites"):
+        page.evaluate("(route) => { location.hash = route; }", route)
+        expect(page.locator("#member-rail")).to_be_visible()
+        expect(page.locator("#school-switcher")).to_be_hidden()
+        assert page.evaluate("activeHomeSchool()") == "長庚大學"
+    # a shared link to another school does not change whose application this is
+    page.goto(f"{live_server.base_url}/?home=國立中央大學#my-application")
+    expect(page.locator("#member-rail")).to_be_visible(timeout=20_000)
+    page.wait_for_function("() => state.dashboard && activeHomeSchool() === '長庚大學'")

@@ -552,6 +552,11 @@ def open_saved_conditions(page: Page) -> None:
     page.locator("#advisor [data-conditions-open]").click()
 
 
+def pass_over_conditions(page: Page) -> None:
+    """An account with a plan and no conditions is asked for them first (test_first_steps.py). A test about the plan passes them over."""
+    page.add_locator_handler(page.locator("#plan-conditions [data-setup-later]"), lambda later: later.click())
+
+
 def enter_public_site(page: Page, live_server: LiveServer, route: str = "home", *, view: str | None = None, home_school: str | None = None) -> None:
     page.add_init_script(
         "window.sessionStorage.setItem('exchange-guide-browse-first', '1')"

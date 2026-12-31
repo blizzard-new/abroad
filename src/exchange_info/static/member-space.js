@@ -231,5 +231,8 @@ window.UniWayMemberSpace = (() => {
     $(".member-rail-toggle", rail()).focus();
   });
 
-  return { gate, show, refresh, dates };
+  /** Whether this address is a page of the space. */
+  const owns = (hash) => Object.hasOwn(AREAS, pageOf(stripHashParams(hash)));
+
+  return { gate, owns, show, refresh, dates };
 })();
