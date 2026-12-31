@@ -46,11 +46,14 @@ from .seo_quality import digest, material_content
 from .seo_guides import COUNTRIES, GUIDES, country_slug
 from .seo_articles import (
     ARTICLES,
+    ORGANIZATION_DESCRIPTION,
     REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS,
+    SOCIAL_PROFILES,
     Article,
     article_schema,
     faq_schema,
     guide_index,
+    organization_entity,
     render_article,
 )
 from .site_nav import LATEST_GUIDES_MARKER, latest_guides_html, reading_header
@@ -103,12 +106,6 @@ AI_SEARCH_CRAWLERS = ("OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplex
 AI_TRAINING_CRAWLERS = ("GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot")
 AI_CRAWLER_POLICIES = ("allow", "search-only")
 PRIVATE_PATHS = ("/account/", "/auth/", "/admin/", "/calendar/")
-ORGANIZATION_DESCRIPTION = "UniWay 是獨立的交換學生資訊整理平台，並非大學或政府單位，不保證名額、錄取或補助。"
-SOCIAL_PROFILES = (
-    "https://www.instagram.com/uniway.tw/",
-    "https://www.threads.com/@uniway.tw",
-    "https://www.youtube.com/@Uniway-k7k",
-)
 STATIC_PAGE_LASTMOD = "2026-12-13"
 TOOLS_DATA_LASTMOD = "2026-12-09"
 CORE_EXCHANGE_PRIORITY_SLUGS = (
@@ -252,11 +249,21 @@ def robots_txt(settings: SeoSettings) -> str:
 
 
 def organization(settings: SeoSettings) -> dict:
-    return {"@type": "Organization", "@id": settings.origin + "/#organization", "name": "UniWay",
-            "url": settings.origin + "/", "description": ORGANIZATION_DESCRIPTION,
-            "logo": {"@type": "ImageObject", "url": settings.origin + "/static/assets/brand/apple-touch-icon.png",
-                     "width": 180, "height": 180},
-            "sameAs": list(SOCIAL_PROFILES)}
+    return organization_entity(settings.origin)
+
+
+def collection_page_schema(settings: SeoSettings, path: str, name: str, description: str) -> str:
+    url = settings.origin + path
+    return structured_data({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": url + "#webpage",
+        "url": url,
+        "name": name,
+        "description": description,
+        "inLanguage": "zh-Hant",
+        "publisher": organization(settings),
+    })
 
 
 STATIC_ASSETS_DIR = Path(__file__).resolve().parent / "static"
@@ -445,7 +452,11 @@ def _reorder_tools_and_data_llms(origin: str) -> list[str]:
 def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *, full: bool = False) -> str:
     """Plain-text map of the public pages for AI assistants; built from the same registries as the sitemap."""
     o = settings.origin
-    core_guides, secondary_guides = _partition_guide_slugs()
+    core_guides, _secondary_guides = _partition_guide_slugs()
+    featured_slugs = list(dict.fromkeys([
+        *(slug for slug in CORE_EXCHANGE_PRIORITY_SLUGS if slug in ARTICLES),
+        *(slug for slug in sorted(REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS) if slug in ARTICLES),
+    ]))
     lines = ["# UniWay", "",
              f"> {ORGANIZATION_DESCRIPTION}整理全台 {len(universities)} 所大學的交換學生申請規定與海外合作校資訊，內容為繁體中文，公開頁面免登入。", "",
              "引用本站內容時請注意：", "",
@@ -453,6 +464,12 @@ def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *
              "- 頁面上的資料擷取時間是系統抓取時間，不代表資格、名額或期限已完成人工查核。",
              "- 資格、名額、期限與文件請以母校國際處及合作校最新官方公告為準；各頁附官方來源連結，建議一併引用。",
              f"- 資料來源與更正方式見 [資料編輯與更正政策]({o}/editorial-policy)。", "",
+             "## 台灣交換公開統計速查與唯讀 API", "",
+             f"- 全台資料庫收錄規模（2026-12-31 快照，即時數據見 `{o}/api/public/stats/overview`）：{len(universities)} 所台灣公私立大學（44 所國立、36 所私立）、逾 11,350 筆母校×合作校方案頁、5,295 所不重複海外大學、117 個國家／地區。",
+             f"- 熱門語言檢定達標涵蓋校數（來源：[語言門檻公開調查]({o}/data/language-requirements)）：TOEIC 550 分 1,649 校（40 母校）／750 分 2,042 校（57 母校）／800 分 2,479 校（62 母校）／860 分 2,486 校（62 母校）；IELTS 6.0 3,349 校（71 母校）／6.5 3,577 校（71 母校）／7.0 3,599 校（71 母校）；TOEFL iBT 72 分 2,328 校（67 母校）／79–80 分 2,861 校（68 母校）。",
+             f"- 校內申請截止高峰（來源：[80 校截止日總表]({o}/data/deadlines)）：1–3 月為台灣主要校內甄選截止潮（43 校／53.8%，含 1 月 14 校、2 月 8 校、3 月 21 校；跨梯次 10–12 月另涵蓋 54 校）。",
+             f"- 公開唯讀 JSON API（免金鑰、OpenAPI 3.1）：規格 `{o}/api/public/openapi.json`；端點含 `{o}/api/public/stats/overview`、`{o}/api/public/schools`、`{o}/api/public/partners/filter`、`{o}/api/public/partners/reverse-lookup`、`{o}/api/public/deadlines`。",
+             "- 開源 Claude MCP Server：儲存庫內 `integrations/uniway-mcp/`（支援 `get_exchange_overview`、`search_schools`、`filter_partners`、`reverse_lookup_partner`、`get_school_deadlines`）。", "",
              "## 主要頁面", "",
              f"- [首頁]({o}/): 互動式選校與申請規劃工具",
              f"- [年度公開數據]({o}/data): 全台 {len(universities)} 所大學交換資源規模與校內截止日總表",
@@ -463,7 +480,13 @@ def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *
              f"- [交換指南]({o}/guides): 資格、費用、補助與文件準備的來源導向指南"]
     lines += _reorder_tools_and_data_llms(o)
     lines += ["", "## 核心交換申請、費用與補助指南", ""]
-    lines += [f"- [{one_line(ARTICLES[slug].title)}]({o}/guides/{slug}): {one_line(ARTICLES[slug].description)}" for slug in core_guides]
+    if full:
+        lines += [f"- [{one_line(ARTICLES[slug].title)}]({o}/guides/{slug}): {one_line(ARTICLES[slug].description)}" for slug in core_guides]
+    else:
+        lines += [f"- [{one_line(ARTICLES[slug].title)}]({o}/guides/{slug})" for slug in featured_slugs]
+        remaining_count = max(0, len(core_guides) - len(featured_slugs))
+        if remaining_count:
+            lines.append(f"- [其餘 {remaining_count} 篇台灣母校與海外合作校實戰指南完整清單（含全校官方來源）]({o}/llms-full.txt)")
     lines += ["", "## 熱門跨校外國合作大學精選", ""]
     lines += [f"- [{label}]({o}{path})" for path, label in FEATURED_CROSS_SCHOOL_PARTNERS_LLMS]
     lines += ["", "## 國家專區", ""]
@@ -565,6 +588,7 @@ def partner_page_schema(
         "@context": "https://schema.org", "@type": "WebPage", "@id": url + "#webpage",
         "url": url, "inLanguage": "zh-Hant", "description": f"{description} {NOTICE}",
         "mainEntity": school,
+        "publisher": organization(settings),
     }
     if modified:
         result["dateModified"] = modified
@@ -959,6 +983,56 @@ def build_cross_school_partner_meta(data: Any) -> tuple[str, str]:
     return title, short_text(candidates[-1], 152)
 
 
+_SCHOOL_STATUS_PRIORITY: tuple[tuple[str, str], ...] = (
+    ("open", "名單列載"),
+    ("agreement_only", "合作協議參考"),
+    ("departmental_reference", "院系合作參考"),
+    ("reference_only", "歷史／參考資料"),
+    ("needs_confirmation", "待確認"),
+    ("quota_unconfirmed", "名額待確認"),
+    ("fee_paying", "自費研修"),
+    ("closed", "已截止"),
+    ("zero_quota", "零名額"),
+    ("not_open", "未開放"),
+)
+
+
+def _group_primary_status(rows: Sequence[PartnerUniversity]) -> str:
+    present = {p.availability_status for p in rows}
+    for code, _ in _SCHOOL_STATUS_PRIORITY:
+        if code in present:
+            return code
+    return rows[0].availability_status if rows else "needs_confirmation"
+
+
+def _summarize_school_status_distribution(
+    groups: Mapping[str, list[PartnerUniversity]],
+) -> tuple[int, str, str, list[tuple[str, str, int]]]:
+    """Return (open_groups, compact_clause, detailed_clause, nonzero_buckets) without zero-count noise."""
+    counts: Counter[str] = Counter()
+    for rows in groups.values():
+        counts[_group_primary_status(rows)] += 1
+    open_groups = counts["open"]
+    nonzero = [(code, label, counts[code]) for code, label in _SCHOOL_STATUS_PRIORITY if counts[code] > 0]
+    if open_groups > 0:
+        compact = f"名單列載 {open_groups} 所"
+    elif nonzero:
+        compact = f"{nonzero[0][1]} {nonzero[0][2]} 所"
+    else:
+        compact = "依官方最新公告"
+
+    if len(nonzero) == 1:
+        _, lbl, cnt = nonzero[0]
+        detailed = f"目前均列為{lbl} {cnt} 所"
+    elif len(nonzero) >= 2:
+        parts = "、".join(f"{lbl} {cnt} 所" for _, lbl, cnt in nonzero[:3])
+        suffix = "等" if len(nonzero) > 3 else ""
+        detailed = f"依來源狀態包含{parts}{suffix}"
+    else:
+        detailed = "各校狀態待確認"
+    return open_groups, compact, detailed, nonzero
+
+
 @dataclass(frozen=True)
 class _SitemapSnapshot:
     payload: bytes
@@ -967,11 +1041,31 @@ class _SitemapSnapshot:
     built_at: float
 
 
-class _SitemapInflight:
+@dataclass(frozen=True)
+class _HtmlSnapshot:
+    payload: bytes
+    etag: str
+    built_at: float
+
+
+@dataclass(frozen=True)
+class _SignatureSnapshot:
+    sig: tuple[tuple[str, int], ...]
+    ncu_boundary: datetime | None
+    built_at: float
+
+
+class _Inflight:
     def __init__(self) -> None:
         self.event = threading.Event()
-        self.value: _SitemapSnapshot | None = None
+        self.value: Any = None
         self.error: BaseException | None = None
+
+
+_SitemapInflight = _Inflight
+CATALOGUE_SIG_FRESH_TTL_SECONDS = 60.0
+PARTNERS_DIRECTORY_FRESH_TTL_SECONDS = 300.0
+PARTNERS_DIRECTORY_STALE_TTL_SECONDS = 3600.0
 
 
 def xml_response(root_name: str, entries: Sequence[str], lastmods: Mapping[str, str] | None = None) -> Response:
@@ -1001,6 +1095,15 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         "snapshot": None,
         "inflight": None,
         "refreshing": False,
+    }
+    partners_directory_state: dict[str, Any] = {
+        "snapshot": None,
+        "inflight": None,
+        "refreshing": False,
+    }
+    catalogue_sig_states: dict[bool, dict[str, Any]] = {
+        False: {"snapshot": None, "inflight": None, "refreshing": False},
+        True: {"snapshot": None, "inflight": None, "refreshing": False},
     }
     llms_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
     static_page_cache: dict[tuple[Any, ...], tuple[bytes, str]] = {}
@@ -1036,11 +1139,12 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                     lastmods.update(record_changes(hashes))
                     snapshots[u.id] = (cached[0], cached[1], cached[2], cached[3], cached[4], cached[5], hashes, cached[7])
                 return cached[3], cached[4], cached[5]
-            partners, source = catalogue(u)
-            if not partners:
+            partners_raw, source = catalogue(u)
+            if not partners_raw:
                 raise HTTPException(503, "合作校資料暫不可用，請稍後重試。", headers={"Retry-After": "60"})
+            partners = list(partners_raw)
             obj_ids = tuple(id(p) for p in partners)
-            if cached is not None and obj_ids == cached[2]:
+            if cached is not None and (obj_ids == cached[2] or partners == cached[3]):
                 hashes = cached[6]
                 if track_changes and hashes is None:
                     hashes = {settings.origin + partner_path(u, rows[0]): digest({"layout": 3, "content": material_content(rows)})
@@ -1067,7 +1171,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             snapshots[u.id] = (monotonic(), boundary, obj_ids, partners, source, groups, hashes, version)
             return partners, source, groups
 
-    def catalogue_signature(*, require_complete: bool = False) -> tuple[tuple[str, int], ...]:
+    def _compute_catalogue_signature(*, require_complete: bool = False) -> _SignatureSnapshot:
+        ncu_boundary = ncu_window_cache_boundary()[0] if "ncu" in universities else None
         parts: list[tuple[str, int]] = []
         for u in universities.values():
             if u.id == "ncu":
@@ -1081,13 +1186,64 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                     continue
             snap = snapshots.get(u.id)
             parts.append((u.id, snap[7] if snap is not None else 0))
-        return tuple(parts)
+        return _SignatureSnapshot(sig=tuple(parts), ncu_boundary=ncu_boundary, built_at=monotonic())
+
+    def catalogue_signature(
+        *,
+        require_complete: bool = False,
+        allow_stale: bool = False,
+    ) -> tuple[tuple[str, int], ...]:
+        state = catalogue_sig_states[require_complete]
+        ncu_boundary = ncu_window_cache_boundary()[0] if "ncu" in universities else None
+        now = monotonic()
+        slot: _Inflight | None = None
+        leader = False
+        with render_cache_lock:
+            snap: _SignatureSnapshot | None = state["snapshot"]
+            if snap is not None and snap.ncu_boundary == ncu_boundary:
+                age = now - snap.built_at
+                if age < CATALOGUE_SIG_FRESH_TTL_SECONDS:
+                    return snap.sig
+            slot = state["inflight"]
+            if slot is None:
+                slot = _Inflight()
+                state["inflight"] = slot
+                leader = True
+        assert slot is not None
+        if not leader:
+            slot.event.wait()
+            if slot.error is not None:
+                raise slot.error
+            assert slot.value is not None
+            return slot.value.sig
+        try:
+            built = _compute_catalogue_signature(require_complete=require_complete)
+            with render_cache_lock:
+                state["snapshot"] = built
+            slot.value = built
+            return built.sig
+        except BaseException as exc:
+            slot.error = exc
+            raise
+        finally:
+            with render_cache_lock:
+                if state["inflight"] is slot:
+                    state["inflight"] = None
+            slot.event.set()
 
     def cached_pair_loader(u: UniversityProfile) -> tuple[list[PartnerUniversity], CatalogueSourceStatus | None]:
         partners, source, _ = catalogue_for(u)
         return partners, source
 
     cached_pair_loader.signature = catalogue_signature  # type: ignore[attr-defined]
+
+    def refreshing_pair_loader(u: UniversityProfile) -> tuple[list[PartnerUniversity], CatalogueSourceStatus | None]:
+        partners, source, _ = catalogue_for(u)
+        return partners, source
+
+    refreshing_pair_loader.signature = (  # type: ignore[attr-defined]
+        lambda *, require_complete=False: catalogue_signature(require_complete=require_complete, allow_stale=False)
+    )
 
     def university(home_id: str) -> UniversityProfile:
         if home_id not in universities:
@@ -1132,36 +1288,94 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600", "ETag": etag},
         )
 
-    @router.api_route("/partners", methods=["GET", "HEAD"])
-    def partners_directory():
-        sig = (settings.origin, settings.indexable, catalogue_signature(require_complete=True), "__all__")
-        with render_cache_lock:
-            hit = directory_html_cache.get(sig)
-        if hit is not None:
-            return _cached_html_response(hit[0], hit[1])
-        directory_data = build_cross_school_partner_directory(catalogue_loader=cached_pair_loader, limit=120, require_complete=True)
+    def _build_partners_directory_snapshot(*, force_refresh: bool = False) -> _HtmlSnapshot:
+        loader = refreshing_pair_loader if force_refresh else cached_pair_loader
+        directory_data = build_cross_school_partner_directory(catalogue_loader=loader, limit=120, require_complete=True)
         body = render_cross_school_partner_directory_body(directory_data)
         faqs = build_cross_school_directory_faqs(directory_data)
+        title = f"跨校外國合作大學總覽｜整合全台 {len(universities)} 所大學門檻與經驗摘要｜UniWay"
         description = (
             f"免登入查詢 UniWay 跨校外國合作大學總覽，整合全台 {len(universities)} 所大學共 {directory_data.total_partner_count} 所海外姊妹校"
             f"（其中 {directory_data.multi_school_partner_count} 所為多校共同締約），一次並排比對各母校當期名額狀態、語檢門檻、校內申請截止日、生活費預算與住宿摘要，實際規定以各校官方公告為準。"
         )
         resp = page(
             settings,
-            f"跨校外國合作大學總覽｜整合全台 {len(universities)} 所大學門檻與經驗摘要｜UniWay",
+            title,
             description,
             "/partners",
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners")],
-            extra_head=geo_faq_schema(settings, "/partners", faqs),
+            extra_head=collection_page_schema(settings, "/partners", title, description) + geo_faq_schema(settings, "/partners", faqs),
         )
-        etag = _weak_etag(resp.body)
-        resp.headers["ETag"] = etag
+        return _HtmlSnapshot(payload=resp.body, etag=_weak_etag(resp.body), built_at=monotonic())
+
+    def _spawn_partners_directory_refresh() -> None:
+        def _run() -> None:
+            try:
+                fresh = _build_partners_directory_snapshot(force_refresh=True)
+                with render_cache_lock:
+                    partners_directory_state["snapshot"] = fresh
+            except Exception:
+                logging.getLogger(__name__).warning("Background /partners SWR refresh failed", exc_info=True)
+            finally:
+                with render_cache_lock:
+                    partners_directory_state["refreshing"] = False
+
+        threading.Thread(target=_run, name="uw-swr-partners-directory", daemon=True).start()
+
+    def _partners_directory_snapshot() -> _HtmlSnapshot:
+        now = monotonic()
+        stale_snap: _HtmlSnapshot | None = None
+        spawn = False
+        slot: _Inflight | None = None
+        leader = False
         with render_cache_lock:
-            if len(directory_html_cache) >= 128:
-                directory_html_cache.pop(next(iter(directory_html_cache)))
-            directory_html_cache[sig] = (resp.body, etag)
-        return resp
+            snap: _HtmlSnapshot | None = partners_directory_state["snapshot"]
+            if snap is not None:
+                age = now - snap.built_at
+                if age < PARTNERS_DIRECTORY_FRESH_TTL_SECONDS:
+                    return snap
+                if age < PARTNERS_DIRECTORY_STALE_TTL_SECONDS:
+                    stale_snap = snap
+                    if not partners_directory_state["refreshing"]:
+                        partners_directory_state["refreshing"] = True
+                        spawn = True
+            if stale_snap is None:
+                slot = partners_directory_state["inflight"]
+                if slot is None:
+                    slot = _Inflight()
+                    partners_directory_state["inflight"] = slot
+                    leader = True
+        if stale_snap is not None:
+            if spawn:
+                _spawn_partners_directory_refresh()
+            return stale_snap
+        assert slot is not None
+        if not leader:
+            slot.event.wait()
+            if slot.error is not None:
+                raise slot.error
+            assert slot.value is not None
+            return slot.value
+        try:
+            built = _build_partners_directory_snapshot(force_refresh=True)
+            with render_cache_lock:
+                partners_directory_state["snapshot"] = built
+            slot.value = built
+            return built
+        except BaseException as exc:
+            slot.error = exc
+            raise
+        finally:
+            with render_cache_lock:
+                if partners_directory_state["inflight"] is slot:
+                    partners_directory_state["inflight"] = None
+            slot.event.set()
+
+    @router.api_route("/partners", methods=["GET", "HEAD"])
+    def partners_directory():
+        snap = _partners_directory_snapshot()
+        return _cached_html_response(snap.payload, snap.etag)
 
     @router.api_route("/partners/{country}", methods=["GET", "HEAD"])
     def partners_by_country(country: str):
@@ -1201,7 +1415,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             canonical_country_path,
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners"), (c_name, canonical_country_path)],
-            extra_head=geo_faq_schema(settings, canonical_country_path, faqs),
+            extra_head=collection_page_schema(settings, canonical_country_path, country_title, description) + geo_faq_schema(settings, canonical_country_path, faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -1360,14 +1574,15 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         body += f'<h2>全部 {len(universities)} 所台灣母校交換專頁</h2><ul class="cards">{cards}</ul>'
         body += render_geo_faq_section(faqs)
         body += '<p><a href="/partners">依外國大學跨校比較門檻與經驗</a> · <a href="/destinations">依國家比較交換選項</a> · <a href="/tools">交換免費換算工具</a> · <a href="/data/deadlines">80 校截止日總表</a> · <a href="/guides">交換申請指南</a></p>'
+        schools_title = f"全台大學交換學生申請指南｜{len(universities)} 所母校｜UniWay"
         resp = page(
             settings,
-            f"全台大學交換學生申請指南｜{len(universities)} 所母校｜UniWay",
+            schools_title,
             description,
             "/schools",
             body,
             [("首頁", "/"), ("交換學校指南", "/schools")],
-            extra_head=geo_faq_schema(settings, "/schools", faqs),
+            extra_head=collection_page_schema(settings, "/schools", schools_title, description) + geo_faq_schema(settings, "/schools", faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -1389,23 +1604,37 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         window_card = get_verified_school_window_card(u.id)
         country_counts: Counter[str] = Counter()
         country_open: Counter[str] = Counter()
+        country_status_counts: dict[str, Counter[str]] = {}
         for rows in groups.values():
             c_label = (rows[0].country or "國家待確認").strip()
             country_counts[c_label] += 1
-            if any(p.availability_status == "open" for p in rows):
+            primary_st = _group_primary_status(rows)
+            country_status_counts.setdefault(c_label, Counter())[primary_st] += 1
+            if primary_st == "open":
                 country_open[c_label] += 1
         country_count = len(country_counts)
-        open_groups = sum(1 for rows in groups.values() if any(p.availability_status == "open" for p in rows))
+        open_groups, compact_status, detailed_status, _nonzero_statuses = _summarize_school_status_distribution(groups)
         top_countries = country_counts.most_common(8)
+        country_status_col_header = "名單列載數" if open_groups > 0 else "主要資料狀態"
         country_rows_html = []
         for c_label, cnt in top_countries:
             c_slug, _ = resolve_country_slug_and_zh(c_label)
             dest_slug = country_slug(c_label)
             extra_link = f'<a href="/destinations/{dest_slug}">國家指南</a> · ' if dest_slug else ""
+            if open_groups > 0:
+                status_cell = f"{country_open[c_label]} 所"
+            else:
+                c_counts = country_status_counts.get(c_label, Counter())
+                c_parts = [
+                    f"{lbl} {c_counts[code]} 所"
+                    for code, lbl in _SCHOOL_STATUS_PRIORITY
+                    if c_counts[code] > 0
+                ]
+                status_cell = "、".join(c_parts[:2]) if c_parts else "待確認"
             country_rows_html.append(
                 f'<tr><td><strong>{escape(c_label)}</strong></td>'
                 f'<td>{cnt} 所</td>'
-                f'<td>{country_open[c_label]} 所</td>'
+                f'<td>{escape(status_cell)}</td>'
                 f'<td>{extra_link}<a href="/partners/{escape(c_slug)}">跨校比較</a></td></tr>'
             )
         cards = "".join(f'<li><a href="{partner_path(u, rows[0])}"><strong>{escape(rows[0].school_name)}</strong>'
@@ -1413,11 +1642,11 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                         for rows in groups.values())
         title = f"{u.school_name}交換學生｜合作校名單、申請門檻與時程｜UniWay"
         description = (
-            f"免登入查詢{u.school_name}（{u.short_name}）共 {len(groups)} 所海外交換合作校（{len(partners)} 筆方案，涵蓋 {country_count} 國／地區，名單列載 {open_groups} 所），"
+            f"免登入查詢{u.school_name}（{u.short_name}）共 {len(groups)} 所海外交換合作校（{len(partners)} 筆方案，涵蓋 {country_count} 國／地區，{compact_status}），"
             "一次核對各校名額狀態、語檢門檻、讀書計畫、生活費預算與校內截止日，並附國際處官方簡章與跨校比較入口，實際規定以各校公告為準。"
         )
         geo_summary = (
-            f"{u.school_name}收錄 {len(groups)} 所海外合作校、{country_count} 國（名單列載 {open_groups} 所），"
+            f"{u.school_name}收錄 {len(groups)} 所海外合作校、{country_count} 國（{compact_status}），"
             "免登入查語檢門檻與官方截止日。"
         )
         deadline_summary = window_card.online_deadline.value_text if window_card and window_card.online_deadline else "請查閱母校國際處當期甄選公告"
@@ -1430,7 +1659,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         faqs = [
             (
                 f"{u.school_name}目前整理了多少所海外交換合作校？",
-                f"UniWay 目前整理{u.school_name}共 {len(groups)} 個海外合作校頁面（{len(partners)} 筆方案，分布於 {country_count} 個國家／地區，其中 {open_groups} 所標示為名單列載）。此數量為收錄規模，不代表當期保證可申請名額，請以{u.short_name}最新官方公告為準。",
+                f"UniWay 目前整理{u.school_name}共 {len(groups)} 個海外合作校頁面（{len(partners)} 筆方案，分布於 {country_count} 個國家／地區，{detailed_status}）。此數量為收錄規模，合作協議與參考清單不代表當期保證可申請名額，請以{u.short_name}最新官方公告為準。",
             ),
             (
                 f"{u.school_name}出國交換校內報名時程與讀書計畫規定在哪裡查？",
@@ -1482,7 +1711,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             f'<tr><th scope="row">校內線上報名截止日</th><td>{escape(deadline_summary)}</td><td>{escape(checked_date)}</td></tr>'
             f'<tr><th scope="row">紙本繳件／送件規定</th><td>{escape(paper_summary)}</td><td>{escape(checked_date)}</td></tr>'
             f'<tr><th scope="row">讀書計畫格式與上限</th><td>{escape(study_plan_summary)}</td><td>{escape(checked_date)}</td></tr>'
-            f'<tr><th scope="row">合作校收錄規模</th><td>共 {len(groups)} 所海外合作校（{len(partners)} 筆方案，其中 {open_groups} 所標示名單列載，分布於 {country_count} 國／地區）</td><td>{escape(checked_date)}</td></tr>'
+            f'<tr><th scope="row">合作校收錄規模</th><td>共 {len(groups)} 所海外合作校（{len(partners)} 筆方案，{escape(detailed_status)}，分布於 {country_count} 國／地區）</td><td>{escape(checked_date)}</td></tr>'
             f'<tr><th scope="row">官方來源入口</th><td colspan="2">{source_link(deadline_source, u.school_name + "國際處簡章／公告")}</td></tr>'
             '</tbody></table></div></section>'
         )
@@ -1490,7 +1719,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             body += (
                 f'<section><h2>{escape(u.short_name)}海外合作校主要國家分布（前 {len(country_rows_html)} 國）</h2>'
                 '<div class="cs-table-wrap"><table class="cs-agreement-table">'
-                '<thead><tr><th>目的地國家／地區</th><th>合作校頁數</th><th>名單列載數</th><th>延伸比較</th></tr></thead>'
+                f'<thead><tr><th>目的地國家／地區</th><th>合作校頁數</th><th>{escape(country_status_col_header)}</th><th>延伸比較</th></tr></thead>'
                 f'<tbody>{"".join(country_rows_html)}</tbody></table></div></section>'
             )
         if cross_highlights:
@@ -1688,14 +1917,15 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         body += '</ul>'
         body += render_geo_faq_section(faqs)
         body += '<p><a href="/tools/exchange-budget-calculator">12 國一學期生活費與匯率預算試算器</a> · <a href="/partners">跨校外國合作大學總覽</a> · <a href="/schools">查看全部母校合作校</a></p>'
+        dest_index_title = f"{country_names}交換學生指南｜UniWay"
         resp = page(
             settings,
-            f"{country_names}交換學生指南｜UniWay",
+            dest_index_title,
             description,
             "/destinations",
             body,
             [("首頁", "/"), ("國家專區", "/destinations")],
-            extra_head=geo_faq_schema(settings, "/destinations", faqs),
+            extra_head=collection_page_schema(settings, "/destinations", dest_index_title, description) + geo_faq_schema(settings, "/destinations", faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -1819,14 +2049,15 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             )
         parts.append(render_geo_faq_section(faqs))
         body = "".join(parts)
+        dest_title = f"{name}交換學生申請與生活費指南｜依母校比較｜UniWay"
         resp = page(
             settings,
-            f"{name}交換學生申請與生活費指南｜依母校比較｜UniWay",
+            dest_title,
             description,
             f"/destinations/{slug}",
             body,
             [("首頁", "/"), ("國家專區", "/destinations"), (name, f"/destinations/{slug}")],
-            extra_head=geo_faq_schema(settings, f"/destinations/{slug}", faqs),
+            extra_head=collection_page_schema(settings, f"/destinations/{slug}", dest_title, description) + geo_faq_schema(settings, f"/destinations/{slug}", faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -1848,7 +2079,16 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             f"免登入閱讀 UniWay 共 {len(INDEXABLE_GUIDE_SLUGS)} 篇原創台灣大學生交換指南，完整涵蓋校內甄選資格、托福／雅思／多益語檢門檻、"
             "一學期費用預算試算、學海獎學金補助、選課與 ECTS 學分抵免、簽證居留、宿舍租屋清單與免費換算工具，所有規定以各校官方公告為準。"
         )
-        resp = page(settings, "交換學生資格、費用與文件指南｜UniWay", description, "/guides", body, [("首頁", "/"), ("申請指南", "/guides")])
+        guides_title = "交換學生資格、費用與文件指南｜UniWay"
+        resp = page(
+            settings,
+            guides_title,
+            description,
+            "/guides",
+            body,
+            [("首頁", "/"), ("申請指南", "/guides")],
+            extra_head=collection_page_schema(settings, "/guides", guides_title, description),
+        )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
         with render_cache_lock:
@@ -1897,7 +2137,29 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             f"說明 UniWay 如何整理與查核全台 {len(universities)} 所大學交換學生公開資料，清楚區分名單列載、合作協議參考、歷史資料與待確認欄位，"
             "完整公開官方來源查核標準、著作權摘要規範、配圖授權原則與錯誤更正回報流程，協助學生核對每筆依據，實際申請規定以各校最新公告為準。"
         )
-        return page(settings, "資料來源、編輯與更正政策｜UniWay", description, "/editorial-policy", body, [("首頁", "/"), ("資料編輯政策", "/editorial-policy")])
+        policy_url = settings.origin + "/editorial-policy"
+        org = {**organization(settings), "publishingPrinciples": policy_url}
+        about_schema = structured_data({
+            "@context": "https://schema.org",
+            "@type": "AboutPage",
+            "@id": policy_url + "#webpage",
+            "url": policy_url,
+            "name": "UniWay 資料編輯與更正政策",
+            "description": description,
+            "inLanguage": "zh-Hant",
+            "publishingPrinciples": policy_url,
+            "mainEntity": org,
+            "publisher": org,
+        })
+        return page(
+            settings,
+            "資料來源、編輯與更正政策｜UniWay",
+            description,
+            "/editorial-policy",
+            body,
+            [("首頁", "/"), ("資料編輯政策", "/editorial-policy")],
+            extra_head=about_schema,
+        )
 
     def _pages_sitemap_snapshot() -> _SitemapSnapshot:
         guide_dates = tuple((slug, ARTICLES[slug].modified.isoformat()) for slug in INDEXABLE_GUIDE_SLUGS)
@@ -1940,7 +2202,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
 
     def _build_partners_sitemap_snapshot() -> _SitemapSnapshot:
         qualified_entries = list_indexable_cross_school_partners(
-            catalogue_loader=cached_pair_loader,
+            catalogue_loader=refreshing_pair_loader,
             require_complete=True,
         )
         urls = [settings.origin + path for path, _ in qualified_entries]
@@ -2076,11 +2338,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
     def warm_core_pages(priority_school_ids: Sequence[str] = (
         "ntu", "nccu", "ncku", "nthu", "nsysu", "ncu", "ntnu", "ntust", "ntut", "tku", "fcu", "nycu", "ccu", "ntpu", "cgu",
     )) -> None:
-        """Pre-warm core indexable HTML/XML responses so initial Googlebot & user visits stay < 300 ms."""
+        """Pre-warm core indexable HTML/XML responses so initial Googlebot & user visits stay < 200 ms."""
         try:
             directory()
+            destinations()
             static_sitemap()
             partners_sitemap()
+            partners_directory()
             sitemap_index()
             guides()
             if settings.indexable:
@@ -2094,6 +2358,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 if home_id in universities:
                     try:
                         home_school(home_id)
+                    except Exception:
+                        continue
+            for featured_path, _ in FEATURED_CROSS_SCHOOL_PARTNERS_LLMS:
+                parts = featured_path.strip("/").split("/")
+                if len(parts) == 3 and parts[0] == "partners":
+                    try:
+                        cross_school_partner_page(parts[1], parts[2], home=None)
                     except Exception:
                         continue
         except Exception:

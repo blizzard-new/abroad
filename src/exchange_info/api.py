@@ -744,6 +744,22 @@ from .cyut_student_view import (
 )
 
 mimetypes.add_type("application/vnd.android.package-archive", ".apk")
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
+mimetypes.add_type("image/svg+xml", ".svg")
+
+_PUBLIC_INDEXABLE_IMAGE_EXTENSIONS = (".webp", ".png", ".jpg", ".jpeg", ".avif", ".svg", ".gif", ".ico")
+
+
+def _is_indexable_public_image(path: str, response: Response) -> bool:
+    """Allow search engines & multimodal AI to index public brand/editorial image assets."""
+    lower = path.lower()
+    if lower in {"/favicon.ico", "/apple-touch-icon.png"}:
+        return True
+    if not lower.startswith("/static/") or not lower.endswith(_PUBLIC_INDEXABLE_IMAGE_EXTENSIONS):
+        return False
+    content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    return response.status_code == 304 or content_type.startswith("image/")
 
 
 def _escape_ics(value: str | None) -> str:
@@ -1498,6 +1514,7 @@ def create_app(
             or not (
                 path in {"/", "/schools", "/partners", "/privacy", "/terms", "/robots.txt", "/llms.txt", "/llms-full.txt", "/sitemap.xml", *EDITORIAL_PATHS}
                 or path.startswith(("/schools/", "/sitemaps/", "/partners/"))
+                or _is_indexable_public_image(path, response)
             )
         ):
             response.headers["X-Robots-Tag"] = "noindex, nofollow"
