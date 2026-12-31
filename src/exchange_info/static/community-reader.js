@@ -288,6 +288,8 @@
     }
   }
   function syncDetail() {
+    // A route can be applied before init() has handed over the adapters; boot applies it again right after init().
+    if (!api) return;
     const id = api.context().active ? new URLSearchParams(location.search).get("discussion") || "" : "";
     const dialog = $("#discussion-reader");
     if (!id) {
