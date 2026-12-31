@@ -137,11 +137,13 @@
       const r=this.trigger.getBoundingClientRect(),width=Math.min(Math.max(280,r.width),innerWidth-24);
       const below=innerHeight-r.bottom-16,above=r.top-16,top=below<240&&above>below;
       Object.assign(this.menu.style,{width:width+'px',maxHeight:Math.min(360,Math.max(80,top?above:below))+'px',left:Math.min(Math.max(12,r.left),innerWidth-width-12)+'px',top:top?'auto':r.bottom+7+'px',bottom:top?innerHeight-r.top+7+'px':'auto','--gs-origin':top?'bottom left':'top left'});
-      this.menu.showPopover();this.opened=true;this.openedAt=performance.now();this.openedScrollY=window.scrollY;this.trigger.setAttribute('aria-expanded','true');this.trigger.focus({preventScroll:true});
+      this.trigger.setAttribute('aria-expanded','true');
+      try{if(typeof this.menu.showPopover==='function')this.menu.showPopover();else this.menu.hidden=false;}catch(_){this.menu.hidden=false;}
+      this.opened=true;this.openedAt=performance.now();this.openedScrollY=window.scrollY;this.trigger.focus({preventScroll:true});
       this.activate(this.active,true);
     }
     closed(){this.opened=false;this.trigger.setAttribute('aria-expanded','false');this.trigger.removeAttribute('aria-activedescendant');if(opened===this)opened=null;}
-    close(focus=false){if(this.menu.matches(':popover-open'))this.menu.hidePopover();this.closed();if(focus)this.trigger.focus({preventScroll:true});}
+    close(focus=false){try{if(this.menu.matches(':popover-open'))this.menu.hidePopover();}catch(_){this.menu.hidden=true;}this.closed();if(focus)this.trigger.focus({preventScroll:true});}
     activate(index,reveal=false){
       if(this.disabled(index))return;this.active=index;const row=this.rows[index];if(!row)return;
       const top=row.offsetTop,height=row.offsetHeight;
@@ -162,12 +164,17 @@
         this.close(true);
       }
       if(this._pendingDispatch)cancelAnimationFrame(this._pendingDispatch);
+      if(this._pendingDispatchTimer)clearTimeout(this._pendingDispatchTimer);
+      // Paint updated trigger label and closed popover first (rAF -> setTimeout(0)), then run heavy downstream change handlers (INP).
       this._pendingDispatch=requestAnimationFrame(()=>{
         this._pendingDispatch=0;
-        if(!this.select.isConnected)return;
-        this.select.dispatchEvent(new Event('input',{bubbles:true}));
-        this.select.dispatchEvent(new Event('change',{bubbles:true}));
-        this.sync();
+        this._pendingDispatchTimer=setTimeout(()=>{
+          this._pendingDispatchTimer=0;
+          if(!this.select.isConnected)return;
+          this.select.dispatchEvent(new Event('input',{bubbles:true}));
+          this.select.dispatchEvent(new Event('change',{bubbles:true}));
+          this.sync();
+        },0);
       });
     }
     onKey(e){
@@ -185,12 +192,39 @@
       }
     }
   };
+  const deferredQueue=[];
+  let deferredTimer=0;
+  const flushDeferred=()=>{
+    deferredTimer=0;
+    const end=performance.now()+12;
+    while(deferredQueue.length){
+      const el=deferredQueue.shift();
+      if(el.isConnected&&!el.uniwayGlide)new window.UniWayGlideSelect(el);
+      if(deferredQueue.length&&performance.now()>=end){
+        deferredTimer=setTimeout(flushDeferred,0);
+        return;
+      }
+    }
+  };
   const enhance=node=>{
     if(node.nodeType!==1)return;
     if(node.tagName==='SELECT'){if(!node.uniwayGlide)new window.UniWayGlideSelect(node);return;}
     if(!node.firstElementChild)return;
     const selects=node.querySelectorAll('select');
-    for(let i=0;i<selects.length;i++)if(!selects[i].uniwayGlide)new window.UniWayGlideSelect(selects[i]);
+    if(selects.length<=4){
+      for(let i=0;i<selects.length;i++)if(!selects[i].uniwayGlide)new window.UniWayGlideSelect(selects[i]);
+      return;
+    }
+    for(let i=0;i<selects.length;i++){
+      const s=selects[i];
+      if(s.uniwayGlide)continue;
+      if(s.closest('[hidden]')){
+        deferredQueue.push(s);
+      }else{
+        new window.UniWayGlideSelect(s);
+      }
+    }
+    if(deferredQueue.length&&!deferredTimer)deferredTimer=setTimeout(flushDeferred,0);
   };
   function start(){
     enhance(document.body);

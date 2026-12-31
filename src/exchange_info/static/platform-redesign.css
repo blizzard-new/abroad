@@ -132,8 +132,9 @@ body.unified-shell .pr-mini-go:hover { background: var(--uw-blue-strong); }
 body.unified-shell a.pr-mini-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-top: 1px solid var(--uw-hairline); color: var(--uw-text); text-decoration: none; transition: background .15s; }
 body.unified-shell .pr-mini-rows > a.pr-mini-row:first-child { border-top: 0; }
 body.unified-shell a.pr-mini-row:hover { background: var(--uw-surface-soft); }
-.pr-mini-thumb { flex: 0 0 56px; height: 42px; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--uw-ph-a) 0 6px, var(--uw-ph-b) 6px 12px) center / cover; }
+.pr-mini-thumb { position: relative; overflow: hidden; flex: 0 0 56px; height: 42px; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--uw-ph-a) 0 6px, var(--uw-ph-b) 6px 12px) center / cover; }
 .pr-mini-thumb[style] { background-size: cover; background-position: center; }
+.pr-mini-thumb > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 .pr-mini-text { display: grid; flex: 1; min-width: 0; gap: 1px; }
 .pr-mini-text strong { overflow: hidden; color: var(--uw-navy); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .pr-mini-text small { overflow: hidden; color: var(--uw-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }

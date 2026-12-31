@@ -74,9 +74,11 @@ def test_html_surfaces_render_oia_and_login(app_client: TestClient) -> None:
 
     home_resp = app_client.get("/")
     assert home_resp.status_code == 200
-    assert "midone-ui.css" in home_resp.text
-    assert "login-aerie.css" in home_resp.text
+    assert "home-tail.bundle.css" in home_resp.text
+    assert "home-views-3.bundle.css" in home_resp.text
     assert "login-aerie.js" in home_resp.text
+    assert "midone" in app_client.get("/static/home-tail.bundle.css").text or "--fade-start" in app_client.get("/static/home-tail.bundle.css").text
+    assert "aerie-" in app_client.get("/static/home-views-3.bundle.css").text
 
     panels_resp = app_client.get("/static/app-shell-panels.html")
     assert panels_resp.status_code == 200

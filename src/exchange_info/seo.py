@@ -308,6 +308,50 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         1,
     )
 
+    # 1B. Consolidate 47 render-blocking stylesheets (+3 @import) into 4 core CSS bundles
+    # plus 4 deferred non-blocking bundles (exact cascade order preserved via <head> anchor IDs).
+    first_css = html_doc.find('<link rel="stylesheet" href="/static/styles.css')
+    nav_css_match = re.search(r'<link rel="stylesheet" href="(/static/site-nav\.css\?v=[^"]+)"\s*/?>', html_doc)
+    css_bundle_names = (
+        "home-base.bundle.css",
+        "home-core.bundle.css",
+        "home-tail.bundle.css",
+        "home-views-1.bundle.css",
+        "home-views-2.bundle.css",
+        "home-views-3.bundle.css",
+        "home-fonts.bundle.css",
+    )
+    if (
+        first_css != -1
+        and nav_css_match
+        and first_css < nav_css_match.end()
+        and all((STATIC_ASSETS_DIR / name).exists() for name in css_bundle_names)
+    ):
+        noscript_match = re.search(r"<noscript><style>.*?</style></noscript>", html_doc[first_css:nav_css_match.end()], flags=re.S)
+        noscript_block = f"\n    {noscript_match.group(0)}" if noscript_match else ""
+        core_links = (
+            '<link id="uniway-css-base" rel="stylesheet" href="/static/home-base.bundle.css?v=20261231-cwv-1" />\n'
+            '    <link id="uniway-css-core" rel="stylesheet" href="/static/home-core.bundle.css?v=20261231-cwv-1" />\n'
+            '    <link id="uniway-css-tail" rel="stylesheet" href="/static/home-tail.bundle.css?v=20261231-cwv-1" />\n'
+            f'    <link id="uniway-css-nav" rel="stylesheet" href="{nav_css_match.group(1)}" />'
+            f"{noscript_block}"
+        )
+        html_doc = html_doc[:first_css] + core_links + html_doc[nav_css_match.end():]
+        seo_head += (
+            '\n<meta name="uniway-css-views-1" content="/static/home-views-1.bundle.css?v=20261231-cwv-1">'
+            '\n<meta name="uniway-css-views-2" content="/static/home-views-2.bundle.css?v=20261231-cwv-1">'
+            '\n<meta name="uniway-css-views-3" content="/static/home-views-3.bundle.css?v=20261231-cwv-1">'
+            '\n<meta name="uniway-css-fonts" content="/static/home-fonts.bundle.css?v=20261231-cwv-1">'
+        )
+
+    # 1C. Eliminate synchronous parser-blocking mascot.js on GET / (executes first in defer order).
+    html_doc = re.sub(
+        r'<script src="(/static/mascot\.js\?v=[^"]+)"></script>',
+        r'<script src="\1" defer></script>',
+        html_doc,
+        count=1,
+    )
+
     # The 指南 menu shows the newest articles, so it is filled in here and not kept in the template.
     html_doc = html_doc.replace(LATEST_GUIDES_MARKER, latest_guides_html(), 1)
 
@@ -364,8 +408,8 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
                 + html_doc[main_close:]
             )
 
-    # 4. Consolidate 37 deferred first-party scripts into 3 versioned bundles (43 -> 9 scripts total)
-    # and extract tail <dialog> nodes into deferred panels.
+    # 4. Consolidate initial deferred scripts into 5 core scripts (mascot + lucide + 3 minified bundles)
+    # and move secondary-view / modal / decorative scripts to CSP-safe on-demand <meta> loaders.
     lucide_marker = '<script src="/static/vendor/lucide/0.468.0/lucide.min.js" defer></script>'
     body_close_marker = '</body>'
     lucide_start = html_doc.find(lucide_marker)
@@ -375,30 +419,33 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         tail_dialogs = "".join(re.findall(r"<dialog\b[^>]*>.*?</dialog>", tail_chunk, flags=re.S))
         if tail_dialogs:
             deferred_slots.append(f'<div data-shell-slot="body-tail-dialogs">{tail_dialogs}</div>')
-        picker_match = re.search(r'<script src="/static/react-aria-school-picker\.js[^"]*" defer></script>', tail_chunk)
+        picker_match = re.search(r'<script src="(/static/react-aria-school-picker\.js[^"]*)" defer></script>', tail_chunk)
         app_match = re.search(r'<script src="/static/app\.js[^"]*" defer></script>', tail_chunk)
-        motion_match = re.search(r'<script src="/static/home-motion\.js[^"]*" defer></script>', tail_chunk)
-        aerie_match = re.search(r'<script src="/static/login-aerie\.js[^"]*" defer></script>', tail_chunk)
+        motion_match = re.search(r'<script src="(/static/home-motion\.js[^"]*)" defer></script>', tail_chunk)
+        aerie_match = re.search(r'<script src="(/static/login-aerie\.js[^"]*)" defer></script>', tail_chunk)
         if (
             picker_match
             and app_match
             and motion_match
             and (STATIC_ASSETS_DIR / "home-pre-app.bundle.js").exists()
+            and (STATIC_ASSETS_DIR / "bundles" / "app.js").exists()
             and (STATIC_ASSETS_DIR / "home-post-home.bundle.js").exists()
             and (STATIC_ASSETS_DIR / "home-post-views.bundle.js").exists()
         ):
             parts = [
                 lucide_marker,
-                picker_match.group(0),
-                '<script src="/static/home-pre-app.bundle.js?v=20261230-rise-1" defer></script>',
-                app_match.group(0),
-                '<script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>',
-                '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',
-                motion_match.group(0),
-                '<script src="/static/home-post-views.bundle.js?v=20261230-space-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261231-cwv-1" defer></script>',
+                '<script src="/static/bundles/app.js?v=20261231-cwv-1" defer></script>',
+                '<script src="/static/home-post-home.bundle.js?v=20261231-cwv-1" defer></script>',
             ]
+            seo_head += (
+                f'\n<meta name="uniway-lazy-js-picker" content="{picker_match.group(1)}">'
+                '\n<meta name="uniway-lazy-js-views" content="/static/home-post-views.bundle.js?v=20261231-cwv-1">'
+                f'\n<meta name="uniway-lazy-js-motion" content="{motion_match.group(1)}">'
+                '\n<meta name="uniway-lazy-js-cobe" content="/static/vendor/cobe/0.6.4/cobe.min.js">'
+            )
             if aerie_match:
-                parts.append(aerie_match.group(0))
+                seo_head += f'\n<meta name="uniway-lazy-js-aerie" content="{aerie_match.group(1)}">'
             consolidated_scripts = "\n    ".join(parts)
             html_doc = html_doc[:lucide_start] + consolidated_scripts + "\n  " + html_doc[body_close:]
 
@@ -644,7 +691,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
         article_head += extra_head
     select_assets = (
         '<link rel="stylesheet" href="/static/glide-select.css?v=20261210-cwv-1">'
-        '<script src="/static/application-path-select.js?v=20261210-cwv-1" defer></script>'
+        '<script src="/static/application-path-select.js?v=20261231-cwv-1" defer></script>'
         if '<select' in body else ''
     )
     html = f'''<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8">
