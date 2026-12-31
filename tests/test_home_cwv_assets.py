@@ -1,9 +1,12 @@
 """Regression tests for PR B: Homepage Core Web Vitals (CSS/JS bundling, lazy loading, CSP, INP & images)."""
 from __future__ import annotations
 
+import glob
 import importlib.util
 import re
+import tomllib
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from bs4 import BeautifulSoup
@@ -164,3 +167,68 @@ def test_inp_ime_and_array_defensive_safeguards_present() -> None:
     # Paint-first yield in glide-select pick() + chunked hidden <select> enhancement
     assert "this._pendingDispatchTimer=setTimeout(" in select_js
     assert "flushDeferred" in select_js
+
+
+def test_pyproject_package_data_includes_static_bundles_and_all_referenced_assets(client: TestClient) -> None:
+    """Guard against container/wheel 404s (e.g. static/bundles/app.js) caused by missing setuptools package-data globs."""
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    patterns = pyproject["tool"]["setuptools"]["package-data"]["exchange_info"]
+    pkg_dir = REPO_ROOT / "src" / "exchange_info"
+
+    # Mirror setuptools.command.build_py.find_data_files(): glob(..., recursive=True) relative to package dir.
+    packaged: set[str] = set()
+    for pattern in patterns:
+        for hit in glob.glob(str(pkg_dir / pattern), recursive=True):
+            hit_path = Path(hit)
+            if hit_path.is_file():
+                packaged.add(hit_path.relative_to(pkg_dir).as_posix())
+
+    assert "static/bundles/app.js" in packaged, "pyproject.toml package-data must package static/bundles/app.js"
+
+    # Every file under src/exchange_info/static/ (all subdirectories included) must be covered.
+    all_static_files = {
+        p.relative_to(pkg_dir).as_posix()
+        for p in STATIC_DIR.rglob("*")
+        if p.is_file()
+    }
+    missing_static = sorted(all_static_files - packaged)
+    assert not missing_static, f"Static files missing from pyproject.toml package-data: {missing_static[:10]}"
+
+    # Every /static/... asset referenced by / and standalone public SEO pages must be packaged.
+    referenced: set[str] = set()
+    for route in (
+        "/",
+        "/tools/ects-credit-converter",
+        "/data/taiwan-exchange-overview",
+        "/guides/exchange-application",
+        "/schools/ntu",
+        "/destinations/japan",
+    ):
+        resp = client.get(route)
+        assert resp.status_code == 200, route
+        soup = BeautifulSoup(resp.text, "html.parser")
+        candidates: list[str] = []
+        for tag in soup.find_all(["link", "script", "img"]):
+            for attr in ("href", "src"):
+                val = tag.get(attr)
+                if isinstance(val, str):
+                    candidates.append(val)
+        for meta in soup.find_all("meta"):
+            name = (meta.get("name") or "").lower()
+            content = meta.get("content") or ""
+            if name.startswith("uniway-") and content.startswith("/static/"):
+                candidates.append(content)
+        for raw in candidates:
+            path = urlsplit(raw).path
+            if path.startswith("/static/"):
+                referenced.add(path.lstrip("/"))
+
+    # Dynamic virtual routes served by FastAPI from memory rather than static files on disk.
+    dynamic_static_routes = frozenset({"static/app-shell-panels.html"})
+    for dyn in dynamic_static_routes:
+        assert client.get(f"/{dyn}").status_code == 200, dyn
+
+    assert "static/bundles/app.js" in referenced, "Homepage must reference /static/bundles/app.js"
+    assert "static/public-page-telemetry.js" in referenced, "Public SEO pages must reference /static/public-page-telemetry.js"
+    missing_refs = sorted((referenced - dynamic_static_routes) - packaged)
+    assert not missing_refs, f"Referenced /static assets missing from pyproject.toml package-data: {missing_refs}"
