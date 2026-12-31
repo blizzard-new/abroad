@@ -9646,7 +9646,7 @@ function later() {
 try { localStorage.setItem(LATER_KEY, owner()); } catch {   }
 editing = false; draft = null; step = 0;
 }
-const asking = (context) => editing || !(complete() || (context.plan && passedOver()));
+const asking = (context) => editing || !(complete() || (context.plan && (context.atWork || passedOver())));
 function fromPlan(plan) {
 const term = `${plan.departure_year}-${plan.semester === "full_year" ? "fall" : plan.semester}`;
 return { college: plan.college || "", department: plan.department || "", degree: plan.degree_level || "",
@@ -10098,10 +10098,11 @@ return '<button type="button" class="ap-shortlist-item" data-path-target="'+esc(
 if(!items.length)return '';
 return '<div class="ap-shortlist-quickstart" role="region" aria-label="從已收藏的候選學校一鍵建立計畫"><strong class="ap-shortlist-heading">從已收藏的候選學校一鍵建立計畫</strong><div class="ap-shortlist-list">'+items.join('')+'</div></div>';
 }
+let atWork=false;
 function renderConditions(){
 const box=$('#plan-conditions'),steps=window.UniWayFirstSteps,today=$('#hub').dataset.tab==='today';
 box.hidden=!today||plan().archived||steps.waiting();
-const asking=!box.hidden&&steps.render(box,{plan:plan().context});
+const asking=!box.hidden&&steps.render(box,{plan:plan().context,atWork});
 $('#today-view').hidden=$('#progress-view').hidden=!today||asking;
 }
 function refreshEmpty(){
@@ -10238,7 +10239,7 @@ const n=next(),ms=mapStages(),curMapIdx=ms.findIndex(s=>s.levels.some(l=>l.id===
 $('#stage-select').innerHTML=ms.map((s,idx)=>'<option value="'+idx+'" '+(idx===(curMapIdx>=0?curMapIdx:0)?'selected':'')+'>'+String(idx+1).padStart(2,'0')+' · '+esc(s.title)+'</option>').join('');picker.sync();
 $('#hub').dataset.tab=tab;$('#plans-view').hidden=tab!=='plans';$('#schedule-view').hidden=tab!=='schedule';$('#map-tools').hidden=tab!=='map';$('#map-view').hidden=tab!=='map';renderConditions();
 $('#exchange-workspace-view').hidden=tab!=='workspace';
-if(tab==='level'){if(!dirty||activeId!==id)renderLevel(id);}
+if(tab==='level'){atWork=true;if(!dirty||activeId!==id)renderLevel(id);}
 else if(tab==='today'){activeId=null;renderToday();renderOverview();}
 else if(tab==='plans'){activeId=null;renderPlans();}
 else if(tab==='schedule'){activeId=null;renderSchedule();}

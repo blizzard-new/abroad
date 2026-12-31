@@ -78,6 +78,8 @@ def test_a_gate_missing_data_asks_for_it_and_the_confirm_button_waits(page, live
     # Confirming returns straight to the overview; there is no screen in between.
     page.get_by_role('button', name='確認內容', exact=True).click()
     expect(page.locator('#today-view')).to_be_visible()
+    # Conditions that are still missing wait in one line; they never stand in the way of someone working through the plan.
+    expect(page.locator('#plan-conditions [data-setup-edit]')).to_be_visible()
     assert not errors
 
 

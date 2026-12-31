@@ -238,10 +238,11 @@ function emptyShortlistHtml(){
   return '<div class="ap-shortlist-quickstart" role="region" aria-label="從已收藏的候選學校一鍵建立計畫"><strong class="ap-shortlist-heading">從已收藏的候選學校一鍵建立計畫</strong><div class="ap-shortlist-list">'+items.join('')+'</div></div>';
 }
 /** The conditions at the head of a plan: the questions while they are missing, one line after that. */
+let atWork=false;
 function renderConditions(){
   const box=$('#plan-conditions'),steps=window.UniWayFirstSteps,today=$('#hub').dataset.tab==='today';
   box.hidden=!today||plan().archived||steps.waiting();
-  const asking=!box.hidden&&steps.render(box,{plan:plan().context});
+  const asking=!box.hidden&&steps.render(box,{plan:plan().context,atWork});
   $('#today-view').hidden=$('#progress-view').hidden=!today||asking;
 }
 function refreshEmpty(){
@@ -381,7 +382,7 @@ function render(){
   $('#stage-select').innerHTML=ms.map((s,idx)=>'<option value="'+idx+'" '+(idx===(curMapIdx>=0?curMapIdx:0)?'selected':'')+'>'+String(idx+1).padStart(2,'0')+' · '+esc(s.title)+'</option>').join('');picker.sync();
   $('#hub').dataset.tab=tab;$('#plans-view').hidden=tab!=='plans';$('#schedule-view').hidden=tab!=='schedule';$('#map-tools').hidden=tab!=='map';$('#map-view').hidden=tab!=='map';renderConditions();
   $('#exchange-workspace-view').hidden=tab!=='workspace';
-  if(tab==='level'){if(!dirty||activeId!==id)renderLevel(id);}
+  if(tab==='level'){atWork=true;if(!dirty||activeId!==id)renderLevel(id);}
   else if(tab==='today'){activeId=null;renderToday();renderOverview();}
   else if(tab==='plans'){activeId=null;renderPlans();}
   else if(tab==='schedule'){activeId=null;renderSchedule();}

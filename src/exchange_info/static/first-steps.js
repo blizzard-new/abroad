@@ -31,7 +31,8 @@ window.UniWayFirstSteps = (() => {
     try { localStorage.setItem(LATER_KEY, owner()); } catch { /* storage is blocked: the questions come again after a reload */ }
     editing = false; draft = null; step = 0;
   }
-  const asking = (context) => editing || !(complete() || (context.plan && passedOver()));
+  // Whoever comes back from a step of the plan is at work on it (`context.atWork`): the line above the plan is enough there.
+  const asking = (context) => editing || !(complete() || (context.plan && (context.atWork || passedOver())));
   /** What a plan already says about the student, for an account that made its plan before the conditions were asked. */
   function fromPlan(plan) {
     const term = `${plan.departure_year}-${plan.semester === "full_year" ? "fall" : plan.semester}`;
