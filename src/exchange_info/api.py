@@ -749,6 +749,60 @@ mimetypes.add_type("image/avif", ".avif")
 mimetypes.add_type("image/svg+xml", ".svg")
 
 _PUBLIC_INDEXABLE_IMAGE_EXTENSIONS = (".webp", ".png", ".jpg", ".jpeg", ".avif", ".svg", ".gif", ".ico")
+_SENSITIVE_REFERRER_QUERY_PARAMS = frozenset({
+    "code",
+    "token",
+    "state",
+    "access_token",
+    "id_token",
+    "refresh_token",
+    "session",
+    "key",
+    "secret",
+    "password",
+    "reset",
+    "verify",
+    "oauth",
+    "error",
+})
+_SENSITIVE_REFERRER_PATH_PREFIXES = (
+    "/api/",
+    "/auth/",
+    "/admin/",
+    "/account/",
+    "/calendar/",
+    "/login",
+    "/logout",
+    "/oauth",
+    "/health",
+    "/docs",
+    "/redoc",
+    "/openapi",
+    "/static/",
+    "/universities",
+    "/sitemaps/",
+)
+_PUBLIC_REFERRER_EXACT_PATHS = frozenset({
+    "/",
+    "/schools",
+    "/partners",
+    "/destinations",
+    "/guides",
+    "/tools",
+    "/data",
+    "/editorial-policy",
+    "/privacy",
+    "/terms",
+})
+_PUBLIC_REFERRER_PREFIXES = (
+    "/guides/",
+    "/schools/",
+    "/partners/",
+    "/destinations/",
+    "/tools/",
+    "/data/",
+    "/about",
+)
 
 
 def _is_indexable_public_image(path: str, response: Response) -> bool:
@@ -760,6 +814,47 @@ def _is_indexable_public_image(path: str, response: Response) -> bool:
         return False
     content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     return response.status_code == 304 or content_type.startswith("image/")
+
+
+def _is_public_referrer_html_response(
+    request: Request,
+    response: Response,
+    seo_settings: SeoSettings,
+) -> bool:
+    """Return True only for anonymous, indexable 2xx public content HTML pages without sensitive params.
+
+    Those pages emit ``Referrer-Policy: strict-origin-when-cross-origin`` so same-origin navigation keeps
+    path attribution while cross-origin links expose only the origin. Auth, account, admin, API, health,
+    signed-in, non-HTML, error, sensitive-query, and preview/non-indexable responses stay ``no-referrer``.
+    """
+    if not seo_settings.indexable:
+        return False
+    if request.method not in {"GET", "HEAD"}:
+        return False
+    if not (200 <= response.status_code < 300):
+        return False
+    content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "text/html" and not (request.method == "HEAD" and not content_type):
+        return False
+    if (
+        AUTH_COOKIE_NAME in request.cookies
+        or request.headers.get("authorization")
+        or request.headers.get("x-anonymous-token")
+    ):
+        return False
+    if any(k.lower() in _SENSITIVE_REFERRER_QUERY_PARAMS for k in request.query_params.keys()):
+        return False
+    path = request.url.path
+    lower = path.lower()
+    if lower in {"/api", "/auth", "/admin", "/account", "/health", "/docs", "/redoc", "/openapi.json"}:
+        return False
+    if lower.startswith(_SENSITIVE_REFERRER_PATH_PREFIXES):
+        return False
+    return (
+        path in _PUBLIC_REFERRER_EXACT_PATHS
+        or path in EDITORIAL_PATHS
+        or path.startswith(_PUBLIC_REFERRER_PREFIXES)
+    )
 
 
 def _escape_ics(value: str | None) -> str:
@@ -973,18 +1068,23 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 SCHOOL_IMAGE_MANIFEST = STATIC_DIR / "assets" / "school-images.json"
 AUTH_COOKIE_NAME = "exchange_guide_session"
 TAIPEI_TZ = timezone(timedelta(hours=8))  # Taiwan has no daylight saving
-# Fonts are named after a hash of their content, so a name never changes meaning.
+# Fonts are named after a hash of their content, and vendor bundles are pinned under a SemVer directory.
 _CONTENT_HASHED_FILE = re.compile(r"-[0-9a-f]{64}(?:-\d+)?\.woff2?$")
+_VERSIONED_VENDOR_ASSET = re.compile(
+    r"^/static/vendor/[a-z0-9._-]+/v?\d+\.\d+(?:\.\d+)?(?:-[0-9a-z.-]+)?/.+$",
+    re.IGNORECASE,
+)
 
 
 def _static_cache_control(path: str, versioned: bool) -> str:
     """How long a browser may keep a file from /static without asking again.
 
     Nothing here had any caching header, so every visit asked the server again about each of the ~200 files of a page
-    (fonts and images alone are about 9 MB). Scripts and styles that the page links without a ``?v=`` are still checked
-    each time, so a forgotten version number cannot leave visitors on an old script.
+    (fonts and images alone are about 9 MB). Content-hashed fonts and SemVer-pinned ``/static/vendor/<pkg>/<ver>/...``
+    assets are immutable and cached long-term; unversioned app scripts, styles, and manifests without ``?v=`` remain
+    ``no-cache`` so a forgotten version query cannot leave visitors on stale code.
     """
-    if _CONTENT_HASHED_FILE.search(path):
+    if ".." not in path and (_CONTENT_HASHED_FILE.search(path) or _VERSIONED_VENDOR_ASSET.match(path)):
         return "public, max-age=31536000, immutable"
     if path.endswith((".js", ".css", ".html", ".json", ".webmanifest")) and not versioned:
         return "no-cache"
@@ -1507,6 +1607,8 @@ def create_app(
                 catalog_request.reset(context_token)
         for key, value in _browser_security_headers().items():
             response.headers.setdefault(key, value)
+        if _is_public_referrer_html_response(request, response, seo_settings):
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         path = request.url.path
         if (
             not seo_settings.indexable

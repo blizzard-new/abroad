@@ -436,9 +436,19 @@ def _partition_guide_slugs() -> tuple[list[str], list[str]]:
     return core_priority + core_rest, secondary
 
 
-def _reorder_tools_and_data_llms(origin: str) -> list[str]:
+def _compact_llms_bullet(line: str, max_desc_chars: int = 64) -> str:
+    """Keep /llms.txt bullet descriptions crisp without altering labels or URLs."""
+    if not line.startswith("- [") or "): " not in line:
+        return line
+    prefix, desc = line.split("): ", 1)
+    return f"{prefix}): {short_text(desc, max_desc_chars)}"
+
+
+def _reorder_tools_and_data_llms(origin: str, *, concise: bool = False) -> list[str]:
     """Place 年度公開交換數據 and 交換學生免費工具 cleanly near the top of /llms.txt."""
     raw = append_tools_and_data_llms(origin)
+    if concise:
+        raw = [_compact_llms_bullet(line) for line in raw]
     data_idx = next((i for i, line in enumerate(raw) if line == "## 年度公開交換數據"), None)
     if data_idx is None:
         return raw
@@ -478,7 +488,7 @@ def llms_txt(settings: SeoSettings, universities: Sequence[UniversityProfile], *
              f"- [跨校外國大學]({o}/partners): 同一所外國大學在全台各校的合作與門檻整理",
              f"- [國家專區]({o}/destinations): 依目的地比較語言、學期、預算與官方規劃資料",
              f"- [交換指南]({o}/guides): 資格、費用、補助與文件準備的來源導向指南"]
-    lines += _reorder_tools_and_data_llms(o)
+    lines += _reorder_tools_and_data_llms(o, concise=not full)
     lines += ["", "## 核心交換申請、費用與補助指南", ""]
     if full:
         lines += [f"- [{one_line(ARTICLES[slug].title)}]({o}/guides/{slug}): {one_line(ARTICLES[slug].description)}" for slug in core_guides]
