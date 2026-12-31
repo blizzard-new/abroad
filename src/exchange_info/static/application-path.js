@@ -213,8 +213,10 @@ function toast(text,error=false,action=null){
   if(action){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=action.label;b.onclick=()=>{el.hidden=true;action.run();};el.append(b);}
   el.hidden=false;el.classList.toggle('error',error);toastTimer=setTimeout(()=>el.hidden=true,action?9000:5000);
 }
+/** 封存 and 刪除 act on the plan that is open; without one the menu does not offer them. */
+function planActions(on){$('#archive-plan').hidden=$('#delete-plan').hidden=!on;}
 function message(text,action='',extra=''){
-  $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;$('#archive-plan').hidden=true;
+  $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;planActions(false);
   $('#path-message').setAttribute('role','status');$('#path-message').innerHTML='<div id="empty-view" class="ap-empty">'+icon('route')+'<p>'+esc(text)+'</p>'+(action?'<div class="ap-empty-actions">'+action+'</div>':'')+extra+'</div>';icons();
 }
 function emptyShortlistHtml(){
@@ -252,7 +254,7 @@ function refreshEmpty(){
   const legacyLink=(listing?.legacy?.schools||[]).length?'<a href="#my-application?view=schedule" class="quiet-button">查看時程</a>':'';
   const steps=window.UniWayFirstSteps;
   if(steps.waiting()){message('正在載入你的申請進度…');return;}
-  $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#archive-plan').hidden=true;
+  $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;planActions(false);
   // The conditions come first (first-steps.js); a form is not a status message.
   const box=$('#path-message');box.hidden=false;box.removeAttribute('role');
   if(!box.querySelector('.first-steps'))box.innerHTML='<div id="empty-view" class="first-steps"></div>';
@@ -277,6 +279,10 @@ function init(){
   $('#refresh-path').onclick=()=>{stash();load(true);};
   $('#new-plan').onclick=openNew;
   $('#archive-plan').onclick=archive;
+  $('#delete-plan').onclick=()=>askDelete(plan());
+  $('#delete-confirm').onclick=deletePlan;
+  $('[data-delete-cancel]').onclick=()=>$('#delete-dialog').close();
+  $('#delete-dialog').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
   $('#source-info').onclick=()=>{$('#source-info').closest('details')?.removeAttribute('open');$('#info-dialog').showModal();};
   $$('.close-dialog').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   $('#plan-form').onsubmit=create;
@@ -297,6 +303,7 @@ function init(){
     if(wsToggle){togglePersonalTodo(wsToggle.dataset.workspaceTodoToggle).catch(err=>toast(err.message,true));return;}
     const calToggle=e.target.closest('[data-calendar-todo-toggle]');
     if(calToggle){if(typeof updateCalendarTaskStatus==='function')updateCalendarTaskStatus(calToggle.dataset.calendarTodoToggle,'ready');if(active&&route().get('view')==='today')renderToday();window.UniWayTracker?.render();return;}
+    const deleteBtn=e.target.closest('[data-delete-plan]');if(deleteBtn)askDelete(listing.items.find(p=>p.id===deleteBtn.dataset.deletePlan));
     const restoreBtn=e.target.closest('[data-restore-plan]');if(restoreBtn)restorePlan(restoreBtn.dataset.restorePlan);
     if(e.target.closest('.ap-menu-list button'))e.target.closest('.ap-menu').open=false;
     const link=e.target.closest('#path-tool-host a[href^="#"]');
@@ -362,7 +369,7 @@ function render(){
   
   $('#hub').hidden=tab==='level';$('#level-view').hidden=tab!=='level';
   setSync(plan().archived?'已封存 · 紀錄保留':'已同步至帳號');
-  $('#archive-plan').hidden=false;$('#archive-plan').textContent=plan().archived?'恢復計畫':'封存計畫';
+  planActions(true);$('#archive-plan').textContent=plan().archived?'恢復計畫':'封存計畫';
   const c=plan().context;
   $('#plan-select').innerHTML=listing.items.map(p=>'<option value="'+p.id+'" '+(p.id===plan().id?'selected':'')+'>'+esc(shortSchool(p.context.target_school)+' · '+formatContextTerm(p.context)+(p.archived?'（已封存）':''))+'</option>').join('');
   $('#plan-meta').textContent=c.home_school+' · '+c.academic_year+' 學年度 · '+planRoundLabel(c);
@@ -873,6 +880,29 @@ async function restorePlan(id){
   }catch(e){toast(e.message,true);}
   finally{saving=false;}
 }
+let deleting=null;
+function askDelete(p){
+  if(!p||saving)return;
+  deleting=p;$('#delete-title').textContent='刪除「'+planName(p)+' · '+planTerm(p)+'」？';
+  $('#delete-error').hidden=true;$('#delete-dialog').showModal();
+}
+/** For good: the server keeps no copy, so the question names the plan and there is no 復原 afterwards. */
+async function deletePlan(){
+  if(!deleting||saving||!state.account)return;
+  const {id}=deleting,name=planName(deleting),current=view?.plan?.id===id,run=epoch,captured=key(),buttons=$$('#delete-dialog button');
+  saving=true;clearTimeout(autosaveTimer);buttons.forEach(b=>b.disabled=true);$('#delete-error').hidden=true;
+  try{
+    await fetchJson('/account/application-paths/'+encodeURIComponent(id)+query()+'&revision='+(view?.revision||listing.revision),{method:'DELETE'});
+    if(run!==epoch||captured!==key())return;
+    // What was typed for this plan goes with it, or leaving the page would warn about work that no longer exists.
+    for(const k of [...drafts.keys()])if(JSON.parse(k)[1]===id)drafts.delete(k);
+    if(current){dirty=false;activeId=null;view=null;window.UniWayExchangeWorkspace?.clear();location.hash='#my-application';}
+    $('#delete-dialog').close();saving=false;deleting=null;
+    await load(true);toast('已刪除「'+name+'」。');
+  }catch(e){
+    if(run===epoch&&captured===key()){$('#delete-error').textContent=e.message;$('#delete-error').hidden=false;}
+  }finally{saving=false;buttons.forEach(b=>b.disabled=false);}
+}
 async function undoStep(id,before){
   if(!view||saving)return;
   saving=true;
@@ -1076,7 +1106,7 @@ async function renderPlans(){
   }
   host.innerHTML='<div class="plans"><div class="plan-cards">'+ok.map(card).join('')+failed.join('')+'</div>'+compare+
     '<div class="plan-links"><a class="today-link" href="'+href('today')+'">'+icon('list-checks')+'開啟總覽</a><a class="today-link" href="'+href('map','','plans')+'">'+icon('route')+'申請路徑地圖</a><button type="button" class="today-text" data-path-new>'+icon('plus')+'新增計畫</button></div>'+
-    (archivedPlans.length?'<details class="plan-archived"><summary>已封存的計畫（'+archivedPlans.length+'）</summary><ul>'+archivedPlans.map(p=>'<li><span>'+esc(planName(p))+' · '+esc(planTerm(p))+'</span><button type="button" class="today-text" data-restore-plan="'+esc(p.id)+'">復原</button></li>').join('')+'</ul></details>':'')+'</div>';
+    (archivedPlans.length?'<details class="plan-archived"><summary>已封存的計畫（'+archivedPlans.length+'）</summary><ul>'+archivedPlans.map(p=>'<li><span>'+esc(planName(p))+' · '+esc(planTerm(p))+'</span><button type="button" class="today-text" data-restore-plan="'+esc(p.id)+'">復原</button><button type="button" class="today-text is-danger" data-delete-plan="'+esc(p.id)+'" aria-label="刪除'+esc(planName(p))+'">刪除</button></li>').join('')+'</ul></details>':'')+'</div>';
   icons();
 }
 
@@ -1129,7 +1159,7 @@ function schoolWindowIcsHref(){
   return '/calendar/school-window.ics?school='+encodeURIComponent(activeHomeSchool());
 }
 function showScheduleWithoutPlan(loggedOut=false){
-  $('#hub').hidden=true;$('#level-view').hidden=true;$('#path-message').hidden=!loggedOut;$('#archive-plan').hidden=true;
+  $('#hub').hidden=true;$('#level-view').hidden=true;$('#path-message').hidden=!loggedOut;planActions(false);
   $('#schedule-view').hidden=false;adoptSchedule();
   if(loggedOut){$('#schedule-dynamic').replaceChildren();icons();return;}
   $('#schedule-dynamic').innerHTML='<section class="sched-deadlines"><div class="today-head"><h2>還沒有申請計畫</h2></div><p class="today-hint">建立計畫後，這裡會列出已確認的官方期限與每項準備的待辦。你也可以先在下面記自己的待辦。</p><button type="button" class="today-primary dark" data-path-new>建立計畫'+icon('arrow-right')+'</button><a class="today-link" href="#partners">先找適合的學校'+icon('arrow-right')+'</a><a class="today-link sched-ics-link" href="'+esc(schoolWindowIcsHref())+'" download>'+icon('calendar-plus')+'匯出校內時程 .ics</a></section>';

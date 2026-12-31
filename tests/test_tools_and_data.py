@@ -210,8 +210,8 @@ def test_main_page_exposes_prominent_tools_and_data_entries(client):
     assert soup.select_one('.uniway-public-nav a[href="/tools"]') is not None
     assert soup.select_one('.uniway-public-nav a[href="/data"]') is not None
 
-    hero_hrefs = {a.get("href") for a in soup.select(".pr-hero-tools a[href]")}
-    assert {"/tools", "/data"} <= hero_hrefs
+    # The hero is the heading alone (owner, 2026-12-31); the bar and the section further down lead to the tools and the data.
+    assert soup.select(".pr-hero-tools, .pr-hero-lead") == []
 
     section = soup.select_one("#home-free-tools")
     assert section is not None

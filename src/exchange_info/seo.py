@@ -349,7 +349,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         noscript_block = f"\n    {noscript_match.group(0)}" if noscript_match else ""
         core_links = (
             '<link id="uniway-css-base" rel="stylesheet" href="/static/home-base.bundle.css?v=20261231-cwv-1" />\n'
-            '    <link id="uniway-css-core" rel="stylesheet" href="/static/home-core.bundle.css?v=20261231-hub-1" />\n'
+            '    <link id="uniway-css-core" rel="stylesheet" href="/static/home-core.bundle.css?v=20270101-delete-1" />\n'
             '    <link id="uniway-css-tail" rel="stylesheet" href="/static/home-tail.bundle.css?v=20261231-cwv-1" />\n'
             f'    <link id="uniway-css-nav" rel="stylesheet" href="{nav_css_match.group(1)}" />'
             f"{noscript_block}"
@@ -358,7 +358,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         seo_head += (
             '\n<meta name="uniway-css-views-1" content="/static/home-views-1.bundle.css?v=20261231-cwv-1">'
             '\n<meta name="uniway-css-views-2" content="/static/home-views-2.bundle.css?v=20261231-cwv-1">'
-            '\n<meta name="uniway-css-views-3" content="/static/home-views-3.bundle.css?v=20261231-olds-1">'
+            '\n<meta name="uniway-css-views-3" content="/static/home-views-3.bundle.css?v=20270101-delete-1">'
             '\n<meta name="uniway-css-fonts" content="/static/home-fonts.bundle.css?v=20261231-cwv-1">'
         )
 
@@ -452,7 +452,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         ):
             parts = [
                 lucide_marker,
-                '<script src="/static/home-pre-app.bundle.js?v=20261231-direct-2" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20270101-delete-1" defer></script>',
                 '<script src="/static/bundles/app.js?v=20261231-olds-3" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261231-cwv-1" defer></script>',
             ]

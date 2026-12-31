@@ -751,3 +751,16 @@ def register_application_path(app, *, authenticate, university_for, evaluate, ca
         plan["updated_at"] = utc_now().isoformat()
         commit(account, home, registry)
         return envelope(registry, plan, account)
+
+    @app.delete("/account/application-paths/{plan_id}")
+    def delete_path(plan_id: str, request: Request, revision: int = Query(ge=1),
+                    home_school: str = Query(min_length=2, max_length=80)):
+        """Takes the plan with its steps and tasks out for good. Files stay in the vault; they belong to the account."""
+        account, _ = authenticate(request)
+        home = home_name(home_school)
+        registry = read(account, home)
+        plan = locate(registry, plan_id)
+        check_revision(registry, revision)
+        registry["plans"].remove(plan)
+        commit(account, home, registry)
+        return {"revision":registry["revision"], "deleted":plan_id}
