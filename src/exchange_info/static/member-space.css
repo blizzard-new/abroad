@@ -272,7 +272,7 @@ html:has(body.gate-sky-on), html body.unified-shell.gate-sky-on { background: #0
 .gate-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #050b1a; pointer-events: none; }
 .gate-sky canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 /* there from the first moment; it goes when the drawn sky has opened over it, and stays where nothing can be drawn */
-.gate-sky::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 40% at 50% 62%, rgba(5, 11, 26, .82) 30%, rgba(5, 11, 26, 0) 100%), linear-gradient(0deg, #1e3fd8 0%, #12297f 26%, #1c3bca 58%, #2f7df0 84%, #38bdf8 100%); }
+.gate-sky::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 40% at 50% var(--gate-words, 62%), rgba(5, 11, 26, .82) 30%, rgba(5, 11, 26, 0) 100%), linear-gradient(0deg, #1e3fd8 0%, #12297f 26%, #1c3bca 58%, #2f7df0 84%, #38bdf8 100%); }
 .gate-sky.is-open::before { opacity: 0; transition: opacity 400ms ease-in-out; }
 body.gate-sky-on {
   --gate-ink: #ffffff; --gate-ink-2: rgba(224, 233, 255, .88); --gate-line: rgba(186, 206, 255, .22);
@@ -320,6 +320,16 @@ html body.unified-shell.gate-sky-on .site-data-note.site-data-note button { bord
   .member-gate-open li:nth-child(n + 3) { border-top: 1px solid var(--gate-line); }
   .member-gate-open a { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px; }
   .member-gate-actions .md-btn { flex: 1; }
+}
+/* Where the window is tall enough, the words stand in the exact middle of the screen and the four links stay at its foot
+   (owner, 2026-12-31). The rows above and below the words are equal; the extra 24px on top matches the note under the page. */
+@media (min-width: 801px) and (min-height: 765px), (min-width: 481px) and (min-height: 930px) {
+  body.gate-sky-on { --gate-words: 50%; }
+  html body.unified-shell.gate-sky-on #dashboard-view > .member-gate-page:not([hidden]) { padding: 36px 0 12px; }
+  body.gate-sky-on .member-gate { display: grid; flex: 1; grid-template: 1fr auto 1fr / minmax(0, 1fr); }
+  body.gate-sky-on .member-gate.is-waiting { grid-template-rows: none; align-content: center; }
+  body.gate-sky-on .member-gate-main { grid-row: 2; }
+  body.gate-sky-on .member-gate-open { grid-row: 3; align-self: end; }
 }
 @media (prefers-reduced-motion: reduce) { .gate-sky::before { transition: none !important; } }
 
