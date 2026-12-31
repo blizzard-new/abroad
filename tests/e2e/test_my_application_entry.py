@@ -245,6 +245,21 @@ def test_sign_in_in_the_bar_leads_to_this_page_and_stands_alone_there(page, live
     expect(gate).to_be_hidden()
 
 
+@pytest.mark.parametrize("size", [(1366, 768), (1789, 870), (1920, 1080)])
+def test_the_words_of_the_sign_in_page_stand_in_the_middle_of_the_screen(page, live_server, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    use_school(page)
+    enter_public_site(page, live_server, "my-application")
+    words, links = page.locator(".member-gate-main"), page.locator(".member-gate-open")
+    expect(words).to_be_visible(timeout=30_000)
+    box = words.bounding_box()
+    middle = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    assert abs(middle[0] - page.evaluate("document.documentElement.clientWidth / 2")) <= 2
+    assert abs(middle[1] - size[1] / 2) <= 6, middle
+    assert links.bounding_box()["y"] >= box["y"] + box["height"] + 24
+    assert page.evaluate("document.documentElement.scrollHeight <= innerHeight")
+
+
 def test_the_sky_behind_the_sign_in_page_comes_and_goes_with_it(page, live_server):
     use_school(page)
     page.add_init_script(HIDE_RENDERER)
