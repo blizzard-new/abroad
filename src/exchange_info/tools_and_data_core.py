@@ -100,10 +100,10 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         slug="tools",
         kind="tool_hub",
         short_title="交換免費工具總覽",
-        title="交換學生免費實用工具箱｜18 款免登入學分、GPA、語檢、預算與時程試算｜UniWay",
+        title="交換學生免費實用工具箱｜19 款免登入學分、GPA、語檢、預算、匯款與時程試算｜UniWay",
         h1="交換學生免費工具箱",
-        description="免登入一站使用 18 款交換學生免費工具，涵蓋歐洲 ECTS 學分、台灣大學 GPA 與巴伐利亞公式、語檢對照全台 80 校門檻、12 國預算匯差、姊妹校 PK 與 .ics 倒推時程。",
-        core_conclusion="免登入整合 18 款交換工具，含學分、GPA、80 校語檢、12 國預算與時程試算，實際規定以各校最新官方公告為準。",
+        description="免登入一站使用 19 款交換學生免費工具，涵蓋歐洲 ECTS 學分、台灣大學 GPA 與巴伐利亞公式、語檢對照全台 80 校門檻、12 國預算、住宿跨國匯款與 .ics 倒推時程。",
+        core_conclusion="免登入整合 19 款交換工具，涵蓋學分、GPA、語檢、預算、住宿匯款與時程試算，實際規定以各校最新官方公告為準。",
     ),
     "/tools/ects-credit-converter": PageMetaSpec(
         path="/tools/ects-credit-converter",
@@ -284,6 +284,16 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         h1="外幣換匯分批成本與資金缺口計算機",
         description="免登入記錄已分批換入的日圓、歐元、美元、韓元或英鎊金額與匯率，自動核算持有外幣加權均價、尚缺金額與 -5% 至 +10% 匯率變動下所需台幣。",
         core_conclusion="彙算已換外幣批次均價與尚缺交換資金之台幣需求，並試算匯率波動對總自備款影響，實際收費標準以各校最新官方公告為準。",
+    ),
+    "/tools/housing-remittance-calculator": PageMetaSpec(
+        path="/tools/housing-remittance-calculator",
+        slug="housing-remittance-calculator",
+        kind="tool",
+        short_title="住宿費跨國匯款試算器",
+        title="交換學生住宿費如何付？跨國匯款管道與手續費總成本試算｜UniWay",
+        h1="交換學生住宿費繳費管道與跨國匯款試算器",
+        description="免登入比較交換學生住宿費 4 種付款方式：銀行電匯、海外刷卡、Flywire 類平台與落地現金，即時試算手續費、匯差與實付台幣總成本，附押金防詐 5 項檢查表與一次繳清／分月繳差額。",
+        core_conclusion="免登入比較銀行電匯、海外刷卡、第三方繳費平台與落地現金四管道手續費與匯差，實付費率以各銀行公告為準。",
     ),
     "/tools/deadline-timezone-converter": PageMetaSpec(
         path="/tools/deadline-timezone-converter",
@@ -577,6 +587,110 @@ def render_core_summary_and_citation_box(
 </section>"""
 
 
+def sanitize_clean_share_url(url: str) -> str:
+    """Strip any ?home= parameter so shared/cited links always point to a clean canonical URL."""
+    raw = (url or "").strip()
+    if not raw:
+        return ""
+    parsed = urlsplit(raw)
+    if not parsed.query:
+        return raw
+    kept_pairs = [
+        (k, v)
+        for k, v in (pair.split("=", 1) if "=" in pair else (pair, "") for pair in parsed.query.split("&"))
+        if k and k.lower() != "home"
+    ]
+    rebuilt_query = "&".join(f"{k}={v}" if v != "" else k for k, v in kept_pairs)
+    base = f"{parsed.scheme}://{parsed.netloc}{parsed.path}" if parsed.scheme else parsed.path
+    if rebuilt_query:
+        base += f"?{rebuilt_query}"
+    if parsed.fragment:
+        base += f"#{parsed.fragment}"
+    return base
+
+
+def _strip_home_param_in_text(text: str) -> str:
+    """Defensively strip any ?home=... or &home=... query params inside share snippets."""
+    cleaned = re.sub(r"([?&])home=[^&\s)）\]\"'<>]+(&)?", lambda m: m.group(1) if m.group(2) else "", text)
+    return re.sub(r"\?(?=[)\s）\]\"'<>]|$)", "", cleaned)
+
+
+def render_share_citation_box(
+    origin: str,
+    spec: PageMetaSpec,
+    *,
+    checked_date: str | None = None,
+    plain_summary: str | None = None,
+    markdown_summary: str | None = None,
+) -> str:
+    """Render compact '引用這份數據／分享試算結果' bar with one-click Plain Text (Dcard/PTT/LINE) & Markdown copy.
+
+    Strictly emits clean canonical URLs (https://app.uniway-tw.com/...) without ?home= parameters,
+    keeps preview collapsed by default to avoid small gray clutter, and works 100% without JS.
+    """
+    verified_date = checked_date or get_real_deadlines_latest_date()
+    clean_url = sanitize_clean_share_url(origin.rstrip("/") + spec.path)
+    is_data = spec.kind in ("data", "data_hub")
+    heading = "引用這份數據／分享摘要" if is_data else "分享試算結果／引用工具"
+    plain_btn_label = "複製 Dcard／PTT 摘要" if is_data else "複製 Dcard／PTT 純文字"
+    md_btn_label = "複製 Markdown 引用"
+    kind_attr = "data" if is_data else "tool"
+
+    body_plain = _strip_home_param_in_text((plain_summary or spec.core_conclusion).strip())
+    body_md_raw = _strip_home_param_in_text((markdown_summary or body_plain).strip())
+    md_lines = [line.strip() for line in body_md_raw.splitlines() if line.strip()]
+    md_quote_body = "\n".join(f"> {line}" for line in md_lines)
+
+    if is_data:
+        plain_text = (
+            f"【UniWay 公開交換數據｜{spec.h1}】\n"
+            f"{body_plain}\n"
+            f"官方來源：{clean_url}（統計更新日：{verified_date}；{MANDATORY_DISCLAIMER}）"
+        )
+        markdown_text = (
+            f"> **[{spec.h1}｜UniWay]({clean_url})**\n"
+            f"{md_quote_body}\n"
+            f"> 資料來源：[UniWay 公開交換數據]({clean_url})（更新日：{verified_date}；{MANDATORY_DISCLAIMER}）"
+        )
+    else:
+        plain_text = (
+            f"【UniWay 免費試算｜{spec.h1}】\n"
+            f"{body_plain}\n"
+            f"試算工具：{clean_url}（{MANDATORY_DISCLAIMER}）"
+        )
+        markdown_text = (
+            f"> **[{spec.h1}｜UniWay]({clean_url})**\n"
+            f"{md_quote_body}\n"
+            f"> 免費試算：[UniWay {spec.short_title}]({clean_url})（更新日：{verified_date}；{MANDATORY_DISCLAIMER}）"
+        )
+
+    return f"""<section class="uw-share-cite" data-share-citation-box data-share-kind="{kind_attr}" data-share-title="{escape(spec.h1)}" data-share-short="{escape(spec.short_title)}" data-share-url="{escape(clean_url)}" data-share-date="{escape(verified_date)}" aria-label="{escape(heading)}">
+  <div class="uw-share-cite-bar">
+    <div class="uw-share-cite-lead">
+      <span class="uw-share-cite-badge">引用／分享</span>
+      <strong class="uw-share-cite-heading">{escape(heading)}</strong>
+    </div>
+    <div class="uw-btn-group uw-share-cite-actions">
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="uw-share-plain-code" data-share-copy="plain">{escape(plain_btn_label)}</button>
+      <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="uw-share-md-code" data-share-copy="markdown">{escape(md_btn_label)}</button>
+    </div>
+    <details class="uw-share-cite-pop">
+      <summary>檢視全文</summary>
+      <div class="uw-share-cite-panel">
+        <div class="uw-share-cite-block">
+          <span class="uw-share-cite-sublabel">純文字摘要（Dcard／PTT／LINE）</span>
+          <pre id="uw-share-plain-code" class="uw-citation-code uw-share-pre" data-share-plain>{escape(plain_text)}</pre>
+        </div>
+        <div class="uw-share-cite-block">
+          <span class="uw-share-cite-sublabel">Markdown 反向引用（Notion／方格子／Medium／GitHub）</span>
+          <pre id="uw-share-md-code" class="uw-citation-code uw-share-pre" data-share-markdown>{escape(markdown_text)}</pre>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>"""
+
+
 HIGH_POTENTIAL_HOME_SCHOOLS: tuple[tuple[str, str], ...] = (
     ("ntu", "臺大交換名單"),
     ("nccu", "政大交換名單"),
@@ -623,6 +737,7 @@ RELATED_TOPICAL_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
         ("/guides/japan-exchange-cost", "日本交換生活費與宿舍估算"),
         ("/guides/germany-exchange-cost", "德國交換費用與財力證明指南"),
         ("/guides/korea-exchange-cost", "韓國交換生活費與韓元預算"),
+        ("/tools/housing-remittance-calculator", "住宿費繳費與跨國匯款試算器"),
         ("/data/destination-costs", "12 國交換預算與官方補助總表"),
     ),
     "/tools/timeline-generator": (
@@ -686,7 +801,16 @@ RELATED_TOPICAL_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
         ("/guides/exchange-budget", "交換學生一學期預算準備指南"),
         ("/guides/japan-exchange-cost", "日本交換一學期生活費估算"),
         ("/guides/germany-exchange-cost", "德國交換費用與限制提領帳戶"),
+        ("/tools/housing-remittance-calculator", "住宿費繳費與跨國匯款試算器"),
         ("/tools/exchange-budget-calculator", "交換學生預算試算器"),
+    ),
+    "/tools/housing-remittance-calculator": (
+        ("/guides/exchange-housing-checklist", "交換住宿宿舍與租屋押金清單"),
+        ("/guides/exchange-budget", "交換學生一學期預算準備指南"),
+        ("/guides/exchange-currency-budget", "交換預算匯率變動與資金缺口"),
+        ("/tools/exchange-budget-calculator", "交換學生預算試算器"),
+        ("/data/destination-costs", "12 國交換預算與官方補助總表"),
+        ("/tools", "19 款免登入交換免費工具箱"),
     ),
     "/tools/deadline-timezone-converter": (
         ("/guides/exchange-deadline-timezones", "交換截止時間跨時區與夏令檢查表"),
@@ -728,7 +852,7 @@ RELATED_TOPICAL_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
         ("/guides/japan-exchange-cost", "日本交換一學期生活費估算"),
         ("/guides/germany-exchange-cost", "德國交換費用與財力證明指南"),
         ("/guides/exchange-scholarships", "交換學生獎學金與學海補助整理"),
-        ("/tools", "18 款免登入交換免費工具箱"),
+        ("/tools", "19 款免登入交換免費工具箱"),
     ),
     "/data/taiwan-exchange-overview": (
         ("/guides/ntu-exchange-preference-rounds", "臺大交換志願與兩階段名額攻略"),
@@ -770,6 +894,7 @@ RELATED_TOPICAL_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
         ("/guides/germany-exchange-cost", "德國交換生活費與財力證明攻略"),
         ("/guides/korea-exchange-cost", "韓國交換生活費與韓元預算指南"),
         ("/guides/france-exchange-caf-housing-aid", "法國交換 CAF 住房補助試算"),
+        ("/tools/housing-remittance-calculator", "住宿費繳費與跨國匯款試算器"),
         ("/tools/exchange-budget-calculator", "交換學生預算試算器"),
     ),
     "/data/english-taught-partners": (

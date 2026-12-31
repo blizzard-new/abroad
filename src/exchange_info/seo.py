@@ -60,7 +60,7 @@ NOINDEX_GUIDE_SLUGS = frozenset(slug for slug in ARTICLES if slug.startswith(_SE
 INDEXABLE_GUIDE_SLUGS = tuple(slug for slug in ARTICLES if slug not in NOINDEX_GUIDE_SLUGS)
 EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in GUIDES), *WAVE1_PATHS)
 INDEXABLE_EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in INDEXABLE_GUIDE_SLUGS), *WAVE1_PATHS)
-TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261213-wave1b-1"><script src="/static/tools-data.js?v=20261213-wave1b-1" defer></script>'
+TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261230-remittance-cite-1"><script src="/static/tools-data.js?v=20261230-remittance-cite-1" defer></script>'
 AVAILABILITY = {
     "open": "名單列載（請另確認本期受理時窗）", "agreement_only": "合作協議參考，非本期名額",
     "departmental_reference": "院系合作參考", "not_open": "未開放", "needs_confirmation": "待確認",
@@ -96,7 +96,7 @@ SOCIAL_PROFILES = (
     "https://www.youtube.com/@Uniway-k7k",
 )
 STATIC_PAGE_LASTMOD = "2026-12-13"
-TOOLS_DATA_LASTMOD = "2026-12-09"
+TOOLS_DATA_LASTMOD = "2026-12-30"
 CORE_EXCHANGE_PRIORITY_SLUGS = (
     "exchange-application",
     "exchange-eligibility",

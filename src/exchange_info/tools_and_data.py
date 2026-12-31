@@ -44,12 +44,14 @@ from .tools_and_data_core import (
     render_faq_section,
     render_methodology_drawer,
     render_related_links_section,
+    render_share_citation_box,
     safe_https_or_http_url,
     summarize_schools_overview,
     web_application_schema,
 )
 from .data_wave3 import register_wave3_data_routes
 from .tools_and_data_wave2 import register_wave2_routes
+from .tools_remittance import register_remittance_tool_route
 from .tools_wave3 import register_wave3_tool_routes
 from .university_registry import SUPPORTED_UNIVERSITIES, UniversityProfile, resolve_university
 
@@ -95,11 +97,12 @@ _SWITCHER_GROUPS: tuple[tuple[str, str, str, tuple[tuple[str, str], ...]], ...] 
         ),
     ),
     (
-        "預算換匯與獎助（3 款）",
+        "預算換匯與獎助（4 款）",
         "預算與獎助",
         "/tools/exchange-budget-calculator",
         (
             ("/tools/exchange-budget-calculator", "交換學生預算試算器"),
+            ("/tools/housing-remittance-calculator", "住宿費跨國匯款試算器"),
             ("/tools/fx-budget-planner", "外幣換匯分批成本計算機"),
             ("/tools/scholarship-finder", "交換獎學金快速篩選器"),
         ),
@@ -140,11 +143,11 @@ def _render_switcher(current_path: str) -> str:
     cat_pills = [
         f'<a class="uw-tool-tab" href="/tools"'
         + (' aria-current="page"' if current_path == "/tools" else "")
-        + ">全部工具 (18)</a>"
+        + ">全部工具 (19)</a>"
     ]
     optgroups = [
         '<optgroup label="總覽入口">'
-        + f'<option value="/tools"{" selected" if current_path == "/tools" else ""}>交換免費工具總覽（18 款）</option>'
+        + f'<option value="/tools"{" selected" if current_path == "/tools" else ""}>交換免費工具總覽（19 款）</option>'
         + f'<option value="/data"{" selected" if current_path == "/data" else ""}>台灣交換公開數據總覽（8 頁）</option>'
         + "</optgroup>"
     ]
@@ -459,6 +462,7 @@ def register_tools_and_data_routes(
             ("/tools/language-score-converter", "80 校比對", "語言檢定換算與選校查詢", "輸入托福・雅思・多益・日檢查達標合作校"),
             ("/tools/test-validity-checker", "效期把關", "語言檢定成績效期檢查器", "比對校內收件日與海外提名日之 2 年效期緩衝"),
             ("/tools/exchange-budget-calculator", "12 國模板", "交換學生預算試算器", "月生活費・機票簽證・±10% 匯率波動試算"),
+            ("/tools/housing-remittance-calculator", "跨國匯款", "住宿費繳費管道與跨國匯款試算器", "比較銀行電匯・海外刷卡・Flywire 類平台與落地現金實付成本，附押金防詐 5 項檢查表"),
             ("/tools/fx-budget-planner", "分批換匯", "外幣換匯分批成本與缺口計算機", "彙算已換外幣批次均價與待補外幣台幣需求"),
             ("/tools/scholarship-finder", "官方獎助", "交換獎學金與補助資格篩選器", "依身分與地區篩選學海飛颺・惜珠・JASSO 等補助"),
             ("/tools/timeline-generator", ".ics 行事曆", "交換申請倒推時程產生器", "依母校與出發學期自動排定 8 個準備節點"),
@@ -486,20 +490,26 @@ def register_tools_and_data_routes(
         )
 
         checked_date = get_real_deadlines_latest_date()
+        tools_hub_share = (
+            "・涵蓋 19 款免登入交換學生實用工具：ECTS 學分、台灣 GPA 與德國公式、80 校語檢對照、12 國預算、住宿跨國匯款比價、姊妹校 PK 與 .ics 倒推時程。\n"
+            "・全部瀏覽器即時運算、支援手機操作與無 JS 查閱。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
 {render_core_summary_and_citation_box(settings.origin, spec, checked_date=checked_date)}
 <ul class="uw-hub-grid">{cards_html}</ul>
 
+{render_share_citation_box(settings.origin, spec, checked_date=checked_date, plain_summary=tools_hub_share)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
   <details class="uw-drawer" data-geo-methodology>
-    <summary>18 款免登入交換工具功能與用途一覽表</summary>
+    <summary>19 款免登入交換工具功能與用途一覽表</summary>
     <div class="uw-drawer-body">
       <div class="uw-table-wrap" tabindex="0" role="region" aria-label="交換免費工具對照表">
         <table class="uw-data-table">
-          <caption class="uw-sr-only">UniWay 交換學生十八款免登入工具功能一覽</caption>
+          <caption class="uw-sr-only">UniWay 交換學生十九款免登入工具功能一覽</caption>
           <thead>
             <tr>
               <th scope="col">工具名稱</th>
@@ -647,6 +657,17 @@ def register_tools_and_data_routes(
   <pre id="ects-summary-copy" hidden>{escape(ects_share_text)}</pre>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・輸入 {res['input_amount']:g}（{res['source_label']}）→ {res['ects']:g} ECTS（預估學習量 {res['workload_hours_low']}–{res['workload_hours_high']} 小時）\n"
+        f"・台灣學分 {res['tw_credits']:g} 學分（{res['ects_per_tw']:g} ECTS = 1 學分）｜美國 {res['us_semester_credits']:g} 學分｜日本 {res['jp_credits']:g} 単位\n"
+        f"・母校門檻：{status_msg}（建議選修 {res['recommended_ects_with_buffer']:g} ECTS 以上）"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -792,6 +813,17 @@ def register_tools_and_data_routes(
   </div>
   <pre id="gpa-summary-copy" hidden>{escape(gpa_share_text)}</pre>
 </section>
+
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・輸入 {res['input_value']:g}（{scale_labels.get(res['scale'], '百分制')}）\n"
+        f"・4.0 制 GPA {res['gpa_40_plusminus']:.2f}（四等第 {res['gpa_40_standard']:.2f}）｜4.3 制 {res['gpa_43']:.2f}（約 {res['approx_percent']:.1f} 分）\n"
+        f"・德國巴伐利亞制：{res['bavarian_grade']}（滿分 {res['max_score']:g}／及格 {res['min_pass']:g}）"
+    ),
+)}
 
 {render_related_links_section(spec.path)}
 
@@ -1087,6 +1119,17 @@ def register_tools_and_data_routes(
   <pre id="lang-summary-copy" hidden>{escape(lang_share_text)}</pre>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=checked_date,
+    plain_summary=(
+        f"・{matched['home_name']}｜{conv['input_display']}（{conv['cefr']}）\n"
+        f"・對照區間：IELTS {conv['ielts_range']}｜TOEFL iBT {conv['toefl_range']}｜TOEIC {conv['toeic_range']}\n"
+        f"・合作校比對（共 {matched['total_partner_pages']} 所）：明確列載達標 {matched['direct_match_count']} 所、同級其他檢定參考 {matched['equiv_match_count']} 所"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1315,6 +1358,17 @@ def register_tools_and_data_routes(
   <pre id="budget-summary-copy" hidden>{escape(share_summary_text)}</pre>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=calc['fx_fetched_date'],
+    plain_summary=(
+        f"・{calc['template_name']}（{calc['months']} 個月）｜月生活費 {calc['currency']} {calc['monthly_foreign']:,.0f}（約 NT$ {calc['base_monthly_twd']:,}／月）\n"
+        f"・基準總支出 NT$ {calc['base_gross_twd']:,}（含機票簽證 NT$ {calc['one_time_twd']:,}）｜扣補助後淨自備款 NT$ {calc['base_net_twd']:,}\n"
+        f"・匯率 +10% 安全緩衝需多備 NT$ {calc['fx_buffer_delta_twd']:,}"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1509,6 +1563,16 @@ def register_tools_and_data_routes(
   <pre id="tl-summary-copy" hidden>{escape(tl_share_text)}</pre>
 </section>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=tl_checked_date,
+    plain_summary=(
+        f"・{plan['school_name']}｜{plan['term_label']}（校內截止基準日：{plan['anchor_date']}）\n"
+        f"・關鍵節點：語檢應考 {plan['milestones'][0]['date']} → 推薦信 {plan['milestones'][2]['date']} → 校內送件 {plan['anchor_date']}"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1667,6 +1731,16 @@ def register_tools_and_data_routes(
   </li>
 </ul>
 
+{render_share_citation_box(
+    settings.origin,
+    spec,
+    checked_date=latest_mod,
+    plain_summary=(
+        f"・收錄全台 {overview['university_count']} 所大學（公立 {overview['public_count']} 校、私立 {overview['private_count']} 校）公開交換資料。\n"
+        f"・跨校去重海外合作大學 {overview['unique_foreign_institutions']:,} 所、涵蓋 {overview['unique_countries']} 個國家與地區，整合 8 份年度公開數據報告。"
+    ),
+)}
+
 {render_related_links_section(spec.path)}
 
 <div class="uw-drawers-stack">
@@ -1804,6 +1878,12 @@ def register_tools_and_data_routes(
             tbody_html = "<tr><td colspan='6'>找不到符合篩選條件的大學，請調整關鍵字或重設。</td></tr>"
 
         latest_mod = max((r["latest_checked"] for r in overview["schools"] if r.get("latest_checked")), default=get_real_deadlines_latest_date())
+        top3_ov = sorted(overview["schools"], key=lambda r: (-r["partner_page_count"], r["school_id"]))[:3]
+        top3_ov_str = "、".join(f"{r['short_name']} {r['partner_page_count']} 校" for r in top3_ov)
+        ov_share = (
+            f"・全台 {overview['university_count']} 所大學（公立 {overview['public_count']}、私立 {overview['private_count']}）共計 {overview['unique_foreign_institutions']:,} 所去重海外合作大學，橫跨 {overview['unique_countries']} 國／地區。\n"
+            f"・合作校頁面數前三名：{top3_ov_str}（合作校數不等於當期開放名額）。"
+        )
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
@@ -1852,6 +1932,8 @@ def register_tools_and_data_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(settings.origin, spec, checked_date=latest_mod, plain_summary=ov_share)}
 
 {render_related_links_section(spec.path)}
 
@@ -1997,6 +2079,13 @@ def register_tools_and_data_routes(
             tbody_html = "<tr><td colspan='5'>目前沒有符合此條件的學校紀錄，請切換月份或重設。</td></tr>"
 
         latest_checked = max((r["checked_date"] for r in all_rows if r["checked_date"]), default=get_real_deadlines_latest_date())
+        active_dl_count = sum(1 for r in all_rows if r["status_code"] in {"open", "upcoming", "action_required"})
+        peak_months = sorted(((m, cnt) for m, cnt in month_counts.items() if cnt > 0), key=lambda x: (-x[1], x[0]))[:3]
+        peak_str = "、".join(f"{m} 月 {cnt} 校" for m, cnt in peak_months)
+        dl_share = (
+            f"・彙整全台 {len(all_rows)} 所大學校級交換線上申請截止日，目前受理中／即將開放共 {active_dl_count} 校。\n"
+            f"・收件高峰月份：{peak_str}（每筆附國際處官方簡章連結，支援一鍵匯入倒推時程）。"
+        )
 
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
@@ -2047,6 +2136,8 @@ def register_tools_and_data_routes(
     </table>
   </div>
 </section>
+
+{render_share_citation_box(settings.origin, spec, checked_date=latest_checked, plain_summary=dl_share)}
 
 {render_related_links_section(spec.path)}
 
@@ -2117,6 +2208,14 @@ def register_tools_and_data_routes(
         render_data_page=render_data_page,
         render_switcher=_render_switcher,
         official_link=_official_link,
+        cache_coord=cache_coord,
+    )
+    register_remittance_tool_route(
+        router,
+        settings=settings,
+        render_tool_page=render_tool_page,
+        render_switcher=_render_switcher,
+        safe_json_block=_safe_json_block,
         cache_coord=cache_coord,
     )
 

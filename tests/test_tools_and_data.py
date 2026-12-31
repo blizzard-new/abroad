@@ -316,7 +316,7 @@ def test_wave3_all_10_tools_4_data_pages_and_compact_switcher(client):
     from exchange_info.tools_and_data_core import WAVE3_PATHS
 
     assert len(WAVE3_PATHS) == 14
-    assert len(WAVE1_PATHS) == 28  # 2 hubs + 18 tools + 8 data pages
+    assert len(WAVE1_PATHS) == 29  # 2 hubs + 19 tools + 8 data pages
 
     # 1. Verify compact categorized switcher + <select data-quick-jump-select> (<= 6 pills, all 28 routes in select)
     hub_soup = BeautifulSoup(client.get("/tools").text, "html.parser")
