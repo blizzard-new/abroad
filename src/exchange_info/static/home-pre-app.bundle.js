@@ -9132,7 +9132,7 @@ opened.close();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 ;
-window.UniWayApplicationPathTemplate =  "<div class=\"app-shell\">\n<div class=\"ap-status\"><span id=\"sync-message\" role=\"status\">正在讀取帳號進度</span></div>\n<header class=\"app-header\"><div class=\"header-title\"><img alt=\"\" height=\"32\" loading=\"lazy\" decoding=\"async\" src=\"/static/assets/brand/uniway-mark.webp?v=20261004-logo-2\" width=\"32\"/><div><h2 class=\"shell-section-title\">我的申請</h2></div></div><div class=\"header-actions\"><details class=\"ap-menu\"><summary aria-label=\"更多：新增計畫、封存計畫、重新載入\"><i data-lucide=\"more-horizontal\"></i></summary><div class=\"ap-menu-list\"><button class=\"quiet-button\" id=\"new-plan\"><i data-lucide=\"plus\"></i>新增計畫</button><button class=\"quiet-button\" id=\"archive-plan\" hidden>封存計畫</button><a class=\"quiet-button\" href=\"#map\"><i data-lucide=\"route\"></i>路徑地圖</a><button class=\"quiet-button\" id=\"source-info\"><i data-lucide=\"info\"></i>進度怎麼計算</button><button class=\"quiet-button\" id=\"refresh-path\"><i data-lucide=\"refresh-cw\"></i>重新載入</button></div></details></div></header>\n<div id=\"main\" tabindex=\"-1\">\n<div hidden=\"\" id=\"path-message\" role=\"status\"></div><div id=\"hub\">\n<section aria-label=\"目前申請計畫\" class=\"plan-strip\"><div class=\"plan-choice\"><span class=\"square-icon\"><i data-lucide=\"graduation-cap\"></i></span><div><label class=\"visually-hidden\" for=\"plan-select\">申請計畫</label><select id=\"plan-select\"></select><span class=\"visually-hidden\" id=\"plan-meta\"></span></div></div><nav aria-label=\"我的申請頁面\" class=\"hub-tabs\"><a data-tab=\"today\" href=\"#today\"><i data-lucide=\"list-checks\"></i>總覽</a><a data-tab=\"schedule\" href=\"#schedule\"><i data-lucide=\"calendar-range\"></i>時程</a><a data-tab=\"workspace\" href=\"#workspace\"><i data-lucide=\"clipboard-list\"></i>我的待辦</a><a data-tab=\"plans\" href=\"#plans\" hidden><i data-lucide=\"layout-list\"></i>計畫比較</a></nav>\n<div class=\"map-toolbar\" id=\"map-tools\"><div class=\"stage-picker\"><select aria-label=\"跳到階段\" id=\"stage-select\"></select></div><button class=\"quiet-button\" id=\"go-origin\"><i data-lucide=\"anchor\"></i>起點</button><button class=\"current-button\" id=\"go-current\"><i data-lucide=\"locate-fixed\"></i>開始下一步</button></div>\n<a class=\"plan-progress\" id=\"overall-progress-link\" href=\"#today\"><div><span>準備完成</span><strong id=\"overall-caption\"></strong></div><div id=\"overall-meter\"></div></a></section>\n<section aria-label=\"由下往上的申請路徑\" id=\"map-view\">\n<div class=\"map-layout\">\n<div class=\"map-panel\">\n<div aria-label=\"申請路徑，第一關在最下方，可向上捲動\" class=\"map-scroll\" id=\"map-scroll\" tabindex=\"0\"><div class=\"path-stages\" id=\"path-stages\"></div></div>\n<div class=\"map-caption\"><span><b class=\"dot done\"></b>已完成</span><span><b class=\"dot active\"></b>下一步</span><span><b class=\"dot\"></b>可提前辦理</span><span><i data-lucide=\"arrow-up\"></i>向上前進</span></div>\n</div>\n\n</div>\n</section>\n<section id=\"exchange-workspace-view\" aria-label=\"我的任務\" hidden></section>\n<section aria-label=\"今天\" hidden=\"\" id=\"today-view\"></section>\n<section aria-label=\"計畫\" hidden=\"\" id=\"plans-view\"><div id=\"plans-dynamic\"></div><div id=\"plans-legacy\"></div></section>\n<a class=\"today-link\" id=\"subview-back\" data-back-plans hidden></a>\n<section aria-label=\"準備清單\" hidden=\"\" id=\"progress-view\"><div id=\"overview-summary\"></div><div id=\"overview-stages\"></div><p class=\"today-boundary\">進度是你自己的準備紀錄，不代表校方受理或錄取。</p></section>\n</div>\n<section aria-label=\"時程\" hidden=\"\" id=\"schedule-view\"><div id=\"schedule-dynamic\"></div><div id=\"schedule-legacy\"></div></section>\n<section aria-label=\"單關操作\" hidden=\"\" id=\"level-view\"></section>\n</div>\n\n</div><div id=\"toast\" role=\"status\" hidden></div>\n<dialog id=\"plan-dialog\" aria-labelledby=\"plan-title\"><form id=\"plan-form\">\n<button type=\"button\" class=\"close-dialog icon-button\" aria-label=\"關閉建立計畫\"><i data-lucide=\"x\"></i></button><h2 id=\"plan-title\">新增申請計畫</h2>\n<label for=\"create-home\">母校</label><input id=\"create-home\" readonly>\n<label for=\"create-target\">交換學校</label><select id=\"create-target\" required></select>\n<fieldset class=\"ap-semester\"><legend>預計出發學期</legend><div id=\"create-semesters\" class=\"ap-semester-options\" role=\"radiogroup\" aria-label=\"預計出發學期\"></div><p id=\"create-derived\" class=\"preview-hint\" role=\"status\"></p></fieldset>\n<input id=\"create-year\" type=\"hidden\"><input id=\"create-departure\" type=\"hidden\"><input id=\"create-term\" type=\"hidden\" value=\"undecided\">\n<details class=\"ap-academic-fields\"><summary>更多條件（選填）</summary><p id=\"create-prefill-note\" class=\"preview-hint\" hidden></p><div class=\"ap-school-grid\"><div><label for=\"create-round\">申請梯次（選填）</label><input id=\"create-round\" maxlength=\"80\" placeholder=\"依官方公告填寫\"></div><div><label for=\"create-college\">學院（選填）</label><input id=\"create-college\" maxlength=\"120\"></div><div><label for=\"create-department\">系所（選填）</label><input id=\"create-department\" maxlength=\"120\"></div><div><label for=\"create-degree\">學制（選填）</label><input id=\"create-degree\" maxlength=\"80\" placeholder=\"例如 大學部\"></div></div></details>\n<label class=\"check-row\"><input type=\"checkbox\" id=\"import-existing\"><span>帶入可明確對應的舊準備進度</span></label><p id=\"create-error\" class=\"error-box\" role=\"alert\" hidden></p><button class=\"primary-button\" type=\"submit\">建立計畫<i data-lucide=\"plus\"></i></button></form></dialog>\n<dialog id=\"info-dialog\" aria-labelledby=\"info-title\"><button class=\"close-dialog icon-button\" aria-label=\"關閉說明\"><i data-lucide=\"x\"></i></button><h2 id=\"info-title\">個人準備進度</h2><p>任務依學校流程與這份計畫的條件產生。準備清單以適用任務計數；設定、選用寫作協助與校方通知不計入。</p><p>資料待確認或參考其他年度時，請展開官方來源核對。100% 不代表校方已受理或錄取。</p><p>進度透過登入帳號加密保存。只有伺服器確認後，才顯示完成。</p></dialog>";
+window.UniWayApplicationPathTemplate =  "<div class=\"app-shell\">\n<div class=\"ap-status\"><span id=\"sync-message\" role=\"status\">正在讀取帳號進度</span></div>\n<header class=\"app-header\"><div class=\"header-title\"><img alt=\"\" height=\"32\" loading=\"lazy\" decoding=\"async\" src=\"/static/assets/brand/uniway-mark.webp?v=20261004-logo-2\" width=\"32\"/><div><h2 class=\"shell-section-title\">我的申請</h2></div></div><div class=\"header-actions\"><details class=\"ap-menu\"><summary aria-label=\"更多：新增計畫、封存計畫、重新載入\"><i data-lucide=\"more-horizontal\"></i></summary><div class=\"ap-menu-list\"><button class=\"quiet-button\" id=\"new-plan\"><i data-lucide=\"plus\"></i>新增計畫</button><button class=\"quiet-button\" id=\"archive-plan\" hidden>封存計畫</button><a class=\"quiet-button\" href=\"#map\"><i data-lucide=\"route\"></i>路徑地圖</a><button class=\"quiet-button\" id=\"source-info\"><i data-lucide=\"info\"></i>進度怎麼計算</button><button class=\"quiet-button\" id=\"refresh-path\"><i data-lucide=\"refresh-cw\"></i>重新載入</button></div></details></div></header>\n<div id=\"main\" tabindex=\"-1\">\n<div hidden=\"\" id=\"path-message\" role=\"status\"></div><div id=\"hub\">\n<section aria-label=\"目前申請計畫\" class=\"plan-strip\"><div class=\"plan-choice\"><span class=\"square-icon\"><i data-lucide=\"graduation-cap\"></i></span><div><label class=\"visually-hidden\" for=\"plan-select\">申請計畫</label><select id=\"plan-select\"></select><span class=\"visually-hidden\" id=\"plan-meta\"></span></div></div><nav aria-label=\"我的申請頁面\" class=\"hub-tabs\"><a data-tab=\"today\" href=\"#today\"><i data-lucide=\"list-checks\"></i>總覽</a><a data-tab=\"schedule\" href=\"#schedule\"><i data-lucide=\"calendar-range\"></i>時程</a><a data-tab=\"workspace\" href=\"#workspace\"><i data-lucide=\"clipboard-list\"></i>我的待辦</a><a data-tab=\"plans\" href=\"#plans\" hidden><i data-lucide=\"layout-list\"></i>計畫比較</a></nav>\n<div class=\"map-toolbar\" id=\"map-tools\"><div class=\"stage-picker\"><select aria-label=\"跳到階段\" id=\"stage-select\"></select></div><button class=\"quiet-button\" id=\"go-origin\"><i data-lucide=\"anchor\"></i>起點</button><button class=\"current-button\" id=\"go-current\"><i data-lucide=\"locate-fixed\"></i>開始下一步</button></div>\n<a class=\"plan-progress\" id=\"overall-progress-link\" href=\"#today\"><div><span>準備完成</span><strong id=\"overall-caption\"></strong></div><div id=\"overall-meter\"></div></a></section>\n<section aria-label=\"由下往上的申請路徑\" id=\"map-view\">\n<div class=\"map-layout\">\n<div class=\"map-panel\">\n<div aria-label=\"申請路徑，第一關在最下方，可向上捲動\" class=\"map-scroll\" id=\"map-scroll\" tabindex=\"0\"><div class=\"path-stages\" id=\"path-stages\"></div></div>\n<div class=\"map-caption\"><span><b class=\"dot done\"></b>已完成</span><span><b class=\"dot active\"></b>下一步</span><span><b class=\"dot\"></b>可提前辦理</span><span><i data-lucide=\"arrow-up\"></i>向上前進</span></div>\n</div>\n\n</div>\n</section>\n<section id=\"exchange-workspace-view\" aria-label=\"我的任務\" hidden></section>\n<div id=\"plan-conditions\" class=\"first-steps\" hidden></div><section aria-label=\"今天\" hidden=\"\" id=\"today-view\"></section>\n<section aria-label=\"計畫\" hidden=\"\" id=\"plans-view\"><div id=\"plans-dynamic\"></div><div id=\"plans-legacy\"></div></section>\n<a class=\"today-link\" id=\"subview-back\" data-back-plans hidden></a>\n<section aria-label=\"準備清單\" hidden=\"\" id=\"progress-view\"><div id=\"overview-summary\"></div><div id=\"overview-stages\"></div><p class=\"today-boundary\">進度是你自己的準備紀錄，不代表校方受理或錄取。</p></section>\n</div>\n<section aria-label=\"時程\" hidden=\"\" id=\"schedule-view\"><div id=\"schedule-dynamic\"></div><div id=\"schedule-legacy\"></div></section>\n<section aria-label=\"單關操作\" hidden=\"\" id=\"level-view\"></section>\n</div>\n\n</div><div id=\"toast\" role=\"status\" hidden></div>\n<dialog id=\"plan-dialog\" aria-labelledby=\"plan-title\"><form id=\"plan-form\">\n<button type=\"button\" class=\"close-dialog icon-button\" aria-label=\"關閉建立計畫\"><i data-lucide=\"x\"></i></button><h2 id=\"plan-title\">新增申請計畫</h2>\n<label for=\"create-home\">母校</label><input id=\"create-home\" readonly>\n<label for=\"create-target\">交換學校</label><select id=\"create-target\" required></select>\n<fieldset class=\"ap-semester\"><legend>預計出發學期</legend><div id=\"create-semesters\" class=\"ap-semester-options\" role=\"radiogroup\" aria-label=\"預計出發學期\"></div><p id=\"create-derived\" class=\"preview-hint\" role=\"status\"></p></fieldset>\n<input id=\"create-year\" type=\"hidden\"><input id=\"create-departure\" type=\"hidden\"><input id=\"create-term\" type=\"hidden\" value=\"undecided\">\n<details class=\"ap-academic-fields\"><summary>更多條件（選填）</summary><p id=\"create-prefill-note\" class=\"preview-hint\" hidden></p><div class=\"ap-school-grid\"><div><label for=\"create-round\">申請梯次（選填）</label><input id=\"create-round\" maxlength=\"80\" placeholder=\"依官方公告填寫\"></div><div><label for=\"create-college\">學院（選填）</label><input id=\"create-college\" maxlength=\"120\"></div><div><label for=\"create-department\">系所（選填）</label><input id=\"create-department\" maxlength=\"120\"></div><div><label for=\"create-degree\">學制（選填）</label><input id=\"create-degree\" maxlength=\"80\" placeholder=\"例如 大學部\"></div></div></details>\n<label class=\"check-row\"><input type=\"checkbox\" id=\"import-existing\"><span>帶入可明確對應的舊準備進度</span></label><p id=\"create-error\" class=\"error-box\" role=\"alert\" hidden></p><button class=\"primary-button\" type=\"submit\">建立計畫<i data-lucide=\"plus\"></i></button></form></dialog>\n<dialog id=\"info-dialog\" aria-labelledby=\"info-title\"><button class=\"close-dialog icon-button\" aria-label=\"關閉說明\"><i data-lucide=\"x\"></i></button><h2 id=\"info-title\">個人準備進度</h2><p>任務依學校流程與這份計畫的條件產生。準備清單以適用任務計數；設定、選用寫作協助與校方通知不計入。</p><p>資料待確認或參考其他年度時，請展開官方來源核對。100% 不代表校方已受理或錄取。</p><p>進度透過登入帳號加密保存。只有伺服器確認後，才顯示完成。</p></dialog>";
 ;
 window.UniWayExchangeWorkspace = (() => {
 'use strict';
@@ -9619,7 +9619,8 @@ if (event.key !== "Escape" || !rail()?.classList.contains("is-open")) return;
 closeMenu();
 $(".member-rail-toggle", rail()).focus();
 });
-return { gate, show, refresh, dates };
+const owns = (hash) => Object.hasOwn(AREAS, pageOf(stripHashParams(hash)));
+return { gate, owns, show, refresh, dates };
 })();
 ;
 window.UniWayFirstSteps = (() => {
@@ -9639,6 +9640,22 @@ const owner = () => JSON.stringify([state.account?.id || "", activeHomeSchool()]
 const field = (id) => $(`#setup-${id}`, host);
 const saved = () => state.eligibilityProfile || {};
 const complete = (profile = saved()) => Boolean(profile.degree && (homeCollegeValue(profile.college) || !homeCollegeOptions().length));
+const LATER_KEY = "uniway-conditions-later";
+const passedOver = () => { try { return localStorage.getItem(LATER_KEY) === owner(); } catch { return false; } };
+function later() {
+try { localStorage.setItem(LATER_KEY, owner()); } catch {   }
+editing = false; draft = null; step = 0;
+}
+const asking = (context) => editing || !(complete() || (context.plan && (context.atWork || passedOver())));
+function fromPlan(plan) {
+const term = `${plan.departure_year}-${plan.semester === "full_year" ? "fall" : plan.semester}`;
+return { college: plan.college || "", department: plan.department || "", degree: plan.degree_level || "",
+targetTerm: choices("target-term").some(([value]) => value === term) ? term : "" };
+}
+function begin(context) {
+const known = Object.fromEntries(Object.entries(saved()).filter(([, value]) => value !== "" && value != null));
+return { ...(context.plan && !complete() ? fromPlan(context.plan) : {}), ...known };
+}
 function waiting() {
 const home = activeHomeSchool();
 return !state.dashboard || (state.accountWorkspaceLoadedSchool !== home && !state.accountWorkspaceSyncErrors[accountWorkspaceKey(home)]);
@@ -9738,7 +9755,8 @@ $(".setup-rest", host).innerHTML = `<p>${escapeHtml(note)}</p>${asked && list.le
 }
 function drawSetup(context) {
 const { title, hint } = STEPS[step];
-host.innerHTML = `${journey(0)}
+const last = context.plan ? "儲存我的條件" : "看適合我的學校";
+host.innerHTML = `${context.plan ? "" : journey(0)}
 <div class="setup-card">
 <form class="setup-form" novalidate>
 <div class="setup-progress" role="img" aria-label="第 ${step + 1} 題，共 ${STEPS.length} 題">${STEPS.map((_, index) => `<i${index <= step ? ' class="is-on"' : ""}></i>`).join("")}</div>
@@ -9746,13 +9764,13 @@ host.innerHTML = `${journey(0)}
 ${fields()}
 <p class="setup-error" role="alert" hidden></p>
 <div class="setup-actions">
-<button type="submit" class="primary-button next-action">${step === STEPS.length - 1 ? "看適合我的學校" : "下一步"}</button>
+<button type="submit" class="primary-button next-action">${step === STEPS.length - 1 ? last : "下一步"}</button>
 ${step ? '<button type="button" class="outline-button" data-setup-back>上一步</button>' : ""}
 </div>
 </form>
 <aside class="setup-preview" aria-label="目前可以考慮的學校"><p class="setup-count" aria-live="polite"></p><div class="setup-rest"></div></aside>
 </div>
-${context.shortlist}${elsewhere(context.links)}`;
+${context.plan ? `<p class="first-steps-other"><button type="button" data-setup-later>${complete() ? "先不改，回到計畫" : "之後再填，先看計畫"}</button></p>` : `${context.shortlist}${elsewhere(context.links)}`}`;
 fill();
 preview();
 }
@@ -9765,6 +9783,7 @@ score != null && `${profile.academicScore != null ? "平均" : "GPA"} ${score}`,
 test ? `${test.replace(/（.*/, "")} ${profile.languageScore ?? "待補"}` : profile.jlptLevel ? `JLPT ${profile.jlptLevel}` : "語言待補"].filter(Boolean);
 }
 const summaryHtml = (action) => `<div class="condition-line"><span class="condition-line-title">我的條件</span><ul>${summary(saved()).map((text) => `<li>${escapeHtml(text)}</li>`).join("")}</ul><button type="button" class="secondary-button" ${action}>修改</button></div>`;
+const missingHtml = `<div class="condition-line is-missing"><span class="condition-line-title">我的條件</span><p>還沒填。填好後，推薦學校和申請資格會自動帶入。</p><button type="button" class="secondary-button" data-setup-edit>填寫</button></div>`;
 function drawSchools(context) {
 const { list, unconfirmed } = fitting(saved());
 const row = ({ item, match }) => {
@@ -9781,18 +9800,21 @@ ${context.shortlist}${elsewhere(context.links)}`;
 function render(node, context) {
 host = node;
 if (draftOwner !== owner()) { draftOwner = owner(); draft = null; editing = false; step = 0; drawn = ""; }
-const asking = editing || !complete();
-if (asking && !draft) draft = { ...saved() };
-const key = JSON.stringify([draftOwner, asking ? step : [summary(saved()), fitting(saved()).list.map(({ item, match }) => [item.school_name, match.label]), [...activeSchoolSelections()]], context, state.dashboard.partner_universities.length]);
+const open = asking(context);
+if (open && !draft) draft = begin(context);
+const key = JSON.stringify([draftOwner, open ? step : [summary(saved()), fitting(saved()).list.map(({ item, match }) => [item.school_name, match.label]), [...activeSchoolSelections()]], context, state.dashboard.partner_universities.length]);
 if (key === drawn && host.childElementCount) return;
 drawn = key;
-if (asking) drawSetup(context); else drawSchools(context);
+if (open) drawSetup(context);
+else if (context.plan) host.innerHTML = complete() ? summaryHtml("data-setup-edit") : missingHtml;
+else drawSchools(context);
 initIcons();
 }
 function redraw(context = lastContext) {
 drawn = "";
 render(host, context);
-$("h2", host).focus({ preventScroll: true });
+if (context.plan) window.UniWayApplicationPath.refreshEmpty();
+($("h2", host) || $("[data-setup-edit]", host)).focus({ preventScroll: true });
 host.scrollIntoView({ block: "nearest" });
 }
 let lastContext = { shortlist: "", links: "" };
@@ -9819,9 +9841,11 @@ if (last) { step = 0; draft = null; } else step += 1;
 redraw();
 });
 document.addEventListener("click", (event) => {
-const button = event.target.closest("[data-setup-back], [data-setup-edit]");
+const button = event.target.closest("[data-setup-back], [data-setup-edit], [data-setup-later]");
 if (!button) return;
-if (button.matches("[data-setup-back]")) { read(); step -= 1; } else { editing = true; step = 0; draft = { ...saved() }; }
+if (button.matches("[data-setup-back]")) { read(); step -= 1; }
+else if (button.matches("[data-setup-later]")) later();
+else { editing = true; step = 0; draft = begin(lastContext); }
 redraw();
 });
 for (const type of ["input", "change"]) document.addEventListener(type, (event) => {
@@ -9841,8 +9865,8 @@ preview();
 }
 bind();
 return {
-waiting, complete, summaryHtml,
-render(node, context) { lastContext = context; render(node, context); },
+waiting, complete, summaryHtml, later,
+render(node, context) { lastContext = context; render(node, context); return asking(context); },
 };
 })();
 ;
@@ -10074,8 +10098,16 @@ return '<button type="button" class="ap-shortlist-item" data-path-target="'+esc(
 if(!items.length)return '';
 return '<div class="ap-shortlist-quickstart" role="region" aria-label="從已收藏的候選學校一鍵建立計畫"><strong class="ap-shortlist-heading">從已收藏的候選學校一鍵建立計畫</strong><div class="ap-shortlist-list">'+items.join('')+'</div></div>';
 }
+let atWork=false;
+function renderConditions(){
+const box=$('#plan-conditions'),steps=window.UniWayFirstSteps,today=$('#hub').dataset.tab==='today';
+box.hidden=!today||plan().archived||steps.waiting();
+const asking=!box.hidden&&steps.render(box,{plan:plan().context,atWork});
+$('#today-view').hidden=$('#progress-view').hidden=!today||asking;
+}
 function refreshEmpty(){
-if(!root||!active||view||loading||!state.account)return;
+if(!root||!active||loading||!state.account)return;
+if(view){if(!$('#hub').hidden)renderConditions();return;}
 if(route().get('view')==='schedule')return;
 const legacyLink=(listing?.legacy?.schools||[]).length?'<a href="#my-application?view=schedule" class="quiet-button">查看時程</a>':'';
 const steps=window.UniWayFirstSteps;
@@ -10205,9 +10237,9 @@ else if(validFrom&&['workspace','schedule'].includes(tab)){back.hidden=false;bac
 else{back.hidden=true;}
 const n=next(),ms=mapStages(),curMapIdx=ms.findIndex(s=>s.levels.some(l=>l.id===n?.id));
 $('#stage-select').innerHTML=ms.map((s,idx)=>'<option value="'+idx+'" '+(idx===(curMapIdx>=0?curMapIdx:0)?'selected':'')+'>'+String(idx+1).padStart(2,'0')+' · '+esc(s.title)+'</option>').join('');picker.sync();
-$('#hub').dataset.tab=tab;$('#today-view').hidden=tab!=='today';$('#plans-view').hidden=tab!=='plans';$('#schedule-view').hidden=tab!=='schedule';$('#map-tools').hidden=tab!=='map';$('#map-view').hidden=tab!=='map';$('#progress-view').hidden=tab!=='today';
+$('#hub').dataset.tab=tab;$('#plans-view').hidden=tab!=='plans';$('#schedule-view').hidden=tab!=='schedule';$('#map-tools').hidden=tab!=='map';$('#map-view').hidden=tab!=='map';renderConditions();
 $('#exchange-workspace-view').hidden=tab!=='workspace';
-if(tab==='level'){if(!dirty||activeId!==id)renderLevel(id);}
+if(tab==='level'){atWork=true;if(!dirty||activeId!==id)renderLevel(id);}
 else if(tab==='today'){activeId=null;renderToday();renderOverview();}
 else if(tab==='plans'){activeId=null;renderPlans();}
 else if(tab==='schedule'){activeId=null;renderSchedule();}
@@ -10762,7 +10794,7 @@ const payload={revision:listing?.revision||0,home_school:activeHomeSchool(),targ
 if(!payload.application_round&&(Boolean(window.cguDemoStorageIsolated)||activeHomeSchool()==='長庚大學'))payload.application_round=defaultRoundFor('長庚大學',payload.academic_year,payload.departure_year,payload.semester);
 try{const saved=await fetchJson('/account/application-paths',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(captured!==key()||run!==epoch)return;
 ensureTargetPreference(saved.plan?.context?.target_school);
-track('plan_create_result',{result:'success'});$('#plan-dialog').close();view=null;location.hash='#my-application?'+new URLSearchParams({plan:saved.plan.id,view:'today'});load();
+track('plan_create_result',{result:'success'});window.UniWayFirstSteps.later();$('#plan-dialog').close();view=null;location.hash='#my-application?'+new URLSearchParams({plan:saved.plan.id,view:'today'});load();
 }catch(error){track('plan_create_result',{result:'failed',status:error.status||0});if(captured===key()){$('#create-error').textContent=error.message;$('#create-error').hidden=false;}}
 finally{creating=false;button.disabled=false;}
 }

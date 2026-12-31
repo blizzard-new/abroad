@@ -6,10 +6,12 @@ from urllib.parse import urlencode
 import pytest
 from playwright.sync_api import expect
 
+from .conftest import pass_over_conditions
 from .test_glass_theme import verified_login
 
 
 def make_plan(page, live_server, **changes):
+    pass_over_conditions(page)
     body = {'home_school': '長庚大學', 'target_school': '林肯大學 Lincoln University',
             'academic_year': '116', 'departure_year': '2027', 'semester': 'fall', 'revision': 0, **changes}
     response = page.request.post(f'{live_server.base_url}/account/application-paths', data=body)

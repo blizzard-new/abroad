@@ -1,5 +1,6 @@
 /**
- * The first page of 我的申請 while there is no plan yet: the student's conditions, then the schools that fit them.
+ * The head of 我的申請: the student's conditions. Without a plan the schools that fit them follow; with one (`context.plan`,
+ * the plan's own facts) the plan follows, and the conditions are one line above it once they are filled in.
  * The conditions are the account's one copy (state.eligibilityProfile), the same the other pages read.
  * Which fields a home school uses, and their choices, come from the full form (#advisor-form), so a rule changes in one place.
  */
@@ -23,6 +24,25 @@ window.UniWayFirstSteps = (() => {
   const saved = () => state.eligibilityProfile || {};
   /** The two facts every comparison starts from. */
   const complete = (profile = saved()) => Boolean(profile.degree && (homeCollegeValue(profile.college) || !homeCollegeOptions().length));
+  /** The student chose to see the plan first: kept on this device, so nobody is asked at every visit. The line above the plan stays. */
+  const LATER_KEY = "uniway-conditions-later";
+  const passedOver = () => { try { return localStorage.getItem(LATER_KEY) === owner(); } catch { return false; } };
+  function later() {
+    try { localStorage.setItem(LATER_KEY, owner()); } catch { /* storage is blocked: the questions come again after a reload */ }
+    editing = false; draft = null; step = 0;
+  }
+  // Whoever comes back from a step of the plan is at work on it (`context.atWork`): the line above the plan is enough there.
+  const asking = (context) => editing || !(complete() || (context.plan && (context.atWork || passedOver())));
+  /** What a plan already says about the student, for an account that made its plan before the conditions were asked. */
+  function fromPlan(plan) {
+    const term = `${plan.departure_year}-${plan.semester === "full_year" ? "fall" : plan.semester}`;
+    return { college: plan.college || "", department: plan.department || "", degree: plan.degree_level || "",
+      targetTerm: choices("target-term").some(([value]) => value === term) ? term : "" };
+  }
+  function begin(context) {
+    const known = Object.fromEntries(Object.entries(saved()).filter(([, value]) => value !== "" && value != null));
+    return { ...(context.plan && !complete() ? fromPlan(context.plan) : {}), ...known };
+  }
   /** The account's copy has not arrived: asking now could ask again for what is already saved. */
   function waiting() {
     const home = activeHomeSchool();
@@ -142,7 +162,8 @@ window.UniWayFirstSteps = (() => {
 
   function drawSetup(context) {
     const { title, hint } = STEPS[step];
-    host.innerHTML = `${journey(0)}
+    const last = context.plan ? "儲存我的條件" : "看適合我的學校";
+    host.innerHTML = `${context.plan ? "" : journey(0)}
       <div class="setup-card">
         <form class="setup-form" novalidate>
           <div class="setup-progress" role="img" aria-label="第 ${step + 1} 題，共 ${STEPS.length} 題">${STEPS.map((_, index) => `<i${index <= step ? ' class="is-on"' : ""}></i>`).join("")}</div>
@@ -150,13 +171,13 @@ window.UniWayFirstSteps = (() => {
           ${fields()}
           <p class="setup-error" role="alert" hidden></p>
           <div class="setup-actions">
-            <button type="submit" class="primary-button next-action">${step === STEPS.length - 1 ? "看適合我的學校" : "下一步"}</button>
+            <button type="submit" class="primary-button next-action">${step === STEPS.length - 1 ? last : "下一步"}</button>
             ${step ? '<button type="button" class="outline-button" data-setup-back>上一步</button>' : ""}
           </div>
         </form>
         <aside class="setup-preview" aria-label="目前可以考慮的學校"><p class="setup-count" aria-live="polite"></p><div class="setup-rest"></div></aside>
       </div>
-      ${context.shortlist}${elsewhere(context.links)}`;
+      ${context.plan ? `<p class="first-steps-other"><button type="button" data-setup-later>${complete() ? "先不改，回到計畫" : "之後再填，先看計畫"}</button></p>` : `${context.shortlist}${elsewhere(context.links)}`}`;
     fill();
     preview();
   }
@@ -170,6 +191,8 @@ window.UniWayFirstSteps = (() => {
       test ? `${test.replace(/（.*/, "")} ${profile.languageScore ?? "待補"}` : profile.jlptLevel ? `JLPT ${profile.jlptLevel}` : "語言待補"].filter(Boolean);
   }
   const summaryHtml = (action) => `<div class="condition-line"><span class="condition-line-title">我的條件</span><ul>${summary(saved()).map((text) => `<li>${escapeHtml(text)}</li>`).join("")}</ul><button type="button" class="secondary-button" ${action}>修改</button></div>`;
+
+  const missingHtml = `<div class="condition-line is-missing"><span class="condition-line-title">我的條件</span><p>還沒填。填好後，推薦學校和申請資格會自動帶入。</p><button type="button" class="secondary-button" data-setup-edit>填寫</button></div>`;
 
   function drawSchools(context) {
     const { list, unconfirmed } = fitting(saved());
@@ -189,19 +212,22 @@ window.UniWayFirstSteps = (() => {
   function render(node, context) {
     host = node;
     if (draftOwner !== owner()) { draftOwner = owner(); draft = null; editing = false; step = 0; drawn = ""; }
-    const asking = editing || !complete();
-    if (asking && !draft) draft = { ...saved() };
+    const open = asking(context);
+    if (open && !draft) draft = begin(context);
     // What is on the page, not the raw record: the account's own copy comes back with its fields in another order.
-    const key = JSON.stringify([draftOwner, asking ? step : [summary(saved()), fitting(saved()).list.map(({ item, match }) => [item.school_name, match.label]), [...activeSchoolSelections()]], context, state.dashboard.partner_universities.length]);
+    const key = JSON.stringify([draftOwner, open ? step : [summary(saved()), fitting(saved()).list.map(({ item, match }) => [item.school_name, match.label]), [...activeSchoolSelections()]], context, state.dashboard.partner_universities.length]);
     if (key === drawn && host.childElementCount) return;
     drawn = key;
-    if (asking) drawSetup(context); else drawSchools(context);
+    if (open) drawSetup(context);
+    else if (context.plan) host.innerHTML = complete() ? summaryHtml("data-setup-edit") : missingHtml;
+    else drawSchools(context);
     initIcons();
   }
   function redraw(context = lastContext) {
     drawn = "";
     render(host, context);
-    $("h2", host).focus({ preventScroll: true });
+    if (context.plan) window.UniWayApplicationPath.refreshEmpty(); // the plan steps aside for the questions, and comes back
+    ($("h2", host) || $("[data-setup-edit]", host)).focus({ preventScroll: true });
     host.scrollIntoView({ block: "nearest" });
   }
   let lastContext = { shortlist: "", links: "" };
@@ -230,9 +256,11 @@ window.UniWayFirstSteps = (() => {
       redraw();
     });
     document.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-setup-back], [data-setup-edit]");
+      const button = event.target.closest("[data-setup-back], [data-setup-edit], [data-setup-later]");
       if (!button) return;
-      if (button.matches("[data-setup-back]")) { read(); step -= 1; } else { editing = true; step = 0; draft = { ...saved() }; }
+      if (button.matches("[data-setup-back]")) { read(); step -= 1; }
+      else if (button.matches("[data-setup-later]")) later();
+      else { editing = true; step = 0; draft = begin(lastContext); }
       redraw();
     });
     for (const type of ["input", "change"]) document.addEventListener(type, (event) => {
@@ -253,7 +281,8 @@ window.UniWayFirstSteps = (() => {
   bind();
 
   return {
-    waiting, complete, summaryHtml,
-    render(node, context) { lastContext = context; render(node, context); },
+    waiting, complete, summaryHtml, later,
+    /** Draws, and says whether the questions are open. */
+    render(node, context) { lastContext = context; render(node, context); return asking(context); },
   };
 })();

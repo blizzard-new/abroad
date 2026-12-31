@@ -6,10 +6,12 @@ import copy
 
 from playwright.sync_api import expect
 
+from .conftest import pass_over_conditions
 from .test_glass_theme import verified_login
 
 
 def plan(page, live_server):
+    pass_over_conditions(page)
     session = verified_login(page, live_server)
     response = page.request.post(f'{live_server.base_url}/account/application-paths', data={
         'home_school': '長庚大學', 'target_school': '林肯大學 Lincoln University',

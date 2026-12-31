@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import enter_public_site
+from .conftest import enter_public_site, pass_over_conditions
 from .test_glass_theme import verified_login
 from .test_partner_globe import INSTRUMENT, ready
 
@@ -53,6 +53,7 @@ def test_the_globe_names_countries_in_chinese(page, live_server):
 def test_my_application_today_lays_its_boxes_side_by_side_and_says_less(page, live_server):
     page.set_viewport_size({"width": 1440, "height": 900})
     verified_login(page, live_server)
+    pass_over_conditions(page)
     created = page.request.post(f"{live_server.base_url}/account/application-paths", data={
         "home_school": "長庚大學", "target_school": "林肯大學 Lincoln University", "academic_year": "116",
         "departure_year": "2027", "semester": "fall", "revision": 0}).json()
