@@ -23,6 +23,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.routing import APIRoute
 
+from . import cross_school_partners as _cross_school_partners
 from .cross_school_partners import (
     build_cross_school_directory_faqs,
     build_cross_school_partner_directory,
@@ -36,7 +37,7 @@ from .cross_school_partners import (
     resolve_partner_cross_school_path,
 )
 from .staged_network_effects import persisted_state_signature
-from .verified_window_deadlines import get_verified_school_window_card
+from .verified_window_deadlines import CATALOG_LAST_CHECKED_AT, get_verified_school_window_card
 from .indexnow import valid_indexnow_key
 from .models import CatalogueSourceStatus, PartnerUniversity
 from .school_identity import school_identity_key
@@ -209,8 +210,9 @@ def metadata(
     article: Article | None = None,
     *,
     robots: str | None = None,
+    canonical_path: str | None = None,
 ) -> str:
-    url = settings.origin + path
+    url = settings.origin + (canonical_path or path)
     image = settings.origin + (article.image_path if article else "/static/assets/brand/og-image.png")
     img_w, img_h = ("1536", "1024") if article else ("1200", "630")
     img_alt = article.image_alt if article else "UniWay 台灣大學生出國交換選校、免費工具與公開數據平台"
@@ -252,9 +254,17 @@ def organization(settings: SeoSettings) -> dict:
     return organization_entity(settings.origin)
 
 
-def collection_page_schema(settings: SeoSettings, path: str, name: str, description: str) -> str:
+def collection_page_schema(
+    settings: SeoSettings,
+    path: str,
+    name: str,
+    description: str,
+    *,
+    modified: str | None = None,
+    speakable_selectors: Sequence[str] | None = None,
+) -> str:
     url = settings.origin + path
-    return structured_data({
+    payload: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "@id": url + "#webpage",
@@ -263,7 +273,15 @@ def collection_page_schema(settings: SeoSettings, path: str, name: str, descript
         "description": description,
         "inLanguage": "zh-Hant",
         "publisher": organization(settings),
-    })
+    }
+    if modified:
+        payload["dateModified"] = modified
+    if speakable_selectors:
+        payload["speakable"] = {
+            "@type": "SpeakableSpecification",
+            "cssSelector": list(speakable_selectors),
+        }
+    return structured_data(payload)
 
 
 STATIC_ASSETS_DIR = Path(__file__).resolve().parent / "static"
@@ -634,6 +652,7 @@ def source_notice(source: CatalogueSourceStatus | None) -> str:
 def partner_page_schema(
     settings: SeoSettings, path: str, description: str, name: str, website: str | None,
     *, alternate_name: str | None = None, modified: str | None = None,
+    speakable_selectors: Sequence[str] | None = None,
 ) -> str:
     url = settings.origin + path
     school = {"@type": "CollegeOrUniversity", "name": name}
@@ -641,7 +660,7 @@ def partner_page_schema(
         school["alternateName"] = alternate_name
     if website and website.startswith(("https://", "http://")):
         school["url"] = website
-    result = {
+    result: dict[str, Any] = {
         "@context": "https://schema.org", "@type": "WebPage", "@id": url + "#webpage",
         "url": url, "inLanguage": "zh-Hant", "description": f"{description} {NOTICE}",
         "mainEntity": school,
@@ -649,6 +668,11 @@ def partner_page_schema(
     }
     if modified:
         result["dateModified"] = modified
+    if speakable_selectors:
+        result["speakable"] = {
+            "@type": "SpeakableSpecification",
+            "cssSelector": list(speakable_selectors),
+        }
     return structured_data(result)
 
 
@@ -683,7 +707,7 @@ def render_geo_faq_section(faqs: Sequence[tuple[str, str]]) -> str:
 
 def page(settings: SeoSettings, title: str, description: str, path: str, body: str,
          breadcrumbs: list[tuple[str, str]], *, article: Article | None = None, extra_head: str = "",
-         robots: str | None = None) -> HTMLResponse:
+         robots: str | None = None, canonical_path: str | None = None) -> HTMLResponse:
     navigation = '<ol>' + ''.join(
         f'<li><span aria-current="page">{escape(name)}</span></li>' if i == len(breadcrumbs) - 1
         else f'<li><a href="{escape(p)}">{escape(name)}</a></li>'
@@ -706,7 +730,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
     )
     html = f'''<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)}</title>
-{metadata(settings, title, description, path, article, robots=robots)}{structured_data(schema)}
+{metadata(settings, title, description, path, article, robots=robots, canonical_path=canonical_path)}{structured_data(schema)}
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/static/brand-tokens.css?v=20261029-midnight-1">
 <link rel="stylesheet" href="/static/typography.css?v=20261210-cwv-1">
 <link rel="stylesheet" href="/static/seo.css?v=20261229-tidy-1">{article_head}
@@ -1088,6 +1112,120 @@ def _summarize_school_status_distribution(
     else:
         detailed = "各校狀態待確認"
     return open_groups, compact, detailed, nonzero
+
+
+_DESTINATION_FOCUS_CAPSULES: dict[str, str] = {
+    "japan": "核對日語或英語門檻與日圓生活費預算",
+    "south-korea": "區分韓語或英語開課與宿舍申請時程",
+    "germany": "核對英德語門檻、學期費與歐元生活預算",
+    "france": "區分高商與公大門檻、押金與房補條件",
+    "united-kingdom": "核對英語單科下限與倫敦外省住宿差價",
+    "united-states": "備妥英文財力證明、強制醫保與 J-1 簽證",
+    "netherlands": "英語開課豐富但須於獲提名後立即搶宿位",
+    "czechia": "多校提供英語課程，宿舍親民但簽證審核較長",
+}
+
+_DESTINATION_EXTRA_GUIDES: dict[str, tuple[tuple[str, str], ...]] = {
+    "japan": (
+        ("/guides/japan-exchange-cost", "日本交換學生一學期生活費、宿舍與獎學金試算指南"),
+        ("/guides/exchange-housing-checklist", "海外交換宿舍與租屋核對清單（含跨國電匯注意事項）"),
+    ),
+    "south-korea": (
+        ("/guides/korea-exchange-cost", "韓國交換學生一學期生活費、宿舍押金與預算指南"),
+        ("/guides/exchange-housing-checklist", "海外交換宿舍與租屋核對清單（含跨國電匯注意事項）"),
+    ),
+    "germany": (
+        ("/guides/germany-exchange-cost", "德國交換學生一學期生活費、學期費與限制提領帳戶指南"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分與台灣學分換算及最低修課規劃"),
+    ),
+    "france": (
+        ("/guides/france-exchange-caf-housing-aid", "法國交換學生 CAF 房補申請條件、CROUS 宿舍與生活費指南"),
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分與台灣學分換算及最低修課規劃"),
+    ),
+    "united-kingdom": (
+        ("/guides/english-taught-exchange-courses", "全英語授課交換選校策略：語檢單科下限與開課檢核"),
+        ("/guides/exchange-housing-checklist", "海外交換宿舍與租屋核對清單（含跨國電匯注意事項）"),
+    ),
+    "united-states": (
+        ("/guides/english-taught-exchange-courses", "全英語授課交換選校策略：托福／雅思門檻與開課檢核"),
+        ("/guides/exchange-housing-checklist", "海外交換宿舍與租屋核對清單（含跨國電匯注意事項）"),
+    ),
+    "netherlands": (
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分與台灣學分換算及最低修課規劃"),
+        ("/guides/exchange-housing-checklist", "海外交換宿舍與租屋核對清單（含跨國電匯注意事項）"),
+    ),
+    "czechia": (
+        ("/guides/ects-exchange-course-load", "歐洲 ECTS 學分與台灣學分換算及最低修課規劃"),
+        ("/guides/exchange-housing-checklist", "海外交換宿舍與租屋核對清單（含跨國電匯注意事項）"),
+    ),
+}
+
+
+def _resolve_canonical_partner_href(partner: PartnerUniversity) -> str | None:
+    """Return clean canonical /partners/{country}/{slug} if resolved (never /inst-* hashes)."""
+    cross_path = resolve_partner_cross_school_path(partner)
+    return cross_path if cross_path and "/inst-" not in cross_path else None
+
+
+def _build_school_title(
+    u: UniversityProfile,
+    partner_count: int,
+    *,
+    max_len: int = PARTNER_TITLE_MAX_LEN,
+) -> str:
+    """Build a CTR-oriented /schools/{id} <title> (<=65 chars) matching Taiwan student queries."""
+    short_tag = f"（{u.short_name}）" if u.short_name and u.short_name not in u.school_name else ""
+    candidates = (
+        f"{u.school_name}{short_tag}交換學校名單、語檢門檻與申請條件｜{partner_count} 校｜UniWay",
+        f"{u.school_name}交換學校名單、語檢門檻與申請條件｜{partner_count} 校｜UniWay",
+        f"{u.school_name}交換學校名單、語檢門檻與申請條件｜UniWay",
+        f"{u.school_name}交換學校名單與申請條件｜UniWay",
+    )
+    for cand in candidates:
+        if len(cand) <= max_len:
+            return cand
+    return short_text(candidates[-1], max_len - 1)
+
+
+def _build_school_direct_answer(
+    u: UniversityProfile,
+    partner_count: int,
+    country_count: int,
+    compact_status: str,
+) -> str:
+    """Build a concise opening direct-answer capsule so '快速結論：' + text stays within 40..60 chars."""
+    prefix_len = len("快速結論：")
+    candidates = (
+        f"{u.school_name}收錄 {partner_count} 所姊妹校、{country_count} 國（{compact_status}），免登入查語檢與截止日。",
+        f"{u.school_name}收錄 {partner_count} 所姊妹校、{country_count} 國（{compact_status}），免登入查條件時程。",
+        f"{u.short_name}收錄 {partner_count} 所海外姊妹校、{country_count} 國（{compact_status}），免登入查語檢與截止日。",
+        f"{u.school_name}收錄 {partner_count} 所姊妹校、{country_count} 國，免登入查語檢門檻、名額狀態與截止日。",
+        f"{u.short_name}收錄 {partner_count} 所姊妹校、{country_count} 國，免登入查語檢門檻與官方截止日。",
+    )
+    for cand in candidates:
+        if 40 <= prefix_len + len(cand) <= 60:
+            return cand
+    return short_text(candidates[0], 54)
+
+
+def _build_destination_direct_answer(
+    slug: str,
+    name: str,
+    home_count: int,
+    unique_partner_count: int,
+) -> str:
+    """Build a concise /destinations/{slug} direct-answer capsule ('快速結論：' + text in 40..60 chars)."""
+    prefix_len = len("快速結論：")
+    focus = _DESTINATION_FOCUS_CAPSULES.get(slug, "核對授課語言、生活費預算與官方簽證來源")
+    candidates = (
+        f"赴{name}交換涵蓋 {home_count} 所台灣母校、{unique_partner_count} 校可選，重點為{focus}。",
+        f"赴{name}交換涵蓋 {home_count} 所母校、{unique_partner_count} 校可選，重點為{focus}。",
+        f"赴{name}交換涵蓋 {home_count} 所台灣大學共 {unique_partner_count} 校可選，免登入查語檢門檻、生活費與簽證來源。",
+    )
+    for cand in candidates:
+        if 40 <= prefix_len + len(cand) <= 60:
+            return cand
+    return short_text(candidates[0], 54)
 
 
 @dataclass(frozen=True)
@@ -1653,7 +1791,8 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         partners, source, groups = catalogue_for(u)
         snap = snapshots.get(u.id)
         snap_version = snap[7] if snap is not None else 0
-        school_sig = (settings.origin, settings.indexable, u.id, snap_version)
+        entity_index_ready = bool(_cross_school_partners._ENTITY_INDEX_CACHE)
+        school_sig = (settings.origin, settings.indexable, u.id, snap_version, entity_index_ready)
         with render_cache_lock:
             hit = school_html_cache.get(school_sig)
         if hit is not None:
@@ -1694,18 +1833,28 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 f'<td>{escape(status_cell)}</td>'
                 f'<td>{extra_link}<a href="/partners/{escape(c_slug)}">跨校比較</a></td></tr>'
             )
-        cards = "".join(f'<li><a href="{partner_path(u, rows[0])}"><strong>{escape(rows[0].school_name)}</strong>'
-                        f'<span>{escape(rows[0].country or "國家待確認")}</span></a><p>{escape("、".join(dict.fromkeys(AVAILABILITY[p.availability_status] for p in rows)))}</p></li>'
-                        for rows in groups.values())
-        title = f"{u.school_name}交換學生｜合作校名單、申請門檻與時程｜UniWay"
+        card_items: list[str] = []
+        for rows in groups.values():
+            row = rows[0]
+            canonical_href = _resolve_canonical_partner_href(row)
+            status_text = "、".join(dict.fromkeys(AVAILABILITY[p.availability_status] for p in rows))
+            if canonical_href:
+                card_href = escape(canonical_href)
+                rel_attr = ""
+            else:
+                card_href = escape(partner_path(u, row))
+                rel_attr = ' rel="nofollow"'
+            card_items.append(
+                f'<li><a href="{card_href}"{rel_attr}><strong>{escape(row.school_name)}</strong>'
+                f'<span>{escape(row.country or "國家待確認")}</span></a><p>{escape(status_text)}</p></li>'
+            )
+        cards = "".join(card_items)
+        title = _build_school_title(u, len(groups))
         description = (
             f"免登入查詢{u.school_name}（{u.short_name}）共 {len(groups)} 所海外交換合作校（{len(partners)} 筆方案，涵蓋 {country_count} 國／地區，{compact_status}），"
             "一次核對各校名額狀態、語檢門檻、讀書計畫、生活費預算與校內截止日，並附國際處官方簡章與跨校比較入口，實際規定以各校公告為準。"
         )
-        geo_summary = (
-            f"{u.school_name}收錄 {len(groups)} 所海外合作校、{country_count} 國（{compact_status}），"
-            "免登入查語檢門檻與官方截止日。"
-        )
+        geo_summary = _build_school_direct_answer(u, len(groups), country_count, compact_status)
         deadline_summary = window_card.online_deadline.value_text if window_card and window_card.online_deadline else "請查閱母校國際處當期甄選公告"
         paper_summary = window_card.paper_deadline.value_text if window_card and window_card.paper_deadline else "依母校國際處當期送件規定"
         study_plan_summary = window_card.study_plan_limit.value_text if window_card and window_card.study_plan_limit else "依母校國際處當期簡章格式規定"
@@ -1755,7 +1904,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             '<li><a href="/data/deadlines">年度公開數據：全台 80 校交換校內申請截止日總表</a></li>',
             '<li><a href="/data/taiwan-exchange-overview">年度公開數據：全台 80 校交換合作校資源總覽</a></li>',
         ])
-        body = f'<p class="eyebrow">{escape(u.english_name)}</p><h1>{escape(u.school_name)}交換學生申請與合作學校</h1>'
+        body = f'<p class="eyebrow">{escape(u.english_name)}</p><h1>{escape(u.school_name)}交換學校名單與申請條件</h1>'
         body += f'<section class="overview" aria-label="核心結論摘要"><p data-core-conclusion><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
         body += f'<p class="lead">{escape(u.coverage_note)}</p>'
         body += f'<p>{source_link(u.official_url, "母校國際處官方資訊")}</p><a class="button" href="{escape(application_link(u))}" rel="nofollow">開啟{escape(u.short_name)}選校與申請工具</a>'
@@ -1796,6 +1945,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             u.official_url,
             alternate_name=u.english_name,
             modified=checked_date,
+            speakable_selectors=("main h1", "[data-core-conclusion]"),
         )
         resp = page(
             settings,
@@ -1899,10 +2049,21 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                    if group[0].country == partner.country and partner_id(group[0]) != key][:6]
         body += '</ul>'
         if related:
-            body += f'<h3>{escape(u.short_name)}其他同國家合作校</h3><ul>' + "".join(
-                f'<li><a href="{partner_path(u, item)}">{escape(item.school_name)}的{escape(u.short_name)}適用方案</a></li>' for item in related) + '</ul>'
+            related_links = []
+            for item in related:
+                rel_canonical = _resolve_canonical_partner_href(item)
+                if rel_canonical:
+                    related_links.append(
+                        f'<li><a href="{escape(rel_canonical)}">{escape(item.school_name)}（跨校門檻與{escape(u.short_name)}適用方案）</a></li>'
+                    )
+                else:
+                    related_links.append(
+                        f'<li><a href="{partner_path(u, item)}" rel="nofollow">{escape(item.school_name)}的{escape(u.short_name)}適用方案</a></li>'
+                    )
+            body += f'<h3>{escape(u.short_name)}其他同國家合作校</h3><ul>' + "".join(related_links) + '</ul>'
         body += '</section>'
         path = partner_path(u, partner)
+        canonical_target = _resolve_canonical_partner_href(partner) or path
         record_date = max((row.checked_at.date() for row in rows if row.checked_at), default=None)
         modified = lastmods.get(settings.origin + path)
         if not modified and record_date:
@@ -1917,6 +2078,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 + geo_faq_schema(settings, path, faqs)
             ),
             robots="noindex, follow",
+            canonical_path=canonical_target,
         )
         if seconds_left is not None:
             response.headers["Cache-Control"] = f"public, max-age={min(60, seconds_left)}"
@@ -2012,26 +2174,65 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             1 for _, groups in matches for rows in groups if any(item.availability_status == "open" for item in rows)
         )
         name = data["name"]
-        short_status_labels = {
-            "open": "名單列載",
-            "agreement_only": "協議參考",
-            "departmental_reference": "院系參考",
-            "not_open": "未開放",
-            "needs_confirmation": "待確認",
-            "zero_quota": "零名額",
-            "fee_paying": "自費研修",
-            "closed": "已截止",
-            "reference_only": "參考資料",
-            "quota_unconfirmed": "名額待確認",
-        }
-        geo_summary = (
-            f"赴{name}交換目前彙整全台 {len(matches)} 所台灣母校、{count} 個合作校方案頁，"
-            "免登入對照語言門檻、住宿預算與官方簽證來源。"
-        )
+        # Build canonical /partners/{slug}/{inst} featured hubs (top 12-20) and populate entity index
+        featured_hub_rows: list[tuple[str, str, int, list[str]]] = []
+        unique_partner_count = 0
+        if tuple(universities.keys()) == tuple(u.id for u in _cross_school_partners.SUPPORTED_UNIVERSITIES):
+            country_dir = build_cross_school_partner_directory(
+                catalogue_loader=cached_pair_loader,
+                country=slug,
+                limit=20,
+                require_complete=True,
+            )
+            unique_partner_count = country_dir.total_partner_count
+            for item in country_dir.items:
+                if item.institution_slug.startswith("inst-"):
+                    continue
+                featured_hub_rows.append((
+                    item.canonical_path,
+                    item.display_title,
+                    item.contracted_home_count,
+                    list(item.contracted_home_short_names),
+                ))
+                if len(featured_hub_rows) >= 16:
+                    break
+        else:
+            agg: dict[str, tuple[str, list[str]]] = {}
+            for u, groups in matches:
+                for rows in groups:
+                    canonical_href = _resolve_canonical_partner_href(rows[0])
+                    if not canonical_href:
+                        continue
+                    label, homes_list = agg.setdefault(canonical_href, (rows[0].school_name, []))
+                    if u.short_name not in homes_list:
+                        homes_list.append(u.short_name)
+            unique_partner_count = len(agg)
+            for canonical_href, (label, homes_list) in sorted(
+                agg.items(),
+                key=lambda kv: (-len(kv[1][1]), kv[0]),
+            )[:16]:
+                featured_hub_rows.append((canonical_href, label, len(homes_list), homes_list))
+        if unique_partner_count <= 0:
+            unique_partner_count = count
+
+        checked_dates = [
+            row.checked_at.date().isoformat()
+            for _, groups in matches
+            for rows in groups
+            for row in rows
+            if row.checked_at
+        ]
+        for u, _ in matches:
+            card = get_verified_school_window_card(u.id)
+            if card and card.online_deadline and card.online_deadline.last_checked_at:
+                checked_dates.append(card.online_deadline.last_checked_at)
+        dest_modified = max(checked_dates) if checked_dates else STATIC_PAGE_LASTMOD
+
+        geo_summary = _build_destination_direct_answer(slug, name, len(matches), unique_partner_count)
         faqs = [
             (
                 f"台灣目前有幾所大學提供赴{name}交換的合作方案？",
-                f"依 UniWay 公開資料庫彙整，目前共有 {len(matches)} 所台灣母校收錄赴{name}交換合作校，合計 {count} 個母校×合作校方案頁。同一海外學校可能出現在不同母校名單中，實際開放名額請以各校最新官方公告為準。",
+                f"依 UniWay 公開資料庫彙整，目前共有 {len(matches)} 所台灣母校收錄赴{name}交換合作校，涵蓋 {unique_partner_count} 所海外姊妹校（合計 {count} 個母校×合作校方案頁）。同一海外學校可能出現在不同母校名單中，實際開放名額請以各校最新官方公告為準。",
             ),
             (
                 f"準備申請{name}交換學生，語言、課程與住宿應優先核對哪些重點？",
@@ -2048,62 +2249,96 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         parts = [
             f'<h1>{name}交換學生：母校選項、申請條件與生活費規劃</h1>',
-            f'<section class="overview" aria-label="核心結論摘要"><p><strong>快速結論：</strong>{escape(geo_summary)}</p></section>',
+            f'<section class="overview" aria-label="核心結論摘要"><p data-core-conclusion><strong>快速結論：</strong>{escape(geo_summary)}</p></section>',
             f'<p class="lead">{data["intro"]}</p>',
-            f'<p>目前資料涵蓋 {len(matches)} 所母校、{count} 個母校與合作校頁面（其中名單列載 {open_total} 筆）；同一海外學校可能重複出現在不同母校，這不是當期名額或錄取數。</p>',
+            f'<p>目前資料涵蓋 {len(matches)} 所台灣母校、{unique_partner_count} 所不重複海外姊妹校（合計 {count} 個母校×合作校方案頁，其中名單列載 {open_total} 筆；資料最近核對 <time datetime="{escape(dest_modified)}">{escape(dest_modified)}</time>）。同一海外學校可能重複出現在不同母校，這不是當期名額或錄取數。</p>',
         ]
+        if featured_hub_rows:
+            hub_table_rows = []
+            for canonical_href, display_name, home_cnt, home_shorts in featured_hub_rows:
+                sample_homes = "、".join(home_shorts[:4]) + ("等" if len(home_shorts) > 4 else "")
+                hub_table_rows.append(
+                    f'<tr><th scope="row"><a href="{escape(canonical_href)}"><strong>{escape(display_name)}</strong></a></th>'
+                    f'<td>{home_cnt} 校</td>'
+                    f'<td>{escape(sample_homes)}</td>'
+                    f'<td><a href="{escape(canonical_href)}">比較各母校門檻與生活費</a></td></tr>'
+                )
+            parts.append(
+                f'<section id="featured-partners"><h2>{name}熱門交換姊妹校（精選 {len(featured_hub_rows)} 所跨校門檻比較）</h2>'
+                f'<p>以下依全台台灣母校締約數量排序，點擊直接進入各校跨校門檻、名額狀態、生活費與宿舍比較專頁。</p>'
+                '<div class="cs-table-wrap"><table class="cs-agreement-table">'
+                f'<caption>{name}熱門交換姊妹校跨校樞紐清單</caption>'
+                '<thead><tr><th scope="col">海外姊妹校</th><th scope="col">締約母校數</th><th scope="col">部分締約台灣母校</th><th scope="col">跨校專頁</th></tr></thead>'
+                f'<tbody>{"".join(hub_table_rows)}</tbody></table></div>'
+                f'<p><a href="/partners/{escape(slug)}">查看全部 {unique_partner_count} 所{name}跨校合作大學 →</a></p></section>'
+            )
         for heading, text in data["checks"]:
             parts.append(f'<section><h2>{heading}</h2><p>{text}</p></section>')
         parts.append('<h2>官方規劃參考</h2><ul>' + ''.join(f'<li>{source_link(url, label)}</li>' for label, url in data["sources"]) + '</ul>')
-        parts.append(f'<p><a href="/tools/exchange-budget-calculator?country={escape(slug)}">試算{name}一學期交換預算</a> · <a href="/partners/{escape(slug)}">查看{name}跨校合作大學總覽</a> · <a href="/guides/exchange-eligibility">核對語言及資格</a></p>')
-        cost_guide = {"japan": "japan-exchange-cost", "south-korea": "korea-exchange-cost", "germany": "germany-exchange-cost"}.get(slug)
-        if cost_guide:
-            parts.append(f'<p><a href="/guides/{cost_guide}">閱讀{name}一學期生活費、住宿與預算完整指南</a> · <a href="/guides/exchange-budget">建立費用與補助清單</a></p>')
-        else:
-            parts.append('<p><a href="/guides/exchange-budget">閱讀交換費用與補助規劃完整指南</a> · <a href="/tools/scholarship-finder">篩選適用交換獎學金</a></p>')
+        cluster_links: list[tuple[str, str]] = [
+            ("/data/taiwan-exchange-overview", "年度公開數據：全台 80 所大學交換資源與海外姊妹校規模總覽"),
+            ("/data/deadlines", "年度公開數據：全台 80 校交換學生校內申請截止日行事曆總表"),
+            ("/data/destination-costs", "年度公開數據：12 國交換學生一學期生活費與住宿預算對照"),
+            ("/data/language-requirements", "年度公開數據：全台 80 校托福／雅思／多益／日檢語言門檻大調查"),
+            (f"/tools/exchange-budget-calculator?country={slug}", f"免費試算器：{name}一學期交換預算與 ±10% 匯率波動試算"),
+            ("/tools/housing-remittance-calculator", "免費試算器：海外宿舍費與押金跨國電匯及換匯比價工具"),
+            ("/tools/language-score-converter", "免費試算器：雅思／托福／多益／CEFR／日檢分數換算與選校比對"),
+            ("/tools/ects-credit-converter", "免費試算器：歐洲 ECTS 與台灣／美國／日本交換學分換算器"),
+            ("/tools/scholarship-finder", "免費試算器：教育部學海獎學金與各國交換補助資格篩選器"),
+            (f"/partners/{slug}", f"{name}跨校合作大學總覽：依母校並排比較門檻與住宿摘要"),
+        ]
+        for g_href, g_label in _DESTINATION_EXTRA_GUIDES.get(slug, ()):
+            cluster_links.append((g_href, g_label))
+        cluster_links.extend([
+            ("/guides/exchange-eligibility", "交換學生資格與語言門檻核對表"),
+            ("/guides/exchange-budget", "交換學生一學期費用預算與獎學金補助清單"),
+            ("/guides/exchange-application", "台灣大學生交換申請完整流程與文件時間軸"),
+        ])
+        parts.append(
+            f'<section id="destination-resources"><h2>{name}交換公開數據、免費試算工具與申請指南</h2>'
+            '<ul>' + "".join(f'<li><a href="{escape(href)}">{escape(label)}</a></li>' for href, label in cluster_links) + '</ul></section>'
+        )
         parts.append('<h2>依母校比較方案</h2>')
-        parts.append('<nav class="jump-links" aria-label="母校快速連結">' + ' · '.join(f'<a href="#home-{u.id}">{escape(u.short_name)}</a>' for u, _ in matches) + '</nav>')
-        # Compact zero-JS comparison table across all matching home universities
+        # Single clean comparison table: 1 link per home school + direct canonical /partners/ links (nofollow fallback only for unresolved hashes)
         table_rows = []
         for u, groups in matches:
-            u_open = sum(1 for rows in groups if any(item.availability_status == "open" for item in rows))
-            table_rows.append(
-                f'<tr><th scope="row"><a href="#home-{u.id}">{escape(u.school_name)}</a></th>'
-                f'<td>{len(groups)}</td><td>{u_open}</td>'
-                f'<td><a href="/schools/{u.id}">查看 {escape(u.short_name)} 完整合作校名單</a></td></tr>'
+            u_open, u_compact, _, _ = _summarize_school_status_distribution(
+                {partner_id(rows[0]): rows for rows in groups}
             )
-        parts.append(
-            f'<div class="cs-table-wrap"><table class="cs-agreement-table">'
-            f'<caption>全台 {len(matches)} 所母校之{name}交換合作校規模總覽</caption>'
-            f'<thead><tr><th scope="col">台灣母校</th><th scope="col">{name}合作校頁面數</th><th scope="col">名單列載數</th><th scope="col">完整清單</th></tr></thead>'
-            f'<tbody>{"".join(table_rows)}</tbody></table></div>'
-        )
-        # Representative partner links per home university (up to 6 compact entries + full-list CTA)
-        max_preview = 6
-        for u, groups in matches:
             ordered = sorted(
                 groups,
                 key=lambda rows: (0 if any(item.availability_status == "open" for item in rows) else 1, rows[0].school_name),
             )
-            shown = ordered[:max_preview]
-            items_html = []
-            for rows in shown:
+            sample_links: list[str] = []
+            seen_sample_hrefs: set[str] = set()
+            for rows in ordered:
+                if len(sample_links) >= 3:
+                    break
                 row = rows[0]
-                st = short_status_labels.get(row.availability_status, "待確認")
-                items_html.append(
-                    f'<li><a href="{partner_path(u, row)}">{escape(row.school_name)}</a>'
-                    f'<span class="dest-partner-meta">{escape(st)}</span></li>'
-                )
-            more_html = (
-                f'<p class="dest-home-more"><a href="/schools/{u.id}">查看 {escape(u.short_name)} 全部 {len(groups)} 所{name}合作校 →</a></p>'
-                if len(groups) > max_preview
-                else ""
+                canonical_href = _resolve_canonical_partner_href(row)
+                if canonical_href:
+                    if canonical_href in seen_sample_hrefs:
+                        continue
+                    seen_sample_hrefs.add(canonical_href)
+                    sample_links.append(f'<a href="{escape(canonical_href)}">{escape(row.school_name)}</a>')
+                else:
+                    fallback_href = partner_path(u, row)
+                    if fallback_href in seen_sample_hrefs:
+                        continue
+                    seen_sample_hrefs.add(fallback_href)
+                    sample_links.append(f'<a href="{escape(fallback_href)}" rel="nofollow">{escape(row.school_name)}</a>')
+            status_summary = f"名單列載 {u_open} 所" if u_open > 0 else u_compact
+            table_rows.append(
+                f'<tr><th scope="row"><a href="/schools/{u.id}"><strong>{escape(u.school_name)}</strong></a></th>'
+                f'<td>{len(groups)} 所</td><td>{escape(status_summary)}</td>'
+                f'<td>{" · ".join(sample_links)}</td></tr>'
             )
-            parts.append(
-                f'<section class="dest-home-section" id="home-{u.id}">'
-                f'<h3><a href="/schools/{u.id}">{escape(u.school_name)}</a> · {len(groups)} 個{name}合作校頁面</h3>'
-                f'<ul class="dest-partner-list">{"".join(items_html)}</ul>{more_html}</section>'
-            )
+        parts.append(
+            f'<div class="cs-table-wrap"><table class="cs-agreement-table">'
+            f'<caption>全台 {len(matches)} 所母校之{name}交換合作校規模與代表姊妹校</caption>'
+            f'<thead><tr><th scope="col">台灣母校</th><th scope="col">{name}合作校數</th><th scope="col">主要資料狀態</th><th scope="col">代表姊妹校（跨校比較）</th></tr></thead>'
+            f'<tbody>{"".join(table_rows)}</tbody></table></div>'
+        )
         parts.append(render_geo_faq_section(faqs))
         body = "".join(parts)
         dest_title = f"{name}交換學生申請與生活費指南｜依母校比較｜UniWay"
@@ -2114,7 +2349,14 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             f"/destinations/{slug}",
             body,
             [("首頁", "/"), ("國家專區", "/destinations"), (name, f"/destinations/{slug}")],
-            extra_head=collection_page_schema(settings, f"/destinations/{slug}", dest_title, description) + geo_faq_schema(settings, f"/destinations/{slug}", faqs),
+            extra_head=collection_page_schema(
+                settings,
+                f"/destinations/{slug}",
+                dest_title,
+                description,
+                modified=dest_modified,
+                speakable_selectors=("main h1", "[data-core-conclusion]"),
+            ) + geo_faq_schema(settings, f"/destinations/{slug}", faqs),
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -2231,8 +2473,11 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             for slug in INDEXABLE_GUIDE_SLUGS
         }
         page_lastmods[f"{settings.origin}/guides"] = latest_guide_modified
-        for path in ("/", "/schools", "/partners", "/destinations", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES)):
+        for path in ("/", "/schools", "/partners", "/destinations", "/editorial-policy"):
             page_lastmods[settings.origin + path] = STATIC_PAGE_LASTMOD
+        dest_lastmod = max(STATIC_PAGE_LASTMOD, CATALOG_LAST_CHECKED_AT)
+        for slug in COUNTRIES:
+            page_lastmods[f"{settings.origin}/destinations/{slug}"] = dest_lastmod
         for path in WAVE1_PATHS:
             page_lastmods[settings.origin + path] = TOOLS_DATA_LASTMOD
         for u in universities.values():
