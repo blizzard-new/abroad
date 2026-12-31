@@ -134,6 +134,48 @@ def test_the_chosen_entry_runs_into_the_panel_without_a_seam(page, live_server, 
     assert set(paint[0].split(", ")) == {"fixed"} and paint[1:] == ["rgba(0, 0, 0, 0)", "none"], paint
 
 
+def test_the_side_menu_folds_to_its_icons_and_stays_folded(page, live_server):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    use_school(page)
+    sign_in(page, live_server)
+    enter_public_site(page, live_server, "my-application")
+    fold, rail = page.get_by_role("button", name="側邊選單"), page.locator("#member-rail")
+    documents = rail.get_by_role("link", name="申請文件")
+    expect(fold).to_have_attribute("aria-expanded", "true")
+    settled = "() => !document.getAnimations().some(item => item.playState === 'running' && item.effect?.target?.id === 'dashboard-view')"
+    panel, icon = (lambda: page.locator("#application-path").bounding_box()), (lambda: documents.locator("svg").bounding_box())
+    open_panel, open_icon = panel(), icon()
+    fold.click()
+    page.wait_for_function(settled)
+    expect(fold).to_have_attribute("aria-expanded", "false")
+    assert panel()["width"] == pytest.approx(open_panel["width"] + 150, abs=1)
+    assert icon() == open_icon, "only the width moves"
+    # The names are gone from sight and still name the links; one shows beside its icon under the pointer.
+    name = documents.locator("span")
+    expect(name).to_have_css("opacity", "0")
+    documents.hover()
+    expect(name).to_have_css("opacity", "1")
+    documents.click()
+    expect(page.locator("#application-center")).to_be_visible()
+    page.reload()
+    expect(rail).to_be_visible(timeout=30_000)
+    expect(fold).to_have_attribute("aria-expanded", "false")
+    assert rail.bounding_box()["width"] == pytest.approx(62, abs=1)
+    # A narrow window has the drop-down, with its names, and nothing to fold.
+    page.set_viewport_size({"width": 800, "height": 900})
+    expect(fold).to_be_hidden()
+    rail.locator(".member-rail-toggle").click()
+    expect(name).to_have_css("opacity", "1")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    fold.click()
+    page.wait_for_function(settled)
+    assert panel_width(page) == pytest.approx(open_panel["width"], abs=1)
+
+
+def panel_width(page):
+    return page.locator("#application-workspace").bounding_box()["width"]
+
+
 def test_a_new_account_sees_one_first_step_and_no_sample_data(page, live_server):
     use_school(page)
     sign_in(page, live_server)

@@ -358,7 +358,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         seo_head += (
             '\n<meta name="uniway-css-views-1" content="/static/home-views-1.bundle.css?v=20261231-cwv-1">'
             '\n<meta name="uniway-css-views-2" content="/static/home-views-2.bundle.css?v=20261231-cwv-1">'
-            '\n<meta name="uniway-css-views-3" content="/static/home-views-3.bundle.css?v=20261231-steps-1">'
+            '\n<meta name="uniway-css-views-3" content="/static/home-views-3.bundle.css?v=20261231-fold-1">'
             '\n<meta name="uniway-css-fonts" content="/static/home-fonts.bundle.css?v=20261231-cwv-1">'
         )
 
@@ -452,7 +452,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         ):
             parts = [
                 lucide_marker,
-                '<script src="/static/home-pre-app.bundle.js?v=20261231-steps-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261231-fold-1" defer></script>',
                 '<script src="/static/bundles/app.js?v=20261231-steps-1" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261231-cwv-1" defer></script>',
             ]
@@ -736,7 +736,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 <link rel="stylesheet" href="/static/seo.css?v=20261229-tidy-1">{article_head}
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261230-docs-1">
 {select_assets}
-<link rel="stylesheet" href="/static/site-nav.css?v=20261230-facts-1">
+<link rel="stylesheet" href="/static/site-nav.css?v=20261231-fold-1">
 <script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script><script src="/static/public-page-telemetry.js?v=20261231-telemetry-1" defer></script></head>
 <body class="reading-shell"><a class="skip" href="#content">跳到內容</a>{reading_header(path)}
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}
