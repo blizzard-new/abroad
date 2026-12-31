@@ -215,7 +215,7 @@ function toast(text,error=false,action=null){
 }
 function message(text,action='',extra=''){
   $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;$('#archive-plan').hidden=true;
-  $('#path-message').innerHTML='<div id="empty-view" class="ap-empty">'+icon('route')+'<p>'+esc(text)+'</p>'+(action?'<div class="ap-empty-actions">'+action+'</div>':'')+extra+'</div>';icons();
+  $('#path-message').setAttribute('role','status');$('#path-message').innerHTML='<div id="empty-view" class="ap-empty">'+icon('route')+'<p>'+esc(text)+'</p>'+(action?'<div class="ap-empty-actions">'+action+'</div>':'')+extra+'</div>';icons();
 }
 function emptyShortlistHtml(){
   const order=(typeof discoveryData==='function'?discoveryData()?.preference_order:[])||[];
@@ -241,7 +241,13 @@ function refreshEmpty(){
   if(!root||!active||view||loading||!state.account)return;
   if(route().get('view')==='schedule')return;
   const legacyLink=(listing?.legacy?.schools||[]).length?'<a href="#my-application?view=schedule" class="quiet-button">查看時程</a>':'';
-  message('從你的交換目標開始','<a href="#partners" class="primary-button next-action">找適合的學校</a><button id="empty-create" data-path-new class="outline-button">我已有目標</button>'+legacyLink,emptyShortlistHtml());
+  const steps=window.UniWayFirstSteps;
+  if(steps.waiting()){message('正在載入你的申請進度…');return;}
+  $('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#archive-plan').hidden=true;
+  // The conditions come first (first-steps.js); a form is not a status message.
+  const box=$('#path-message');box.hidden=false;box.removeAttribute('role');
+  if(!box.querySelector('.first-steps'))box.innerHTML='<div id="empty-view" class="first-steps"></div>';
+  steps.render(box.firstElementChild,{shortlist:emptyShortlistHtml(),links:legacyLink});
 }
 function clear({preserveDrafts=false}={}){
   stash();clearTimeout(autosaveTimer);
@@ -328,7 +334,7 @@ async function load(force=false){
     const requested=route().get('plan');
     const selected=list.items.find(p=>p.id===requested)||list.items.filter(p=>!p.archived).sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||''))[0]||list.items[0];
     if(!selected&&route().get('view')==='schedule'){view=null;setSync('已連接帳號');showScheduleWithoutPlan();return;}
-    if(!selected){view=null;setSync('已連接帳號');message('從你的交換目標開始','<a href="#partners" class="primary-button next-action">找適合的學校</a><button id="empty-create" data-path-new class="outline-button">我已有目標</button>'+((listing.legacy?.schools||[]).length?'<a href="#my-application?view=schedule" class="quiet-button">查看時程</a>':''),emptyShortlistHtml());maybeOpenTarget();return;}
+    if(!selected){view=null;setSync('已連接帳號');loading=false;refreshEmpty();maybeOpenTarget();return;}
     const data=await fetchJson('/account/application-paths/'+selected.id+query());
     if(run!==epoch||captured!==key())return;
     if(route().get('plan')!==requested){load();return;}

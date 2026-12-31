@@ -1,4 +1,4 @@
-"""What a student types in 選校規劃 is a draft: nothing is saved before it is submitted, and it ends with the session."""
+"""What a student types in 推薦學校 is a draft: nothing is saved before it is submitted, and it ends with the session."""
 from uuid import uuid4
 
 import pytest
@@ -51,7 +51,7 @@ def test_a_visitor_sees_no_form_and_the_account_brings_its_own_school(page, live
     live_server.verify_student(session["profile"]["id"], university="淡江大學")
     page.add_init_script("localStorage.setItem('exchange-guide-home-school', localStorage.getItem('exchange-guide-home-school') || '長庚大學')")
     enter_public_site(page, live_server, "advisor")
-    expect(page.locator("#member-gate-title")).to_have_text("登入後使用選校規劃")
+    expect(page.locator("#member-gate-title")).to_have_text("登入後使用推薦學校")
     expect(page.locator("#advisor-form")).to_be_hidden()
     page.locator("#member-gate").get_by_role("button", name="登入", exact=True).click()
     page.locator("#login-form input[name=email]").fill(email)

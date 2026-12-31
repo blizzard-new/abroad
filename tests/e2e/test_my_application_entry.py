@@ -136,7 +136,7 @@ def test_a_new_account_sees_one_first_step_and_no_sample_data(page, live_server)
     sign_in(page, live_server)
     enter_public_site(page, live_server, "my-application")
     path = page.locator("#application-path")
-    expect(path.get_by_text("從你的交換目標開始")).to_be_visible()
+    expect(path.get_by_role("heading", name="你念哪個系所？")).to_be_visible()
     # Counters, charts and cards that repeat other pages do not come back.
     expect(page.locator(".member-figure, #member-figures, #member-charts, #member-aside")).to_have_count(0)
     assert "示意" not in path.inner_text()

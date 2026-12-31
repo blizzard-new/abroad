@@ -251,7 +251,99 @@ html body.unified-shell.member-space #application-path .today-boundary { margin:
   html body.unified-shell.member-space #application-path .task-pill { justify-self: start; }
 }
 
-/* no plan yet: the first step is the page, not a floating line of text */
+/* no plan yet: the student's conditions, then the schools that fit them (first-steps.js) */
+.first-steps { scroll-margin-top: 150px; display: grid; gap: 16px; font-family: var(--md-font-ui); color: var(--md-ink); }
+.first-steps-journey { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0; padding: 0; color: var(--md-muted); font-size: 14.5px; list-style: none; }
+.first-steps-journey li { display: flex; align-items: center; gap: 8px; }
+.first-steps-journey li + li::before { content: ""; width: 28px; height: 1px; margin: 0 6px 0 14px; background: var(--md-border-strong); }
+.first-steps-journey i { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--md-border-strong); border-radius: 50%; font: 600 13px/1 var(--md-font-ui); }
+.first-steps-journey svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; }
+.first-steps-journey [aria-current] { color: var(--md-ink); font-weight: 700; }
+.first-steps-journey [aria-current] i { border-color: var(--md-primary); background: var(--md-primary); color: var(--md-primary-ink); }
+.first-steps-journey .is-done i { border-color: var(--md-success); color: var(--md-success); }
+:is(.setup-card, .fit-card, .condition-line) { border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+.setup-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); }
+.setup-form { display: grid; align-content: start; gap: 18px; padding: 28px 30px 30px; }
+.setup-progress { display: flex; gap: 6px; }
+.setup-progress i { width: 34px; height: 4px; border-radius: 2px; background: var(--md-accent-strong); }
+.setup-progress .is-on { background: var(--md-primary); }
+html body.unified-shell #application-path :is(.setup-form, .fit-card) h2 { margin: 0; color: var(--md-ink); font: 700 24px/1.35 var(--md-font-ui); letter-spacing: 0; }
+.first-steps h2:focus { outline: none; }
+html body.unified-shell #application-path .setup-hint { margin: -10px 0 0; color: var(--md-ink-secondary); font-size: 15px; line-height: 1.6; }
+.setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; max-width: 620px; }
+.setup-grid label { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.setup-form :is(label > span:first-child, legend) { color: var(--md-ink); font-size: 14.5px; font-weight: 600; }
+html body.unified-shell #application-path .setup-grid :is(input, select, .glide-select__trigger) { box-sizing: border-box; width: 100%; min-height: 46px; font-size: 16px; }
+.setup-pills { min-width: 0; margin: 0; padding: 0; border: 0; }
+.setup-pills legend { margin: 0 0 8px; padding: 0; }
+.setup-pills > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup-pills label { position: relative; }
+.setup-pills input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.setup-pills label > span:last-child { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--md-border-strong); border-radius: 999px; color: var(--md-ink); font-size: 15.5px; font-weight: 600; }
+.setup-pills input:hover + span { border-color: var(--md-primary); }
+.setup-pills input:checked + span { border-color: var(--md-primary); background: var(--md-primary); color: var(--md-primary-ink); }
+.setup-pills input:focus-visible + span { outline: 3px solid var(--md-focus-ring); outline-offset: 2px; }
+html body.unified-shell #application-path .setup-error:not([hidden]) { margin: 0; color: var(--md-danger); font-size: 15px; font-weight: 600; }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.setup-preview { display: grid; align-content: start; gap: 6px; padding: 28px 26px; border-inline-start: 1px solid var(--md-border); }
+html body.unified-shell #application-path .setup-preview p { margin: 0; color: var(--md-ink-secondary); font-size: 14.5px; line-height: 1.6; }
+html body.unified-shell #application-path .setup-preview .setup-count { color: var(--md-ink); font-size: 16px; font-weight: 600; }
+.setup-count strong { display: block; font-size: 52px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.setup-preview ul { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.setup-preview li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--md-border); }
+.setup-preview li strong { font-size: 14.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.setup-preview li small { color: var(--md-muted); font-size: 13px; }
+.first-steps-other { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; }
+html body.unified-shell #application-path .first-steps-other > :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--md-primary); font: 600 15px/1.4 var(--md-font-ui); text-decoration: none; cursor: pointer; }
+html body.unified-shell #application-path .first-steps-other > :is(a, button):hover { text-decoration: underline; }
+
+/* the saved conditions as one line, here and above the recommendations */
+.condition-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 10px 12px 10px 20px; color: var(--md-ink); font-family: var(--md-font-ui); }
+.condition-line-title { font-size: 15px; font-weight: 700; }
+/* the line before the first fact of every row is cut off with the list's own edge */
+.condition-line ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0 0 0 -13px; padding: 0; clip-path: inset(0 0 0 13px); list-style: none; }
+.condition-line li { padding-inline: 12px; border-inline-start: 1px solid var(--md-border-strong); color: var(--md-ink-secondary); font-size: 15px; line-height: 1.5; }
+html[data-skin="metro"] body.unified-shell :is(#application-path, #application-workspace) .condition-line > ul + .secondary-button { min-height: 44px; padding: 0 18px; border: 1px solid var(--md-border-strong); border-radius: 12px; background: var(--md-card); color: var(--md-ink); font-size: 15px; font-weight: 600; }
+
+.fit-card { display: grid; gap: 14px; padding: 24px 30px 14px; }
+.fit-list { margin: 0; padding: 0; list-style: none; }
+.fit-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--md-border); }
+.fit-school { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+html body.unified-shell #application-path .fit-school button { min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--md-ink); font: 600 16.5px/1.45 var(--md-font-ui); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+html body.unified-shell #application-path .fit-school button:hover { color: var(--md-primary); text-decoration: underline; }
+.fit-school small { color: var(--md-muted); font-size: 14px; line-height: 1.5; }
+.fit-school small span:not(:empty) { margin-inline-end: 10px; color: var(--md-ink-secondary); font-weight: 600; }
+html body.unified-shell #application-path .fit-list .favorite-toggle { border: 0; background: none; box-shadow: none; }
+
+html body.unified-shell #application-workspace .advisor-layout.is-folded { grid-template-columns: minmax(0, 1fr); }
+.advisor-layout.is-folded > #advisor-form { display: none; }
+.advisor-layout.is-folded #advisor-assistant[data-state="success"] { display: none; } /* the schools say it */
+/* the results are cards on the page, not cards inside a card without a margin */
+html body.unified-shell #application-workspace #advisor-result { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html body.unified-shell #application-workspace #advisor-result-content { gap: 16px; }
+html body.unified-shell #application-workspace #advisor-result-content > :is(p, .advisor-result-section) { margin: 0; padding: 20px 24px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); }
+html body.unified-shell #application-workspace #advisor-result-content .advisor-result-section .concise-heading { padding-inline: 0; }
+html body.unified-shell #application-workspace .advisor-qualification > span { background: var(--md-accent); color: var(--md-ink); font-size: 13.5px; }
+
+@media (max-width: 900px) {
+  .setup-card { grid-template-columns: minmax(0, 1fr); }
+  .setup-preview { padding: 18px 20px 20px; border-inline-start: 0; border-top: 1px solid var(--md-border); }
+  .setup-count strong { display: inline; margin-inline-end: 6px; font-size: 30px; }
+}
+@media (max-width: 760px) {
+  .first-steps-journey { justify-content: space-between; gap: 6px; font-size: 13px; }
+  .first-steps-journey li { flex-direction: column; gap: 4px; }
+  .first-steps-journey li + li::before { content: none; }
+  .setup-form { padding: 20px 18px 22px; }
+  .setup-actions .next-action { flex: 1; }
+  .condition-line { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 12px 14px 18px; }
+  .condition-line ul { grid-row: 2; grid-column: 1 / -1; }
+  .fit-card { padding: 20px 18px 8px; }
+  .fit-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fit-list li > [data-path-target] { grid-column: 1 / -1; }
+}
+
+/* a message in place of the page: loading, or what went wrong */
 html body.unified-shell.member-space #application-path .ap-empty { justify-items: start; gap: 10px; padding: 28px 30px 30px; border: 1px solid var(--md-border); border-radius: var(--md-radius-box); background: var(--md-card); text-align: start; }
 html body.unified-shell.member-space #application-path .ap-empty > svg { width: 34px; height: 34px; }
 html body.unified-shell.member-space #application-path .ap-empty > p { margin: 0; font-size: 22px; font-weight: 700; }

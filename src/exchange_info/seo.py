@@ -390,7 +390,7 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
             parts = [
                 lucide_marker,
                 picker_match.group(0),
-                '<script src="/static/home-pre-app.bundle.js?v=20261230-rise-1" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20261231-steps-1" defer></script>',
                 app_match.group(0),
                 '<script src="/static/vendor/cobe/0.6.4/cobe.min.js" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261213-wave1a-1" defer></script>',

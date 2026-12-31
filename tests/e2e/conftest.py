@@ -547,6 +547,11 @@ def expand_details(page: Page, selector: str) -> None:
         panel.locator(":scope > summary").click()
 
 
+def open_saved_conditions(page: Page) -> None:
+    """推薦學校 shows saved conditions as one line above the results; the form opens from 修改."""
+    page.locator("#advisor [data-conditions-open]").click()
+
+
 def enter_public_site(page: Page, live_server: LiveServer, route: str = "home", *, view: str | None = None, home_school: str | None = None) -> None:
     page.add_init_script(
         "window.sessionStorage.setItem('exchange-guide-browse-first', '1')"
