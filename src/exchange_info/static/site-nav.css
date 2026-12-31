@@ -211,6 +211,22 @@ html:not([data-theme="dark"]) body:is(.member-space, .gate-sky-on) #glass-naviga
   body.is-signed-in #glass-navigation#glass-navigation#glass-navigation #account-button { padding: 0 5px !important; }
 }
 
+/* In the member space the bar is as wide as the frame under it, and starts with the button that folds the side menu.
+   The button stands over the menu's own column of icons. */
+#glass-navigation .rail-fold { display: none; }
+@media (min-width: 1024px) {
+  html body.unified-shell.member-space #glass-navigation#glass-navigation#glass-navigation.glass-navigation-rail { inset-inline: max(8px, calc(50% - 748px)) !important; padding: 0 8px 0 10px !important; }
+  body.member-space #glass-navigation#glass-navigation#glass-navigation .rail-fold {
+    display: grid; place-items: center; flex: none; order: 0; box-sizing: border-box; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; color: var(--bar-ink) !important; cursor: pointer; transform: none !important; transition: background-color 160ms ease;
+  }
+  body.member-space #glass-navigation#glass-navigation#glass-navigation .rail-fold:hover { background: var(--bar-hover) !important; }
+  body.member-space #glass-navigation#glass-navigation#glass-navigation .rail-fold svg { width: 22px; height: 22px; color: inherit; }
+  html body.unified-shell.member-space #glass-navigation#glass-navigation#glass-navigation .uniway-header-brand { margin-left: 4px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.member-space #glass-navigation#glass-navigation#glass-navigation .nav-pill { left: 216px; }
+}
+
 /* The five-colour band belonged to the light bar. */
 html[data-skin="metro"] body.unified-shell:not(#none#none#none#none)::before { content: none; }
 

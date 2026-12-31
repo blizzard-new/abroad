@@ -9540,6 +9540,16 @@ const toggle = $(".member-rail-toggle", rail());
 toggle?.setAttribute("aria-expanded", "false");
 rail()?.classList.remove("is-open");
 }
+const FOLD_KEY = "uniway-member-rail";
+let folded = false;
+try { folded = localStorage.getItem(FOLD_KEY) === "folded"; } catch {   }
+function renderFold() {
+document.body.classList.toggle("rail-folded", folded);
+const button = $("#rail-fold");
+button?.setAttribute("aria-expanded", String(!folded));
+button?.setAttribute("title", folded ? "展開選單" : "收起選單");
+}
+renderFold();
 function renderRail() {
 const node = rail();
 if (!node) return;
@@ -9589,6 +9599,12 @@ renderGate();
 document.addEventListener("click", async (event) => {
 const auth = event.target.closest("[data-gate-auth]");
 if (auth) return openAuthDialog(auth.dataset.gateAuth, { reason: gateReason() });
+if (event.target.closest("#rail-fold")) {
+folded = !folded;
+try { localStorage.setItem(FOLD_KEY, folded ? "folded" : "open"); } catch {   }
+renderFold();
+return;
+}
 const toggle = event.target.closest(".member-rail-toggle");
 if (toggle) {
 const open = toggle.getAttribute("aria-expanded") !== "true";
