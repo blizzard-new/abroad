@@ -1640,9 +1640,13 @@ def register_tools_and_data_routes(
             for r in top5_schools
         )
 
+        data_hub_conclusion = (
+            f"彙整全台 {overview['university_count']} 所大學、{overview['unique_foreign_institutions']:,} 所去重海外合作校與"
+            f" {overview['unique_countries']} 國公開數據，實際資格以各校官方公告為準。"
+        )
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod, conclusion_override=data_hub_conclusion)}
 
 <section class="uw-kpi-grid" aria-label="公開資料庫規模">
   <div class="uw-kpi-box uw-kpi-highlight">
@@ -1885,9 +1889,14 @@ def register_tools_and_data_routes(
             f"・合作校頁面數前三名：{top3_ov_str}（合作校數不等於當期開放名額）。"
         )
 
+        ov_conclusion = (
+            f"統計全台 {overview['university_count']} 校（公立 {overview['public_count']}、私立 {overview['private_count']}）共"
+            f" {overview['unique_foreign_institutions']:,} 所海外合作校與國家分布，實際以各校官方公告為準。"
+        )
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_mod, conclusion_override=ov_conclusion)}
 
 <section class="uw-tool-card" aria-labelledby="overview-filter-heading">
   <div class="uw-tool-header">
@@ -2087,9 +2096,13 @@ def register_tools_and_data_routes(
             f"・收件高峰月份：{peak_str}（每筆附國際處官方簡章連結，支援一鍵匯入倒推時程）。"
         )
 
+        dl_conclusion = (
+            f"彙整全台 {len(all_rows)} 所大學交換申請截止日與簡章連結，目前受理及即將開放 {active_dl_count} 校，實際期限以各校官方公告為準。"
+        )
+
         body = f"""<h1>{escape(spec.h1)}</h1>
 {_render_switcher(spec.path)}
-{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_checked)}
+{render_core_summary_and_citation_box(settings.origin, spec, checked_date=latest_checked, conclusion_override=dl_conclusion)}
 
 <section class="uw-tool-card" aria-labelledby="dl-filter-heading">
   <div class="uw-tool-header">

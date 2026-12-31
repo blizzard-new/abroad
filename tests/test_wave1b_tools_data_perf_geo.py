@@ -165,11 +165,11 @@ def test_all_28_pages_sub_300ms_and_full_wave1b_geo_contract(warmed_client, path
 
     soup = BeautifulSoup(resp.text, "html.parser")
 
-    # 1. Meta description strictly 60-140 chars and mentions 免登入
+    # 1. Meta description strictly 115-155 chars and mentions 免登入
     meta_desc = soup.select_one('meta[name="description"]')
     assert meta_desc is not None
     desc = meta_desc.get("content", "")
-    assert 60 <= len(desc) <= 140, f"{path} meta description length {len(desc)} outside 60..140"
+    assert 115 <= len(desc) <= 155, f"{path} meta description length {len(desc)} outside 115..155"
     assert "免登入" in desc, f"{path} meta description missing 免登入"
 
     # 2. Top-of-page TL;DR bar + citation box BEFORE primary tool/hub card

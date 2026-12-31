@@ -102,7 +102,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換免費工具總覽",
         title="交換學生免費實用工具箱｜19 款免登入學分、GPA、語檢、預算、匯款與時程試算｜UniWay",
         h1="交換學生免費工具箱",
-        description="免登入一站使用 19 款交換學生免費工具，涵蓋歐洲 ECTS 學分、台灣大學 GPA 與巴伐利亞公式、語檢對照全台 80 校門檻、12 國預算、住宿跨國匯款與 .ics 倒推時程。",
+        description="免登入一站使用 19 款交換學生免費工具，涵蓋歐洲 ECTS 學分、台灣大學 GPA 與巴伐利亞公式、語檢對照全台 80 校門檻、12 國預算、住宿費跨國匯款比價、姊妹校 PK 與 .ics 倒推時程，瀏覽器即時運算不留個資，實際規定以各校官方公告為準。",
         core_conclusion="免登入整合 19 款交換工具，涵蓋學分、GPA、語檢、預算、住宿匯款與時程試算，實際規定以各校最新官方公告為準。",
     ),
     "/tools/ects-credit-converter": PageMetaSpec(
@@ -112,7 +112,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="ECTS 學分換算器",
         title="歐洲 ECTS 學分換算器｜台灣、美國、日本學分對照與最低修課試算｜UniWay",
         h1="歐洲 ECTS 學分換算器",
-        description="免登入即時換算歐洲 ECTS 與台灣學分、美國學期／學季制及日本単位，內建 25–30 小時學習量與母校最低修課門檻試算，一鍵複製結果與分享連結。",
+        description="免登入即時換算歐洲 ECTS 與台灣學分（常見 2 ECTS 折算 1 學分）、美國學期與學季制及日本単位，自動估算 25–30 小時學習量與母校最低修課門檻緩衝課數，支援一鍵複製純文字與 Markdown 結果，實際抵免以各校官方公告為準。",
         core_conclusion="歐洲全日制一學期標準為 30 ECTS，台灣與美國多以 2 ECTS 折算 1 學分，實際抵免以各校最新官方公告為準。",
     ),
     "/tools/gpa-converter": PageMetaSpec(
@@ -122,7 +122,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="台灣大學 GPA 換算器",
         title="台灣大學 GPA 換算器｜百分制 ↔ 4.0 ↔ 4.3 與德國巴伐利亞公式試算｜UniWay",
         h1="台灣大學 GPA 換算器",
-        description="免登入即時換算台灣各大學百分制、4.3 制與 4.0 制 GPA，內建德國交換必備巴伐利亞公式（1.0–4.0 制）與多科目學分加權精算表，支援一鍵複製結果。",
+        description="免登入即時換算台灣各大學百分制、4.3 制與 4.0 制 GPA，內建德國交換必備巴伐利亞公式（1.0 最優至 4.0 及格，截斷取小數第一位）與多科目學分加權精算表，附常見等第對照與一鍵分享結果，實際採計標準以各校最新官方公告為準。",
         core_conclusion="出國交換常需將台灣百分制或 4.3 制換算為 4.0 制與德國巴伐利亞公式分數，實際採計標準以各校最新官方公告為準。",
     ),
     "/tools/language-score-converter": PageMetaSpec(
@@ -132,7 +132,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="語言檢定換算與選校查詢",
         title="語言檢定分數換算器｜IELTS・TOEFL・TOEIC・CEFR・JLPT 對照與合作校查詢｜UniWay",
         h1="語言檢定換算與選校查詢",
-        description="免登入對照 IELTS、TOEFL iBT、TOEIC、CEFR 與日檢 JLPT 級距，連動全台 80 所台灣母校資料庫即時統計明確列載達標的海外合作校數量與清單。",
+        description="免登入對照 IELTS 雅思、TOEFL iBT 托福、TOEIC 多益、CEFR 分級與日檢 JLPT N1–N5，連動全台 80 所台灣母校資料庫即時統計明確列載達標之海外合作校數量與清單，不推論未公告標準，實際資格以各校官方公告為準。",
         core_conclusion="提供雅思、托福、多益、CEFR 與日檢分數對照，並連動 80 校資料庫篩選合作校門檻，實際資格以各校最新官方公告為準。",
     ),
     "/tools/exchange-budget-calculator": PageMetaSpec(
@@ -142,7 +142,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換學生預算試算器",
         title="交換學生一學期預算試算器｜12 國費用模板與 ±10% 匯率波動情境｜UniWay",
         h1="交換學生預算試算器",
-        description="免登入套用日、韓、德、法、英、美等 12 國模板，估算一學期住宿、伙食、交通、機票簽證醫保與獎學金折抵，自動試算 ±10% 匯率波動並支援一鍵複製明細。",
+        description="免登入套用日、韓、德、法、英、美、荷、捷、星、澳、加、西 12 國模板，分列一學期住宿、伙食、交通、機票簽證醫保與獎學金折抵，即時計算 ±10% 匯率波動對淨自備款影響與緊急預備金建議，支援一鍵複製明細，實際收費以各校官方公告為準。",
         core_conclusion="交換學生預算應分列月生活費、機票簽證保險與正負 10% 匯率波動緩衝並扣除補助，實際收費標準以各校最新官方公告為準。",
     ),
     "/tools/timeline-generator": PageMetaSpec(
@@ -152,7 +152,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換申請倒推時程產生器",
         title="交換學生申請倒推時程表產生器｜全台 80 校截止日連動與 .ics 行事曆下載｜UniWay",
         h1="交換申請倒推時程產生器",
-        description="免登入連動全台 80 所台灣母校截止日紀錄與出發學期，自動倒推語檢、推薦信、讀書計畫與送件等 8 個準備節點，支援下載 .ics 行事曆與複製時程文字。",
+        description="免登入連動全台 80 所台灣母校截止日紀錄與出發學期，自動倒推語檢應考、選校盤點、教授推薦信、讀書計畫、歷年成績單、校內送件與姊妹校網報等 8 個準備節點，支援下載標準 .ics 行事曆與一鍵複製時程文字，實際期限以各校官方公告為準。",
         core_conclusion="選定母校與出發學期即可自動倒推語檢、推薦信、讀書計畫與校內送件節點並匯出行事曆，實際截止期限以各校最新官方公告為準。",
     ),
     "/tools/partner-compare": PageMetaSpec(
@@ -162,7 +162,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="姊妹校並排 PK 比較器",
         title="海外姊妹校並排 PK 比較器｜語言門檻、名額狀態、學期與生活費對照｜UniWay",
         h1="海外姊妹校並排 PK 比較器",
-        description="免登入從全台 80 校真實資料庫挑選 2 至 3 所海外姊妹校並排 PK 語檢門檻、名額狀態、可申請學制、學期與當地生活費，支援複製比較摘要與下載圖卡。",
+        description="免登入從全台 80 校真實合作資料庫挑選 2 至 3 所海外姊妹校並排 PK 語言檢定門檻、當期名額狀態、可申請學制、研修學期、當地月生活費參考與官方來源連結，支援下載 PNG 比較圖卡與一鍵複製摘要，實際資格與名額以各校最新官方公告為準。",
         core_conclusion="免登入並排比較二至三所海外姊妹校之語言門檻、名額狀態、學期與生活費參考，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/military-service-exit-checker": PageMetaSpec(
@@ -172,7 +172,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="役男出境交換檢查器",
         title="台灣男生役男出境交換時程與文件檢查器｜專案核准 vs 短期出境對照｜UniWay",
         h1="役男出境交換時程與文件檢查器",
-        description="免登入輸入出返國日期自動核算停留天數，對照 4 個月內短期出境與學校推薦出國交換專案核准差異、必備文件與倒推節點，並支援下載 .ics 行事曆。",
+        description="免登入輸入台灣男生役齡身分與出返國日期，即時核算境外停留天數並判定適用 4 個月內線上短期出境或學校推薦出國交換專案核准程序，自動列出必備申請文件、母校造冊倒推節點與 .ics 行事曆下載，實際規定以內政部役政司與各校最新官方公告為準。",
         core_conclusion="依出返國日期區分四個月內短期出境與學校推薦交換專案核准程序及必備文件，實際規定以內政部役政司與各校最新官方公告為準。",
     ),
     "/tools/scholarship-finder": PageMetaSpec(
@@ -182,7 +182,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換獎學金快速篩選器",
         title="交換學生獎學金與補助資格篩選器｜學海飛颺、學海惜珠、JASSO 與各國補助｜UniWay",
         h1="交換獎學金與補助資格篩選器",
-        description="免登入依學籍國籍身分、交換地區與研修期程，即時篩選教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+ 與 80 校校內補助。",
+        description="免登入依中華民國國籍與學籍身分、交換目的地及期程，即時篩選教育部學海飛颺、學海惜珠、日本 JASSO、台灣交流協會、韓國 GKS、德國 DAAD、歐盟 Erasmus+ 與全台 80 校校內交換補助資格與兼領提醒，實際以官方公告為準。",
         core_conclusion="依學籍身分、交換地區與期程快速篩選教育部學海系列、外國政府與校內補助方案，實際資格與金額以各校最新官方公告為準。",
     ),
     "/data": PageMetaSpec(
@@ -192,7 +192,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="台灣交換公開數據總覽",
         title="台灣大學生出國交換公開數據中心｜全台 80 校合作規模與截止日統計｜UniWay",
         h1="台灣交換公開數據總覽",
-        description="免登入查閱 8 頁年度公開交換數據庫，自動彙整全台 80 所公私立大學合作校規模、逾 5,000 所海外大學、12 國預算、語言門檻統計與校內申請截止日。",
+        description="免登入查閱 8 份年度台灣交換學生公開數據報告，由全台 80 所公私立大學官方簡章自動彙整逾 5,000 所去重海外合作大學、117 國分布、12 國學期預算、語言門檻分數段與校內截止日，每筆附來源與 JSON 公開 API，實際以各校官方公告為準。",
         core_conclusion="公開數據頁自動彙整全台 80 所大學海外合作校規模、國家分布與校內截止日，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/taiwan-exchange-overview": PageMetaSpec(
@@ -202,7 +202,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台 80 校交換資源總覽表",
         title="全台 80 所大學交換資源總覽表｜各校海外姊妹校數、國家數與語檢門檻統計｜UniWay",
         h1="全台 80 所大學交換資源總覽",
-        description="免登入比較全台 80 所公私立大學之海外合作校去重頁面數、涵蓋國家地區數、托福／雅思／多益／日檢門檻列載分布與國際處官方來源連結。",
+        description="免登入並排比較全台 80 所公私立大學出國交換資源總覽表，完整統計各校海外合作校去重頁面數、涵蓋國家地區數與托福、雅思、多益、日檢門檻列載分布，支援關鍵字搜尋、公私立篩選排序與國際處官方來源查核，實際資格與名額以各校最新官方公告為準。",
         core_conclusion="由資料庫自動統計全台 80 所大學海外合作校數、涵蓋國家與語檢門檻分布，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/deadlines": PageMetaSpec(
@@ -212,7 +212,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台 80 校交換截止日總表",
         title="全台 80 校交換學生校內申請截止日行事曆總表｜依月份與學校查詢｜UniWay",
         h1="全台 80 校交換申請截止日總表",
-        description="免登入查詢全台 80 所大學出國交換校內甄選截止日、1–12 月份分布、受理狀態與國際處官方簡章連結，支援關鍵字篩選與一鍵帶入倒推時程表。",
+        description="免登入查詢全台 80 所公私立大學出國交換校內甄選截止日行事曆總表，完整整理 1 至 12 月收件高峰分布、受理中與待確認狀態、梯次資訊與國際處官方簡章連結，支援依月份狀態即時篩選並一鍵帶入倒推時程表，實際申請期限以各校最新官方公告為準。",
         core_conclusion="彙整全台 80 所大學校級交換線上申請期限、送件狀態與國際處官方簡章連結，實際資格、名額與期限以各校最新官方公告為準。",
     ),
     "/data/language-requirements": PageMetaSpec(
@@ -222,7 +222,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="交換語言門檻大調查",
         title="台灣交換學生語言門檻大調查｜多益・雅思・托福・日檢各分數段可申請校數｜UniWay",
         h1="交換語言門檻各分數段統計",
-        description="免登入查詢全台 80 所大學海外合作校真實門檻統計，完整呈現多益 750/800/860、雅思 6.0/6.5、托福 79/88 與日檢 N2/N1 各分數段明確達標校數。",
+        description="免登入查閱全台 80 所大學海外合作校真實語言門檻大調查，完整統計多益 750／800／860、雅思 6.0／6.5、托福 79／88、CEFR 與日檢 N2／N1 各分數段明確達標頁數與去重外校數，不推論未公告標準，實際以各校官方公告為準。",
         core_conclusion="統計全台 80 所大學海外合作校於多益、雅思、托福、CEFR 與日檢各分數段列載校數，實際資格以各校最新官方公告為準。",
     ),
     "/data/top-partner-universities": PageMetaSpec(
@@ -232,7 +232,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="全台締約海外名校 Top 50",
         title="全台最多台灣大學簽約的海外名校 Top 50｜跨校合作排行與母校連結｜UniWay",
         h1="全台締約最多海外姊妹校 Top 50",
-        description="免登入查閱全台 80 所公私立大學跨校歸併排行，揭曉最多台灣大學簽約之海外姊妹校前 50 名、當期開缺校數、國家篩選與各台灣母校方案直達連結。",
+        description="免登入查閱全台 80 所公私立大學跨校歸併排行，揭曉最多台灣大學締約之海外姊妹校 Top 50 名單、跨校共同締約總數、當期列載校數、國家與校名即時篩選，以及各台灣母校合作方案與國際處官方來源直達連結，實際資格與名額以各校最新官方公告為準。",
         core_conclusion="依全台 80 所大學公開名單統計締約校數最多之海外大學 Top 50 排行，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/test-validity-checker": PageMetaSpec(
@@ -242,7 +242,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="語檢成績效期檢查器",
         title="語言檢定成績效期檢查器｜托福・雅思・多益 2 年效期與提名日比對｜UniWay",
         h1="語言檢定成績效期檢查器",
-        description="免登入輸入托福、雅思或多益考試日期，連動全台 80 校截止日自動比對母校收件日與海外姊妹校提名網報日之 2 年效期，並試算成績單寄送緩衝天數。",
+        description="免登入輸入托福 TOEFL iBT、雅思 IELTS、多益 TOEIC 或日檢考試日期，連動全台 80 校校內收件日自動比對母校截止與海外姊妹校提名網報之 2 年成績效期，並試算官方成績單寄送緩衝天數，提早避開過期風險，實際以各校官方公告為準。",
         core_conclusion="依考試日期自動比對母校校內截止日與姊妹校提名日之兩年效期及寄送緩衝，實際規定以各校最新官方公告為準。",
     ),
     "/tools/eligibility-matcher": PageMetaSpec(
@@ -252,7 +252,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="30 秒交換選校雷達",
         title="30 秒交換選校雷達｜母校＋語檢＋GPA＋預算＋洲別免登入即時篩選｜UniWay",
         h1="30 秒交換選校雷達",
-        description="免登入選擇台灣母校並輸入語言檢定分數、GPA、學期預算上限與目標洲別，30 秒從全台 80 校真實資料庫篩選明確列載達標之海外合作校與各洲分布。",
+        description="免登入選擇就讀之台灣母校並輸入語言檢定分數、GPA、學期預算上限與目標洲別，30 秒從全台 80 校真實合作校資料庫篩選出明確列載達標之海外姊妹校與五大洲分布統計，並支援一鍵帶入並排 PK 比較與複製摘要，實際資格與名額以各校最新官方公告為準。",
         core_conclusion="結合就讀母校、語言檢定成績、GPA、預算上限與洲別即時篩選資料庫合作校，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/reverse-partner-search": PageMetaSpec(
@@ -262,7 +262,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="海外名校反查器",
         title="海外名校反查器｜輸入國外大學反查台灣哪些大學有簽交換與門檻｜UniWay",
         h1="海外姊妹校締約母校反查器",
-        description="免登入輸入早稻田、慕尼黑工大、延世、烏特勒支等海外校名，即時反查全台 80 所公私立大學中哪幾所母校列載交換合作、當期名額狀態與語檢門檻。",
+        description="免登入輸入早稻田、慕尼黑工大、延世、烏特勒支等中英文海外大學校名，即時反查全台 80 所公私立大學中哪幾所台灣母校列載交換合作、當期名額狀態、語言檢定門檻與跨校門檻總表，並附各母校官方簡章直達連結，實際資格與名額以各校最新官方公告為準。",
         core_conclusion="輸入海外大學名稱即可反查全台 80 所大學中哪些台灣母校列載合作關係與門檻，實際資格與名額以各校最新官方公告為準。",
     ),
     "/tools/preference-ranker": PageMetaSpec(
@@ -272,7 +272,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="志願序風險檢查器",
         title="交換學生志願序風險配比檢查器｜夢幻・落點・保底排序與零名額提醒｜UniWay",
         h1="交換志願序風險配比檢查器",
-        description="免登入排入母校 5 組海外交換志願並標記夢幻、落點與保底層級，即時檢查零名額、待確認、高門檻集中與志願倒掛風險，支援上下調整與複製清單。",
+        description="免登入從全台 80 校真實名單排入母校 5 組海外交換志願並標記夢幻衝刺、務實落點與保底安心層級，即時偵測零名額、未開放、待確認、缺少保底與志願倒掛等配比風險，支援上下調整排序、複製志願清單與分享組合連結，實際名額以各校最新官方公告為準。",
         core_conclusion="依夢幻、落點與保底層級檢視交換志願序排序，即時標示零名額、待確認與高門檻集中風險，實際名額以各校最新官方公告為準。",
     ),
     "/tools/fx-budget-planner": PageMetaSpec(
@@ -282,7 +282,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="外幣分批換匯計算機",
         title="外幣換匯分批成本與交換資金缺口計算機｜日圓・歐元・美元批次均價｜UniWay",
         h1="外幣換匯分批成本與資金缺口計算機",
-        description="免登入記錄已分批換入的日圓、歐元、美元、韓元或英鎊金額與匯率，自動核算持有外幣加權均價、尚缺金額與 -5% 至 +10% 匯率變動下所需台幣。",
+        description="免登入記錄已分批換入的日圓 JPY、歐元 EUR、美元 USD、韓元 KRW 或英鎊 GBP 金額與成交匯率，自動核算持有外幣加權均價、尚缺資金缺口與 -5% 至 +10% 匯率變動下補齊所需台幣總成本，實際牌告匯率以各銀行官方公告為準。",
         core_conclusion="彙算已換外幣批次均價與尚缺交換資金之台幣需求，並試算匯率波動對總自備款影響，實際收費標準以各校最新官方公告為準。",
     ),
     "/tools/housing-remittance-calculator": PageMetaSpec(
@@ -292,7 +292,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="住宿費跨國匯款試算器",
         title="交換學生住宿費如何付？跨國匯款管道與手續費總成本試算｜UniWay",
         h1="交換學生住宿費繳費管道與跨國匯款試算器",
-        description="免登入比較交換學生住宿費 4 種付款方式：銀行電匯、海外刷卡、Flywire 類平台與落地現金，即時試算手續費、匯差與實付台幣總成本，附押金防詐 5 項檢查表與一次繳清／分月繳差額。",
+        description="免登入比較交換學生住宿費 4 種付款方式：銀行電匯 SWIFT、海外刷卡、Flywire 類平台與落地現金，即時試算手續費、匯差與實付台幣總成本，對照一次繳清與分月繳差額並附押金防詐 5 項檢查表，實際匯率與費率以各銀行及學校最新官方公告為準。",
         core_conclusion="免登入比較銀行電匯、海外刷卡、第三方繳費平台與落地現金四管道手續費與匯差，實付費率以各銀行公告為準。",
     ),
     "/tools/deadline-timezone-converter": PageMetaSpec(
@@ -302,7 +302,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="跨時區截止時間換算器",
         title="海外交換截止時間跨時區＋夏令時間換算器｜歐美日韓轉台灣時間｜UniWay",
         h1="海外截止時間跨時區與夏令時間換算器",
-        description="免登入輸入海外姊妹校網報或宿舍申請截止時刻，自動套用歐美、英國與澳洲冬夏令時間（DST）規則換算準確台灣時間與提前 24 小時安全送件線。",
+        description="免登入輸入海外姊妹校網報、提名或宿舍申請截止時間，自動套用歐洲、英國、美加、日韓與澳洲 IANA 冬夏令時間（DST）規則換算精準台灣時間（UTC+8），並標示提前 24 小時安全送件線避開時差錯過，實際申請期限以各校最新官方公告為準。",
         core_conclusion="自動依海外姊妹校時區與冬夏令時間規則換算正確台灣截止時刻，並標示安全送件緩衝時間，實際期限以各校最新官方公告為準。",
     ),
     "/tools/application-checklist": PageMetaSpec(
@@ -312,7 +312,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="申請與行前核對清單",
         title="交換學生申請文件與行前必備核對清單產生器｜依國家與階段列印 PDF｜UniWay",
         h1="交換申請文件與行前必備核對清單",
-        description="免登入依交換國家、三階段申請進度（校內甄選／姊妹校網報／簽證行前）與役男身分動態產出文件檢核表，支援瀏覽器本機暫存勾選進度與列印 PDF。",
+        description="免登入依日、韓、德、法、英、美、荷等交換目的地國家、校內甄選／姊妹校網報／簽證行前三階段申請進度與在學役男身分，動態產出申請文件與行前必備核對清單，支援瀏覽器本機暫存勾選進度與一鍵列印存成 PDF，實際應繳文件以各校最新官方公告為準。",
         core_conclusion="依交換目的地國家與申請階段整理校內甄選、姊妹校網報及簽證行前必備文件清單並支援列印，實際規定以各校最新官方公告為準。",
     ),
     "/tools/study-plan-checker": PageMetaSpec(
@@ -322,7 +322,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="英文讀書計畫體檢器",
         title="交換學生英文讀書計畫（Study Plan）結構與字數體檢器｜四大要素檢查｜UniWay",
         h1="英文讀書計畫結構與字數體檢器",
-        description="免登入且草稿僅於本機運算不留存，貼上英文或中文交換讀書計畫即時檢查字數上限、段落配置、句長可讀性，以及動機、選課、學術背景與返國四大要素。",
+        description="免登入且草稿僅於本機瀏覽器運算絕不留存，貼上英文或中文交換讀書計畫（Study Plan）即時檢查字數上限、段落配置、英文平均句長可讀性，以及交換動機、目標選課對應、學術背景與返國抵免規劃四大核心要素，實際格式要求以各校最新官方公告為準。",
         core_conclusion="即時統計英文讀書計畫字數、段落數與動機、課程對應、學術背景及返國規劃四大結構要素，實際格式以各校最新官方公告為準。",
     ),
     "/tools/fact-sheet-worksheet": PageMetaSpec(
@@ -332,7 +332,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="Fact Sheet 重點整理表",
         title="海外姊妹校 Fact Sheet 互動重點整理表｜12 項必讀欄位對照與匯出｜UniWay",
         h1="姊妹校 Fact Sheet 互動重點整理表",
-        description="免登入依提名截止日、單科語檢、選課限制、最低 ECTS、強制醫保與住宿申請等 12 項關鍵欄位逐一整理兩所海外姊妹校簡章，支援一鍵複製 Markdown 表格。",
+        description="免登入依提名截止日、語言單科門檻、學院選課限制、最低 ECTS 學分、強制醫保與宿舍登記等 12 項關鍵欄位逐一整理兩所海外姊妹校 Fact Sheet 簡章，支援一鍵匯出 Markdown 表格與列印核對，實際規定以各校官方公告為準。",
         core_conclusion="提供姊妹校簡章十二項關鍵欄位互動填寫與多校並排對照匯出，協助逐項核對門檻與期限，實際規定以各校最新官方公告為準。",
     ),
     "/tools/email-template-generator": PageMetaSpec(
@@ -342,7 +342,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="推薦信與國際處信件範本",
         title="交換學生推薦信邀約與國際處詢問信範本產生器｜中英雙語一鍵複製｜UniWay",
         h1="推薦信邀約與國際處詢問信範本產生器",
-        description="免登入輸入師長稱謂、修課成績、目標交換大學與截止日，一鍵產出中英雙語教授推薦信邀約信、禮貌提醒信及國內外國際處詢問信草稿並即時複製。",
+        description="免登入輸入師長稱謂、修課成績、目標海外交換大學與截止日期，一鍵產出中英雙語教授推薦信邀約信、禮貌提醒信及台灣與海外國際處詢問信範本草稿並即時複製，內附寄信提前時程與隨信附件檢核表，協助從容準備交換申請，實際規定以各校最新官方公告為準。",
         core_conclusion="依收件稱謂、修課名稱與截止日期產生中英雙語推薦信邀約及國際處詢問信草稿，實際規定以各校最新官方公告為準。",
     ),
     "/data/toeic-friendly-partners": PageMetaSpec(
@@ -352,7 +352,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="多益友善交換學校清單",
         title="只考多益也能申請的交換學校清單｜全台 80 校列載 TOEIC 門檻合作校｜UniWay",
         h1="採計多益（TOEIC）交換合作校公開清單",
-        description="免登入查詢全台 80 所公私立大學資料庫中明確列載多益（TOEIC）分數門檻之海外合作校清單，支援依台灣母校、600–860 分數上限與國家即時篩選。",
+        description="免登入查詢全台 80 所公私立大學資料庫中明確列載多益（TOEIC）分數門檻之海外交換合作校公開清單，完整統計列載方案筆數、涵蓋母校數與 600–860 分數上限篩選，並附各校門檻標示型態與官方簡章來源，實際資格以各校官方公告為準。",
         core_conclusion="篩選全台 80 所大學資料庫中明確列載 TOEIC 分數門檻之海外合作校與國家分布，實際資格以各校最新官方公告為準。",
     ),
     "/data/destination-costs": PageMetaSpec(
@@ -362,7 +362,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="各國交換預算與補助總表",
         title="熱門交換國家一學期預算與獎學金補助比較總表｜12 國生活費對照｜UniWay",
         h1="熱門交換國家一學期預算與官方補助比較總表",
-        description="免登入並排比較日、韓、德、法、英、美、荷、捷、星、澳、加、西 12 國一學期住宿、伙食、機票簽證、+10% 匯差緩衝與官方補助管道，含全台 80 校締約數。",
+        description="免登入並排比較日、韓、德、法、英、美、荷、捷、星、澳、加、西 12 國交換學生一學期住宿、伙食、交通、機票簽證醫保基準總費用與 +10% 匯差安全緩衝，同步列出全台 80 校各國締約海外大學數與可對接官方獎學金，實際收費標準以各校最新官方公告為準。",
         core_conclusion="並排比較十二個熱門交換國家一學期住宿、伙食、交通醫保預估費用與可對接官方獎助管道，實際收費標準以各校最新官方公告為準。",
     ),
     "/data/english-taught-partners": PageMetaSpec(
@@ -372,7 +372,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="歐陸日韓英語授課名校庫",
         title="歐陸與日韓「英語授課」交換名校資料庫｜免第二外語檢定合作校整理｜UniWay",
         h1="歐陸與日韓英語授課交換合作校資料庫",
-        description="免登入彙整日本、韓國、德國、法國、荷蘭、捷克、北歐等非英語系國家中，全台 80 校明確列載英語檢定門檻或英語授課組別之海外大學與締約母校清單。",
+        description="免登入彙整日本、韓國、德國、法國、荷蘭、捷克與北歐等非英語系國家中，全台 80 校明確列載英語檢定門檻或英語授課組別之海外合作大學資料庫，支援依國家、IELTS／TOEFL／TOEIC 門檻與校名篩選並直達締約母校頁，實際以官方公告為準。",
         core_conclusion="彙整非英語系國家中明確列載英語檢定門檻或英語授課交換方案之海外合作大學與締約母校，實際資格以各校最新官方公告為準。",
     ),
     "/data/scholarships-taiwan": PageMetaSpec(
@@ -382,7 +382,7 @@ WAVE1_SPECS: dict[str, PageMetaSpec] = {
         short_title="台灣交換獎學金總表",
         title="台灣交換學生獎學金與補助總表｜學海飛颺・惜珠・各國政府與 80 校補助｜UniWay",
         h1="台灣交換學生獎學金與各國補助總表",
-        description="免登入完整查詢教育部學海飛颺、學海惜珠、日本 JASSO、交流協會、韓國 GKS、歐盟 Erasmus+、德國 DAAD 與全台 80 所大學校內交換獎助資格及官方連結。",
+        description="免登入完整查詢台灣交換學生獎學金與各國補助總表，涵蓋教育部學海飛颺、學海惜珠、日本 JASSO、台灣交流協會、韓國 GKS、德國 DAAD、歐盟 Erasmus+ 與全台 80 所大學校內交換獎助資格、兼領規定及官方連結，實際以最新公告為準。",
         core_conclusion="彙整教育部學海系列、各國政府與全台 80 校交換獎助管道、申請身分條件及官方連結，實際資格以各校最新官方公告為準。",
     ),
 }
@@ -415,10 +415,185 @@ WAVE2_PATHS: tuple[str, ...] = (
 WAVE1_PATHS: tuple[str, ...] = tuple(WAVE1_SPECS.keys())
 
 for _path, _spec in WAVE1_SPECS.items():
+    if len(_spec.title) > 65:
+        raise ValueError(f"{_path} title length {len(_spec.title)} must be <= 65")
     if not (40 <= len(_spec.core_conclusion) <= 60):
         raise ValueError(f"{_path} core_conclusion length {len(_spec.core_conclusion)} must be 40..60")
-    if not (60 <= len(_spec.description) <= 140):
-        raise ValueError(f"{_path} description length {len(_spec.description)} must be 60..140")
+    if not (115 <= len(_spec.description) <= 155):
+        raise ValueError(f"{_path} description length {len(_spec.description)} must be 115..155")
+
+
+ORGANIZATION_DESCRIPTION = "UniWay 是獨立的交換學生資訊整理平台，並非大學或政府單位，不保證名額、錄取或補助。"
+
+ORGANIZATION_SOCIAL_PROFILES: tuple[str, ...] = (
+    "https://www.instagram.com/uniway.tw/",
+    "https://www.threads.com/@uniway.tw",
+    "https://www.youtube.com/@Uniway-k7k",
+)
+
+DATASET_TEMPORAL_COVERAGE = "2026/2027"
+
+
+def organization_schema(origin: str) -> dict[str, Any]:
+    """Complete Organization JSON-LD aligned with homepage #organization graph (logo + sameAs)."""
+    clean_origin = origin.rstrip("/")
+    return {
+        "@type": "Organization",
+        "@id": clean_origin + "/#organization",
+        "name": "UniWay",
+        "url": clean_origin + "/",
+        "description": ORGANIZATION_DESCRIPTION,
+        "logo": {
+            "@type": "ImageObject",
+            "url": clean_origin + "/static/assets/brand/apple-touch-icon.png",
+            "width": 180,
+            "height": 180,
+        },
+        "sameAs": list(ORGANIZATION_SOCIAL_PROFILES),
+    }
+
+
+WEBAPP_FEATURE_LISTS: dict[str, tuple[str, ...]] = {
+    "/tools": (
+        "整合 19 款台灣交換學生免登入免費換算與試算工具",
+        "涵蓋學分 GPA、全台 80 校語檢門檻、12 國預算、住宿匯款與 .ics 時程",
+        "支援無 JavaScript 伺服器完整輸出與一鍵複製純文字／Markdown 引用",
+    ),
+    "/tools/ects-credit-converter": (
+        "即時換算歐洲 ECTS、台灣學分、美國學期／學季制與日本単位",
+        "自動試算 25–30 小時總學習工作量與母校最低修課門檻緩衝課數",
+        "一鍵複製純文字與 Markdown 換算摘要及分享連結",
+    ),
+    "/tools/gpa-converter": (
+        "支援台灣百分制、4.3 制與 4.0 制 GPA 即時互轉",
+        "內建德國交換必備巴伐利亞公式（1.0–4.0 制截斷小數第一位）",
+        "提供多科目學分加權精算表與等第對照參考",
+    ),
+    "/tools/language-score-converter": (
+        "對照 IELTS、TOEFL iBT、TOEIC、CEFR 與日檢 JLPT 分數級距",
+        "即時連動全台 80 所台灣母校資料庫統計明確列載達標合作校數",
+        "區分明確達標、同級檢定與待確認條目，不推論未公告標準",
+    ),
+    "/tools/exchange-budget-calculator": (
+        "內建日、韓、德、法、英、美等 12 個熱門交換國家生活費模板",
+        "分列月生活費、機票簽證醫保一次性費用與獎學金折抵淨自備款",
+        "自動試算 ±10% 匯率波動敏感度情境與緊急預備金建議",
+    ),
+    "/tools/timeline-generator": (
+        "連動全台 80 所台灣母校校內交換截止日紀錄與出發學期",
+        "自動倒推語檢、選校、推薦信、讀書計畫與送件等 8 個準備節點",
+        "支援下載標準 RFC 5545 .ics 行事曆匯入 Google／Apple／Outlook",
+    ),
+    "/tools/partner-compare": (
+        "從全台 80 校真實資料庫挑選 2 至 3 所海外姊妹校並排比較",
+        "並排對照語言檢定門檻、當期名額狀態、可申請學制、學期與當地生活費",
+        "支援下載 PNG 並排比較圖卡與一鍵複製比較摘要",
+    ),
+    "/tools/military-service-exit-checker": (
+        "依出返國日期自動核算停留天數並判定 4 個月短期出境與專案核准差異",
+        "提供學校推薦出國交換專案核准必備文件與母校造冊倒推節點",
+        "支援下載專屬兵役核准倒推 .ics 行事曆與官方役政系統連結",
+    ),
+    "/tools/scholarship-finder": (
+        "依中華民國國籍學籍身分、交換地區與研修期程即時篩選官方補助",
+        "涵蓋學海飛颺、學海惜珠、日本 JASSO、韓國 GKS、德國 DAAD、歐盟 Erasmus+ 與 80 校校內補助",
+        "標示兼領限制與未納入原因，附各主辦單位官方連結",
+    ),
+    "/tools/test-validity-checker": (
+        "自動計算托福 TOEFL iBT、雅思 IELTS 與多益 TOEIC 兩年成績效期",
+        "連動全台 80 校截止日同步比對母校收件日與海外姊妹校提名網報日",
+        "試算官方成績單寄送緩衝天數並提早標示過期風險",
+    ),
+    "/tools/eligibility-matcher": (
+        "結合台灣母校、語言檢定分數、GPA、學期預算上限與目標洲別 30 秒快篩",
+        "即時回傳全台 80 校資料庫中明確列載達標合作校與五大洲分布",
+        "支援一鍵將達標合作校帶入姊妹校並排 PK 比較器",
+    ),
+    "/tools/reverse-partner-search": (
+        "輸入中英文海外大學校名反查全台 80 所大學哪些母校列載合作關係",
+        "同步呈現跨校締約總數、當期名額狀態與各母校語言門檻",
+        "直達跨校門檻總表與各母校國際處官方簡章連結",
+    ),
+    "/tools/preference-ranker": (
+        "從母校真實名單排入 5 組海外交換志願並標記夢幻、落點與保底層級",
+        "即時偵測零名額、未開放、待確認、缺少保底與志願倒掛風險",
+        "支援上下調整排序、複製志願清單與分享志願組合網址",
+    ),
+    "/tools/fx-budget-planner": (
+        "記錄日圓、歐元、美元、韓元、英鎊多批次已換匯金額與成交匯率",
+        "自動計算持有外幣加權均價、尚缺外幣資金缺口與進度百分比",
+        "提供 -5% 至 +10% 匯率變動情境試算補齊所需台幣總成本",
+    ),
+    "/tools/housing-remittance-calculator": (
+        "比較台灣銀行電匯 SWIFT、海外刷卡、Flywire 類平台與落地現金 4 管道實付台幣總成本",
+        "試算一次繳清與分月 2–10 期電匯累計手續費差額與隱形成本",
+        "支援 EUR、USD、JPY、KRW、GBP、AUD、CAD、SGD 8 種常用交換幣別",
+        "內建跨國匯住宿費與押金防詐 5 項互動檢查表",
+    ),
+    "/tools/deadline-timezone-converter": (
+        "依 IANA 時區資料庫自動判定歐美、英國與澳洲冬夏令時間（DST）",
+        "將海外姊妹校網報或宿舍申請截止時間精準換算為台灣時間（UTC+8）",
+        "自動標示提前 24 小時安全送件線，避開跨國時差錯過期限",
+    ),
+    "/tools/application-checklist": (
+        "依目的地國家、校內甄選／姊妹校網報／簽證行前三階段與役男身分動態產出核對清單",
+        "內建日、德、法、美等國簽證與財力證明重點項目",
+        "支援瀏覽器本機暫存勾選進度與一鍵列印存成 PDF",
+    ),
+    "/tools/study-plan-checker": (
+        "瀏覽器本機即時計算英文與中文交換讀書計畫字數、段落數與句長可讀性",
+        "檢查交換動機、修課規劃、學術背景與返國銜接四大核心結構要素",
+        "免登入且草稿不傳送伺服器留存，兼顧隱私與寫作效率",
+    ),
+    "/tools/fact-sheet-worksheet": (
+        "提供海外姊妹校 Fact Sheet 12 項關鍵條件並排整理欄位",
+        "涵蓋提名截止日、語言單科門檻、最低 ECTS、強制醫保與宿舍登記",
+        "支援一鍵匯出 Markdown 表格與列印核對",
+    ),
+    "/tools/email-template-generator": (
+        "即時產生中英雙語教授推薦信邀約信、禮貌提醒信與國內外國際處詢問信",
+        "套入師長稱謂、修課成績、目標交換大學與截止日一鍵複製",
+        "附寄信建議提前時程與隨信附件禮儀檢核表",
+    ),
+}
+
+DATASET_DISTRIBUTIONS: dict[str, tuple[tuple[str, str], ...]] = {
+    "/data": (
+        ("全台 80 校交換資料庫總體統計 JSON", "/api/public/stats/overview"),
+        ("UniWay 公開唯讀 API OpenAPI 3.1.0 規格 JSON", "/api/public/openapi.json"),
+    ),
+    "/data/taiwan-exchange-overview": (
+        ("全台 80 所台灣母校合作規模與來源清單 JSON", "/api/public/schools"),
+        ("全台 80 校交換資料庫總覽統計 JSON", "/api/public/stats/overview"),
+    ),
+    "/data/deadlines": (
+        ("全台 80 校交換校內申請截止日與簡章連結 JSON", "/api/public/deadlines"),
+    ),
+    "/data/language-requirements": (
+        ("語言檢定門檻與明確達標合作校篩選 JSON", "/api/public/partners/filter?test=ielts&score=6.5"),
+        ("全台 80 校交換資料庫總體統計 JSON", "/api/public/stats/overview"),
+    ),
+    "/data/top-partner-universities": (
+        ("跨校海外合作大學締約母校反查 JSON", "/api/public/partners/reverse-lookup"),
+        ("全台 80 校海外合作規模總覽 JSON", "/api/public/stats/overview"),
+    ),
+    "/data/toeic-friendly-partners": (
+        ("採計多益（TOEIC）門檻交換合作校篩選 JSON", "/api/public/partners/filter?test=toeic&score=800"),
+        ("全台 80 所台灣母校合作規模與來源清單 JSON", "/api/public/schools"),
+    ),
+    "/data/destination-costs": (
+        ("全台 80 校海外締約國家與合作規模統計 JSON", "/api/public/stats/overview"),
+        ("全台 80 所台灣母校合作資源清單 JSON", "/api/public/schools"),
+    ),
+    "/data/english-taught-partners": (
+        ("歐陸與非英語系英語門檻合作校篩選 JSON", "/api/public/partners/filter?test=ielts&score=6.5&region=europe"),
+        ("跨校海外大學締約母校反查 JSON", "/api/public/partners/reverse-lookup"),
+    ),
+    "/data/scholarships-taiwan": (
+        ("全台 80 所台灣大學國際處官方入口與資源清單 JSON", "/api/public/schools"),
+        ("全台 80 校交換校內申請時程與官方來源 JSON", "/api/public/deadlines"),
+    ),
+}
 
 
 def safe_https_or_http_url(url: str | None) -> str | None:
@@ -467,8 +642,13 @@ def web_application_schema(
     *,
     date_modified: str | None = None,
 ) -> dict[str, Any]:
-    url = origin + spec.path
+    clean_origin = origin.rstrip("/")
+    url = clean_origin + spec.path
     resolved_date = date_modified or get_real_deadlines_latest_date()
+    features = WEBAPP_FEATURE_LISTS.get(
+        spec.path,
+        (spec.core_conclusion, "免登入於瀏覽器即時互動試算並支援無 JavaScript 輸出"),
+    )
     return {
         "@context": "https://schema.org",
         "@type": "WebApplication",
@@ -482,17 +662,13 @@ def web_application_schema(
         "inLanguage": "zh-Hant",
         "isAccessibleForFree": True,
         "dateModified": resolved_date,
+        "featureList": list(features),
         "offers": {
             "@type": "Offer",
             "price": "0",
             "priceCurrency": "TWD",
         },
-        "publisher": {
-            "@type": "Organization",
-            "@id": origin + "/#organization",
-            "name": "UniWay",
-            "url": origin + "/",
-        },
+        "publisher": organization_schema(clean_origin),
     }
 
 
@@ -503,8 +679,21 @@ def dataset_schema(
     variables: Sequence[str],
     keywords: Sequence[str],
     date_modified: str = CATALOG_LAST_CHECKED_AT,
+    temporal_coverage: str = DATASET_TEMPORAL_COVERAGE,
 ) -> dict[str, Any]:
-    url = origin + spec.path
+    clean_origin = origin.rstrip("/")
+    url = clean_origin + spec.path
+    org = organization_schema(clean_origin)
+    dist_specs = DATASET_DISTRIBUTIONS.get(spec.path, DATASET_DISTRIBUTIONS["/data"])
+    distributions = [
+        {
+            "@type": "DataDownload",
+            "name": name,
+            "encodingFormat": "application/json",
+            "contentUrl": sanitize_clean_share_url(clean_origin + api_path),
+        }
+        for name, api_path in dist_specs
+    ]
     return {
         "@context": "https://schema.org",
         "@type": "Dataset",
@@ -514,22 +703,18 @@ def dataset_schema(
         "url": url,
         "inLanguage": "zh-Hant",
         "isAccessibleForFree": True,
-        "license": origin + "/editorial-policy",
+        "license": clean_origin + "/editorial-policy",
         "dateModified": date_modified,
+        "spatialCoverage": {
+            "@type": "Place",
+            "name": "Taiwan",
+        },
+        "temporalCoverage": temporal_coverage,
+        "distribution": distributions,
         "keywords": list(keywords),
         "variableMeasured": list(variables),
-        "creator": {
-            "@type": "Organization",
-            "@id": origin + "/#organization",
-            "name": "UniWay",
-            "url": origin + "/",
-        },
-        "publisher": {
-            "@type": "Organization",
-            "@id": origin + "/#organization",
-            "name": "UniWay",
-            "url": origin + "/",
-        },
+        "creator": org,
+        "publisher": dict(org),
     }
 
 
@@ -572,7 +757,7 @@ def render_core_summary_and_citation_box(
         f"UniWay（2026）。《{spec.h1}》。取自 {full_url}"
         f"（資料庫統計更新日：{verified_date}；{MANDATORY_DISCLAIMER}）"
     )
-    return f"""<section class="uw-tldr-bar" aria-label="核心事實摘要與一鍵引用">
+    return f"""<section class="uw-tldr-bar" data-answer-capsule aria-label="核心事實摘要與一鍵引用">
   <div class="uw-tldr-main">
     <span class="uw-tldr-badge">核心結論</span>
     <p class="uw-core-text" data-core-conclusion>{escape(conclusion)}</p>
