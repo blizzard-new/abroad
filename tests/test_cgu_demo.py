@@ -243,7 +243,13 @@ def test_school_scope_dates_and_native_plan_persistence(demo_url):
     assert alice.put(demo_url + path + '/steps/home', json={'revision':1, 'step':{'confirmed':False}}).status_code == 409
     assert alice.post(demo_url + '/demo/reset').ok
     assert alice.get(demo_url + '/account/application-paths').json()['items'] == []
-    assert len(bob.get(demo_url + '/account/application-paths').json()['items']) == 1
+    theirs = bob.get(demo_url + '/account/application-paths').json()
+    assert len(theirs['items']) == 1
+    # A demo visitor can delete a plan the way a student can.
+    gone = bob.delete(demo_url + '/account/application-paths/' + theirs['items'][0]['id'],
+        params={'home_school':'長庚大學', 'revision':theirs['revision']})
+    assert gone.ok, gone.text
+    assert bob.get(demo_url + '/account/application-paths').json()['items'] == []
 
 
 def test_demo_student_profile_and_navigator_subsidy_sources(demo_url):

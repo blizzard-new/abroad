@@ -1257,14 +1257,8 @@ body.unified-shell:has(#partner-compare-tray:not([hidden])) #page-status:has(> .
   bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
 }
 
-/* Home: the heading leads the hero, quick tool/data pills sit right underneath, and social links follow as quiet text links. */
+/* Home: the heading stands alone over the globe; the social links follow as quiet text links. */
 .pr-hero-copy { position: relative; z-index: 3; }
-.pr-hero-tools { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 12px; margin-top: clamp(18px, 2.6svh, 28px); }
-.pr-hero-tool-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 9px 16px; border: 1px solid var(--glass-edge); border-radius: 999px; background: var(--glass-strong); box-shadow: var(--uw-shadow-soft); color: var(--uw-navy); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: border-color .16s, background .16s, transform .16s; }
-.pr-hero-tool-btn .lucide { flex: 0 0 auto; width: 17px; height: 17px; color: var(--uw-blue-strong); }
-.pr-hero-tool-btn:hover { border-color: var(--uw-blue); background: var(--uw-blue-soft); color: var(--uw-blue-strong); transform: translateY(-1px); }
-.pr-hero-tool-primary { border-color: color-mix(in srgb, var(--uw-blue) 45%, var(--glass-edge)); background: var(--uw-blue-soft); color: var(--uw-blue-strong); }
-.pr-hero-tool-primary:hover { border-color: var(--uw-blue-strong); background: var(--glass-strong); color: var(--uw-navy); }
 .pr-hero-socials { justify-content: center; gap: 0 16px; margin-top: 12px; }
 .pr-hero .pr-social-pill { padding: 8px 2px; border-color: transparent; background: transparent; box-shadow: none; font-weight: 600; }
 .pr-hero .pr-social-pill:hover { background: transparent; transform: none; text-decoration: underline; text-underline-offset: 4px; }
@@ -1282,10 +1276,6 @@ body.unified-shell:has(#partner-compare-tray:not([hidden])) #page-status:has(> .
 .pr-data-banner .pr-social-card-body strong { font-size: 16px; }
 @media (max-width: 900px) {
   .pr-data-banner { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pr-hero-tool-btn { transition: none; }
-  .pr-hero-tool-btn:hover { transform: none; }
 }
 
 /* Search: the card says the language requirement; an empty list says how to get schools back; on a phone the term and
@@ -1321,13 +1311,6 @@ html.splash-on:has(body > #boot-splash:not(.is-leaving):not(.runtime-loading-spl
 html:has(#home-landing:not([hidden])),
 body:has(#home-landing:not([hidden])) {
   overflow-x: clip;
-}
-#home-landing .pr-hero-lead {
-  max-width: 640px;
-  margin: 14px auto 0;
-  color: var(--uw-muted);
-  font-size: clamp(15px, 1.25cqi, 17px);
-  line-height: 1.75;
 }
 
 /* 01B. Live Interactive Product Stage Window */

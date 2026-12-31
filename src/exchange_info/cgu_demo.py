@@ -1723,6 +1723,7 @@ def create_demo_app(connector_factory=None) -> FastAPI:
             '/maintenance', '/docs', '/redoc', '/openapi.json'))
         plan_write = (path == '/account/application-paths' and request.method == 'POST') or (
             re.fullmatch(r'/account/application-paths/[^/]+/(?:profile|archive|workspace|steps/[^/]+)', path) and request.method == 'PUT') or (
+            re.fullmatch(r'/account/application-paths/[^/]+', path) and request.method == 'DELETE') or (
             re.fullmatch(r'/account/application-paths/[^/]+/workspace/preview', path) and request.method == 'POST')
         connector_write = (
             (path in (

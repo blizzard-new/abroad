@@ -31,7 +31,8 @@ def test_personalized_routes_require_school_but_public_search_does_not() -> None
     assert "function isPersonalizedRoute" in script
     assert 'document.body.classList.toggle("public-exploration-mode"' in script
     assert 'state.pendingPersonalizedHash = personalizedLink.getAttribute("href")' in script
-    assert 'if (isPersonalizedRoute() && !state.homeSchool) initializeSchoolOnboarding();' in script
+    # Signed out, the sign-in gate of 我的申請 comes first; the school question waits behind it.
+    assert "if (isPersonalizedRoute() && !state.homeSchool && !window.UniWayMemberSpace?.gate(window.location.hash)) initializeSchoolOnboarding();" in script
 
 
 def test_mobile_navigation_has_the_five_approved_destinations() -> None:

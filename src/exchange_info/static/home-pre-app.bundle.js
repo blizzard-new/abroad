@@ -9133,7 +9133,7 @@ opened.close();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 ;
-window.UniWayApplicationPathTemplate =  "<div class=\"app-shell\">\n<div class=\"ap-status\"><span id=\"sync-message\" role=\"status\">正在讀取帳號進度</span></div>\n<header class=\"app-header\"><div class=\"header-title\"><img alt=\"\" height=\"32\" loading=\"lazy\" decoding=\"async\" src=\"/static/assets/brand/uniway-mark.webp?v=20261004-logo-2\" width=\"32\"/><div><h2 class=\"shell-section-title\">我的申請</h2></div></div><div class=\"header-actions\"><details class=\"ap-menu\"><summary aria-label=\"更多：新增計畫、封存計畫、重新載入\"><i data-lucide=\"more-horizontal\"></i></summary><div class=\"ap-menu-list\"><button class=\"quiet-button\" id=\"new-plan\"><i data-lucide=\"plus\"></i>新增計畫</button><button class=\"quiet-button\" id=\"archive-plan\" hidden>封存計畫</button><a class=\"quiet-button\" href=\"#map\"><i data-lucide=\"route\"></i>路徑地圖</a><button class=\"quiet-button\" id=\"source-info\"><i data-lucide=\"info\"></i>進度怎麼計算</button><button class=\"quiet-button\" id=\"refresh-path\"><i data-lucide=\"refresh-cw\"></i>重新載入</button></div></details></div></header>\n<div id=\"main\" tabindex=\"-1\">\n<div hidden=\"\" id=\"path-message\" role=\"status\"></div><div id=\"hub\">\n<section aria-label=\"目前申請計畫\" class=\"plan-strip\"><div class=\"plan-choice\"><span class=\"square-icon\"><i data-lucide=\"graduation-cap\"></i></span><div><label class=\"visually-hidden\" for=\"plan-select\">申請計畫</label><select id=\"plan-select\"></select><span class=\"visually-hidden\" id=\"plan-meta\"></span></div></div><nav aria-label=\"我的申請頁面\" class=\"hub-tabs\"><a data-tab=\"today\" href=\"#today\"><i data-lucide=\"list-checks\"></i>總覽</a><a data-tab=\"schedule\" href=\"#schedule\"><i data-lucide=\"calendar-range\"></i>時程</a><a data-tab=\"workspace\" href=\"#workspace\"><i data-lucide=\"clipboard-list\"></i>我的待辦</a><a data-tab=\"plans\" href=\"#plans\" hidden><i data-lucide=\"layout-list\"></i>計畫比較</a></nav>\n<div class=\"map-toolbar\" id=\"map-tools\"><div class=\"stage-picker\"><select aria-label=\"跳到階段\" id=\"stage-select\"></select></div><button class=\"quiet-button\" id=\"go-origin\"><i data-lucide=\"anchor\"></i>起點</button><button class=\"current-button\" id=\"go-current\"><i data-lucide=\"locate-fixed\"></i>開始下一步</button></div>\n<a class=\"plan-progress\" id=\"overall-progress-link\" href=\"#today\"><div><span>準備完成</span><strong id=\"overall-caption\"></strong></div><div id=\"overall-meter\"></div></a></section>\n<section aria-label=\"由下往上的申請路徑\" id=\"map-view\">\n<div class=\"map-layout\">\n<div class=\"map-panel\">\n<div aria-label=\"申請路徑，第一關在最下方，可向上捲動\" class=\"map-scroll\" id=\"map-scroll\" tabindex=\"0\"><div class=\"path-stages\" id=\"path-stages\"></div></div>\n<div class=\"map-caption\"><span><b class=\"dot done\"></b>已完成</span><span><b class=\"dot active\"></b>下一步</span><span><b class=\"dot\"></b>可提前辦理</span><span><i data-lucide=\"arrow-up\"></i>向上前進</span></div>\n</div>\n\n</div>\n</section>\n<section id=\"exchange-workspace-view\" aria-label=\"我的任務\" hidden></section>\n<div id=\"plan-conditions\" class=\"first-steps\" hidden></div><section aria-label=\"今天\" hidden=\"\" id=\"today-view\"></section>\n<section aria-label=\"計畫\" hidden=\"\" id=\"plans-view\"><div id=\"plans-dynamic\"></div><div id=\"plans-legacy\"></div></section>\n<a class=\"today-link\" id=\"subview-back\" data-back-plans hidden></a>\n<section aria-label=\"準備清單\" hidden=\"\" id=\"progress-view\"><div id=\"overview-summary\"></div><div id=\"overview-stages\"></div><p class=\"today-boundary\">進度是你自己的準備紀錄，不代表校方受理或錄取。</p></section>\n</div>\n<section aria-label=\"時程\" hidden=\"\" id=\"schedule-view\"><div id=\"schedule-dynamic\"></div><div id=\"schedule-legacy\"></div></section>\n<section aria-label=\"單關操作\" hidden=\"\" id=\"level-view\"></section>\n</div>\n\n</div><div id=\"toast\" role=\"status\" hidden></div>\n<dialog id=\"plan-dialog\" aria-labelledby=\"plan-title\"><form id=\"plan-form\">\n<button type=\"button\" class=\"close-dialog icon-button\" aria-label=\"關閉建立計畫\"><i data-lucide=\"x\"></i></button><h2 id=\"plan-title\">新增申請計畫</h2>\n<label for=\"create-home\">母校</label><input id=\"create-home\" readonly>\n<label for=\"create-target\">交換學校</label><select id=\"create-target\" required></select>\n<fieldset class=\"ap-semester\"><legend>預計出發學期</legend><div id=\"create-semesters\" class=\"ap-semester-options\" role=\"radiogroup\" aria-label=\"預計出發學期\"></div><p id=\"create-derived\" class=\"preview-hint\" role=\"status\"></p></fieldset>\n<input id=\"create-year\" type=\"hidden\"><input id=\"create-departure\" type=\"hidden\"><input id=\"create-term\" type=\"hidden\" value=\"undecided\">\n<details class=\"ap-academic-fields\"><summary>更多條件（選填）</summary><p id=\"create-prefill-note\" class=\"preview-hint\" hidden></p><div class=\"ap-school-grid\"><div><label for=\"create-round\">申請梯次（選填）</label><input id=\"create-round\" maxlength=\"80\" placeholder=\"依官方公告填寫\"></div><div><label for=\"create-college\">學院（選填）</label><input id=\"create-college\" maxlength=\"120\"></div><div><label for=\"create-department\">系所（選填）</label><input id=\"create-department\" maxlength=\"120\"></div><div><label for=\"create-degree\">學制（選填）</label><input id=\"create-degree\" maxlength=\"80\" placeholder=\"例如 大學部\"></div></div></details>\n<label class=\"check-row\"><input type=\"checkbox\" id=\"import-existing\"><span>帶入可明確對應的舊準備進度</span></label><p id=\"create-error\" class=\"error-box\" role=\"alert\" hidden></p><button class=\"primary-button\" type=\"submit\">建立計畫<i data-lucide=\"plus\"></i></button></form></dialog>\n<dialog id=\"info-dialog\" aria-labelledby=\"info-title\"><button class=\"close-dialog icon-button\" aria-label=\"關閉說明\"><i data-lucide=\"x\"></i></button><h2 id=\"info-title\">個人準備進度</h2><p>任務依學校流程與這份計畫的條件產生。準備清單以適用任務計數；設定、選用寫作協助與校方通知不計入。</p><p>資料待確認或參考其他年度時，請展開官方來源核對。100% 不代表校方已受理或錄取。</p><p>進度透過登入帳號加密保存。只有伺服器確認後，才顯示完成。</p></dialog>";
+window.UniWayApplicationPathTemplate =  "<div class=\"app-shell\">\n<div class=\"ap-status\"><span id=\"sync-message\" role=\"status\">正在讀取帳號進度</span></div>\n<header class=\"app-header\"><div class=\"header-title\"><img alt=\"\" height=\"32\" loading=\"lazy\" decoding=\"async\" src=\"/static/assets/brand/uniway-mark.webp?v=20261004-logo-2\" width=\"32\"/><div><h2 class=\"shell-section-title\">我的申請</h2></div></div><div class=\"header-actions\"><details class=\"ap-menu\"><summary aria-label=\"更多：新增、封存或刪除計畫、重新載入\"><i data-lucide=\"more-horizontal\"></i></summary><div class=\"ap-menu-list\"><button class=\"quiet-button\" id=\"new-plan\"><i data-lucide=\"plus\"></i>新增計畫</button><button class=\"quiet-button\" id=\"archive-plan\" hidden>封存計畫</button><a class=\"quiet-button\" href=\"#map\"><i data-lucide=\"route\"></i>路徑地圖</a><button class=\"quiet-button\" id=\"source-info\"><i data-lucide=\"info\"></i>進度怎麼計算</button><button class=\"quiet-button\" id=\"refresh-path\"><i data-lucide=\"refresh-cw\"></i>重新載入</button><button class=\"quiet-button is-danger\" id=\"delete-plan\" hidden><i data-lucide=\"trash-2\"></i>刪除計畫</button></div></details></div></header>\n<div id=\"main\" tabindex=\"-1\">\n<div hidden=\"\" id=\"path-message\" role=\"status\"></div><div id=\"hub\">\n<section aria-label=\"目前申請計畫\" class=\"plan-strip\"><div class=\"plan-choice\"><span class=\"square-icon\"><i data-lucide=\"graduation-cap\"></i></span><div><label class=\"visually-hidden\" for=\"plan-select\">申請計畫</label><select id=\"plan-select\"></select><span class=\"visually-hidden\" id=\"plan-meta\"></span></div></div><nav aria-label=\"我的申請頁面\" class=\"hub-tabs\"><a data-tab=\"today\" href=\"#today\"><i data-lucide=\"list-checks\"></i>總覽</a><a data-tab=\"schedule\" href=\"#schedule\"><i data-lucide=\"calendar-range\"></i>時程</a><a data-tab=\"workspace\" href=\"#workspace\"><i data-lucide=\"clipboard-list\"></i>我的待辦</a><a data-tab=\"plans\" href=\"#plans\" hidden><i data-lucide=\"layout-list\"></i>計畫比較</a></nav>\n<div class=\"map-toolbar\" id=\"map-tools\"><div class=\"stage-picker\"><select aria-label=\"跳到階段\" id=\"stage-select\"></select></div><button class=\"quiet-button\" id=\"go-origin\"><i data-lucide=\"anchor\"></i>起點</button><button class=\"current-button\" id=\"go-current\"><i data-lucide=\"locate-fixed\"></i>開始下一步</button></div>\n<a class=\"plan-progress\" id=\"overall-progress-link\" href=\"#today\"><div><span>準備完成</span><strong id=\"overall-caption\"></strong></div><div id=\"overall-meter\"></div></a></section>\n<section aria-label=\"由下往上的申請路徑\" id=\"map-view\">\n<div class=\"map-layout\">\n<div class=\"map-panel\">\n<div aria-label=\"申請路徑，第一關在最下方，可向上捲動\" class=\"map-scroll\" id=\"map-scroll\" tabindex=\"0\"><div class=\"path-stages\" id=\"path-stages\"></div></div>\n<div class=\"map-caption\"><span><b class=\"dot done\"></b>已完成</span><span><b class=\"dot active\"></b>下一步</span><span><b class=\"dot\"></b>可提前辦理</span><span><i data-lucide=\"arrow-up\"></i>向上前進</span></div>\n</div>\n\n</div>\n</section>\n<section id=\"exchange-workspace-view\" aria-label=\"我的任務\" hidden></section>\n<div id=\"plan-conditions\" class=\"first-steps\" hidden></div><section aria-label=\"今天\" hidden=\"\" id=\"today-view\"></section>\n<section aria-label=\"計畫\" hidden=\"\" id=\"plans-view\"><div id=\"plans-dynamic\"></div><div id=\"plans-legacy\"></div></section>\n<a class=\"today-link\" id=\"subview-back\" data-back-plans hidden></a>\n<section aria-label=\"準備清單\" hidden=\"\" id=\"progress-view\"><div id=\"overview-summary\"></div><div id=\"overview-stages\"></div><p class=\"today-boundary\">進度是你自己的準備紀錄，不代表校方受理或錄取。</p></section>\n</div>\n<section aria-label=\"時程\" hidden=\"\" id=\"schedule-view\"><div id=\"schedule-dynamic\"></div><div id=\"schedule-legacy\"></div></section>\n<section aria-label=\"單關操作\" hidden=\"\" id=\"level-view\"></section>\n</div>\n\n</div><div id=\"toast\" role=\"status\" hidden></div>\n<dialog id=\"delete-dialog\" aria-labelledby=\"delete-title\" aria-describedby=\"delete-note\"><h2 id=\"delete-title\"></h2><p id=\"delete-note\">這份計畫的準備進度、待辦和填寫的內容會永久刪除，無法復原。文件庫的檔案、收藏和「我的條件」都會保留。</p><p id=\"delete-error\" role=\"alert\" hidden></p><div class=\"delete-actions\"><button type=\"button\" class=\"outline-button\" data-delete-cancel>取消</button><button type=\"button\" class=\"danger-button\" id=\"delete-confirm\">刪除計畫</button></div></dialog><dialog id=\"plan-dialog\" aria-labelledby=\"plan-title\"><form id=\"plan-form\">\n<button type=\"button\" class=\"close-dialog icon-button\" aria-label=\"關閉建立計畫\"><i data-lucide=\"x\"></i></button><h2 id=\"plan-title\">新增申請計畫</h2>\n<label for=\"create-home\">母校</label><input id=\"create-home\" readonly>\n<label for=\"create-target\">交換學校</label><select id=\"create-target\" required></select>\n<fieldset class=\"ap-semester\"><legend>預計出發學期</legend><div id=\"create-semesters\" class=\"ap-semester-options\" role=\"radiogroup\" aria-label=\"預計出發學期\"></div><p id=\"create-derived\" class=\"preview-hint\" role=\"status\"></p></fieldset>\n<input id=\"create-year\" type=\"hidden\"><input id=\"create-departure\" type=\"hidden\"><input id=\"create-term\" type=\"hidden\" value=\"undecided\">\n<details class=\"ap-academic-fields\"><summary>更多條件（選填）</summary><p id=\"create-prefill-note\" class=\"preview-hint\" hidden></p><div class=\"ap-school-grid\"><div><label for=\"create-round\">申請梯次（選填）</label><input id=\"create-round\" maxlength=\"80\" placeholder=\"依官方公告填寫\"></div><div><label for=\"create-college\">學院（選填）</label><input id=\"create-college\" maxlength=\"120\"></div><div><label for=\"create-department\">系所（選填）</label><input id=\"create-department\" maxlength=\"120\"></div><div><label for=\"create-degree\">學制（選填）</label><input id=\"create-degree\" maxlength=\"80\" placeholder=\"例如 大學部\"></div></div></details>\n<label class=\"check-row\"><input type=\"checkbox\" id=\"import-existing\"><span>帶入可明確對應的舊準備進度</span></label><p id=\"create-error\" class=\"error-box\" role=\"alert\" hidden></p><button class=\"primary-button\" type=\"submit\">建立計畫<i data-lucide=\"plus\"></i></button></form></dialog>\n<dialog id=\"info-dialog\" aria-labelledby=\"info-title\"><button class=\"close-dialog icon-button\" aria-label=\"關閉說明\"><i data-lucide=\"x\"></i></button><h2 id=\"info-title\">個人準備進度</h2><p>任務依學校流程與這份計畫的條件產生。準備清單以適用任務計數；設定、選用寫作協助與校方通知不計入。</p><p>資料待確認或參考其他年度時，請展開官方來源核對。100% 不代表校方已受理或錄取。</p><p>進度透過登入帳號加密保存。只有伺服器確認後，才顯示完成。</p></dialog>";
 ;
 window.UniWayExchangeWorkspace = (() => {
 'use strict';
@@ -10075,8 +10075,9 @@ clearTimeout(toastTimer);const el=$('#toast');el.replaceChildren(document.create
 if(action){const b=document.createElement('button');b.type='button';b.className='toast-action';b.textContent=action.label;b.onclick=()=>{el.hidden=true;action.run();};el.append(b);}
 el.hidden=false;el.classList.toggle('error',error);toastTimer=setTimeout(()=>el.hidden=true,action?9000:5000);
 }
+function planActions(on){$('#archive-plan').hidden=$('#delete-plan').hidden=!on;}
 function message(text,action='',extra=''){
-$('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;$('#archive-plan').hidden=true;
+$('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#path-message').hidden=false;planActions(false);
 $('#path-message').setAttribute('role','status');$('#path-message').innerHTML='<div id="empty-view" class="ap-empty">'+icon('route')+'<p>'+esc(text)+'</p>'+(action?'<div class="ap-empty-actions">'+action+'</div>':'')+extra+'</div>';icons();
 }
 function emptyShortlistHtml(){
@@ -10113,7 +10114,7 @@ if(route().get('view')==='schedule')return;
 const legacyLink=(listing?.legacy?.schools||[]).length?'<a href="#my-application?view=schedule" class="quiet-button">查看時程</a>':'';
 const steps=window.UniWayFirstSteps;
 if(steps.waiting()){message('正在載入你的申請進度…');return;}
-$('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;$('#archive-plan').hidden=true;
+$('#hub').hidden=true;$('#level-view').hidden=true;$('#schedule-view').hidden=true;planActions(false);
 const box=$('#path-message');box.hidden=false;box.removeAttribute('role');
 if(!box.querySelector('.first-steps'))box.innerHTML='<div id="empty-view" class="first-steps"></div>';
 steps.render(box.firstElementChild,{shortlist:emptyShortlistHtml(),links:legacyLink});
@@ -10137,6 +10138,10 @@ motion(reduced.matches);reduced.addEventListener('change',e=>motion(e.matches));
 $('#refresh-path').onclick=()=>{stash();load(true);};
 $('#new-plan').onclick=openNew;
 $('#archive-plan').onclick=archive;
+$('#delete-plan').onclick=()=>askDelete(plan());
+$('#delete-confirm').onclick=deletePlan;
+$('[data-delete-cancel]').onclick=()=>$('#delete-dialog').close();
+$('#delete-dialog').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
 $('#source-info').onclick=()=>{$('#source-info').closest('details')?.removeAttribute('open');$('#info-dialog').showModal();};
 $$('.close-dialog').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#plan-form').onsubmit=create;
@@ -10157,6 +10162,7 @@ const wsToggle=e.target.closest('[data-workspace-todo-toggle]');
 if(wsToggle){togglePersonalTodo(wsToggle.dataset.workspaceTodoToggle).catch(err=>toast(err.message,true));return;}
 const calToggle=e.target.closest('[data-calendar-todo-toggle]');
 if(calToggle){if(typeof updateCalendarTaskStatus==='function')updateCalendarTaskStatus(calToggle.dataset.calendarTodoToggle,'ready');if(active&&route().get('view')==='today')renderToday();window.UniWayTracker?.render();return;}
+const deleteBtn=e.target.closest('[data-delete-plan]');if(deleteBtn)askDelete(listing.items.find(p=>p.id===deleteBtn.dataset.deletePlan));
 const restoreBtn=e.target.closest('[data-restore-plan]');if(restoreBtn)restorePlan(restoreBtn.dataset.restorePlan);
 if(e.target.closest('.ap-menu-list button'))e.target.closest('.ap-menu').open=false;
 const link=e.target.closest('#path-tool-host a[href^="#"]');
@@ -10220,7 +10226,7 @@ $('#path-message').hidden=true;
 const id=route().get('level'), rawTab=route().get('view')||'today', tab=rawTab==='progress'?'today':rawTab;
 $('#hub').hidden=tab==='level';$('#level-view').hidden=tab!=='level';
 setSync(plan().archived?'已封存 · 紀錄保留':'已同步至帳號');
-$('#archive-plan').hidden=false;$('#archive-plan').textContent=plan().archived?'恢復計畫':'封存計畫';
+planActions(true);$('#archive-plan').textContent=plan().archived?'恢復計畫':'封存計畫';
 const c=plan().context;
 $('#plan-select').innerHTML=listing.items.map(p=>'<option value="'+p.id+'" '+(p.id===plan().id?'selected':'')+'>'+esc(shortSchool(p.context.target_school)+' · '+formatContextTerm(p.context)+(p.archived?'（已封存）':''))+'</option>').join('');
 $('#plan-meta').textContent=c.home_school+' · '+c.academic_year+' 學年度 · '+planRoundLabel(c);
@@ -10726,6 +10732,27 @@ toast('已恢復這份計畫。');
 }catch(e){toast(e.message,true);}
 finally{saving=false;}
 }
+let deleting=null;
+function askDelete(p){
+if(!p||saving)return;
+deleting=p;$('#delete-title').textContent='刪除「'+planName(p)+' · '+planTerm(p)+'」？';
+$('#delete-error').hidden=true;$('#delete-dialog').showModal();
+}
+async function deletePlan(){
+if(!deleting||saving||!state.account)return;
+const {id}=deleting,name=planName(deleting),current=view?.plan?.id===id,run=epoch,captured=key(),buttons=$$('#delete-dialog button');
+saving=true;clearTimeout(autosaveTimer);buttons.forEach(b=>b.disabled=true);$('#delete-error').hidden=true;
+try{
+await fetchJson('/account/application-paths/'+encodeURIComponent(id)+query()+'&revision='+(view?.revision||listing.revision),{method:'DELETE'});
+if(run!==epoch||captured!==key())return;
+for(const k of [...drafts.keys()])if(JSON.parse(k)[1]===id)drafts.delete(k);
+if(current){dirty=false;activeId=null;view=null;window.UniWayExchangeWorkspace?.clear();location.hash='#my-application';}
+$('#delete-dialog').close();saving=false;deleting=null;
+await load(true);toast('已刪除「'+name+'」。');
+}catch(e){
+if(run===epoch&&captured===key()){$('#delete-error').textContent=e.message;$('#delete-error').hidden=false;}
+}finally{saving=false;buttons.forEach(b=>b.disabled=false);}
+}
 async function undoStep(id,before){
 if(!view||saving)return;
 saving=true;
@@ -10924,7 +10951,7 @@ if(shared.length)compare+='<p class="plan-shared">'+icon('info')+'<span><b>每�
 }
 host.innerHTML='<div class="plans"><div class="plan-cards">'+ok.map(card).join('')+failed.join('')+'</div>'+compare+
 '<div class="plan-links"><a class="today-link" href="'+href('today')+'">'+icon('list-checks')+'開啟總覽</a><a class="today-link" href="'+href('map','','plans')+'">'+icon('route')+'申請路徑地圖</a><button type="button" class="today-text" data-path-new>'+icon('plus')+'新增計畫</button></div>'+
-(archivedPlans.length?'<details class="plan-archived"><summary>已封存的計畫（'+archivedPlans.length+'）</summary><ul>'+archivedPlans.map(p=>'<li><span>'+esc(planName(p))+' · '+esc(planTerm(p))+'</span><button type="button" class="today-text" data-restore-plan="'+esc(p.id)+'">復原</button></li>').join('')+'</ul></details>':'')+'</div>';
+(archivedPlans.length?'<details class="plan-archived"><summary>已封存的計畫（'+archivedPlans.length+'）</summary><ul>'+archivedPlans.map(p=>'<li><span>'+esc(planName(p))+' · '+esc(planTerm(p))+'</span><button type="button" class="today-text" data-restore-plan="'+esc(p.id)+'">復原</button><button type="button" class="today-text is-danger" data-delete-plan="'+esc(p.id)+'" aria-label="刪除'+esc(planName(p))+'">刪除</button></li>').join('')+'</ul></details>':'')+'</div>';
 icons();
 }
 function adoptSchedule(){
@@ -10972,7 +10999,7 @@ function schoolWindowIcsHref(){
 return '/calendar/school-window.ics?school='+encodeURIComponent(activeHomeSchool());
 }
 function showScheduleWithoutPlan(loggedOut=false){
-$('#hub').hidden=true;$('#level-view').hidden=true;$('#path-message').hidden=!loggedOut;$('#archive-plan').hidden=true;
+$('#hub').hidden=true;$('#level-view').hidden=true;$('#path-message').hidden=!loggedOut;planActions(false);
 $('#schedule-view').hidden=false;adoptSchedule();
 if(loggedOut){$('#schedule-dynamic').replaceChildren();icons();return;}
 $('#schedule-dynamic').innerHTML='<section class="sched-deadlines"><div class="today-head"><h2>還沒有申請計畫</h2></div><p class="today-hint">建立計畫後，這裡會列出已確認的官方期限與每項準備的待辦。你也可以先在下面記自己的待辦。</p><button type="button" class="today-primary dark" data-path-new>建立計畫'+icon('arrow-right')+'</button><a class="today-link" href="#partners">先找適合的學校'+icon('arrow-right')+'</a><a class="today-link sched-ics-link" href="'+esc(schoolWindowIcsHref())+'" download>'+icon('calendar-plus')+'匯出校內時程 .ics</a></section>';

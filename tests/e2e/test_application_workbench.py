@@ -90,6 +90,49 @@ def test_archive_has_no_browser_dialog_and_can_be_undone(page, live_server):
     assert dialogs == []
 
 
+def test_a_plan_can_be_deleted_after_one_question_that_names_it(page, live_server):
+    verified_login(page, live_server)
+    first = make_plan(page, live_server)
+    second = make_plan(page, live_server, semester='spring', revision=first['revision'])
+    open_view(page, live_server, second)
+    expect(page.locator('#today-view')).to_be_visible()
+
+    # The row under the pointer in the list of plans is readable: its ink is not laid over a dark block.
+    page.locator('.plan-choice .glide-select__trigger').click()
+    row, pill = [page.locator(f'.plan-choice .glide-select__{part}').first.evaluate(
+        'el => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, 1, 1); '
+        f'c.fillStyle = getComputedStyle(el).{css}; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[1]; }}')
+        for part, css in (('option', 'color'), ('pill', 'backgroundColor'))]
+    assert pill - row > 150, (row, pill)
+    page.keyboard.press('Escape')
+
+    menu, dialog = page.locator('.ap-menu summary'), page.locator('#delete-dialog')
+    menu.click()
+    page.locator('#delete-plan').click()
+    expect(dialog.get_by_role('heading')).to_contain_text('林肯大學 · 2027 春季')
+    dialog.get_by_role('button', name='取消').click()
+    expect(dialog).to_be_hidden()
+    menu.click()
+    page.locator('#delete-plan').click()
+    dialog.get_by_role('button', name='刪除計畫').click()
+    expect(page.locator('#toast')).to_contain_text('已刪除')
+    expect(dialog).to_be_hidden()
+    expect(page.locator('#plan-select option')).to_have_count(1)
+    expect(page.locator('#today-view')).to_be_visible()
+
+    # An archived plan can go too; without any plan left the page starts from the beginning.
+    menu.click()
+    page.locator('#archive-plan').click()
+    expect(page.locator('#toast')).to_contain_text('已封存')
+    menu.click()
+    page.locator('#delete-plan').click()
+    dialog.get_by_role('button', name='刪除計畫').click()
+    expect(page.locator('#empty-view .setup-form')).to_be_visible()
+    expect(page.locator('#delete-plan')).to_be_hidden()
+    page.reload()
+    expect(page.locator('#empty-view .setup-form')).to_be_visible(timeout=20_000)
+
+
 def test_finishing_a_task_shows_progress_and_can_be_undone(page, live_server):
     verified_login(page, live_server)
     plan = make_plan(page, live_server)

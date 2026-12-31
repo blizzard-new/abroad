@@ -117,6 +117,23 @@ def test_archive_keeps_data_and_blocks_accidental_writes(client):
     assert create(client, revision=2, target_school="合作學校乙").status_code == 201
 
 
+def test_a_deleted_plan_is_gone_for_good_and_only_its_owner_can_delete_it(client):
+    kept = create(client).json()
+    p = create(client, revision=1, departure_year="2028", semester="spring").json()
+    url, home = f'/account/application-paths/{p["plan"]["id"]}', {"home_school":CONTEXT["home_school"]}
+    alice = {"Authorization":"alice"}
+    assert client.delete(url, params={**home, "revision":2}, headers={"Authorization":"bob"}).status_code == 404
+    assert client.delete(url, params={**home, "revision":1}, headers=alice).status_code == 409
+    done = client.delete(url, params={**home, "revision":2}, headers=alice)
+    assert (done.status_code, done.json()) == (200, {"revision":3, "deleted":p["plan"]["id"]})
+    assert client.get(url, params=home, headers=alice).status_code == 404
+    left = client.get("/account/application-paths", params=home, headers=alice).json()
+    assert [item["id"] for item in left["items"]] == [kept["plan"]["id"]]
+    # The same term can be planned again, and starts empty.
+    again = create(client, revision=3, departure_year="2028", semester="spring")
+    assert again.status_code == 201 and again.json()["plan"]["steps"] == {}
+
+
 @pytest.mark.parametrize("origin,uncertain,confirmed", [
     ("official", False, True), ("official", True, False), ("reference_year", False, False),
 ])
