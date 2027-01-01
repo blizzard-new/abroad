@@ -19,6 +19,7 @@ from .school_identity import school_identity_key
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 BOUNCE_ENGAGED_MS = 10_000
+BOUNCE_SCROLL_PCT = 35
 TOP = 20
 
 INTERACTIVE_EVENTS = frozenset({
@@ -130,12 +131,21 @@ class Session:
         return sum(number(e, "active_ms") or 0 for e in self.events if e.name == "engagement")
 
     @property
+    def max_scroll_pct(self) -> float:
+        return max((number(e, "max_scroll_pct") or 0.0 for e in self.events if e.name == "engagement"), default=0.0)
+
+    @property
     def interactive(self) -> bool:
         return any(e.name in INTERACTIVE_EVENTS for e in self.events)
 
     @property
     def bounced(self) -> bool:
-        return len(self.page_views) <= 1 and not self.interactive and self.engaged_ms < BOUNCE_ENGAGED_MS
+        return (
+            len(self.page_views) <= 1
+            and not self.interactive
+            and self.engaged_ms < BOUNCE_ENGAGED_MS
+            and self.max_scroll_pct < BOUNCE_SCROLL_PCT
+        )
 
     @property
     def signed_in(self) -> bool:

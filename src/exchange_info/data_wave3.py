@@ -21,7 +21,11 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Query
 from fastapi.responses import HTMLResponse
 
-from .cross_school_partners import COUNTRY_SLUGS, build_cross_school_entity_index
+from .cross_school_partners import (
+    COUNTRY_SLUGS,
+    build_cross_school_entity_index,
+    evaluate_cross_school_partner_indexability,
+)
 from .destination_tips import canonical_country
 from .models import CatalogueSourceStatus, PartnerUniversity
 from .school_identity import school_identity_key
@@ -333,6 +337,7 @@ def build_english_taught_dataset(
             "country_zh": ent.country_name_zh,
             "country_slug": ent.country_slug,
             "canonical_path": ent.canonical_path,
+            "indexable": evaluate_cross_school_partner_indexability(ent)[0],
             "eng_home_count": len(eng_homes),
             "homes": eng_homes,
             "ielts_min": agg_parsed["ielts_min"],
@@ -650,18 +655,18 @@ def register_wave3_data_routes(
         for r in shown:
             tbody_html += (
                 f"<tr data-toeic-score='{r['toeic_min']}' data-toeic-country='{escape(r['country_slug'])}' data-toeic-name='{escape(r['partner_name'])} {escape(r['home_name'])} {escape(r['country_zh'])}'>"
-                f"<th scope='row'><a href='{escape(r['partner_url'])}'>{escape(r['partner_name'])}</a><span class='uw-inline-badge'>{escape(r['country_zh'])}</span></th>"
+                f"<th scope='row'><a href='{escape(r['partner_url'])}' rel='nofollow'>{escape(r['partner_name'])}</a><span class='uw-inline-badge'>{escape(r['country_zh'])}</span></th>"
                 f"<td><a href='/schools/{escape(r['home_id'])}'>{escape(r['home_short'])}</a></td>"
                 f"<td><strong>TOEIC {r['toeic_min']}</strong></td>"
                 f"<td>{escape(r['mode_label'])}</td>"
-                f"<td><a href='{escape(r['partner_url'])}'>合作方案</a> · {official_link(r['source_url'], '官方來源')}</td></tr>"
+                f"<td><a href='{escape(r['partner_url'])}' rel='nofollow'>合作方案</a> · {official_link(r['source_url'], '官方來源')}</td></tr>"
             )
         if not tbody_html:
             tbody_html = "<tr><td colspan='5'>目前篩選條件下無列載 TOEIC 門檻之紀錄，請放寬分數或切換母校。</td></tr>"
 
         country_sum_rows = "".join(
             f"<tr><th scope='row'>{escape(c['name'])}</th><td><strong>{c['count']} 筆</strong></td>"
-            f"<td><a href='/data/toeic-friendly-partners?country={escape(c['slug'])}'>篩選此國清單</a></td></tr>"
+            f"<td><a href='/data/toeic-friendly-partners?country={escape(c['slug'])}' rel='nofollow'>篩選此國清單</a></td></tr>"
             for c in ds["countries"][:15]
         )
 
@@ -798,7 +803,7 @@ def register_wave3_data_routes(
                 f"<td>{r['currency']} {r['monthly_foreign']:,.0f}／月<div class='uw-cell-sub'>約 NT$ {r['monthly_twd']:,}／月（宿 {r['housing']:,.0f}＋食 {r['food']:,.0f}）</div></td>"
                 f"<td>NT$ {r['one_time_twd']:,}</td>"
                 f"<td><strong>NT$ {r['semester_twd']:,}</strong><div class='uw-cell-sub'>+10% 匯差：NT$ {r['high_fx_twd']:,}</div></td>"
-                f"<td>{escape(r['grants_note'])}<div class='uw-cell-sub'><a href='{escape(r['calc_url'])}'>帶入預算試算器 →</a></div></td></tr>"
+                f"<td>{escape(r['grants_note'])}<div class='uw-cell-sub'><a href='{escape(r['calc_url'])}' rel='nofollow'>帶入預算試算器 →</a></div></td></tr>"
             )
 
         dc_conclusion = (
@@ -927,19 +932,20 @@ def register_wave3_data_routes(
         tbody_html = ""
         for it in shown:
             home_links = "、".join(
-                f"<a href='{escape(h['partner_url'])}'>{escape(h['short_name'])}</a>"
+                f"<a href='{escape(h['partner_url'])}' rel='nofollow'>{escape(h['short_name'])}</a>"
                 for h in it["homes"][:6]
             )
             if len(it["homes"]) > 6:
                 home_links += f" 等 {len(it['homes'])} 校"
+            canon_rel = "" if it.get("indexable", True) else " rel='nofollow'"
             tbody_html += (
                 f"<tr data-et-country='{escape(it['country_slug'])}' data-et-name='{escape(it['display_title'])} {escape(it['school_name_en'])} {escape(it['country_zh'])}'>"
-                f"<th scope='row'><a href='{escape(it['canonical_path'])}'>{escape(it['display_title'])}</a>"
+                f"<th scope='row'><a href='{escape(it['canonical_path'])}'{canon_rel}>{escape(it['display_title'])}</a>"
                 f"<span class='uw-inline-badge'>{escape(it['country_zh'])}</span></th>"
                 f"<td><strong>{it['eng_home_count']} 校</strong></td>"
                 f"<td>{escape(it['badges'])}</td>"
                 f"<td>{home_links}</td>"
-                f"<td><a href='{escape(it['canonical_path'])}'>跨校頁</a> · {official_link(it['primary_source_url'], '官方來源')}</td></tr>"
+                f"<td><a href='{escape(it['canonical_path'])}'{canon_rel}>跨校頁</a> · {official_link(it['primary_source_url'], '官方來源')}</td></tr>"
             )
         if not tbody_html:
             tbody_html = "<tr><td colspan='5'>找不到符合此篩選條件的合作校，請調整國家或語檢條件。</td></tr>"
@@ -1070,7 +1076,7 @@ def register_wave3_data_routes(
             f"<tr data-st-school='{escape(s['school_name'])} {escape(s['short_name'])}'>"
             f"<th scope='row'><a href='{escape(s['school_url'])}'>{escape(s['school_name'])}</a><span class='uw-inline-badge'>{escape(s['sector'])}</span></th>"
             f"<td>{escape(s['summary'])}</td>"
-            f"<td>{official_link(s['official_url'], s['short_name'] + '國際處')} · <a href='/tools/scholarship-finder?school={escape(s['school_id'])}'>資格快篩</a></td></tr>"
+            f"<td>{official_link(s['official_url'], s['short_name'] + '國際處')} · <a href='/tools/scholarship-finder?school={escape(s['school_id'])}' rel='nofollow'>資格快篩</a></td></tr>"
             for s in sch_rows
         )
         if not school_html:

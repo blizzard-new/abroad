@@ -28,7 +28,10 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from .cross_school_partners import (
     COUNTRY_DEFAULT_CURRENCY_HINT,
     COUNTRY_SLUGS,
+    INDEXABLE_PARTNER_ALLOWLIST,
+    _ENTITY_INDEX_CACHE,
     build_cross_school_entity_index,
+    evaluate_cross_school_partner_indexability,
     resolve_partner_cross_school_path,
 )
 from .destination_tips import canonical_country
@@ -130,6 +133,19 @@ def _summarize_partner_for_compare(
     if len(housing) > 95:
         housing = housing[:94].rstrip() + "…"
 
+    cross_school_url = resolve_partner_cross_school_path(primary)
+    cross_parts = [part for part in cross_school_url.split("?")[0].split("/") if part]
+    cross_school_indexable = False
+    if len(cross_parts) == 3 and cross_parts[0] == "partners":
+        c_key = (cross_parts[1], cross_parts[2])
+        if _ENTITY_INDEX_CACHE:
+            cached_entities, _ = next(reversed(_ENTITY_INDEX_CACHE.values()))
+            ent = cached_entities.get(c_key)
+            if ent is not None:
+                cross_school_indexable = evaluate_cross_school_partner_indexability(ent)[0]
+        elif c_key in INDEXABLE_PARTNER_ALLOWLIST:
+            cross_school_indexable = True
+
     return {
         "pid": pid,
         "school_name": primary.school_name,
@@ -146,7 +162,8 @@ def _summarize_partner_for_compare(
         "housing_info": housing,
         "budget_ref": _country_budget_reference(c_zh),
         "partner_url": f"/schools/{home.id}/partners/{pid}",
-        "cross_school_url": resolve_partner_cross_school_path(primary),
+        "cross_school_url": cross_school_url,
+        "cross_school_indexable": cross_school_indexable,
         "source_url": safe_https_or_http_url(primary.source_url) or safe_https_or_http_url(home.official_url),
         "website": safe_https_or_http_url(primary.website),
     }
@@ -846,6 +863,7 @@ def summarize_top_partner_universities(
             "country_name_zh": ent.country_name_zh,
             "destination_path": f"/destinations/{ent.country_slug}" if destination_country_slug(ent.country_name_zh) else f"/partners/{ent.country_slug}",
             "canonical_path": ent.canonical_path,
+            "indexable": evaluate_cross_school_partner_indexability(ent)[0],
             "contracted_count": len(ordered_homes),
             "open_home_count": open_count,
             "homes": ordered_homes,
@@ -1055,7 +1073,7 @@ def register_wave2_routes(
 
         selected = comp["selected"]
         col_headers = "".join(
-            f'<th scope="col"><a href="{escape(c["partner_url"])}">{escape(c["school_name"])}</a><span class="uw-inline-badge">{escape(c["country"])}</span></th>'
+            f'<th scope="col"><a href="{escape(c["partner_url"])}" rel="nofollow">{escape(c["school_name"])}</a><span class="uw-inline-badge">{escape(c["country"])}</span></th>'
             for c in selected
         )
 
@@ -1079,9 +1097,9 @@ def register_wave2_routes(
             + _row_cells(
                 "深入核對連結",
                 lambda c: (
-                    f'<a href="{escape(c["partner_url"])}">母校方案頁</a> · '
-                    f'<a href="{escape(c["cross_school_url"])}">跨校專頁</a> · '
-                    f'<a href="/tools/exchange-budget-calculator?country={escape(c["country_slug"])}">預算細算</a> · '
+                    f'<a href="{escape(c["partner_url"])}" rel="nofollow">母校方案頁</a> · '
+                    f'<a href="{escape(c["cross_school_url"])}"{"" if c.get("cross_school_indexable") else " rel=\"nofollow\""}>跨校專頁</a> · '
+                    f'<a href="/tools/exchange-budget-calculator?country={escape(c["country_slug"])}" rel="nofollow">預算細算</a> · '
                     + official_link(c["source_url"], "官方來源")
                 ),
                 raw_html=True,
@@ -1287,7 +1305,7 @@ def register_wave2_routes(
   <div class="uw-tool-header">
     <h2 id="mil-calc-heading">核對役男出境管道與校內送件節點</h2>
     <div class="uw-btn-group">
-      <a class="uw-btn uw-btn-primary uw-btn-sm" id="mil-ics-link" href="{escape(res['ics_url'])}">下載 .ics 行事曆</a>
+      <a class="uw-btn uw-btn-primary uw-btn-sm" id="mil-ics-link" href="{escape(res['ics_url'])}" rel="nofollow">下載 .ics 行事曆</a>
       <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製檢核連結</button>
     </div>
   </div>
@@ -1623,7 +1641,7 @@ def register_wave2_routes(
   <td><strong>{t['unique_institutions']:,}</strong> 所</td>
   <td>{t['home_school_count']} 校</td>
   <td>{escape(t['top_countries'])}</td>
-  <td>{escape(t['note'])} · <a href="{escape(t['converter_url'])}">查名單 →</a></td>
+  <td>{escape(t['note'])} · <a href="{escape(t['converter_url'])}" rel="nofollow">查名單 →</a></td>
 </tr>"""
 
         # Pick headline KPI numbers from full tier list
@@ -1767,12 +1785,12 @@ def register_wave2_routes(
             preview_homes = item["homes"][:6]
             extra_homes = item["homes"][6:]
             home_links_html = "、".join(
-                f'<a href="{escape(h["partner_path"])}">{escape(h["short_name"])}</a>'
+                f'<a href="{escape(h["partner_path"])}" rel="nofollow">{escape(h["short_name"])}</a>'
                 for h in preview_homes
             )
             if extra_homes:
                 more_links = "、".join(
-                    f'<a href="{escape(h["partner_path"])}">{escape(h["short_name"])}</a>'
+                    f'<a href="{escape(h["partner_path"])}" rel="nofollow">{escape(h["short_name"])}</a>'
                     for h in extra_homes
                 )
                 home_links_html += (
@@ -1780,9 +1798,10 @@ def register_wave2_routes(
                     f'<span>{more_links}</span></details>'
                 )
 
+            canon_rel = "" if item.get("indexable", True) else ' rel="nofollow"'
             rows_html += f"""<tr data-top-name="{escape(item['display_title'])} {escape(item['country_name_zh'])}" data-top-country="{escape(item['country_slug'])}">
   <td><strong>{item['rank']}</strong></td>
-  <th scope="row"><a href="{escape(item['canonical_path'])}">{escape(item['school_name_zh'])}</a><div class="uw-cell-sub">{escape(item['school_name_en'])}</div></th>
+  <th scope="row"><a href="{escape(item['canonical_path'])}"{canon_rel}>{escape(item['school_name_zh'])}</a><div class="uw-cell-sub">{escape(item['school_name_en'])}</div></th>
   <td><a href="{escape(item['destination_path'])}">{escape(item['country_name_zh'])}</a></td>
   <td><strong>{item['contracted_count']}</strong> 校<div class="uw-cell-sub">當期列載 {item['open_home_count']} 校</div></td>
   <td>{home_links_html}</td>

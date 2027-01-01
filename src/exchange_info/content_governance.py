@@ -42,6 +42,7 @@ from .models import (
     UniversityApplicationWorkflow,
     utc_now,
 )
+from .school_identity import school_identity_key
 from .settings import DEFAULT_DATA_DIR
 from .source_url_policy import canonical_source_url_identity
 from .review_source_metadata_candidates import (
@@ -197,6 +198,27 @@ class LocalContentGovernanceStore:
         return cached_workflow_catalog(("published", self.catalog_token(), self.include_bundled_baseline), build)
 
     @local_store_command_lock
+    def load_published_workflows_for_home(self, home_school: str) -> list[UniversityApplicationWorkflow]:
+        from .storage import workflow_catalog_token_for_home
+
+        home_key = school_identity_key(home_school)
+        token = workflow_catalog_token_for_home(home_school, self.data_dir)
+
+        def build() -> list[UniversityApplicationWorkflow]:
+            local = load_application_workflows(self.data_dir, home_school=home_school)
+            if not self.include_bundled_baseline:
+                return local
+            return merge_application_workflows(
+                load_bundled_application_workflows(home_school=home_school),
+                local,
+            )
+
+        return cached_workflow_catalog(
+            ("published_home", home_key, token, self.include_bundled_baseline),
+            build,
+        )
+
+    @local_store_command_lock
     def list_revisions(self) -> list[ApplicationWorkflowRevision]:
         return load_application_workflow_revisions(self.data_dir)
 
@@ -245,6 +267,9 @@ class SupabaseContentGovernanceStore:
         self.request_func = request_func
         self._published_lock = threading.Lock()
         self._published: tuple[float, tuple, list[UniversityApplicationWorkflow]] | None = None
+        self._published_inflight: threading.Event | None = None
+        self._remote_published: tuple[float, list[UniversityApplicationWorkflow]] | None = None
+        self._remote_published_inflight: threading.Event | None = None
 
     @property
     def headers(self) -> dict[str, str]:
@@ -256,11 +281,73 @@ class SupabaseContentGovernanceStore:
     # Every catalogue request asked Supabase (Sydney) for the published workflows and merged them again. What is published
     # only changes through this store, so the merged result is kept for a short while and dropped as soon as this store
     # saves or publishes anything (or the local files behind the fallback change).
-    PUBLISHED_CACHE_SECONDS = 20.0
+    PUBLISHED_CACHE_SECONDS = 60.0
 
     def _forget_published(self) -> None:
         with self._published_lock:
             self._published = None
+            self._remote_published = None
+
+    def _load_remote_published_workflows(self) -> list[UniversityApplicationWorkflow]:
+        leader_event: threading.Event | None = None
+        while True:
+            with self._published_lock:
+                cached = self._remote_published
+                if (
+                    cached is not None
+                    and time.monotonic() - cached[0] < self.PUBLISHED_CACHE_SECONDS
+                ):
+                    return list(cached[1])
+                inflight = self._remote_published_inflight
+                if inflight is None:
+                    leader_event = threading.Event()
+                    self._remote_published_inflight = leader_event
+                    break
+            inflight.wait()
+        try:
+            response = self._request(
+                "GET",
+                "/rest/v1/application_workflows",
+                params={
+                    "select": "published_payload",
+                    "published_payload": "not.is.null",
+                },
+            )
+            remote = [
+                UniversityApplicationWorkflow.model_validate(row["published_payload"])
+                for row in response.json()
+            ]
+            with self._published_lock:
+                self._remote_published = (time.monotonic(), remote)
+            return list(remote)
+        finally:
+            with self._published_lock:
+                if self._remote_published_inflight is leader_event:
+                    self._remote_published_inflight = None
+            if leader_event is not None:
+                leader_event.set()
+
+    def load_published_workflows_for_home(self, home_school: str) -> list[UniversityApplicationWorkflow]:
+        home_key = school_identity_key(home_school)
+        remote = [
+            row
+            for row in self._load_remote_published_workflows()
+            if school_identity_key(row.home_university) == home_key
+        ]
+        if self.fallback is None:
+            return remote
+        base_rows = (
+            self.fallback.load_published_workflows_for_home(home_school)
+            if hasattr(self.fallback, "load_published_workflows_for_home")
+            else [
+                row
+                for row in self.fallback.load_published_workflows()
+                if school_identity_key(row.home_university) == home_key
+            ]
+        )
+        merged = {workflow_storage_key(row): row for row in base_rows}
+        merged.update({workflow_storage_key(row): row for row in remote})
+        return list(merged.values())
 
     def command_snapshot(self):
         from .governance_commands import supabase_workflow_snapshot
@@ -272,39 +359,54 @@ class SupabaseContentGovernanceStore:
 
     def load_published_workflows(self) -> list[UniversityApplicationWorkflow]:
         token = self.fallback.catalog_token() if hasattr(self.fallback, "catalog_token") else None
-        with self._published_lock:
-            cached = self._published
-        if (
-            cached is not None
-            and token is not None
-            and cached[1] == token
-            and time.monotonic() - cached[0] < self.PUBLISHED_CACHE_SECONDS
-        ):
-            return list(cached[2])
-        response = self._request(
-            "GET",
-            "/rest/v1/application_workflows",
-            params={
-                "select": "published_payload",
-                "published_payload": "not.is.null",
-            },
-        )
-        remote = [
-            UniversityApplicationWorkflow.model_validate(row["published_payload"])
-            for row in response.json()
-        ]
-        if self.fallback is None:
-            return remote
-        merged = {
-            workflow_storage_key(row): row
-            for row in self.fallback.load_published_workflows()
-        }
-        merged.update({workflow_storage_key(row): row for row in remote})
-        rows = list(merged.values())
-        if token is not None:
+        leader_event: threading.Event | None = None
+        while True:
             with self._published_lock:
-                self._published = (time.monotonic(), token, rows)
-        return list(rows)
+                cached = self._published
+                if (
+                    cached is not None
+                    and token is not None
+                    and cached[1] == token
+                    and time.monotonic() - cached[0] < self.PUBLISHED_CACHE_SECONDS
+                ):
+                    return list(cached[2])
+                inflight = self._published_inflight
+                if inflight is None:
+                    leader_event = threading.Event()
+                    self._published_inflight = leader_event
+                    break
+            inflight.wait()
+        try:
+            response = self._request(
+                "GET",
+                "/rest/v1/application_workflows",
+                params={
+                    "select": "published_payload",
+                    "published_payload": "not.is.null",
+                },
+            )
+            remote = [
+                UniversityApplicationWorkflow.model_validate(row["published_payload"])
+                for row in response.json()
+            ]
+            if self.fallback is None:
+                return remote
+            merged = {
+                workflow_storage_key(row): row
+                for row in self.fallback.load_published_workflows()
+            }
+            merged.update({workflow_storage_key(row): row for row in remote})
+            rows = list(merged.values())
+            if token is not None:
+                with self._published_lock:
+                    self._published = (time.monotonic(), token, rows)
+            return list(rows)
+        finally:
+            with self._published_lock:
+                if self._published_inflight is leader_event:
+                    self._published_inflight = None
+            if leader_event is not None:
+                leader_event.set()
 
     def list_revisions(self) -> list[ApplicationWorkflowRevision]:
         response = self._request(

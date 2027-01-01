@@ -148,7 +148,7 @@ def test_ects_credit_converter_striking_distance_seo_and_ssr_comparison_table(cl
 def test_public_page_telemetry_script_size_and_opt_out_contract():
     assert TELEMETRY_JS_PATH.is_file()
     raw_bytes = TELEMETRY_JS_PATH.read_bytes()
-    assert len(raw_bytes) < 2_500, f"public-page-telemetry.js must be < 2.5 KB raw, got {len(raw_bytes)} B"
+    assert len(raw_bytes) < 3_500, f"public-page-telemetry.js must be < 3.5 KB raw, got {len(raw_bytes)} B"
 
     src = raw_bytes.decode("utf-8")
     for required_token in (
@@ -161,6 +161,9 @@ def test_public_page_telemetry_script_size_and_opt_out_contract():
         "referrer",
         "utm_",
         "page_view",
+        "engagement",
+        "visibilitychange",
+        "pagehide",
         "webdriver",
     ):
         assert required_token in src, f"Telemetry script missing {required_token!r}"

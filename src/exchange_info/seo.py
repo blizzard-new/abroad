@@ -78,7 +78,7 @@ NOINDEX_GUIDE_SLUGS = frozenset(
 INDEXABLE_GUIDE_SLUGS = tuple(slug for slug in ARTICLES if slug not in NOINDEX_GUIDE_SLUGS)
 EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in GUIDES), *WAVE1_PATHS)
 INDEXABLE_EDITORIAL_PATHS = ("/partners", "/destinations", "/guides", "/editorial-policy", *("/destinations/" + slug for slug in COUNTRIES), *("/guides/" + slug for slug in INDEXABLE_GUIDE_SLUGS), *WAVE1_PATHS)
-TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261231-geo-h2-1"><script src="/static/tools-data.js?v=20261230-remittance-cite-1" defer></script>'
+TOOLS_DATA_ASSETS_HEAD = '<link rel="stylesheet" href="/static/tools-data.css?v=20261231-geo-h2-1"><script src="/static/tools-data.js?v=20270101-audit2-1" defer></script>'
 AVAILABILITY = {
     "open": "名單列載（請另確認本期受理時窗）", "agreement_only": "合作協議參考，非本期名額",
     "departmental_reference": "院系合作參考", "not_open": "未開放", "needs_confirmation": "待確認",
@@ -452,13 +452,13 @@ def build_homepage_bundle(template: str, settings: SeoSettings) -> tuple[str, st
         ):
             parts = [
                 lucide_marker,
-                '<script src="/static/home-pre-app.bundle.js?v=20270101-delete-1" defer></script>',
-                '<script src="/static/bundles/app.js?v=20261231-olds-3" defer></script>',
+                '<script src="/static/home-pre-app.bundle.js?v=20270101-audit2-1" defer></script>',
+                '<script src="/static/bundles/app.js?v=20270101-audit2-1" defer></script>',
                 '<script src="/static/home-post-home.bundle.js?v=20261231-cwv-1" defer></script>',
             ]
             seo_head += (
                 f'\n<meta name="uniway-lazy-js-picker" content="{picker_match.group(1)}">'
-                '\n<meta name="uniway-lazy-js-views" content="/static/home-post-views.bundle.js?v=20261231-cwv-1">'
+                '\n<meta name="uniway-lazy-js-views" content="/static/home-post-views.bundle.js?v=20270101-audit2-1">'
                 f'\n<meta name="uniway-lazy-js-motion" content="{motion_match.group(1)}">'
                 '\n<meta name="uniway-lazy-js-cobe" content="/static/vendor/cobe/0.6.4/cobe.min.js">'
             )
@@ -737,7 +737,7 @@ def page(settings: SeoSettings, title: str, description: str, path: str, body: s
 <link rel="stylesheet" href="/static/midnight-theme.css?v=20261230-docs-1">
 {select_assets}
 <link rel="stylesheet" href="/static/site-nav.css?v=20261231-fold-1">
-<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script><script src="/static/public-page-telemetry.js?v=20261231-telemetry-1" defer></script></head>
+<script src="/static/reading-theme.js?v=20261229-tidy-1"></script><script src="/static/site-nav.js?v=20261230-sky-1" defer></script><script src="/static/public-page-telemetry.js?v=20270101-audit2-1" defer></script></head>
 <body class="reading-shell"><a class="skip" href="#content">跳到內容</a>{reading_header(path)}
 <main id="content"><nav class="breadcrumbs" aria-label="麵包屑">{navigation}</nav>{body}
 <aside class="notice">{NOTICE}</aside></main><footer class="reading-footer"><a href="/#home">返回 UniWay 首頁</a>

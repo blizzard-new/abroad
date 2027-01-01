@@ -986,7 +986,7 @@ def register_tools_and_data_routes(
             lis = "".join(
                 f"""<li class="uw-partner-mini-card">
   <div class="uw-partner-mini-top">
-    <a href="{escape(item['partner_url'])}"><strong>{escape(item['school_name'])}</strong></a>
+    <a href="{escape(item['partner_url'])}" rel="nofollow"><strong>{escape(item['school_name'])}</strong></a>
     <span class="uw-mini-country">{escape(item['country'])}</span>
   </div>
   <p class="uw-mini-rule"><span class="uw-tag-ok">{escape(item['matched_rule'])}</span> · {escape(item['availability'])}</p>
@@ -1094,7 +1094,7 @@ def register_tools_and_data_routes(
       <h3><span data-lang-out="home-name">{escape(matched['home_name'])}</span> 合作校比對（共 <span data-lang-out="total-pages">{matched['total_partner_pages']}</span> 所）</h3>
       <div class="uw-btn-group">
         <a class="uw-btn uw-btn-primary uw-btn-sm" id="lang-home-link" href="{escape(matched['home_school_url'])}">{escape(matched['home_short_name'])}完整名單</a>
-        <a class="uw-btn uw-btn-outline uw-btn-sm" id="lang-planner-link" href="/tools/eligibility-matcher?school={escape(matched['home_id'])}">選校雷達篩選</a>
+        <a class="uw-btn uw-btn-outline uw-btn-sm" id="lang-planner-link" href="/tools/eligibility-matcher?school={escape(matched['home_id'])}" rel="nofollow">選校雷達篩選</a>
       </div>
     </div>
 
@@ -1533,7 +1533,7 @@ def register_tools_and_data_routes(
   <div class="uw-tool-header">
     <h2 id="tl-calc-heading">排定 8 個申請準備節點</h2>
     <div class="uw-btn-group">
-      <a class="uw-btn uw-btn-primary uw-btn-sm" id="tl-ics-link" href="{escape(plan['ics_url'])}">下載 .ics 行事曆</a>
+      <a class="uw-btn uw-btn-primary uw-btn-sm" id="tl-ics-link" href="{escape(plan['ics_url'])}" rel="nofollow">下載 .ics 行事曆</a>
       <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-target="tl-summary-copy">複製時程文字</button>
       <button type="button" class="uw-btn uw-btn-sm uw-btn-outline" data-copy-share-url>複製時程連結</button>
     </div>
@@ -2042,10 +2042,10 @@ def register_tools_and_data_routes(
         for m in range(1, 13):
             if month_counts[m] or selected_month_int == m:
                 active_cls = " is-active" if selected_month_int == m else ""
-                month_pills += f'<a class="uw-month-pill{active_cls}" href="/data/deadlines?month={m}">{m}月（{month_counts[m]}）</a>'
+                month_pills += f'<a class="uw-month-pill{active_cls}" href="/data/deadlines?month={m}" rel="nofollow">{m}月（{month_counts[m]}）</a>'
         month_pills += (
             f'<a class="uw-month-pill{" is-active" if month_clean == "pending" else ""}" '
-            f'href="/data/deadlines?month=pending">待確認（{pending_count}）</a>'
+            f'href="/data/deadlines?month=pending" rel="nofollow">待確認（{pending_count}）</a>'
         )
 
         month_select_opts = f'<option value="all"{" selected" if month_clean == "all" else ""}>全部月份</option>'
@@ -2084,7 +2084,7 @@ def register_tools_and_data_routes(
   <td>{escape(r['round_title'])}</td>
   <td><strong>{escape(r['deadline_display'])}</strong></td>
   <td><span class="{badge_cls}">{escape(r['status_label'])}</span></td>
-  <td>{_official_link(r['source_url'], '簡章公告')} · <a href="/tools/timeline-generator?school={escape(r['school_id'])}">倒推時程</a></td>
+  <td>{_official_link(r['source_url'], '簡章公告')} · <a href="/tools/timeline-generator?school={escape(r['school_id'])}" rel="nofollow">倒推時程</a></td>
 </tr>"""
 
         if not tbody_html:
