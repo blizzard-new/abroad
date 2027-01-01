@@ -311,8 +311,8 @@ def test_p0_partner_dedup_inst_cleanup_and_clean_redirects(monkeypatch, tmp_path
         if el.text
     ]
     # Quality-tiered partners.xml retains high-consensus/allowlisted/curated partners (200–360)
-    # and excludes thin single-home or below-consensus long-tail pages to preserve crawl budget.
-    assert 200 <= len(locs) <= 360
+    # plus indexable /partners/{country} hubs (30–50), excluding thin single-home long-tail pages.
+    assert 230 <= len(locs) <= 420
     assert not any("/inst-" in loc for loc in locs)
     assert not any("?home=" in loc for loc in locs)
     for high_value in (

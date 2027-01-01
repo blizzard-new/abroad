@@ -76,8 +76,12 @@ def test_partners_sitemap_pruned_valid_lastmods_and_exact_index_lastmods(warmed_
     pages_map = _parse_urlset(pages_resp.content)
     partners_map = _parse_urlset(partners_resp.content)
 
-    # Pruned partners.xml sits cleanly inside the 200-350 high-value target range
-    assert 200 <= len(partners_map) <= 350, f"Unexpected partners.xml count: {len(partners_map)}"
+    # Pruned partners.xml sits cleanly inside the target range (200-350 partner hubs + 30-45 country hubs)
+    country_hubs = [loc for loc in partners_map if re.fullmatch(r"https://app\.uniway-tw\.com/partners/[^/]+", loc)]
+    partner_hubs = [loc for loc in partners_map if re.fullmatch(r"https://app\.uniway-tw\.com/partners/[^/]+/[^/]+", loc)]
+    assert 30 <= len(country_hubs) <= 50, f"Unexpected country hub count in partners.xml: {len(country_hubs)}"
+    assert 200 <= len(partner_hubs) <= 350, f"Unexpected partner hub count in partners.xml: {len(partner_hubs)}"
+    assert len(partners_map) == len(country_hubs) + len(partner_hubs)
     assert not any("/inst-" in loc for loc in partners_map)
     assert not any("?home=" in loc for loc in partners_map)
 

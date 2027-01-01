@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-from .seo_articles import ARTICLES, Article
+from .seo_articles import ARTICLES, Article, is_noindex_article_slug
 
 LATEST_GUIDES_MARKER = "<!-- nav-latest-guides -->"
 
@@ -49,8 +49,11 @@ def latest_guides_html() -> str:
     def picture(article: Article) -> str:
         return f'<img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" fetchpriority="low" alt="{escape(article.image_alt)}">'
 
-    rows = "".join(f'<a href="/guides/{a.slug}">{picture(a)}<span>{escape(short_title(a))}</span>{when(a)}</a>' for a in rest)
-    return (f'<a class="nav-feature" href="/guides/{first.slug}">{picture(first)}<span class="nav-feature-tag">最新</span>'
+    def _rel(article: Article) -> str:
+        return ' rel="nofollow"' if is_noindex_article_slug(article.slug) else ""
+
+    rows = "".join(f'<a href="/guides/{a.slug}"{_rel(a)}>{picture(a)}<span>{escape(short_title(a))}</span>{when(a)}</a>' for a in rest)
+    return (f'<a class="nav-feature" href="/guides/{first.slug}"{_rel(first)}>{picture(first)}<span class="nav-feature-tag">最新</span>'
             f'<span class="nav-feature-title">{escape(short_title(first))}</span>{when(first)}</a><div class="nav-list">{rows}</div>')
 
 

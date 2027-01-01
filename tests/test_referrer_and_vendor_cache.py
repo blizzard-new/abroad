@@ -46,10 +46,9 @@ def test_public_indexable_html_pages_emit_strict_origin_when_cross_origin(indexa
         assert resp.headers.get("referrer-policy") == "strict-origin-when-cross-origin", (
             f"{path}: expected strict-origin-when-cross-origin, got {resp.headers.get('referrer-policy')!r}"
         )
-        if path not in {"/privacy", "/terms"}:
-            head_resp = indexable_client.head(path)
-            assert head_resp.status_code == 200, f"HEAD {path}"
-            assert head_resp.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+        head_resp = indexable_client.head(path)
+        assert head_resp.status_code == 200, f"HEAD {path}"
+        assert head_resp.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
 
 
 def test_sensitive_routes_params_auth_non_html_and_preview_keep_no_referrer(

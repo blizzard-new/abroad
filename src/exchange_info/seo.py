@@ -9,7 +9,7 @@ import re
 import sqlite3
 import threading
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence, Set as AbstractSet
 from dataclasses import dataclass
 from datetime import datetime
 from html import escape
@@ -29,7 +29,11 @@ from .cross_school_partners import (
     build_cross_school_partner_directory,
     build_cross_school_partner_faqs,
     build_cross_school_partner_page_data,
+    get_cached_indexable_cross_school_partner_paths,
+    get_indexable_cross_school_country_paths,
+    get_indexable_cross_school_partner_paths,
     is_cross_school_partner_indexable,
+    list_indexable_cross_school_countries,
     list_indexable_cross_school_partners,
     render_cross_school_partner_directory_body,
     render_cross_school_partner_page_body,
@@ -707,10 +711,14 @@ def render_geo_faq_section(faqs: Sequence[tuple[str, str]]) -> str:
 
 def page(settings: SeoSettings, title: str, description: str, path: str, body: str,
          breadcrumbs: list[tuple[str, str]], *, article: Article | None = None, extra_head: str = "",
-         robots: str | None = None, canonical_path: str | None = None) -> HTMLResponse:
+         robots: str | None = None, canonical_path: str | None = None,
+         nofollow_breadcrumbs: AbstractSet[str] | None = None) -> HTMLResponse:
+    def _crumb_rel(target: str) -> str:
+        return ' rel="nofollow"' if nofollow_breadcrumbs and target in nofollow_breadcrumbs else ""
+
     navigation = '<ol>' + ''.join(
         f'<li><span aria-current="page">{escape(name)}</span></li>' if i == len(breadcrumbs) - 1
-        else f'<li><a href="{escape(p)}">{escape(name)}</a></li>'
+        else f'<li><a href="{escape(p)}"{_crumb_rel(p)}>{escape(name)}</a></li>'
         for i, (name, p) in enumerate(breadcrumbs)) + '</ol>'
     schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": name, "item": settings.origin + p}
@@ -1426,6 +1434,9 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                     state["inflight"] = None
             slot.event.set()
 
+    def _cross_school_universities_aligned() -> bool:
+        return tuple(universities.keys()) == tuple(u.id for u in _cross_school_partners.SUPPORTED_UNIVERSITIES)
+
     def cached_pair_loader(u: UniversityProfile) -> tuple[list[PartnerUniversity], CatalogueSourceStatus | None]:
         partners, source, _ = catalogue_for(u)
         return partners, source
@@ -1486,7 +1497,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
     def _build_partners_directory_snapshot(*, force_refresh: bool = False) -> _HtmlSnapshot:
         loader = refreshing_pair_loader if force_refresh else cached_pair_loader
         directory_data = build_cross_school_partner_directory(catalogue_loader=loader, limit=120, require_complete=True)
-        body = render_cross_school_partner_directory_body(directory_data)
+        indexable_partner_paths = get_indexable_cross_school_partner_paths(catalogue_loader=loader, require_complete=True)
+        indexable_country_paths = get_indexable_cross_school_country_paths(catalogue_loader=loader, require_complete=True)
+        body = render_cross_school_partner_directory_body(
+            directory_data,
+            indexable_partner_paths=indexable_partner_paths,
+            indexable_country_paths=indexable_country_paths,
+        )
         faqs = build_cross_school_directory_faqs(directory_data)
         title = f"跨校外國合作大學總覽｜整合全台 {len(universities)} 所大學門檻與經驗摘要｜UniWay"
         description = (
@@ -1594,7 +1611,20 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         canonical_country_path = f"/partners/{directory_data.selected_country_slug or c_slug}"
         if f"/partners/{country}" != canonical_country_path:
             return RedirectResponse(canonical_country_path, status_code=301)
-        body = render_cross_school_partner_directory_body(directory_data)
+        indexable_partner_paths = get_indexable_cross_school_partner_paths(
+            catalogue_loader=cached_pair_loader,
+            require_complete=True,
+        )
+        indexable_country_paths = get_indexable_cross_school_country_paths(
+            catalogue_loader=cached_pair_loader,
+            require_complete=True,
+        )
+        country_indexable = canonical_country_path in indexable_country_paths
+        body = render_cross_school_partner_directory_body(
+            directory_data,
+            indexable_partner_paths=indexable_partner_paths,
+            indexable_country_paths=indexable_country_paths,
+        )
         faqs = build_cross_school_directory_faqs(directory_data)
         description = (
             f"赴{c_name}交換學生有哪些姊妹校可選？免登入查詢全台 {len(universities)} 所大學赴{c_name}共 {directory_data.total_partner_count} 所海外合作大學"
@@ -1611,6 +1641,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             body,
             [("首頁", "/"), ("跨校外國大學", "/partners"), (c_name, canonical_country_path)],
             extra_head=collection_page_schema(settings, canonical_country_path, country_title, description) + geo_faq_schema(settings, canonical_country_path, faqs),
+            robots=None if country_indexable else "noindex, follow",
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -1685,7 +1716,16 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             catalogue_loader=cached_pair_loader,
             require_complete=True,
         )
-        body = render_cross_school_partner_page_body(data)
+        indexable_country_paths = get_indexable_cross_school_country_paths(
+            catalogue_loader=cached_pair_loader,
+            require_complete=True,
+        )
+        country_hub_path = f"/partners/{data.country_slug}"
+        country_indexable = country_hub_path in indexable_country_paths
+        body = render_cross_school_partner_page_body(
+            data,
+            country_indexable=country_indexable,
+        )
         faqs = build_cross_school_partner_faqs(data)
         extra_script = '<script src="/static/partner-page.js?v=20261228-integrity-1" defer></script>'
         resp = page(
@@ -1697,7 +1737,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             [
                 ("首頁", "/"),
                 ("跨校外國大學", "/partners"),
-                (data.country_name_zh, f"/partners/{data.country_slug}"),
+                (data.country_name_zh, country_hub_path),
                 (data.school_name_zh, data.canonical_path),
             ],
             extra_head=extra_script + partner_page_schema(
@@ -1706,6 +1746,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 modified=data.source_record_date.isoformat() if data.source_record_date else None,
             ) + geo_faq_schema(settings, data.canonical_path, faqs),
             robots=None if indexable_partner else "noindex, follow",
+            nofollow_breadcrumbs=None if country_indexable else {country_hub_path},
         )
         etag = _weak_etag(resp.body)
         resp.headers["ETag"] = etag
@@ -1791,8 +1832,37 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         partners, source, groups = catalogue_for(u)
         snap = snapshots.get(u.id)
         snap_version = snap[7] if snap is not None else 0
+        indexable_partner_paths: frozenset[str] | None = None
+        indexable_country_paths: frozenset[str] | None = None
+        if _cross_school_universities_aligned():
+            try:
+                indexable_partner_paths = get_indexable_cross_school_partner_paths(
+                    catalogue_loader=cached_pair_loader,
+                    require_complete=True,
+                )
+                indexable_country_paths = get_indexable_cross_school_country_paths(
+                    catalogue_loader=cached_pair_loader,
+                    require_complete=True,
+                )
+            except Exception:
+                indexable_partner_paths = get_indexable_cross_school_partner_paths(
+                    catalogue_loader=cached_pair_loader,
+                    require_complete=False,
+                )
+                indexable_country_paths = get_indexable_cross_school_country_paths(
+                    catalogue_loader=cached_pair_loader,
+                    require_complete=False,
+                )
         entity_index_ready = bool(_cross_school_partners._ENTITY_INDEX_CACHE)
-        school_sig = (settings.origin, settings.indexable, u.id, snap_version, entity_index_ready)
+        school_sig = (
+            settings.origin,
+            settings.indexable,
+            u.id,
+            snap_version,
+            entity_index_ready,
+            len(indexable_partner_paths) if indexable_partner_paths is not None else -1,
+            len(indexable_country_paths) if indexable_country_paths is not None else -1,
+        )
         with render_cache_lock:
             hit = school_html_cache.get(school_sig)
         if hit is not None:
@@ -1817,6 +1887,12 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             c_slug, _ = resolve_country_slug_and_zh(c_label)
             dest_slug = country_slug(c_label)
             extra_link = f'<a href="/destinations/{dest_slug}">國家指南</a> · ' if dest_slug else ""
+            country_href = f"/partners/{c_slug}"
+            country_rel = (
+                ""
+                if indexable_country_paths is None or country_href in indexable_country_paths
+                else ' rel="nofollow"'
+            )
             if open_groups > 0:
                 status_cell = f"{country_open[c_label]} 所"
             else:
@@ -1831,7 +1907,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                 f'<tr><td><strong>{escape(c_label)}</strong></td>'
                 f'<td>{cnt} 所</td>'
                 f'<td>{escape(status_cell)}</td>'
-                f'<td>{extra_link}<a href="/partners/{escape(c_slug)}">跨校比較</a></td></tr>'
+                f'<td>{extra_link}<a href="{escape(country_href)}"{country_rel}>跨校比較</a></td></tr>'
             )
         card_items: list[str] = []
         for rows in groups.values():
@@ -1840,7 +1916,11 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             status_text = "、".join(dict.fromkeys(AVAILABILITY[p.availability_status] for p in rows))
             if canonical_href:
                 card_href = escape(canonical_href)
-                rel_attr = ""
+                rel_attr = (
+                    ""
+                    if indexable_partner_paths is None or canonical_href in indexable_partner_paths
+                    else ' rel="nofollow"'
+                )
             else:
                 card_href = escape(partner_path(u, row))
                 rel_attr = ' rel="nofollow"'
@@ -1879,7 +1959,12 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         # Surface direct crawlable links to canonical /partners/<country>/<slug> pages for top partner schools
         ordered_groups = sorted(
             groups.values(),
-            key=lambda rows: (0 if any(p.availability_status == "open" for p in rows) else 1, rows[0].country or "", rows[0].school_name),
+            key=lambda rows: (
+                0 if indexable_partner_paths is None or (_resolve_canonical_partner_href(rows[0]) or "") in indexable_partner_paths else 1,
+                0 if any(p.availability_status == "open" for p in rows) else 1,
+                rows[0].country or "",
+                rows[0].school_name,
+            ),
         )
         cross_highlights: list[str] = []
         seen_cross_paths: set[str] = set()
@@ -1891,8 +1976,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             if "/inst-" in cross_path or cross_path in seen_cross_paths:
                 continue
             seen_cross_paths.add(cross_path)
+            rel_attr = (
+                ""
+                if indexable_partner_paths is None or cross_path in indexable_partner_paths
+                else ' rel="nofollow"'
+            )
             cross_highlights.append(
-                f'<li><a href="{escape(cross_path)}">{escape(row.school_name)}（{escape(row.country or "海外")}）跨校門檻與生活費比較</a></li>'
+                f'<li><a href="{escape(cross_path)}"{rel_attr}>{escape(row.school_name)}（{escape(row.country or "海外")}）跨校門檻與生活費比較</a></li>'
             )
         school_guides = SCHOOL_GUIDE_CLUSTERS.get(u.id, ())
         cluster_items = [f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in school_guides]
@@ -1988,6 +2078,12 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             "免登入查語檢與名額，實際規定以校方公告為準。"
         )
         cross_school_url = resolve_partner_cross_school_path(partner)
+        cached_indexable_partners = get_cached_indexable_cross_school_partner_paths()
+        cross_school_rel = (
+            ' rel="nofollow"'
+            if cached_indexable_partners is not None and cross_school_url not in cached_indexable_partners
+            else ""
+        )
         summary_table_rows = "".join(
             f'<tr><td><a href="#programme-{i}">{escape(row.program_type)}</a></td>'
             f'<td>{escape(AVAILABILITY[row.availability_status])}</td>'
@@ -2020,7 +2116,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         body = f'<p class="eyebrow">{escape(u.school_name)} → {escape(partner.country or "海外合作校")}</p><h1>{escape(partner.school_name)}交換與研修資訊</h1>'
         body += f'<section class="overview" aria-label="核心結論摘要"><p data-core-conclusion><strong>快速結論：</strong>{escape(geo_summary)}</p></section>'
         body += f'<p class="lead">此頁適用母校：{escape(u.school_name)}。不同母校或方案的規定可能不同，請逐項確認。</p>'
-        body += f'<a class="button" href="{escape(application_link(u, partner))}" rel="nofollow">在 UniWay 查看學校與規劃申請</a> · <a class="button secondary" href="{escape(cross_school_url)}">查看跨校外國大學頁（全台締約校與經驗摘要）</a>' + source_notice(source)
+        body += f'<a class="button" href="{escape(application_link(u, partner))}" rel="nofollow">在 UniWay 查看學校與規劃申請</a> · <a class="button secondary" href="{escape(cross_school_url)}"{cross_school_rel}>查看跨校外國大學頁（全台締約校與經驗摘要）</a>' + source_notice(source)
         body += '<nav class="jump-links" aria-label="本頁方案">' + ' · '.join(f'<a href="#programme-{i}">{escape(row.program_type)}</a>' for i, row in enumerate(rows, 1)) + '</nav>'
         body += '<section class="overview"><h2>申請前快速核對</h2>' + definition_list([
             ("母校與目的地", f"{u.school_name} → {partner.country or '國家待確認'}"),
@@ -2039,7 +2135,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         body += render_geo_faq_section(faqs)
         slug = country_slug(partner.country)
         body += '<section><h2>延伸比較與申請準備</h2><ul>'
-        body += f'<li><a href="{escape(cross_school_url)}">跨校比較：{escape(partner.school_name)}全台締約大學門檻、生活費與修課方向</a></li>'
+        body += f'<li><a href="{escape(cross_school_url)}"{cross_school_rel}>跨校比較：{escape(partner.school_name)}全台締約大學門檻、生活費與修課方向</a></li>'
         if slug:
             body += f'<li><a href="/destinations/{slug}">{COUNTRIES[slug]["name"]}交換選項與生活預算核對</a></li>'
         for guide in ("exchange-eligibility", "exchange-application", "exchange-budget"):
@@ -2053,8 +2149,13 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             for item in related:
                 rel_canonical = _resolve_canonical_partner_href(item)
                 if rel_canonical:
+                    rel_attr = (
+                        ' rel="nofollow"'
+                        if cached_indexable_partners is not None and rel_canonical not in cached_indexable_partners
+                        else ""
+                    )
                     related_links.append(
-                        f'<li><a href="{escape(rel_canonical)}">{escape(item.school_name)}（跨校門檻與{escape(u.short_name)}適用方案）</a></li>'
+                        f'<li><a href="{escape(rel_canonical)}"{rel_attr}>{escape(item.school_name)}（跨校門檻與{escape(u.short_name)}適用方案）</a></li>'
                     )
                 else:
                     related_links.append(
@@ -2175,19 +2276,26 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         )
         name = data["name"]
         # Build canonical /partners/{slug}/{inst} featured hubs (top 12-20) and populate entity index
+        indexable_partner_paths: frozenset[str] | None = None
         featured_hub_rows: list[tuple[str, str, int, list[str]]] = []
         unique_partner_count = 0
-        if tuple(universities.keys()) == tuple(u.id for u in _cross_school_partners.SUPPORTED_UNIVERSITIES):
+        if _cross_school_universities_aligned():
+            indexable_partner_paths = get_indexable_cross_school_partner_paths(
+                catalogue_loader=cached_pair_loader,
+                require_complete=True,
+            )
             country_dir = build_cross_school_partner_directory(
                 catalogue_loader=cached_pair_loader,
                 country=slug,
-                limit=20,
+                limit=40,
                 require_complete=True,
             )
             unique_partner_count = country_dir.total_partner_count
-            for item in country_dir.items:
-                if item.institution_slug.startswith("inst-"):
-                    continue
+            ordered_items = sorted(
+                (item for item in country_dir.items if not item.institution_slug.startswith("inst-")),
+                key=lambda item: (0 if item.canonical_path in indexable_partner_paths else 1, -item.contracted_home_count, item.institution_slug),
+            )
+            for item in ordered_items:
                 featured_hub_rows.append((
                     item.canonical_path,
                     item.display_title,
@@ -2257,11 +2365,16 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             hub_table_rows = []
             for canonical_href, display_name, home_cnt, home_shorts in featured_hub_rows:
                 sample_homes = "、".join(home_shorts[:4]) + ("等" if len(home_shorts) > 4 else "")
+                hub_rel = (
+                    ""
+                    if indexable_partner_paths is None or canonical_href in indexable_partner_paths
+                    else ' rel="nofollow"'
+                )
                 hub_table_rows.append(
-                    f'<tr><th scope="row"><a href="{escape(canonical_href)}"><strong>{escape(display_name)}</strong></a></th>'
+                    f'<tr><th scope="row"><a href="{escape(canonical_href)}"{hub_rel}><strong>{escape(display_name)}</strong></a></th>'
                     f'<td>{home_cnt} 校</td>'
                     f'<td>{escape(sample_homes)}</td>'
-                    f'<td><a href="{escape(canonical_href)}">比較各母校門檻與生活費</a></td></tr>'
+                    f'<td><a href="{escape(canonical_href)}"{hub_rel}>比較各母校門檻與生活費</a></td></tr>'
                 )
             parts.append(
                 f'<section id="featured-partners"><h2>{name}熱門交換姊妹校（精選 {len(featured_hub_rows)} 所跨校門檻比較）</h2>'
@@ -2296,7 +2409,10 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         ])
         parts.append(
             f'<section id="destination-resources"><h2>{name}交換公開數據、免費試算工具與申請指南</h2>'
-            '<ul>' + "".join(f'<li><a href="{escape(href)}">{escape(label)}</a></li>' for href, label in cluster_links) + '</ul></section>'
+            '<ul>' + "".join(
+                f'<li><a href="{escape(href)}"{(" rel=\"nofollow\"" if "?" in href else "")}>{escape(label)}</a></li>'
+                for href, label in cluster_links
+            ) + '</ul></section>'
         )
         parts.append('<h2>依母校比較方案</h2>')
         # Single clean comparison table: 1 link per home school + direct canonical /partners/ links (nofollow fallback only for unresolved hashes)
@@ -2320,7 +2436,12 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
                     if canonical_href in seen_sample_hrefs:
                         continue
                     seen_sample_hrefs.add(canonical_href)
-                    sample_links.append(f'<a href="{escape(canonical_href)}">{escape(row.school_name)}</a>')
+                    sample_rel = (
+                        ""
+                        if indexable_partner_paths is None or canonical_href in indexable_partner_paths
+                        else ' rel="nofollow"'
+                    )
+                    sample_links.append(f'<a href="{escape(canonical_href)}"{sample_rel}>{escape(row.school_name)}</a>')
                 else:
                     fallback_href = partner_path(u, row)
                     if fallback_href in seen_sample_hrefs:
@@ -2399,7 +2520,16 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         if slug not in GUIDES:
             raise HTTPException(404, "找不到申請指南")
         article = ARTICLES[slug]
-        sig = (settings.origin, settings.indexable, slug, article.modified.isoformat(), article.checked.isoformat(), article.description)
+        cached_idx = get_cached_indexable_cross_school_partner_paths()
+        sig = (
+            settings.origin,
+            settings.indexable,
+            slug,
+            article.modified.isoformat(),
+            article.checked.isoformat(),
+            article.description,
+            len(cached_idx) if cached_idx is not None else -1,
+        )
         with render_cache_lock:
             hit = guide_html_cache.get(sig)
         if hit is not None:
@@ -2409,7 +2539,7 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
             article.title + "｜UniWay",
             article.description,
             f"/guides/{slug}",
-            render_article(article),
+            render_article(article, indexable_partner_paths=cached_idx),
             [("首頁", "/"), ("申請指南", "/guides"), (article.title, f"/guides/{slug}")],
             article=article,
             robots="noindex, follow" if is_noindex_guide(slug) else None,
@@ -2503,13 +2633,23 @@ def create_seo_router(settings: SeoSettings, catalogue: Callable[[UniversityProf
         return snap
 
     def _build_partners_sitemap_snapshot() -> _SitemapSnapshot:
-        qualified_entries = list_indexable_cross_school_partners(
+        country_entries = list_indexable_cross_school_countries(
             catalogue_loader=refreshing_pair_loader,
             require_complete=True,
         )
-        urls = [settings.origin + path for path, _ in qualified_entries]
+        partner_entries = list_indexable_cross_school_partners(
+            catalogue_loader=refreshing_pair_loader,
+            require_complete=True,
+        )
+        seen_paths: set[str] = set()
+        combined_entries: list[tuple[str, str]] = []
+        for path, mod in (*country_entries, *partner_entries):
+            if path not in seen_paths:
+                seen_paths.add(path)
+                combined_entries.append((path, mod))
+        urls = [settings.origin + path for path, _ in combined_entries]
         partner_lastmods = {
-            settings.origin + path: mod for path, mod in qualified_entries if mod
+            settings.origin + path: mod for path, mod in combined_entries if mod
         }
         resp = xml_response("urlset", urls, partner_lastmods)
         max_mod = max(partner_lastmods.values(), default=None)
