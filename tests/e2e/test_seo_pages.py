@@ -54,20 +54,29 @@ def test_catalogue_navigation_without_javascript(browser, live_server, width, tm
         expect(page.get_by_role("heading", level=1)).to_contain_text("交換學生")
         page.locator('.cards a[href="/schools/cgu"]').click()
         expect(page.get_by_role("heading", level=1)).to_contain_text("長庚大學")
-        page.locator(".cards a").filter(has_text="Lincoln University").click()
+        lincoln_card = page.locator(".cards a").filter(has_text="Lincoln University")
+        assert lincoln_card.get_attribute("href") == "/partners/new-zealand/lincoln-university"
+        lincoln_card.click()
+        assert urlsplit(page.url).path == "/partners/new-zealand/lincoln-university"
         expect(page.get_by_role("heading", level=1)).to_contain_text("Lincoln University")
-        expect(page.get_by_text("IELTS 6.0；須先通過校內甄選。", exact=True)).to_be_visible()
-        expect(page.get_by_role("link", name="母校合作校／名額資料來源")).to_be_visible()
-        href = page.get_by_role("link", name="在 UniWay 查看學校與規劃申請").get_attribute("href")
+        page.locator("#partner-home-switcher").select_option("cgu")
+        page.get_by_role("button", name="查看所選母校").click()
+        expect(page.locator("#cs-home-badge")).to_have_text("長庚大學")
+        expect(page.locator("#cs-eligibility-summary")).to_contain_text("IELTS 6.0；須先通過校內甄選。")
+        expect(page.locator("#cs-partner-source-link")).to_be_visible()
+        href = page.locator("#cs-btn-save-compare").get_attribute("href")
         assert urlsplit(href).query == ""
         assert parse_qs(urlsplit(href).fragment) == {
-            "school": ["林肯大學 Lincoln University"],
             "home": ["長庚大學"],
+            "compare": ["林肯大學"],
         }
         # Layout measurements in a test still work with page scripts disabled.
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         page.screenshot(path=str(tmp_path / f"seo-partner-{width}.png"), full_page=True)
-        page.get_by_role("navigation", name="麵包屑").get_by_role("link", name="長庚大學", exact=True).click()
+        expect(page.get_by_role("navigation", name="麵包屑").get_by_role("link", name="紐西蘭", exact=True)).to_have_attribute(
+            "href", "/partners/new-zealand"
+        )
+        page.locator('#cross-school-contracted-universities a[href="/schools/cgu"]').first.click()
         expect(page.get_by_role("heading", level=1)).to_contain_text("長庚大學")
     finally:
         context.close()
@@ -92,7 +101,13 @@ def test_editorial_navigation_and_country_comparison_without_javascript(browser,
 
 def test_public_partner_link_opens_its_application_tab(page, live_server):
     page.goto(live_server.base_url + "/schools/cgu", wait_until="domcontentloaded")
-    page.locator(".cards a").filter(has_text="Lincoln University").click()
+    lincoln_card = page.locator(".cards a").filter(has_text="Lincoln University")
+    assert lincoln_card.get_attribute("href") == "/partners/new-zealand/lincoln-university"
+    lincoln_card.click()
+    assert urlsplit(page.url).path == "/partners/new-zealand/lincoln-university"
+    cgu_detail_link = page.locator('#cross-school-contracted-universities a[href^="/schools/cgu/partners/"]').first
+    assert "nofollow" in (cgu_detail_link.get_attribute("rel") or "").split()
+    cgu_detail_link.click()
     page.get_by_role("link", name="查看這所學校的申請方式").first.click()
     expect(page.locator("#school-detail-title")).to_contain_text("Lincoln University", timeout=120000)
     expect(page.locator("#detail-tab-application")).to_have_attribute("aria-selected", "true", timeout=60000)

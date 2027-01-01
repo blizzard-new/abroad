@@ -25,7 +25,7 @@ import math
 import re
 import threading
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence, Set as AbstractSet
 from dataclasses import dataclass, field
 from datetime import date
 from html import escape
@@ -1788,6 +1788,125 @@ def evaluate_cross_school_partner_indexability(entity: AggregatedPartnerEntity) 
     return False, "thin_below_consensus_threshold"
 
 
+_INDEXABLE_SETS_CACHE_LOCK = threading.Lock()
+_INDEXABLE_SETS_CACHE: dict[int, tuple[frozenset[str], frozenset[str]]] = {}
+INDEXABLE_COUNTRY_MIN_MULTI_SCHOOL = 6
+
+
+def evaluate_cross_school_country_indexability(
+    country_slug: str,
+    country_entities: Sequence[AggregatedPartnerEntity],
+) -> tuple[bool, str]:
+    """Classify whether a /partners/{country} hub page passes the sitemap & indexation gate.
+
+    Indexable tiers (included in /sitemaps/partners.xml and served with ``index, follow``):
+    - ``has_indexable_partner``: Country has at least one indexable /partners/{country}/{slug} page.
+    - ``multi_school_country_hub``: Country has at least ``INDEXABLE_COUNTRY_MIN_MULTI_SCHOOL`` (6)
+      multi-school partner universities contracted by >= 2 Taiwan universities.
+
+    Catch-all buckets (``other`` / ``inst-*``) and ultra-thin long-tail countries remain browsable
+    (HTTP 200) with ``noindex, follow`` so sitemap and crawlable hubs stay 100% aligned.
+    """
+    if not country_entities or country_slug == "other" or country_slug.startswith("inst-"):
+        return False, "excluded_bucket"
+    if any(evaluate_cross_school_partner_indexability(ent)[0] for ent in country_entities):
+        return True, "has_indexable_partner"
+    multi_count = sum(1 for ent in country_entities if len(ent.home_rows) >= 2)
+    if multi_count >= INDEXABLE_COUNTRY_MIN_MULTI_SCHOOL:
+        return True, "multi_school_country_hub"
+    return False, "thin_country_hub"
+
+
+def _compute_indexable_path_sets(
+    entities: dict[tuple[str, str], AggregatedPartnerEntity],
+) -> tuple[frozenset[str], frozenset[str]]:
+    gen = _entity_generation(entities)
+    with _INDEXABLE_SETS_CACHE_LOCK:
+        cached = _INDEXABLE_SETS_CACHE.get(gen)
+    if cached is not None:
+        return cached
+
+    partner_paths: set[str] = set()
+    by_country: dict[str, list[AggregatedPartnerEntity]] = {}
+    for ent in entities.values():
+        by_country.setdefault(ent.country_slug, []).append(ent)
+        if evaluate_cross_school_partner_indexability(ent)[0]:
+            partner_paths.add(ent.canonical_path)
+
+    country_paths: set[str] = set()
+    for c_slug, c_entities in by_country.items():
+        if evaluate_cross_school_country_indexability(c_slug, c_entities)[0]:
+            country_paths.add(f"/partners/{c_slug}")
+
+    result = (frozenset(partner_paths), frozenset(country_paths))
+    with _INDEXABLE_SETS_CACHE_LOCK:
+        if len(_INDEXABLE_SETS_CACHE) >= 16:
+            _INDEXABLE_SETS_CACHE.clear()
+        _INDEXABLE_SETS_CACHE[gen] = result
+    return result
+
+
+def get_indexable_cross_school_partner_paths(
+    *,
+    catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+    require_complete: bool = False,
+) -> frozenset[str]:
+    entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    return _compute_indexable_path_sets(entities)[0]
+
+
+def get_indexable_cross_school_country_paths(
+    *,
+    catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+    require_complete: bool = False,
+) -> frozenset[str]:
+    entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    return _compute_indexable_path_sets(entities)[1]
+
+
+def get_cached_indexable_cross_school_partner_paths() -> frozenset[str] | None:
+    """Return indexable /partners/{c}/{s} paths from the warm entity index without loading catalogues."""
+    if not _ENTITY_INDEX_CACHE:
+        return None
+    entities, _ = next(reversed(_ENTITY_INDEX_CACHE.values()))
+    return _compute_indexable_path_sets(entities)[0]
+
+
+def is_cross_school_country_indexable(
+    *,
+    country_slug: str,
+    catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+    require_complete: bool = False,
+) -> bool:
+    return f"/partners/{country_slug}" in get_indexable_cross_school_country_paths(
+        catalogue_loader=catalogue_loader,
+        require_complete=require_complete,
+    )
+
+
+def list_indexable_cross_school_countries(
+    *,
+    catalogue_loader: Callable[[UniversityProfile], tuple[list[PartnerUniversity], CatalogueSourceStatus | None]],
+    require_complete: bool = False,
+) -> list[tuple[str, str]]:
+    """Return sorted (/partners/{country_slug}, lastmod_iso) entries for indexable country hubs."""
+    entities, _ = build_cross_school_entity_index(catalogue_loader, require_complete=require_complete)
+    by_country: dict[str, list[AggregatedPartnerEntity]] = {}
+    for ent in entities.values():
+        by_country.setdefault(ent.country_slug, []).append(ent)
+
+    qualified: list[tuple[int, int, str, str]] = []
+    for c_slug, c_entities in by_country.items():
+        if not evaluate_cross_school_country_indexability(c_slug, c_entities)[0]:
+            continue
+        multi_count = sum(1 for ent in c_entities if len(ent.home_rows) >= 2)
+        lastmod = max(_entity_lastmod_iso(ent) for ent in c_entities)
+        qualified.append((multi_count, len(c_entities), c_slug, lastmod))
+
+    qualified.sort(key=lambda item: (-item[0], -item[1], item[2]))
+    return [(f"/partners/{c_slug}", lastmod) for _, _, c_slug, lastmod in qualified]
+
+
 def is_cross_school_partner_indexable(
     *,
     country_slug: str,
@@ -2096,7 +2215,11 @@ def _render_geo_faq_section(faqs: list[tuple[str, str]]) -> str:
     return f'<section class="cs-subblock" id="faq"><h2>常見問題</h2>{items}</section>'
 
 
-def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> str:
+def render_cross_school_partner_page_body(
+    data: CrossSchoolPartnerPageData,
+    *,
+    country_indexable: bool = True,
+) -> str:
     """Render the two-layer HTML body for /partners/{country}/{institution}."""
     sel = data.selected_home_agreement
     switcher_pills = "".join(
@@ -2126,7 +2249,7 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
         f"<td>{escape(a.degree_levels or '依簡章')}</td>"
         f'<td><a href="{escape(a.partner_source_url or a.deadline_source_url)}" target="_blank" rel="noopener noreferrer" data-official-source>母校來源 ↗</a>'
         + (
-            f' · <a href="{escape(a.school_partner_seo_path)}">方案詳頁</a>'
+            f' · <a href="{escape(a.school_partner_seo_path)}" rel="nofollow">方案詳頁</a>'
             if a.school_partner_seo_path
             else ""
         )
@@ -2355,7 +2478,7 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
 {cluster_html}
 
 <p class="cs-bottom-links">
-  <a href="/partners/{escape(data.country_slug)}">查看{escape(data.country_name_zh)}全部跨校合作大學</a> ·
+  <a href="/partners/{escape(data.country_slug)}"{"" if country_indexable else ' rel="nofollow"'}>查看{escape(data.country_name_zh)}全部跨校合作大學</a> ·
   <a href="/partners">返回跨校外國大學總覽</a> ·
   <a href="/schools">依台灣母校瀏覽交換指南</a> ·
   <a href="/tools">免費換算工具</a> ·
@@ -2364,24 +2487,46 @@ def render_cross_school_partner_page_body(data: CrossSchoolPartnerPageData) -> s
 """
 
 
-def render_cross_school_partner_directory_body(directory: CrossSchoolPartnerDirectory) -> str:
+def render_cross_school_partner_directory_body(
+    directory: CrossSchoolPartnerDirectory,
+    *,
+    indexable_partner_paths: AbstractSet[str] | None = None,
+    indexable_country_paths: AbstractSet[str] | None = None,
+) -> str:
     """Render the HTML body for /partners or /partners/{country}."""
     heading = (
         f"{directory.selected_country_name_zh}跨校合作外國大學總覽（共 {directory.total_partner_count} 所）"
         if directory.selected_country_name_zh
         else f"跨校外國合作大學總覽｜整合全台 {directory.total_supported_home_count} 所大學締約情報與經驗摘要"
     )
+    nav_countries = (
+        [c for c in directory.countries if f"/partners/{c['country_slug']}" in indexable_country_paths]
+        if indexable_country_paths is not None
+        else directory.countries[:24]
+    )
+    if not nav_countries:
+        nav_countries = directory.countries[:24]
+    def _country_rel(c_slug: str) -> str:
+        if indexable_country_paths is None or f"/partners/{c_slug}" in indexable_country_paths:
+            return ""
+        return ' rel="nofollow"'
+
     country_nav = "".join(
-        f'<li><a href="/partners/{escape(c["country_slug"])}">'
+        f'<li><a href="/partners/{escape(c["country_slug"])}"{_country_rel(c["country_slug"])}>'
         f'<strong>{escape(c["country_name_zh"])}</strong> '
         f'<span>共 {c["partner_count"]} 校（{c["multi_school_count"]} 校為多校共同締約）</span>'
         f"</a></li>"
-        for c in directory.countries[:24]
+        for c in nav_countries
     )
+
+    def _partner_rel(path: str) -> str:
+        if indexable_partner_paths is None or path in indexable_partner_paths:
+            return ""
+        return ' rel="nofollow"'
 
     cards = "".join(
         f'<li>'
-        f'<a href="{escape(item.canonical_path)}">'
+        f'<a href="{escape(item.canonical_path)}"{_partner_rel(item.canonical_path)}>'
         f'<strong>{escape(item.display_title)}</strong>'
         f'<span>{escape(item.country_name_zh)} · 全台 {item.contracted_home_count} 校締約（{escape("、".join(item.contracted_home_short_names[:6]))}{"…" if len(item.contracted_home_short_names) > 6 else ""}）</span>'
         f"</a>"
@@ -2397,7 +2542,7 @@ def render_cross_school_partner_directory_body(directory: CrossSchoolPartnerDire
             "免登入對照各母校名額、語檢門檻與摘要。"
         )
         top_rows = "".join(
-            f'<tr><td><a href="{escape(item.canonical_path)}"><strong>{escape(item.school_name_zh)}</strong></a></td>'
+            f'<tr><td><a href="{escape(item.canonical_path)}"{_partner_rel(item.canonical_path)}><strong>{escape(item.school_name_zh)}</strong></a></td>'
             f"<td>{item.contracted_home_count} 校</td>"
             f'<td>{escape("、".join(item.contracted_home_short_names[:5]))}{"…" if len(item.contracted_home_short_names) > 5 else ""}</td>'
             f'<td>{escape(item.sample_cost_hint)}</td></tr>'
@@ -2417,10 +2562,12 @@ def render_cross_school_partner_directory_body(directory: CrossSchoolPartnerDire
             "免登入對照名額、語檢與生活費摘要。"
         )
         top_country_rows = "".join(
-            f'<tr><td><a href="/partners/{escape(c["country_slug"])}"><strong>{escape(c["country_name_zh"])}</strong></a></td>'
+            f'<tr><td><a href="/partners/{escape(c["country_slug"])}"{_country_rel(c["country_slug"])}>'
+            f'<strong>{escape(c["country_name_zh"])}</strong></a></td>'
             f'<td>{c["partner_count"]} 校</td>'
             f'<td>{c["multi_school_count"]} 校</td>'
-            f'<td><a href="/partners/{escape(c["country_slug"])}">查看{escape(c["country_name_zh"])}清單</a></td></tr>'
+            f'<td><a href="/partners/{escape(c["country_slug"])}"{_country_rel(c["country_slug"])}>'
+            f'查看{escape(c["country_name_zh"])}清單</a></td></tr>'
             for c in directory.countries[:10]
         )
         summary_table = (

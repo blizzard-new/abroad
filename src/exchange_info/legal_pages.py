@@ -14,12 +14,16 @@ import os
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
 CONTACT_ENV = "EXCHANGE_CONTACT_EMAIL"
 HOSTING_ENV = "EXCHANGE_HOSTING_PROFILE"
+PUBLIC_BASE_URL_ENV = "EXCHANGE_PUBLIC_BASE_URL"
+DEFAULT_PUBLIC_ORIGIN = "https://app.uniway-tw.com"
+DEFAULT_OG_IMAGE_PATH = "/static/assets/brand/og-image.png"
 # The date printed at the top of both pages. Signing in requires the visitor to have ticked this exact version, so
 # changing the pages means changing this too (a test keeps the two in step).
 TERMS_VERSION = "2026-12-28"
@@ -49,6 +53,28 @@ DEFAULT_HOSTING_PROFILE = "render"
 _EMAIL = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 _MISSING = "（營運者尚未設定聯絡信箱）"
 PAGES = {"/privacy": "privacy.html", "/terms": "terms.html"}
+ROUTE_BY_FILE = {file_name: route for route, file_name in PAGES.items()}
+
+
+def public_origin(environment: Mapping[str, str] | None = None) -> str:
+    """Return a clean HTTPS origin for canonical/OG metadata, falling back to production origin."""
+    env = os.environ if environment is None else environment
+    raw = env.get(PUBLIC_BASE_URL_ENV, "").strip().rstrip("/")
+    if not raw:
+        return DEFAULT_PUBLIC_ORIGIN
+    parsed = urlsplit(raw)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+        or parsed.path
+        or parsed.query
+        or parsed.fragment
+        or any(ch.isspace() for ch in raw)
+    ):
+        return DEFAULT_PUBLIC_ORIGIN
+    return raw
 
 
 def contact_markup(environment: Mapping[str, str] | None = None) -> str:
@@ -72,7 +98,17 @@ def hosting_profile(environment: Mapping[str, str] | None = None) -> tuple[str, 
 def render_page(static_dir: Path, name: str, environment: Mapping[str, str] | None = None) -> str:
     text = (static_dir / name).read_text(encoding="utf-8")
     items, location, network = hosting_profile(environment)
-    text = text.replace("{{HOSTING_LIST}}", items).replace("{{HOSTING_LOCATION}}", location).replace("{{HOSTING_NETWORK}}", network)
+    origin = public_origin(environment)
+    route = ROUTE_BY_FILE.get(name, f"/{Path(name).stem}")
+    canonical_url = html.escape(origin + route, quote=True)
+    og_image_url = html.escape(origin + DEFAULT_OG_IMAGE_PATH, quote=True)
+    text = (
+        text.replace("{{HOSTING_LIST}}", items)
+        .replace("{{HOSTING_LOCATION}}", location)
+        .replace("{{HOSTING_NETWORK}}", network)
+        .replace("{{CANONICAL_URL}}", canonical_url)
+        .replace("{{OG_IMAGE_URL}}", og_image_url)
+    )
     return text.replace(PLACEHOLDER, contact_markup(environment))
 
 
@@ -83,4 +119,4 @@ def register_legal_pages(app: FastAPI, static_dir: Path) -> None:
                 return HTMLResponse(render_page(static_dir, file_name), headers={"Cache-Control": "no-cache"})
             return page
 
-        app.add_api_route(route, make(name), methods=["GET"], response_class=HTMLResponse, include_in_schema=False)
+        app.add_api_route(route, make(name), methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)

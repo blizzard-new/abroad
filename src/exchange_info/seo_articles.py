@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Set as AbstractSet
 from datetime import date
 from html import escape
 from pathlib import Path
+import re
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -137,8 +139,18 @@ def paragraphs(items: list[str]) -> str:
     return "".join(f"<p>{escape(text)}</p>" for text in items)
 
 
+_PARTNER_DETAIL_PATH_RE = re.compile(r"^/partners/[^/]+/[^/]+$")
+
+
+def is_noindex_article_slug(slug: str) -> bool:
+    if slug in REVIVED_EXCHANGE_LANGUAGE_GUIDE_SLUGS:
+        return False
+    return slug.startswith(_SECONDARY_ARTICLE_PREFIXES)
+
+
 def article_card(article: Article) -> str:
-    return f'''<li class="editorial-card"><a href="/guides/{article.slug}">
+    rel_attr = ' rel="nofollow"' if is_noindex_article_slug(article.slug) else ""
+    return f'''<li class="editorial-card"><a href="/guides/{article.slug}"{rel_attr}>
 <img src="{article.image_path}" width="1536" height="1024" loading="lazy" decoding="async" alt="{escape(article.image_alt)}">
 <span class="editorial-card-copy"><span class="eyebrow">{escape(article.category)} · 約 {article.minutes} 分鐘</span>
 <strong>{escape(article.title)}</strong><span>{escape(article.description)}</span>
@@ -385,7 +397,11 @@ def faq_schema(article: Article, origin: str) -> dict:
     }
 
 
-def render_article(article: Article) -> str:
+def render_article(
+    article: Article,
+    *,
+    indexable_partner_paths: AbstractSet[str] | None = None,
+) -> str:
     a = article
     body = f'''<article class="editorial" id="article-top"><div class="article-heading">
 <p class="eyebrow"><a href="/guides">交換指南</a> / {escape(a.category)}</p><h1>{escape(a.title)}</h1>
@@ -440,8 +456,21 @@ def render_article(article: Article) -> str:
         body += f'<p><a href="/destinations/{a.country}">比較{name}交換選項與各母校方案</a></p>'
     cluster_links = ARTICLE_CLUSTER_LINKS.get(a.slug, ())
     if cluster_links:
+        def _cluster_rel(href: str) -> str:
+            if "?" in href:
+                return ' rel="nofollow"'
+            if href.startswith("/guides/") and is_noindex_article_slug(href.removeprefix("/guides/")):
+                return ' rel="nofollow"'
+            if (
+                indexable_partner_paths is not None
+                and _PARTNER_DETAIL_PATH_RE.match(href)
+                and href not in indexable_partner_paths
+            ):
+                return ' rel="nofollow"'
+            return ""
+
         body += '<p class="article-cluster-links">延伸對照：' + ' · '.join(
-            f'<a href="{escape(href)}">{escape(label)}</a>' for href, label in cluster_links
+            f'<a href="{escape(href)}"{_cluster_rel(href)}>{escape(label)}</a>' for href, label in cluster_links
         ) + '</p>'
     body += '</aside><p class="back-top"><a href="#article-top">回到文章開頭 ↑</a></p></div></div>'
     body += '<section id="related"><h2>接著準備這些事</h2><ul class="editorial-cards">' + ''.join(article_card(ARTICLES[slug]) for slug in a.related) + '</ul></section></article>'
