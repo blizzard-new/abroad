@@ -32,6 +32,7 @@ from .cost_estimates import fx_reference
 from .cross_school_partners import (
     COUNTRY_SLUGS,
     build_cross_school_entity_index,
+    evaluate_cross_school_partner_indexability,
     resolve_partner_cross_school_path,
 )
 from .destination_tips import canonical_country
@@ -515,6 +516,7 @@ def search_reverse_partners(
             "country_zh": ent.country_name_zh,
             "country_slug": ent.country_slug,
             "canonical_path": ent.canonical_path,
+            "indexable": evaluate_cross_school_partner_indexability(ent)[0],
             "contracted_count": len(agreements),
             "open_home_count": open_homes,
             "agreements": agreements,
@@ -1527,7 +1529,7 @@ def register_wave3_tool_routes(
   </div>
   <div class="uw-status-bar">
     <span data-tv-out="rule-note">{escape(res['rule_note'])}</span>
-    <span>{official_link(res['home_official_url'], res['home_short_name'] + '國際處公告')} · <a href="/tools/language-score-converter?school={escape(res['home_id'])}">查分數達標校</a></span>
+    <span>{official_link(res['home_official_url'], res['home_short_name'] + '國際處公告')} · <a href="/tools/language-score-converter?school={escape(res['home_id'])}" rel="nofollow">查分數達標校</a></span>
   </div>
 </section>
 
@@ -1682,10 +1684,10 @@ def register_wave3_tool_routes(
         for item in res["direct_samples"]:
             cards_html += (
                 f'<li class="uw-partner-mini-card">'
-                f'<div class="uw-partner-mini-top"><a href="{escape(item["partner_url"])}"><strong>{escape(item["school_name"])}</strong></a>'
+                f'<div class="uw-partner-mini-top"><a href="{escape(item["partner_url"])}" rel="nofollow"><strong>{escape(item["school_name"])}</strong></a>'
                 f'<span class="uw-mini-country">{escape(item["country"])}</span></div>'
                 f'<p class="uw-mini-rule"><span class="uw-tag-ok">{escape(item["matched_rule"])}</span> · {escape(item["budget_tag"])} · '
-                f'<a href="{escape(item["compare_url"])}">加入 PK</a></p></li>'
+                f'<a href="{escape(item["compare_url"])}" rel="nofollow">加入 PK</a></p></li>'
             )
         direct_block = (
             f'<ul class="uw-partner-mini-grid">{cards_html}</ul>'
@@ -1825,18 +1827,19 @@ def register_wave3_tool_routes(
         summary_rows = ""
         for item in res["results"]:
             home_links = "、".join(
-                f'<a href="{escape(ag["partner_url"])}">{escape(ag["short_name"])}</a>'
+                f'<a href="{escape(ag["partner_url"])}" rel="nofollow">{escape(ag["short_name"])}</a>'
                 for ag in item["agreements"][:8]
             )
             if len(item["agreements"]) > 8:
                 home_links += f" 等共 {len(item['agreements'])} 校"
+            canon_rel = "" if item.get("indexable", True) else " rel='nofollow'"
             summary_rows += (
-                f"<tr><th scope='row'><a href='{escape(item['canonical_path'])}'>{escape(item['display_title'])}</a>"
+                f"<tr><th scope='row'><a href='{escape(item['canonical_path'])}'{canon_rel}>{escape(item['display_title'])}</a>"
                 f"<span class='uw-inline-badge'>{escape(item['country_zh'])}</span></th>"
                 f"<td><strong>{item['contracted_count']} 校</strong></td>"
                 f"<td>{item['open_home_count']} 校</td>"
                 f"<td>{home_links}</td>"
-                f"<td><a href='{escape(item['canonical_path'])}'>跨校門檻總表</a></td></tr>"
+                f"<td><a href='{escape(item['canonical_path'])}'{canon_rel}>跨校門檻總表</a></td></tr>"
             )
         if not summary_rows:
             summary_rows = "<tr><td colspan='5'>找不到符合此關鍵字的海外大學，請嘗試英文校名或切換國家。</td></tr>"
@@ -1845,9 +1848,9 @@ def register_wave3_tool_routes(
         if res["results"]:
             top = res["results"][0]
             ag_rows = "".join(
-                f"<tr><th scope='row'><a href='{escape(ag['partner_url'])}'>{escape(ag['home_name'])}</a></th>"
+                f"<tr><th scope='row'><a href='{escape(ag['partner_url'])}' rel='nofollow'>{escape(ag['home_name'])}</a></th>"
                 f"<td>{escape(ag['status'])}</td><td>{escape(ag['quota'])}</td><td>{escape(ag['language'])}</td>"
-                f"<td><a href='{escape(ag['partner_url'])}'>母校方案</a> · {official_link(ag['source_url'], '官方來源')}</td></tr>"
+                f"<td><a href='{escape(ag['partner_url'])}' rel='nofollow'>母校方案</a> · {official_link(ag['source_url'], '官方來源')}</td></tr>"
                 for ag in top["agreements"]
             )
             detail_html = f"""

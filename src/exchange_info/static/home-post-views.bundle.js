@@ -645,10 +645,17 @@ return;
 const tab = event.target.closest("[data-partner-sort]");
 if (tab) { state.partnerSort = tab.dataset.partnerSort; state.partnerLimit = partnerPageSize(); renderPartnerTable(); return; }
 if (event.target.closest("#partner-search-submit")) {
-state.partnerQuery = host.querySelector("#partner-search").value;
+const searchInput = host.querySelector("#partner-search");
+if (!searchInput || searchInput.dataset.imeComposing === "true") return;
+const nextQuery = searchInput.value;
+const table = host.querySelector("#partner-table");
+const queryChanged = state.partnerQuery !== nextQuery;
+if (queryChanged || !table || !table.childElementCount) {
+state.partnerQuery = nextQuery;
 state.partnerLimit = partnerPageSize();
 renderPartnerTable();
-host.querySelector("#partner-table")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+table?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 return;
 }
 if (event.target.closest("[data-open-compare]")) {

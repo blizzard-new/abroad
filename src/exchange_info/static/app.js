@@ -16040,13 +16040,19 @@ function bindEvents() {
         window.UniWayCommunity.updateFilters({ q: state.globalCommunityQuery });
       }, 280);
     };
-    communitySearchInput.addEventListener("compositionstart", () => { communityComposing = true; });
+    communitySearchInput.addEventListener("compositionstart", () => {
+      communityComposing = true;
+      window.clearTimeout(state.globalCommunityTimer);
+    });
     communitySearchInput.addEventListener("compositionend", (event) => {
       communityComposing = false;
       scheduleCommunitySearch(event.target.value);
     });
     communitySearchInput.addEventListener("input", (event) => {
-      if (communityComposing || event.isComposing) return;
+      if (communityComposing || event.isComposing) {
+        window.clearTimeout(state.globalCommunityTimer);
+        return;
+      }
       scheduleCommunitySearch(event.target.value);
     });
   }
@@ -16124,17 +16130,34 @@ function bindEvents() {
       }
       partnerSearchTimer = window.setTimeout(() => {
         partnerSearchTimer = 0;
+        if (partnerComposing) return;
         renderPartnerTable();
-      }, 60);
+      }, 140);
     };
-    partnerSearchInput.addEventListener("compositionstart", () => { partnerComposing = true; });
+    partnerSearchInput.addEventListener("compositionstart", () => {
+      partnerComposing = true;
+      partnerSearchInput.dataset.imeComposing = "true";
+      window.clearTimeout(partnerSearchTimer);
+      partnerSearchTimer = 0;
+    });
     partnerSearchInput.addEventListener("compositionend", (event) => {
       partnerComposing = false;
+      delete partnerSearchInput.dataset.imeComposing;
       applyPartnerSearchQuery(event.target.value, { immediate: true });
     });
     partnerSearchInput.addEventListener("input", (event) => {
-      if (partnerComposing || event.isComposing) return;
+      if (partnerComposing || event.isComposing) {
+        window.clearTimeout(partnerSearchTimer);
+        partnerSearchTimer = 0;
+        return;
+      }
       applyPartnerSearchQuery(event.target.value);
+    });
+    partnerSearchInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      if (partnerComposing || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      applyPartnerSearchQuery(partnerSearchInput.value, { immediate: true });
     });
   }
 
@@ -16909,6 +16932,7 @@ function bindEvents() {
     if (searchPartnerBtn) {
       const box = searchPartnerBtn.closest(".study-plan-partner-search-box");
       const input = box?.querySelector(".study-plan-partner-search-input");
+      if (input?.dataset.imeComposing === "true") return;
       state.studyPlanWorkbenchPartnerQuery = (input?.value || "").trim();
       loadStudyPlanWorkbench({ targetPartner: state.studyPlanWorkbenchPartnerQuery });
       return;
@@ -16920,6 +16944,22 @@ function bindEvents() {
     }
     const trigger = event.target.closest(".school-detail-trigger");
     if (trigger?.dataset.schoolName) openUniversityDetail(partnerByName(trigger.dataset.schoolName));
+  });
+  document.body.addEventListener("compositionstart", (event) => {
+    const input = event.target?.closest?.(".study-plan-partner-search-input");
+    if (input) input.dataset.imeComposing = "true";
+  }, true);
+  document.body.addEventListener("compositionend", (event) => {
+    const input = event.target?.closest?.(".study-plan-partner-search-input");
+    if (input) delete input.dataset.imeComposing;
+  }, true);
+  document.body.addEventListener("keydown", (event) => {
+    const input = event.target?.closest?.(".study-plan-partner-search-input");
+    if (!input || event.key !== "Enter") return;
+    if (input.dataset.imeComposing === "true" || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    state.studyPlanWorkbenchPartnerQuery = (input.value || "").trim();
+    loadStudyPlanWorkbench({ targetPartner: state.studyPlanWorkbenchPartnerQuery });
   });
   document.body.addEventListener("change", (event) => {
     const identitySelect = event.target.closest("[data-community-identity-select]");

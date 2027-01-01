@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from pathlib import Path
 
 from .models import DocumentApplicability, PartnerDocumentPreparationState
@@ -9,6 +10,30 @@ from .ncu_eligibility import is_ncu
 from .school_identity import same_school
 
 POLICIES = Path(__file__).parent / "official_data/ncu/document-conditions.json"
+
+_POLICY_INDEX_LOCK = threading.Lock()
+_POLICY_INDEX_CACHE: tuple[tuple[str, int, int], dict[str, tuple[dict, ...]]] | None = None
+
+
+def _policies_by_requirement() -> dict[str, tuple[dict, ...]]:
+    global _POLICY_INDEX_CACHE
+    path = Path(POLICIES)
+    stat = path.stat()
+    sig = (str(path), stat.st_mtime_ns, stat.st_size)
+    cached = _POLICY_INDEX_CACHE
+    if cached is not None and cached[0] == sig:
+        return cached[1]
+    with _POLICY_INDEX_LOCK:
+        cached = _POLICY_INDEX_CACHE
+        if cached is not None and cached[0] == sig:
+            return cached[1]
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        grouped: dict[str, list[dict]] = {}
+        for row in raw:
+            grouped.setdefault(row["requirement_name"], []).append(row)
+        indexed = {name: tuple(rows) for name, rows in grouped.items()}
+        _POLICY_INDEX_CACHE = (sig, indexed)
+        return indexed
 
 
 def preparation_state_key(school_name, academic_year=None, application_round=None, semester=None):
@@ -18,9 +43,10 @@ def preparation_state_key(school_name, academic_year=None, application_round=Non
 def document_applicability(home_university, partner_university, requirement, state=None):
     if not is_ncu(home_university):
         return None
-    policies = json.loads(POLICIES.read_text(encoding="utf-8"))
-    policy = next((p for p in policies if same_school(p["school_name"], partner_university)
-                   and p["requirement_name"] == requirement.name), None)
+    candidates = _policies_by_requirement().get(requirement.name)
+    if not candidates:
+        return None
+    policy = next((p for p in candidates if same_school(p["school_name"], partner_university)), None)
     if policy is None:
         return None
     state = state or PartnerDocumentPreparationState()

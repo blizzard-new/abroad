@@ -5,6 +5,44 @@
 
   document.documentElement.classList.add("js-tools");
 
+  function bindImeSafeInput(el, handler, debounceMs) {
+    if (!el || typeof handler !== "function") return;
+    var composing = false;
+    var timer = null;
+    var delay = typeof debounceMs === "number" ? debounceMs : 150;
+    function run(immediate) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (immediate || delay <= 0) {
+        if (!composing) handler();
+        return;
+      }
+      timer = setTimeout(function () {
+        timer = null;
+        if (!composing) handler();
+      }, delay);
+    }
+    el.addEventListener("compositionstart", function () {
+      composing = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+    });
+    el.addEventListener("compositionend", function () {
+      composing = false;
+      run(true);
+    });
+    el.addEventListener("input", function (ev) {
+      if (composing || (ev && ev.isComposing)) {
+        if (timer) { clearTimeout(timer); timer = null; }
+        return;
+      }
+      run(false);
+    });
+    el.addEventListener("keydown", function (ev) {
+      if (ev && ev.key === "Enter" && (composing || ev.isComposing || ev.keyCode === 229)) {
+        ev.preventDefault();
+      }
+    });
+  }
+
   function copyText(text, button) {
     if (!text) return;
     var orig = button.textContent;
@@ -374,7 +412,7 @@
       scheduleFetch();
     });
     homeEl.addEventListener("change", scheduleFetch);
-    scoreEl.addEventListener("input", scheduleFetch);
+    bindImeSafeInput(scoreEl, scheduleFetch, 180);
 
     function renderMiniList(containerId, items, emptyText) {
       var container = document.getElementById(containerId);
@@ -395,6 +433,7 @@
         top.className = "uw-partner-mini-top";
         var a = document.createElement("a");
         a.href = item.partner_url;
+        a.rel = "nofollow";
         var st = document.createElement("strong");
         st.textContent = item.school_name;
         a.appendChild(st);
@@ -769,8 +808,8 @@
         if (countEl) countEl.textContent = visible + " 校";
       }
 
-      [qEl, secEl, sortEl].forEach(function (el) {
-        if (el) el.addEventListener("input", filterOverview);
+      bindImeSafeInput(qEl, filterOverview, 150);
+      [secEl, sortEl].forEach(function (el) {
         if (el) el.addEventListener("change", filterOverview);
       });
     }
@@ -806,8 +845,8 @@
         if (dlCount) dlCount.textContent = String(visible);
       }
 
-      [dlQ, dlMonth, dlStatus].forEach(function (el) {
-        if (el) el.addEventListener("input", filterDeadlines);
+      bindImeSafeInput(dlQ, filterDeadlines, 150);
+      [dlMonth, dlStatus].forEach(function (el) {
         if (el) el.addEventListener("change", filterDeadlines);
       });
     }
@@ -844,7 +883,7 @@
         });
       }
       if (tpQ && tpTbody) {
-        tpQ.addEventListener("input", function () {
+        bindImeSafeInput(tpQ, function () {
           var q = (tpQ.value || "").trim().toLowerCase();
           var visible = 0;
           tpTbody.querySelectorAll("tr[data-top-name]").forEach(function (tr) {
@@ -853,7 +892,7 @@
             if (match) visible += 1;
           });
           if (tpCount) tpCount.textContent = String(visible);
-        });
+        }, 150);
       }
     }
   }
@@ -918,7 +957,7 @@
               return (
                 '<th scope="col"><a href="' +
                 escHtml(c.partner_url) +
-                '">' +
+                '" rel="nofollow">' +
                 escHtml(c.school_name) +
                 '</a><span class="uw-inline-badge">' +
                 escHtml(c.country) +
@@ -945,10 +984,11 @@
               var srcHtml = c.source_url
                 ? '<a href="' + escHtml(c.source_url) + '" rel="noopener noreferrer" data-official-source>官方來源</a>'
                 : "<span>官方來源（待確認）</span>";
+              var crossRel = c.cross_school_indexable ? "" : ' rel="nofollow"';
               return (
-                '<a href="' + escHtml(c.partner_url) + '">母校方案頁</a> · ' +
-                '<a href="' + escHtml(c.cross_school_url) + '">跨校專頁</a> · ' +
-                '<a href="/tools/exchange-budget-calculator?country=' + escHtml(c.country_slug) + '">預算細算</a> · ' +
+                '<a href="' + escHtml(c.partner_url) + '" rel="nofollow">母校方案頁</a> · ' +
+                '<a href="' + escHtml(c.cross_school_url) + '"' + crossRel + '>跨校專頁</a> · ' +
+                '<a href="/tools/exchange-budget-calculator?country=' + escHtml(c.country_slug) + '" rel="nofollow">預算細算</a> · ' +
                 srcHtml
               );
             }
@@ -1424,7 +1464,7 @@
                   radList.innerHTML = "<p>目前條件下無單獨列載此檢定且達標的條目，請放寬洲別或預算條件。</p>";
                 } else {
                   radList.innerHTML = '<ul class="uw-partner-mini-grid">' + d.direct_samples.map(function (it) {
-                    return '<li class="uw-partner-mini-card"><div class="uw-partner-mini-top"><a href="' + escHtml(it.partner_url) + '"><strong>' + escHtml(it.school_name) + '</strong></a><span class="uw-mini-country">' + escHtml(it.country) + '</span></div><p class="uw-mini-rule"><span class="uw-tag-ok">' + escHtml(it.matched_rule) + '</span> · ' + escHtml(it.budget_tag) + ' · <a href="' + escHtml(it.compare_url) + '">加入 PK</a></p></li>';
+                    return '<li class="uw-partner-mini-card"><div class="uw-partner-mini-top"><a href="' + escHtml(it.partner_url) + '" rel="nofollow"><strong>' + escHtml(it.school_name) + '</strong></a><span class="uw-mini-country">' + escHtml(it.country) + '</span></div><p class="uw-mini-rule"><span class="uw-tag-ok">' + escHtml(it.matched_rule) + '</span> · ' + escHtml(it.budget_tag) + ' · <a href="' + escHtml(it.compare_url) + '" rel="nofollow">加入 PK</a></p></li>';
                   }).join("") + "</ul>";
                 }
               }
@@ -1448,7 +1488,8 @@
           fetchRadar();
         });
       }
-      [radHome, radScore, radGpa, radBudget, radRegion, radOpen].forEach(function (el) {
+      bindImeSafeInput(radScore, fetchRadar, 200);
+      [radHome, radGpa, radBudget, radRegion, radOpen].forEach(function (el) {
         if (el) el.addEventListener("change", fetchRadar);
         if (el) el.addEventListener("input", fetchRadar);
       });
@@ -1478,15 +1519,16 @@
               }
               revSummary.innerHTML = d.results.map(function (it) {
                 var links = it.agreements.slice(0, 8).map(function (ag) {
-                  return '<a href="' + escHtml(ag.partner_url) + '">' + escHtml(ag.short_name) + "</a>";
+                  return '<a href="' + escHtml(ag.partner_url) + '" rel="nofollow">' + escHtml(ag.short_name) + "</a>";
                 }).join("、") + (it.agreements.length > 8 ? " 等共 " + it.agreements.length + " 校" : "");
-                return "<tr><th scope='row'><a href='" + escHtml(it.canonical_path) + "'>" + escHtml(it.display_title) + "</a><span class='uw-inline-badge'>" + escHtml(it.country_zh) + "</span></th><td><strong>" + it.contracted_count + " 校</strong></td><td>" + it.open_home_count + " 校</td><td>" + links + "</td><td><a href='" + escHtml(it.canonical_path) + "'>跨校門檻總表</a></td></tr>";
+                var canonRel = it.indexable === false ? " rel='nofollow'" : "";
+                return "<tr><th scope='row'><a href='" + escHtml(it.canonical_path) + "'" + canonRel + ">" + escHtml(it.display_title) + "</a><span class='uw-inline-badge'>" + escHtml(it.country_zh) + "</span></th><td><strong>" + it.contracted_count + " 校</strong></td><td>" + it.open_home_count + " 校</td><td>" + links + "</td><td><a href='" + escHtml(it.canonical_path) + "'" + canonRel + ">跨校門檻總表</a></td></tr>";
               }).join("");
             })
             .catch(function () {});
         }, 240);
       }
-      if (revQ) revQ.addEventListener("input", fetchReverse);
+      bindImeSafeInput(revQ, fetchReverse, 0);
       if (revCountry) revCountry.addEventListener("change", fetchReverse);
     }
 
@@ -1985,7 +2027,7 @@
         }
       }
       if (stCat) stCat.addEventListener("change", updateScholTw);
-      if (stQ) stQ.addEventListener("input", updateScholTw);
+      bindImeSafeInput(stQ, updateScholTw, 150);
     }
   }
 

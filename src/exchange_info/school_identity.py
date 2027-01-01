@@ -39,6 +39,7 @@ def school_identity_key(value: str) -> str:
     return identity.strip(" ()（）[]【】,，;；").casefold()
 
 
+@lru_cache(maxsize=16384)
 def _leading_program_annotation(value: str) -> str:
     normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", value)).strip()
     match = re.match(r"(?:\([^()]+\)\s*)+", normalized)
@@ -67,6 +68,7 @@ def same_school_program(left: str, right: str) -> bool:
     return _leading_program_annotation(left) == _leading_program_annotation(right) and same_school(left, right)
 
 
+@lru_cache(maxsize=16384)
 def _loose_key(value: str) -> str:
     """Identity key that ignores PDF-extraction noise: spaces, accents, punctuation."""
     decomposed = unicodedata.normalize("NFKD", school_identity_key(value))

@@ -672,12 +672,32 @@ def cached_workflow_catalog(key: tuple, build) -> list[UniversityApplicationWork
     return _cached_workflows(key, build)
 
 
-def _bundled_workflow_paths() -> tuple[Path, ...]:
-    return tuple(directory / "application_workflows.jsonl" for directory in (BUNDLED_NTPU_DIR, BUNDLED_CGU_DIR, BUNDLED_NTU_DIR, BUNDLED_CCU_DIR, BUNDLED_NCU_DIR, BUNDLED_TKU_DIR, BUNDLED_FJU_DIR, BUNDLED_SCU_DIR, BUNDLED_NTNU_DIR, BUNDLED_CYCU_DIR, BUNDLED_NTUST_DIR, BUNDLED_YZU_DIR, BUNDLED_FCU_DIR, BUNDLED_NSYSU_DIR, BUNDLED_NCHU_DIR, BUNDLED_NTUT_DIR, BUNDLED_NCCU_DIR, BUNDLED_NCKU_DIR, BUNDLED_NYCU_DIR, BUNDLED_NTHU_DIR, BUNDLED_PCCU_DIR, BUNDLED_WZU_DIR, BUNDLED_NKUST_DIR, BUNDLED_YUNTECH_DIR, BUNDLED_NTOU_DIR, BUNDLED_NCUE_DIR, BUNDLED_NKNU_DIR, BUNDLED_TMU_DIR, BUNDLED_CSMU_DIR, BUNDLED_CMU_DIR, BUNDLED_KMU_DIR, BUNDLED_MCU_DIR, BUNDLED_NTUB_DIR, BUNDLED_NCNU_DIR, BUNDLED_NDHU_DIR, BUNDLED_THU_DIR, BUNDLED_SHU_DIR, BUNDLED_PU_DIR, BUNDLED_USC_DIR, BUNDLED_NUK_DIR, BUNDLED_NCYU_DIR, BUNDLED_NUTC_DIR, BUNDLED_NFU_DIR, BUNDLED_UTAIPEI_DIR, BUNDLED_NTCU_DIR, BUNDLED_TNUA_DIR, BUNDLED_NTUA_DIR, BUNDLED_NTUE_DIR, BUNDLED_NCUT_DIR, BUNDLED_NPUST_DIR, BUNDLED_CJCU_DIR, BUNDLED_NQU_DIR, BUNDLED_ISU_DIR, BUNDLED_FGU_DIR, BUNDLED_NKUHT_DIR, BUNDLED_NUU_DIR, BUNDLED_TNNUA_DIR, BUNDLED_TPCU_DIR, BUNDLED_AU_DIR, BUNDLED_KNU_DIR, BUNDLED_NUTN_DIR, BUNDLED_NIU_DIR, BUNDLED_NPTU_DIR, BUNDLED_NPU_DIR, BUNDLED_NTUNHS_DIR, BUNDLED_NTTU_DIR, BUNDLED_ASIA_DIR, BUNDLED_TTU_DIR, BUNDLED_TCU_DIR, BUNDLED_MCUT_DIR, BUNDLED_CYUT_DIR, *CATALOG_DIRECTORIES))
+def _bundled_workflow_paths(home_school: str | None = None) -> tuple[Path, ...]:
+    directories = (BUNDLED_NTPU_DIR, BUNDLED_CGU_DIR, BUNDLED_NTU_DIR, BUNDLED_CCU_DIR, BUNDLED_NCU_DIR, BUNDLED_TKU_DIR, BUNDLED_FJU_DIR, BUNDLED_SCU_DIR, BUNDLED_NTNU_DIR, BUNDLED_CYCU_DIR, BUNDLED_NTUST_DIR, BUNDLED_YZU_DIR, BUNDLED_FCU_DIR, BUNDLED_NSYSU_DIR, BUNDLED_NCHU_DIR, BUNDLED_NTUT_DIR, BUNDLED_NCCU_DIR, BUNDLED_NCKU_DIR, BUNDLED_NYCU_DIR, BUNDLED_NTHU_DIR, BUNDLED_PCCU_DIR, BUNDLED_WZU_DIR, BUNDLED_NKUST_DIR, BUNDLED_YUNTECH_DIR, BUNDLED_NTOU_DIR, BUNDLED_NCUE_DIR, BUNDLED_NKNU_DIR, BUNDLED_TMU_DIR, BUNDLED_CSMU_DIR, BUNDLED_CMU_DIR, BUNDLED_KMU_DIR, BUNDLED_MCU_DIR, BUNDLED_NTUB_DIR, BUNDLED_NCNU_DIR, BUNDLED_NDHU_DIR, BUNDLED_THU_DIR, BUNDLED_SHU_DIR, BUNDLED_PU_DIR, BUNDLED_USC_DIR, BUNDLED_NUK_DIR, BUNDLED_NCYU_DIR, BUNDLED_NUTC_DIR, BUNDLED_NFU_DIR, BUNDLED_UTAIPEI_DIR, BUNDLED_NTCU_DIR, BUNDLED_TNUA_DIR, BUNDLED_NTUA_DIR, BUNDLED_NTUE_DIR, BUNDLED_NCUT_DIR, BUNDLED_NPUST_DIR, BUNDLED_CJCU_DIR, BUNDLED_NQU_DIR, BUNDLED_ISU_DIR, BUNDLED_FGU_DIR, BUNDLED_NKUHT_DIR, BUNDLED_NUU_DIR, BUNDLED_TNNUA_DIR, BUNDLED_TPCU_DIR, BUNDLED_AU_DIR, BUNDLED_KNU_DIR, BUNDLED_NUTN_DIR, BUNDLED_NIU_DIR, BUNDLED_NPTU_DIR, BUNDLED_NPU_DIR, BUNDLED_NTUNHS_DIR, BUNDLED_NTTU_DIR, BUNDLED_ASIA_DIR, BUNDLED_TTU_DIR, BUNDLED_TCU_DIR, BUNDLED_MCUT_DIR, BUNDLED_CYUT_DIR, *CATALOG_DIRECTORIES)
+    if home_school:
+        from .university_registry import resolve_university
+        university = resolve_university(home_school)
+        if university is not None:
+            return tuple(
+                directory / "application_workflows.jsonl"
+                for directory in directories
+                if directory.name == university.id
+            )
+    return tuple(directory / "application_workflows.jsonl" for directory in directories)
 
 
-def _bundled_workflow_signature() -> tuple:
-    return tuple((str(path), _file_signature(path)) for path in _bundled_workflow_paths())
+def _bundled_workflow_signature(home_school: str | None = None) -> tuple:
+    return tuple((str(path), _file_signature(path)) for path in _bundled_workflow_paths(home_school))
+
+
+def workflow_catalog_token_for_home(home_school: str, data_dir: Path = DEFAULT_DATA_DIR) -> tuple:
+    path = data_paths(data_dir)["application_workflows"]
+    return (
+        str(path),
+        _file_signature(path),
+        _include_bundled_defaults(data_dir),
+        _bundled_workflow_signature(home_school),
+    )
 
 
 def _locked_governance_io(function):
@@ -694,9 +714,31 @@ def _locked_governance_io(function):
 @_locked_governance_io
 def load_application_workflows(
     data_dir: Path = DEFAULT_DATA_DIR,
+    *,
+    home_school: str | None = None,
 ) -> list[UniversityApplicationWorkflow]:
     path = data_paths(data_dir)["application_workflows"]
     include_bundled = _include_bundled_defaults(data_dir)
+    if home_school:
+        home_key = school_identity_key(home_school)
+        bundled_sig = _bundled_workflow_signature(home_school) if include_bundled else None
+        key = ("local_home", home_key, str(path), _file_signature(path), include_bundled, bundled_sig)
+
+        def build_home() -> list[UniversityApplicationWorkflow]:
+            local = [
+                row
+                for row in read_jsonl(path, UniversityApplicationWorkflow, transform=structure_application_workflow)
+                if school_identity_key(row.home_university) == home_key
+            ]
+            if not include_bundled:
+                return local
+            return merge_application_workflows(
+                load_bundled_application_workflows(home_school=home_school),
+                local,
+            )
+
+        return _cached_workflows(key, build_home)
+
     key = ("local", str(path), _file_signature(path), include_bundled, _bundled_workflow_signature() if include_bundled else None)
 
     def build() -> list[UniversityApplicationWorkflow]:
@@ -711,19 +753,29 @@ def load_application_workflows(
     return _cached_workflows(key, build)
 
 
-def load_bundled_application_workflows() -> list[UniversityApplicationWorkflow]:
+def load_bundled_application_workflows(
+    *,
+    home_school: str | None = None,
+) -> list[UniversityApplicationWorkflow]:
     """Load the tracked official workflow baseline without runtime data-dir rules."""
+    paths = _bundled_workflow_paths(home_school)
+    sig = tuple((str(path), _file_signature(path)) for path in paths)
 
     def build() -> list[UniversityApplicationWorkflow]:
         # Structure each row while reading it. Keeping the entire raw six-school
         # graph alongside its structured copy retains both during the cold load.
-        return [
+        rows = [
             row
-            for path in _bundled_workflow_paths()
+            for path in paths
             for row in read_jsonl(path, UniversityApplicationWorkflow, transform=structure_application_workflow)
         ]
+        if home_school:
+            home_key = school_identity_key(home_school)
+            rows = [row for row in rows if school_identity_key(row.home_university) == home_key]
+        return rows
 
-    return _cached_workflows(("bundled", _bundled_workflow_signature()), build)
+    cache_tag = ("bundled_home", school_identity_key(home_school), sig) if home_school else ("bundled", sig)
+    return _cached_workflows(cache_tag, build)
 
 
 @_locked_governance_io

@@ -2226,17 +2226,36 @@ def create_app(
             school.school_name if isinstance(school, UniversityProfile) else school
         )
         home_key = normalize_school(university.school_name)
-        if hasattr(app.state, "content_governance_store") and hasattr(
-            app.state.content_governance_store, "load_published_workflows"
-        ):
-            workflows = app.state.content_governance_store.load_published_workflows()
+        store = getattr(app.state, "content_governance_store", None)
+        if store is not None and hasattr(store, "load_published_workflows_for_home"):
+            home_rows = [
+                workflow
+                for workflow in store.load_published_workflows_for_home(university.school_name)
+                if normalize_school(workflow.home_university) == home_key
+            ]
+        elif store is not None and hasattr(store, "load_published_workflows"):
+            workflows = store.load_published_workflows()
+            home_rows = [
+                workflow
+                for workflow in workflows
+                if normalize_school(workflow.home_university) == home_key
+            ]
         else:
             workflows = merge_application_workflows(
-                load_bundled_application_workflows(),
-                load_application_workflows(resolved_data_dir),
+                load_bundled_application_workflows(home_school=university.school_name),
+                load_application_workflows(resolved_data_dir, home_school=university.school_name),
             )
+            home_rows = [
+                workflow
+                for workflow in workflows
+                if normalize_school(workflow.home_university) == home_key
+            ]
         bundle = school_bundle.BUNDLES.get(university.id)
-        cache_key = (id(workflows), home_key, bundle.cache_boundary()[0] if bundle else None)
+        cache_key = (
+            home_key,
+            bundle.cache_boundary()[0] if bundle else None,
+            tuple(id(workflow) for workflow in home_rows),
+        )
         with workflows_by_home_lock:
             cached = workflows_by_home_cache.get(cache_key)
         if cached is not None:
@@ -2249,8 +2268,7 @@ def create_app(
                     or workflow_content_hash(workflow)
                 }
             )
-            for workflow in workflows
-            if normalize_school(workflow.home_university) == home_key
+            for workflow in home_rows
         ]
         if bundle:
             built = [school_bundle.current_reminders(row) for row in built]
@@ -5472,31 +5490,114 @@ def create_app(
             raise HTTPException(status_code=422, detail="不支援的申請計畫類型。") from error
         return templates_for_context(context)
 
+    workbench_sig_lock = threading.Lock()
+    workbench_sig_state: dict[str, Any] = {"sig": None, "built_at": 0.0, "ncu_boundary": None, "inflight": None}
+    study_plan_workbench_cache: dict[tuple[Any, ...], StudyPlanWorkbenchPayload] = {}
+    study_plan_workbench_cache_lock = threading.Lock()
+
+    def _workbench_catalogue_signature(*, require_complete: bool = False) -> tuple[tuple[str, int, int, int], ...]:
+        ncu_boundary = ncu_window_cache_boundary()[0]
+        now = time.monotonic()
+        leader_event: threading.Event | None = None
+        while True:
+            with workbench_sig_lock:
+                if (
+                    workbench_sig_state["sig"] is not None
+                    and workbench_sig_state["ncu_boundary"] == ncu_boundary
+                    and now - workbench_sig_state["built_at"] < 60.0
+                ):
+                    return workbench_sig_state["sig"]
+                inflight = workbench_sig_state["inflight"]
+                if inflight is None:
+                    leader_event = threading.Event()
+                    workbench_sig_state["inflight"] = leader_event
+                    break
+            inflight.wait()
+            now = time.monotonic()
+        try:
+            parts: list[tuple[str, int, int, int]] = []
+            for uni in SUPPORTED_UNIVERSITIES:
+                try:
+                    rows, _ = seo_catalogue(uni)
+                except Exception:
+                    if require_complete:
+                        raise
+                    parts.append((uni.id, -1, 0, 0))
+                    continue
+                parts.append((
+                    uni.id,
+                    len(rows),
+                    id(rows[0]) if rows else 0,
+                    id(rows[-1]) if rows else 0,
+                ))
+            built = tuple(parts)
+            with workbench_sig_lock:
+                workbench_sig_state["sig"] = built
+                workbench_sig_state["built_at"] = time.monotonic()
+                workbench_sig_state["ncu_boundary"] = ncu_boundary
+            return built
+        finally:
+            with workbench_sig_lock:
+                if workbench_sig_state["inflight"] is leader_event:
+                    workbench_sig_state["inflight"] = None
+            if leader_event is not None:
+                leader_event.set()
+
+    def workbench_catalogue_loader(uni: UniversityProfile) -> tuple[list, object]:
+        return seo_catalogue(uni)
+
+    workbench_catalogue_loader.signature = _workbench_catalogue_signature  # type: ignore[attr-defined]
+
     @app.get(
         "/application-center/study-plan-workbench",
         response_model=StudyPlanWorkbenchPayload,
     )
     def application_center_study_plan_workbench(
+        request: Request,
+        response: Response,
         school: str | None = Query(default=None),
         target_partner: str | None = Query(default=None, max_length=200),
     ) -> StudyPlanWorkbenchPayload:
         university = university_for(school)
-        return build_study_plan_workbench_payload(
+        if school is not None or request_token(request) is None:
+            response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
+            if school is None:
+                response.headers["Vary"] = "Accept-Encoding, Cookie, Authorization"
+        from .staged_network_effects import persisted_state_signature
+        sig = _workbench_catalogue_signature(require_complete=False)
+        cache_key = (
+            university.id,
+            (target_partner or "").strip().casefold(),
+            sig,
+            persisted_state_signature(resolved_data_dir),
+        )
+        with study_plan_workbench_cache_lock:
+            cached = study_plan_workbench_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        built = build_study_plan_workbench_payload(
             university,
             target_partner=target_partner,
-            catalogue_loader=cache(seo_catalogue),
+            catalogue_loader=workbench_catalogue_loader,
         )
+        with study_plan_workbench_cache_lock:
+            if len(study_plan_workbench_cache) >= 256:
+                study_plan_workbench_cache.clear()
+            study_plan_workbench_cache[cache_key] = built
+        return built
 
     @app.get(
         "/application-center/study-plan-workbench/catalog",
         response_model=StudyPlanWorkbenchCatalog,
     )
     def application_center_study_plan_workbench_catalog(
+        response: Response,
         only_active_10_week_window: bool = Query(default=False),
     ) -> StudyPlanWorkbenchCatalog:
+        response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
         return build_study_plan_workbench_catalog(
             only_active_10_week_window=only_active_10_week_window,
-            catalogue_loader=cache(seo_catalogue),
+            catalogue_loader=workbench_catalogue_loader,
         )
 
     @app.get(
@@ -5788,6 +5889,54 @@ def create_app(
             program_type=partner.program_type,
         )
 
+    academic_meta_cache: dict[tuple[Any, ...], tuple[float | None, str | None]] = {}
+    academic_meta_lock = threading.Lock()
+
+    def dashboard_academic_meta(
+        university: UniversityProfile,
+        partners: Sequence,
+    ) -> tuple[float | None, str | None]:
+        """Return (academic_score_minimum, primary_source_url) without rebuilding the full dashboard."""
+        if university.id == CGU.id:
+            paths = data_paths(resolved_data_dir)
+            signature = (
+                file_signature(paths["processed_pages"]),
+                file_signature(paths["exchange_info"]),
+                id(build_student_dashboard),
+            )
+            with dashboard_cache_lock:
+                cached_cgu = dashboard_cache.get(university.id)
+            if cached_cgu and cached_cgu[1] == signature:
+                if time.monotonic() - cached_cgu[0] >= DASHBOARD_CACHE_SECONDS:
+                    refresh_dashboard_in_background(university, signature)
+                base_dashboard = cached_cgu[2]
+            else:
+                base_dashboard = build_cached_dashboard(university, signature)
+            return (
+                base_dashboard.academic_score_minimum,
+                base_dashboard.sources[0].source_url if base_dashboard.sources else None,
+            )
+        meta_key = (
+            university.id,
+            len(partners),
+            id(partners[0]) if partners else 0,
+            id(partners[-1]) if partners else 0,
+        )
+        with academic_meta_lock:
+            cached_meta = academic_meta_cache.get(meta_key)
+        if cached_meta is not None:
+            return cached_meta
+        dashboard = dashboard_for_university(university)
+        meta = (
+            dashboard.academic_score_minimum,
+            dashboard.sources[0].source_url if dashboard.sources else None,
+        )
+        with academic_meta_lock:
+            if len(academic_meta_cache) >= 256:
+                academic_meta_cache.clear()
+            academic_meta_cache[meta_key] = meta
+        return meta
+
     @app.post(
         "/application-plan/evaluate",
         response_model=PersonalApplicationPlanResult,
@@ -5798,16 +5947,13 @@ def create_app(
         university = university_for(payload.home_school)
         partners = partners_for_university(university)
         workflows = workflows_for_university(university)
-        dashboard = dashboard_for_university(university)
-        academic_source_url = (
-            dashboard.sources[0].source_url if dashboard.sources else None
-        )
+        academic_score_minimum, academic_source_url = dashboard_academic_meta(university, partners)
         try:
             return build_personal_application_plan(
                 payload,
                 partners,
                 workflows,
-                academic_score_minimum=dashboard.academic_score_minimum,
+                academic_score_minimum=academic_score_minimum,
                 academic_source_url=academic_source_url,
             )
         except ValueError as error:

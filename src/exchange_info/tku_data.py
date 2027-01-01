@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -72,12 +73,29 @@ class TKUPartnerRecord(BaseModel):
         return self
 
 
+_TKU_JSON_CACHE_LOCK = threading.Lock()
+_TKU_JSON_CACHE: dict[Path, tuple[tuple[int, int], tuple[dict, ...]]] = {}
+
+
+def _load_tku_json_list(path: Path) -> list[dict]:
+    stat = path.stat()
+    sig = (stat.st_mtime_ns, stat.st_size)
+    with _TKU_JSON_CACHE_LOCK:
+        cached = _TKU_JSON_CACHE.get(path)
+    if cached is not None and cached[0] == sig:
+        return [dict(row) for row in cached[1]]
+    rows = tuple(json.loads(path.read_text(encoding="utf-8")))
+    with _TKU_JSON_CACHE_LOCK:
+        _TKU_JSON_CACHE[path] = (sig, rows)
+    return [dict(row) for row in rows]
+
+
 def load_tku_sources() -> list[dict]:
-    return json.loads((BUNDLE / "sources.json").read_text(encoding="utf-8"))
+    return _load_tku_json_list(BUNDLE / "sources.json")
 
 
 def load_tku_rounds() -> list[dict]:
-    return json.loads((BUNDLE / "rounds.json").read_text(encoding="utf-8"))
+    return _load_tku_json_list(BUNDLE / "rounds.json")
 
 
 def load_tku_records(*, include_reference: bool = False) -> list[TKUPartnerRecord]:

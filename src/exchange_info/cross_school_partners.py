@@ -28,6 +28,7 @@ import unicodedata
 from collections.abc import Callable, Sequence, Set as AbstractSet
 from dataclasses import dataclass, field
 from datetime import date
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -598,6 +599,7 @@ def _legacy_slugify_english_name(value: str) -> str:
     return "-".join(tokens)[:96].strip("-")
 
 
+@lru_cache(maxsize=16384)
 def split_bilingual_school_name(raw_name: str, country_zh: str = "") -> tuple[str, str]:
     """Extract (school_name_zh, school_name_en) from a raw PartnerUniversity.school_name."""
     normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", raw_name or "")).strip()
@@ -693,12 +695,14 @@ def resolve_country_slug_and_zh(country_input: str | None) -> tuple[str, str]:
     return (slug, zh)
 
 
+@lru_cache(maxsize=16384)
 def _norm_zh_key(value: str, country_zh: str) -> str:
     zh, _ = split_bilingual_school_name(value, country_zh)
     only_cjk = "".join(re.findall(r"[\u3400-\u9fffA-Za-z0-9]", zh)).lower()
     return only_cjk
 
 
+@lru_cache(maxsize=16384)
 def _norm_en_key(value: str, country_zh: str) -> str:
     _, en = split_bilingual_school_name(value, country_zh)
     if re.search(r"[\u3400-\u9fff]", en) and not re.search(r"[A-Za-z]{3,}", en):
@@ -725,6 +729,7 @@ _ACRONYM_PARENS_RE = re.compile(r"\s*\(\s*(?:[A-Z0-9][A-Z0-9\-]{1,9}|mdw|UCT\s+P
 _TRAILING_COMMA_ACRONYM_RE = re.compile(r",\s*[A-Z]{2,8}$")
 
 
+@lru_cache(maxsize=16384)
 def _canonical_en_key(value: str, country_zh: str) -> str:
     """High-precision canonical English clustering key.
 
@@ -873,6 +878,8 @@ _ENTITY_INDEX_CACHE: dict[
     Any,
     tuple[dict[tuple[str, str], AggregatedPartnerEntity], dict[tuple[str, str], tuple[str, str]]],
 ] = {}
+_ENTITY_INDEX_LOCK = threading.Lock()
+_ENTITY_INDEX_INFLIGHT: dict[Any, threading.Event] = {}
 _ENTITY_GENERATION_BY_ID: dict[int, int] = {}
 _ENTITY_GENERATION_SEQ = 0
 _DIRECTORY_CACHE_LOCK = threading.Lock()
@@ -894,9 +901,14 @@ def build_cross_school_entity_index(
     global _ENTITY_GENERATION_SEQ
     sig_fn = getattr(catalogue_loader, "signature", None)
     fast_key: tuple[Any, ...] | None = None
-    if callable(sig_fn) and require_complete:
-        fast_key = ("fast", tuple(u.id for u in SUPPORTED_UNIVERSITIES), sig_fn(require_complete=True))
-        cached = _ENTITY_INDEX_CACHE.get(fast_key)
+    if callable(sig_fn):
+        try:
+            sig_val = sig_fn(require_complete=require_complete)
+        except TypeError:
+            sig_val = sig_fn()
+        fast_key = ("fast", bool(require_complete), tuple(u.id for u in SUPPORTED_UNIVERSITIES), sig_val)
+        with _ENTITY_INDEX_LOCK:
+            cached = _ENTITY_INDEX_CACHE.get(fast_key)
         if cached is not None:
             return cached
 
@@ -922,10 +934,41 @@ def build_cross_school_entity_index(
                            if p.quota_status in {"published", "fee_paying"}), None)
         signature_parts.append((uni.id, len(partner_list), first_name, last_name, first_status, first_quota, window or ""))
 
-    cache_key: Any = fast_key if fast_key is not None else tuple(signature_parts)
-    cached = _ENTITY_INDEX_CACHE.get(cache_key)
-    if cached is not None:
-        return cached
+    content_key: Any = tuple(signature_parts)
+    leader_event: threading.Event | None = None
+    while True:
+        with _ENTITY_INDEX_LOCK:
+            cached = _ENTITY_INDEX_CACHE.get(content_key)
+            if cached is None and fast_key is not None:
+                cached = _ENTITY_INDEX_CACHE.get(fast_key)
+            if cached is not None:
+                if fast_key is not None:
+                    _ENTITY_INDEX_CACHE[fast_key] = cached
+                _ENTITY_INDEX_CACHE[content_key] = cached
+                return cached
+            inflight = _ENTITY_INDEX_INFLIGHT.get(content_key)
+            if inflight is None:
+                leader_event = threading.Event()
+                _ENTITY_INDEX_INFLIGHT[content_key] = leader_event
+                break
+        inflight.wait()
+
+    try:
+        return _build_and_store_cross_school_entity_index(loaded_by_uni, content_key, fast_key)
+    finally:
+        with _ENTITY_INDEX_LOCK:
+            if _ENTITY_INDEX_INFLIGHT.get(content_key) is leader_event:
+                _ENTITY_INDEX_INFLIGHT.pop(content_key, None)
+        if leader_event is not None:
+            leader_event.set()
+
+
+def _build_and_store_cross_school_entity_index(
+    loaded_by_uni: list[tuple[UniversityProfile, list[PartnerUniversity]]],
+    content_key: Any,
+    fast_key: tuple[Any, ...] | None,
+) -> tuple[dict[tuple[str, str], AggregatedPartnerEntity], dict[tuple[str, str], tuple[str, str]]]:
+    global _ENTITY_GENERATION_SEQ
 
     raw_records: list[tuple[UniversityProfile, PartnerUniversity, str, str]] = []
     for uni, partner_list in loaded_by_uni:
@@ -1129,12 +1172,16 @@ def build_cross_school_entity_index(
             for alias in entity.aliases:
                 alias_lookup[(c_slug, alias)] = canonical_key
 
-    if len(_ENTITY_INDEX_CACHE) >= 8:
-        _ENTITY_INDEX_CACHE.clear()
-        _ENTITY_GENERATION_BY_ID.clear()
-    _ENTITY_GENERATION_SEQ += 1
-    _ENTITY_GENERATION_BY_ID[id(entities)] = _ENTITY_GENERATION_SEQ
-    _ENTITY_INDEX_CACHE[cache_key] = (entities, alias_lookup)
+    with _ENTITY_INDEX_LOCK:
+        if len(_ENTITY_INDEX_CACHE) >= 16:
+            _ENTITY_INDEX_CACHE.clear()
+            _ENTITY_GENERATION_BY_ID.clear()
+        _ENTITY_GENERATION_SEQ += 1
+        _ENTITY_GENERATION_BY_ID[id(entities)] = _ENTITY_GENERATION_SEQ
+        built = (entities, alias_lookup)
+        _ENTITY_INDEX_CACHE[content_key] = built
+        if fast_key is not None:
+            _ENTITY_INDEX_CACHE[fast_key] = built
     return entities, alias_lookup
 
 

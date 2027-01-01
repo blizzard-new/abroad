@@ -8452,9 +8452,14 @@ return;
 }
 var target = el.closest("button, a, summary, [role=button], [role=tab], [role=link], label[for]");
 if (!target) return;
+if (target.id === "partner-search-submit" && searchComposing) return;
 var d = dataKey(target);
 var descriptor = target.id || (d ? d.key : "") || (target.className && String(target.className).split(" ")[0]) || target.tagName.toLowerCase();
 track("click", { target: descriptor, value: d && SAFE_VALUE_KEYS[d.key] ? d.value.slice(0, 60) : "", label: label(target) });
+if (target.id === "partner-search-submit") {
+var searchInput = document.getElementById("partner-search");
+if (searchInput) schedulePartnerSearch(searchInput, 80);
+}
 var now = Date.now();
 recentClicks = recentClicks.filter(function (c) { return now - c.at < 1000; });
 recentClicks.push({ at: now, target: descriptor });
@@ -8467,20 +8472,43 @@ track("rage_click", { target: descriptor });
 document.addEventListener("click", onClick, true);
 var searchTimer = null;
 var lastSearch = "";
-document.addEventListener("input", function (event) {
-var el = event.target;
-if (!active() || !el || el.id !== "partner-search") return;
+var searchComposing = false;
+function schedulePartnerSearch(el, delay) {
 window.clearTimeout(searchTimer);
 searchTimer = window.setTimeout(function () {
+if (searchComposing) return;
 var q = (el.value || "").trim();
 if (q.length < 2 || q === lastSearch) return;
 lastSearch = q;
 window.setTimeout(function () {
+if (searchComposing) return;
 var table = document.getElementById("partner-table");
 var results = table && table.dataset.resultCount !== undefined ? Number(table.dataset.resultCount) : null;
 track("search", { q: q, results: results, surface: "partners" });
 }, 200);
-}, 900);
+}, delay);
+}
+document.addEventListener("compositionstart", function (event) {
+var el = event.target;
+if (!el || el.id !== "partner-search") return;
+searchComposing = true;
+window.clearTimeout(searchTimer);
+}, true);
+document.addEventListener("compositionend", function (event) {
+var el = event.target;
+if (!el || el.id !== "partner-search") return;
+searchComposing = false;
+if (!active()) return;
+schedulePartnerSearch(el, 900);
+}, true);
+document.addEventListener("input", function (event) {
+var el = event.target;
+if (!active() || !el || el.id !== "partner-search") return;
+if (searchComposing || event.isComposing) {
+window.clearTimeout(searchTimer);
+return;
+}
+schedulePartnerSearch(el, 900);
 }, true);
 document.addEventListener("change", function (event) {
 var el = event.target;
