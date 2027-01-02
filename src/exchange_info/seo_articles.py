@@ -306,6 +306,8 @@ ARTICLE_CLUSTER_LINKS: dict[str, tuple[tuple[str, str], ...]] = {
     "polimi-exchange-courses-visa-housing-budget": (("/partners/italy/politecnico-di-milano", "米蘭理工大學跨校申請頁"), ("/partners/italy", "義大利合作校總覽"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具")),
     "utaipei-exchange-application-grants-credits": (("/schools/utaipei", "臺北市立大學交換專頁"), ("/partners/singapore/nanyang-technological-university", "新加坡南洋理工大學跨校申請頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表")),
     "ntu-singapore-gem-trailblazer-exchange-budget": (("/partners/singapore/nanyang-technological-university", "南洋理工大學跨校申請頁（全臺 12 校）"), ("/partners/singapore", "新加坡合作校總覽"), ("/schools/utaipei", "臺北市立大學交換專頁"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/language-score-converter", "語言檢定選校分數對照")),
+    "ntcu-exchange-application-grants-credits": (("/schools/ntcu", "國立臺中教育大學交換專頁"), ("/tools/scholarship-finder", "免費交換獎學金篩選器"), ("/tools/ects-credit-converter", "免費 ECTS 學分換算工具"), ("/data/deadlines", "80 校申請截止日公開總表"), ("/data/taiwan-exchange-overview", "全臺 80 校交換資源總覽")),
+    "chulalongkorn-exchange-courses-visa-housing-budget": (("/partners/thailand/chulalongkorn-university", "朱拉隆功大學跨校申請頁（全臺 29 校）"), ("/partners/thailand", "泰國合作校總覽"), ("/tools/exchange-budget-calculator", "12 國交換預算試算工具"), ("/tools/language-score-converter", "語言檢定選校分數對照"), ("/tools/scholarship-finder", "免費交換獎學金篩選器")),
 }
 
 
